@@ -49,3 +49,233 @@ The Jungle Book
 Fast & Furious
 Men in Black
 Night at the Museum
+# Kids: Animals
+# One per line. Other spellings that also count go after a semicolon: Rabbit; Bunny
+Elephant
+Monkey
+Kangaroo
+Penguin
+Snake
+Frog
+Rabbit; Bunny
+Lion
+Cat; Kitten
+Dog; Puppy
+Chicken; Hen
+Duck
+Crab
+Butterfly
+Giraffe
+Horse
+Fish
+Owl
+Crocodile; Alligator
+Bear
+Cow
+Peacock
+Spider
+Bee; Honey bee
+Dinosaur
+Octopus
+Gorilla
+Turtle; Tortoise
+# Kids: Actions
+# One per line. Other spellings that also count go after a semicolon.
+Brushing teeth; Brush teeth
+Swimming; Swim
+Riding a bicycle; Cycling; Riding a cycle
+Flying a kite; Kite flying
+Jumping rope; Skipping; Skipping rope
+Sleeping; Sleep
+Eating ice cream
+Reading a book; Reading
+Taking a selfie; Selfie
+Cooking; Making food
+Driving a car; Driving
+Climbing a tree; Climbing
+Washing hands
+Taking a bath; Bathing; Bath
+Combing hair; Brushing hair
+Sneezing; Sneeze
+Yawning; Yawn
+Typing; Typing on a computer
+Talking on the phone; Phone call
+Fishing
+Skating; Roller skating
+Blowing a balloon; Blowing balloons
+Opening a present; Opening a gift
+Walking a dog; Walking the dog
+Clapping; Clap
+Waving goodbye; Bye bye; Waving
+Watering plants; Watering the plants
+Putting on shoes; Wearing shoes
+# Kids: Jobs
+# One per line. Other spellings that also count go after a semicolon.
+Doctor
+Teacher
+Police officer; Policeman; Police
+Firefighter; Fireman
+Chef; Cook
+Pilot
+Farmer
+Dentist
+Astronaut
+Barber; Hairdresser
+Photographer
+Magician
+Singer
+Postman; Mail carrier; Postwoman
+Tailor
+Painter; Artist
+Waiter; Waitress
+Mechanic
+Lifeguard
+Cricketer
+Shopkeeper
+Watchman; Security guard
+Juggler
+Clown
+Dancer
+Bus driver; Driver
+Builder; Construction worker
+Scientist
+# Kids: Cartoons & Superheroes
+# One per line. Other spellings that also count go after a semicolon.
+Chhota Bheem; Chota Bheem; Bheem
+Doraemon
+Motu Patlu
+Shin-chan; Shinchan
+Batman
+Superman
+Hulk
+Mickey Mouse; Mickey
+Tom and Jerry
+Peppa Pig; Peppa
+SpongeBob; SpongeBob SquarePants
+Pikachu; Pokemon
+Elsa
+Minions; Minion
+Mr Bean; Mister Bean
+Ninja Hattori; Hattori
+Oggy and the Cockroaches; Oggy
+Popeye
+Scooby-Doo; Scooby Doo; Scooby
+Captain America
+Pinocchio
+Shrek
+Ben 10; Ben ten
+Wonder Woman
+Bob the Builder
+Winnie the Pooh; Pooh
+# Kids: Food
+# One per line. Other spellings that also count go after a semicolon.
+Pizza
+Ice cream
+Banana
+Noodles; Maggi
+Popcorn
+Watermelon
+Pani puri; Golgappa; Puchka; Gol gappa
+Samosa
+Jalebi
+Burger
+Sandwich
+Corn on the cob; Bhutta; Corn
+Lollipop
+Birthday cake; Cake
+Coconut
+Chocolate
+Spaghetti; Pasta
+Mango
+Lemon
+Bubble gum; Chewing gum
+Dosa
+Chai; Tea
+Laddoo; Ladoo; Laddu
+Orange
+Cotton candy; Candy floss; Buddhi ke baal
+Hot dog
+Eggs; Egg; Boiled egg
+# Kids: Sports
+# One per line. Other spellings that also count go after a semicolon.
+Cricket
+Football; Soccer
+Badminton
+Tennis
+Basketball
+Kabaddi
+Boxing
+Golf
+Bowling
+Archery; Bow and arrow
+Skiing
+Surfing
+Hockey
+Table tennis; Ping pong
+Volleyball
+Karate
+Weightlifting
+Gymnastics
+Yoga
+Carrom
+Chess
+Kho kho
+Skateboarding; Skateboard
+Running; Race; Running race
+Baseball
+Horse riding
+Diving
+# Kids: Everyday Things
+# One per line. Other spellings that also count go after a semicolon.
+Umbrella
+Toothbrush
+Scissors
+Telephone; Phone; Mobile
+Camera
+Television; TV
+Ladder
+Guitar
+Drums; Drum
+Clock; Watch
+Balloon
+Kite
+Bicycle; Cycle
+Aeroplane; Airplane; Plane
+Train
+Boat
+Hammer
+Glasses; Spectacles
+Pillow
+Book
+Bucket
+Broom; Jhadu
+Rocket
+Helicopter
+Fan; Ceiling fan
+Doorbell; Bell
+Key
+Mirror
+# Kids: Feelings
+# One per line. Other spellings that also count go after a semicolon.
+Happy
+Sad
+Angry
+Scared; Afraid; Frightened
+Surprised; Shocked
+Sleepy; Tired
+Shy
+Excited
+Bored
+Confused
+Proud
+Hungry
+Cold; Feeling cold
+Hot; Feeling hot
+Sick; Unwell
+Laughing; Laugh
+Crying; Cry
+Nervous
+Silly
+Brave
+Lazy
+Disgusted; Yuck

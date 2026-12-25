@@ -1,0 +1,168 @@
+# Flags
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | img: flag:xx (the flag picture, xx = country code) | points: N (optional)
+# Flag pictures live in public/flags/ (run: python fetch_flags.py after adding a new flag code).
+Whose flag is this? 🤔 | Japan | Bangladesh | South Korea | Palau | It's called Hinomaru, "circle of the sun". Japan has vending machines that sell hot soup in a can! | img: flag:jp
+Which country waves this flag? 👋 | Canada | Peru | Switzerland | Denmark | Canada makes most of the world's maple syrup. Pancakes everywhere say thank you! | img: flag:ca
+Guess the flag! 🧐 | Brazil | Portugal | Argentina | Colombia | The stars show the night sky over Rio on 15 November 1889. Brazil has won the football World Cup 5 times! | img: flag:br
+Name this flag! 🚩 | India | Niger | Ireland | Italy | The wheel in the middle is the Ashoka Chakra. Count them: it has 24 spokes! | img: flag:in
+Whose flag is flapping here? 🌬️ | United States | Liberia | Malaysia | United Kingdom | 50 stars, one for each state, and 13 stripes for the first 13 colonies. | img: flag:us
+Which country does this flag belong to? 👀 | United Kingdom | Australia | New Zealand | Iceland | It's called the Union Jack. It mixes the crosses of England, Scotland and Ireland. | img: flag:gb
+Whose flag is this? 🤔 | France | Netherlands | Italy | Russia | Blue, white and red: le tricolore! And yes, the French really do eat snails. They call them escargots. | img: flag:fr
+Which country waves this flag? 👋 | Italy | Ireland | Mexico | Hungary | Green, white and red, just like a pizza margherita: basil, mozzarella and tomato! | img: flag:it
+Guess the flag! 🧐 | Germany | Belgium | Spain | Uganda | Germany has more than 1,500 kinds of sausage. That's a LOT of hot dogs! | img: flag:de
+Name this flag! 🚩 | Mexico | Italy | Ireland | Hungary | The eagle is eating a snake while standing on a cactus. What a lunch! | img: flag:mx
+Whose flag is flapping here? 🌬️ | South Korea | Japan | China | Mongolia | The red and blue circle in the middle is a taeguk, like yin and yang. | img: flag:kr
+Which country does this flag belong to? 👀 | China | Vietnam | Turkey | Morocco | China is as wide as 5 time zones, but the whole country uses just one clock time! | img: flag:cn
+Whose flag is this? 🤔 | Australia | New Zealand | United Kingdom | Fiji | Australia has more kangaroos than people. Boing boing! | img: flag:au
+Which country waves this flag? 👋 | New Zealand | Australia | United Kingdom | Fiji | New Zealand has about 5 sheep for every person. Baaa! | img: flag:nz
+Guess the flag! 🧐 | Nepal | Bhutan | Sri Lanka | Peru | Nepal's flag is the only national flag that is not a rectangle. It's two triangles! | img: flag:np
+Name this flag! 🚩 | Switzerland | Denmark | Canada | Georgia | This flag is a perfect square! Swiss people eat around 10 kg of chocolate each, every year. | img: flag:ch
+Whose flag is flapping here? 🌬️ | Bhutan | Nepal | Sri Lanka | Myanmar | There's a dragon on it! Bhutan measures how happy its people are: Gross National Happiness. | img: flag:bt
+Which country does this flag belong to? 👀 | Sri Lanka | Bhutan | Nepal | India | A lion holding a sword! Sri Lanka is one of the world's biggest tea growers. | img: flag:lk
+Whose flag is this? 🤔 | Egypt | Iraq | Syria | Yemen | The golden eagle in the middle is the Eagle of Saladin. Egypt is home to the Great Pyramid! | img: flag:eg
+Which country waves this flag? 👋 | South Africa | Jamaica | Kenya | Namibia | This flag has six colours! South Africa also has three capital cities. | img: flag:za
+Guess the flag! 🧐 | Jamaica | South Africa | Brazil | Ghana | Jamaica's flag has no red, white or blue at all. Super rare! Usain Bolt, the fastest man ever, is from Jamaica. | img: flag:jm
+Name this flag! 🚩 | Argentina | Uruguay | Honduras | Greece | The face on the sun is called the Sun of May. Argentina loves football and tango! | img: flag:ar
+Whose flag is flapping here? 🌬️ | Greece | Uruguay | Israel | Finland | It has 9 stripes. People say they stand for the 9 syllables of the Greek motto "Freedom or Death". | img: flag:gr
+Which country does this flag belong to? 👀 | Spain | Portugal | Colombia | Germany | Every August a Spanish town throws a giant tomato fight called La Tomatina! | img: flag:es
+Whose flag is this? 🤔 | Ireland | Italy | India | Côte d'Ivoire | Flip Ireland's flag around and you get the flag of Côte d'Ivoire. Sneaky twins! | img: flag:ie
+Which country waves this flag? 👋 | Denmark | Norway | Sweden | Switzerland | It's the oldest national flag still in use. And LEGO comes from Denmark! | img: flag:dk
+Guess the flag! 🧐 | Sweden | Finland | Norway | Denmark | IKEA, the giant furniture store, started in Sweden. | img: flag:se
+Name this flag! 🚩 | Russia | Netherlands | France | Serbia | Russia is so big it has 11 time zones. When it's breakfast at one end, it's dinner at the other! | img: flag:ru
+Whose flag is flapping here? 🌬️ | Lebanon | Cyprus | Canada | Peru | That's a cedar tree. Lebanon's cedars are mentioned in some of the oldest stories in the world. | img: flag:lb
+Which country does this flag belong to? 👀 | Cyprus | Malta | Greece | Lebanon | Cyprus put its own map on the flag! Only one other country does that: Kosovo. | img: flag:cy
+Whose flag is this? 🤔 | Turkey | Tunisia | Pakistan | Algeria | People in Turkey drink more tea per person than anywhere else in the world. | img: flag:tr
+Which country waves this flag? 👋 | Thailand | Costa Rica | Netherlands | Russia | In Thailand there's a festival where monkeys get their own giant fruit buffet! | img: flag:th
+Guess the flag! 🧐 | Ghana | Bolivia | Ethiopia | Senegal | The black star stands for African freedom. Ghana grows tons of cocoa for chocolate! | img: flag:gh
+Name this flag! 🚩 | Kenya | Uganda | Malawi | South Sudan | The shield and spears belong to the Maasai people. Kenya is famous for safaris! | img: flag:ke
+# Capitals
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | points: N (optional)
+What is the capital of France, home of the Eiffel Tower? 🗼 | Paris | Lyon | Nice | Marseille | The Eiffel Tower grows up to 15 cm taller in summer, because hot metal stretches!
+What is the capital of Japan? 🍣 | Tokyo | Kyoto | Osaka | Hiroshima | Tokyo trains are so busy that staff called "pushers" gently squeeze people in!
+Trick question! What is the capital of Australia? 🦘 | Canberra | Sydney | Melbourne | Perth | Most people say Sydney! Canberra was built because Sydney and Melbourne both wanted to be capital.
+What is the capital of Canada? 🍁 | Ottawa | Toronto | Vancouver | Montreal | Every winter, Ottawa's canal freezes into one of the world's longest skating rinks!
+What is the capital of the United States? 🇺🇸 | Washington, D.C. | New York | Los Angeles | Chicago | The White House has 35 bathrooms. No waiting in line there!
+What is the capital of the United Kingdom? ☂️ | London | Manchester | Edinburgh | Liverpool | Big Ben is the name of the giant bell, not the clock tower!
+What is the capital of Italy? 🍝 | Rome | Milan | Venice | Naples | People throw about 3,000 euros of coins into Rome's Trevi Fountain every day, for luck!
+What is the capital of Egypt? 🐫 | Cairo | Alexandria | Giza | Luxor | You can see the Great Pyramids from parts of Cairo. They are just next door!
+What is the capital of China? 🐼 | Beijing | Shanghai | Hong Kong | Guangzhou | Beijing's Forbidden City has around 9,000 rooms. Imagine playing hide and seek there!
+Not Rio! What is the capital of Brazil? 🇧🇷 | Brasília | Rio de Janeiro | São Paulo | Salvador | Brasília was built from scratch in about 4 years. From the sky it looks like an airplane!
+What is the capital of Russia? 🪆 | Moscow | St Petersburg | Kazan | Sochi | Moscow's metro stations look like palaces, with chandeliers on the ceiling!
+What is the capital of Kenya? 🦒 | Nairobi | Mombasa | Kisumu | Dodoma | Nairobi has a national park with giraffes and lions right next to the city's skyscrapers!
+What is the capital of Thailand? 🛺 | Bangkok | Phuket | Chiang Mai | Pattaya | Bangkok's full official name is one of the longest place names in the world!
+Not Istanbul! What is the capital of Turkey? 🧿 | Ankara | Istanbul | Izmir | Antalya | Istanbul is the biggest city, but Ankara has been the capital since 1923.
+What is the capital of Spain? 💃 | Madrid | Barcelona | Seville | Valencia | Madrid has a restaurant that has been open since 1725, the oldest in the world!
+What is the capital of Germany? 🥨 | Berlin | Munich | Hamburg | Frankfurt | Berlin has more bridges than Venice!
+What is the capital of Mexico? 🌮 | Mexico City | Cancún | Guadalajara | Monterrey | Mexico City was built on an old lake, so it sinks a little bit every year!
+What is the capital of India? 🇮🇳 | New Delhi | Mumbai | Kolkata | Bengaluru | Rashtrapati Bhavan in New Delhi has about 340 rooms!
+What is the capital of Nepal? 🏔️ | Kathmandu | Pokhara | Lalitpur | Thimphu | From Nepal you can visit Mount Everest, the tallest mountain on Earth!
+What is the capital of South Korea? 🎤 | Seoul | Busan | Incheon | Pyongyang | Seoul is the home of K-pop!
+What is the capital of Peru? 🦙 | Lima | Cusco | Arequipa | La Paz | It almost never rains in Lima, even though it's often cloudy!
+What is the capital of the Netherlands? 🚲 | Amsterdam | Rotterdam | The Hague | Utrecht | The Netherlands has more bikes than people!
+Trick question! What is the capital of Switzerland? 🧀 | Bern | Zurich | Geneva | Basel | Not Zurich or Geneva! The bear is Bern's mascot, and the city still keeps bears in a park.
+What is the capital of New Zealand? 🥝 | Wellington | Auckland | Christchurch | Queenstown | Wellington is one of the windiest cities in the world. Hold on to your hat!
+What is the capital of Greece? 🏛️ | Athens | Sparta | Thessaloniki | Corfu | Athens is one of the oldest cities in the world, more than 3,000 years old!
+What is the capital of Argentina? 💃 | Buenos Aires | Córdoba | Rosario | Santiago | Buenos Aires means "good airs". It's the home of tango!
+South Africa can't decide! How many capital cities does it have? 🤷 | 3 | 1 | 2 | 5 | Pretoria, Cape Town and Bloemfontein share the job!
+What is the capital of Norway? ❄️ | Oslo | Bergen | Stockholm | Helsinki | Every year Norway gives London a giant Christmas tree as a thank-you present!
+# Languages
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | points: N (optional)
+What language do people speak in Brazil? 🇧🇷 | Portuguese | Spanish | Brazilian | French | Brazil is the biggest Portuguese-speaking country in the world, much bigger than Portugal!
+What language do people speak in Mexico? 🌮 | Spanish | Mexican | Portuguese | English | Mexico has the most Spanish speakers of any country, even more than Spain!
+What language do people speak in Egypt? 🐫 | Arabic | Egyptian | Greek | Hindi | Long ago, Egyptians wrote with little pictures called hieroglyphs!
+How many official languages does Switzerland have? 🧀 | 4 | 1 | 2 | 7 | German, French, Italian and Romansh. Swiss kids often learn three!
+What language do people speak in Austria? 🎻 | German | Austrian | Dutch | English | Austria sells T-shirts that say "No kangaroos in Austria", because people mix it up with Australia!
+Canada has two official languages. Which ones? 🍁 | English and French | English and Spanish | French and German | English and Hindi | Signs in Canada often show both languages, even on stop signs in Quebec: "Arrêt"!
+"Hola!" means hello in which language? 👋 | Spanish | Italian | Japanese | German | Hola is said "OH-la". The H is silent!
+"Konnichiwa!" means hello in which language? 🙇 | Japanese | Chinese | Korean | Thai | In Japan people often bow when they say hello.
+"Bonjour!" means good day in which language? 🥐 | French | Spanish | German | Portuguese | Bonjour literally means "good day".
+"Ni hao!" means hello in which language? 🐼 | Chinese | Japanese | Korean | Thai | In Chinese, the same sound said in a different tone can mean a totally different word!
+"Jambo!" means hello in which language? 🦁 | Swahili | Zulu | Arabic | Hindi | Swahili is spoken in Kenya and Tanzania. "Hakuna matata" is Swahili too: no worries!
+"Kem cho?" (how are you?) is in which Indian language? 😄 | Gujarati | Marathi | Tamil | Punjabi | Answer "Majama!" and you're a pro!
+"Arigato" in Japanese means... 🍱 | Thank you | Hello | Goodbye | Sorry | Make it extra polite: "Arigato gozaimasu"!
+"Danke!" means thank you in which language? 🥨 | German | Dutch | Swedish | Polish | "Danke schön" means thank you very much!
+"Obrigado!" means thank you in which language? ⚽ | Portuguese | Spanish | Italian | French | Girls say "obrigada" and boys say "obrigado"!
+"Aloha!" is hello AND goodbye in which language? 🌺 | Hawaiian | Spanish | Maori | Fijian | The Hawaiian alphabet has only 13 letters!
+Which language has the most native speakers in the world? 🗣️ | Mandarin Chinese | English | Spanish | Hindi | Close to a billion people grow up speaking Mandarin!
+About how many languages are spoken in Papua New Guinea? 🤯 | More than 800 | 8 | 80 | 3 | That's more than any other country on Earth!
+In which country do people speak Dutch? 🌷 | Netherlands | Denmark | Norway | Germany | Not Denmark! Danish people speak Danish. Dutch is from the Netherlands.
+What language do people speak in Australia? 🦘 | English | Australian | Kangaroo | Dutch | Aussies have fun words: "arvo" means afternoon and "brekkie" means breakfast!
+What language do most people speak in Iran? 🌹 | Persian (Farsi) | Arabic | Turkish | Urdu | Persian is written from right to left!
+In Bulgaria, nodding your head up and down means... 🤯 | No | Yes | Hello | Thank you | It's the opposite! Shaking your head side to side means yes in Bulgaria.
+# 7 Wonders
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | points: N (optional)
+In which country is the Colosseum, where gladiators fought? ⚔️ | Italy | Greece | Egypt | Spain | It could hold about 50,000 people, like a giant ancient football stadium!
+Machu Picchu is a city high in the mountains of which country? ⛰️ | Peru | Mexico | Chile | Nepal | Llamas wander around the ruins like they own the place!
+In which country is the Great Wall? 🧱 | China | Mongolia | Japan | India | Sorry, you can't really see it from space with just your eyes. It's very long but quite thin!
+Petra, the city carved into pink rock, is in which country? 🪨 | Jordan | Egypt | Turkey | Morocco | Petra is called the Rose City. It was in an Indiana Jones movie!
+The giant statue Christ the Redeemer opens its arms over which city? 🙌 | Rio de Janeiro | São Paulo | Lisbon | Buenos Aires | The statue gets hit by lightning a few times every year!
+Chichén Itzá, the step pyramid of the Maya, is in which country? 🐍 | Mexico | Peru | Egypt | Guatemala | Clap at the bottom of the pyramid and the echo sounds like a bird chirping!
+In which city is the Taj Mahal? 🕌 | Agra | Delhi | Jaipur | Mumbai | The Taj Mahal looks pinkish at sunrise, white at noon and golden under the moon!
+Which wonder did Emperor Shah Jahan build in memory of his wife Mumtaz? 💖 | Taj Mahal | Great Wall | Petra | Colosseum | About 20,000 workers and 1,000 elephants helped build it!
+How many wonders are in the "Seven Wonders of the World"? 😜 | 7 | 5 | 10 | 70 | Easy points! Sometimes the answer is right in the question!
+Which is the only ANCIENT wonder still standing today? 🔺 | Great Pyramid of Giza | Colossus of Rhodes | Hanging Gardens of Babylon | Lighthouse of Alexandria | It was the tallest building on Earth for about 3,800 years!
+In which country is the Great Pyramid of Giza? 🐪 | Egypt | Mexico | Sudan | Jordan | It's made of over 2 million stone blocks. No cranes, no trucks!
+Which wonder stands on top of a mountain called Corcovado? ⛰️ | Christ the Redeemer | Machu Picchu | Petra | Great Wall | The statue is about 30 metres tall, as tall as a 10-storey building!
+Which wonder is more than 20,000 km long if you add up all its parts? 📏 | Great Wall of China | Colosseum | Taj Mahal | Chichén Itzá | That's longer than half the way around the Earth!
+Who built Machu Picchu? 🦙 | The Inca | The Maya | The Romans | The Egyptians | It was hidden from the outside world for hundreds of years!
+Which wonder was built by the Maya people? 🐍 | Chichén Itzá | Machu Picchu | Petra | Taj Mahal | Twice a year, the sun makes a shadow that looks like a snake sliding down the steps!
+Which wonder was a place for gladiator fights in Rome? 🛡️ | Colosseum | Petra | Great Wall | Taj Mahal | It had a hidden underground with lifts to pop animals up into the arena!
+Which wonder is made of white marble with a big dome? ⚪ | Taj Mahal | Colosseum | Great Wall | Machu Picchu | Its four tall towers lean slightly outward, so they would fall away from the tomb in an earthquake!
+Which wonder was carved right into the cliffs by the Nabataeans? 🏜️ | Petra | Machu Picchu | Chichén Itzá | Colosseum | Petra had clever water channels to collect rain in the desert!
+# Yummy Food
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | points: N (optional)
+Pizza first came from which country? 🍕 | Italy | United States | Greece | France | Naples is the home of pizza. The margherita was named after a queen!
+Sushi is a famous food from which country? 🍣 | Japan | China | Thailand | South Korea | In Japan, some sushi restaurants send your food on a little moving train!
+Tacos are a yummy food from which country? 🌮 | Mexico | Spain | Peru | United States | There's even a Taco Tuesday... and a National Taco Day!
+The croissant is a famous breakfast in which country? 🥐 | France | Germany | Italy | Belgium | The croissant is French, but its grandpa, the kipferl, came from Austria!
+Paella, a big pan of rice, comes from which country? 🥘 | Spain | Italy | Mexico | Portugal | Some paella pans are so big that people use shovels to stir them!
+Kimchi, spicy pickled cabbage, is from which country? 🥬 | South Korea | Japan | China | Vietnam | Koreans say "kimchi!" instead of "cheese!" when taking photos!
+Pad thai noodles come from which country? 🍜 | Thailand | Vietnam | China | Japan | Thai food mixes four tastes: sweet, sour, salty and spicy!
+Fish and chips is a famous meal in which country? 🐟 | United Kingdom | Ireland | Australia | Norway | It used to be wrapped in old newspaper!
+The hamburger is named after a city in which country? 🍔 | Germany | United States | England | France | It's named after Hamburg, but Americans made it super famous!
+Poutine (fries with cheese curds and gravy) comes from which country? 🍟 | Canada | France | United States | Belgium | Fresh cheese curds squeak when you bite them!
+Belgians say THEY invented which snack, not the French? 🍟 | French fries | Croissants | Pizza | Noodles | Belgium even has a museum all about fries!
+Most of the world's cocoa beans (for chocolate) grow in which country? 🍫 | Côte d'Ivoire | Switzerland | Belgium | Brazil | Switzerland makes yummy chocolate, but cocoa trees can't grow there. Too cold!
+Italy has how many pasta shapes, more or less? 🍝 | More than 300 | About 10 | Exactly 25 | Just 3 | There's pasta shaped like butterflies, ears, wheels and even radiators!
+Pierogi, yummy dumplings, are a favourite food in which country? 🥟 | Poland | Italy | Brazil | Egypt | Poland has a whole festival just for pierogi!
+Goulash, a tasty stew, comes from which country? 🍲 | Hungary | Mexico | Japan | Kenya | It was first cooked by cowboys looking after cattle!
+Which country drinks the most tea per person in the world? 🍵 | Turkey | United Kingdom | China | India | Turkish tea comes in small tulip-shaped glasses!
+Momos, steamed dumplings, came from the mountains of which places? 🥟 | Nepal and Tibet | Italy and France | Mexico and Peru | Brazil and Chile | Momos are now loved all over India too!
+Vegemite, a salty black spread for toast, is loved in which country? 🍞 | Australia | Canada | Germany | India | Aussies love it. Visitors trying it for the first time make very funny faces!
+Churros, sugary fried dough sticks, come from which country? 🍩 | Spain | Italy | India | China | In Spain people dip churros in thick hot chocolate for breakfast!
+Ramen noodles are super famous in which country? 🍜 | Japan | Italy | Brazil | Egypt | Japan even has a museum all about ramen!
+Which country has rules about what goes into a real baguette? 🥖 | France | Italy | Spain | Germany | A real French baguette has only flour, water, salt and yeast!
+Gelato is the famous ice cream of which country? 🍨 | Italy | Switzerland | Greece | Norway | Gelato has less air than regular ice cream, so it's extra creamy!
+Which two countries have a friendly "war" over who makes the best jollof rice? 🍛 | Nigeria and Ghana | France and Italy | Japan and China | Canada and USA | People argue about it online all the time. They call it the Jollof Wars!
+Couscous, tiny steamed grains, is a famous dish from which country? 🥣 | Morocco | Thailand | Peru | Sweden | In Morocco families often eat couscous together on Fridays!
+Peking duck is a famous dish from which country? 🦆 | China | Japan | France | Mexico | Peking is the old name for Beijing!
+# Funny Facts
+# Format: question | right answer | wrong | wrong | wrong | funny fact shown after the answer (optional) | points: N (optional)
+Which country has even MORE pyramids than Egypt? 🔺 | Sudan | Mexico | China | Peru | Sudan has around 200 pyramids, more than Egypt!
+What is the national animal of Scotland? 🦄 | The unicorn | The lion | The eagle | The dragon | Yes, really! Scotland chose a unicorn.
+Which country has no rivers at all? 🏜️ | Saudi Arabia | Egypt | India | Brazil | It has dry valleys called wadis that only fill up after rain!
+Which country has the most lakes in the world? 💧 | Canada | Finland | Russia | United States | More than half of all the world's lakes are in Canada!
+Which country has the most time zones, counting all its faraway islands? ⏰ | France | Russia | United States | China | Thanks to islands all over the world, France has 12 time zones!
+What is the smallest country in the world? 🤏 | Vatican City | Monaco | Nepal | Maldives | You can walk across the whole country in about 20 minutes!
+In Japan, slurping loudly is polite when you eat... 🍜 | Noodles | Ice cream | Cake | Salad | Slurp away! It shows the cook you love the food.
+In which country do people throw tomatoes at each other for fun? 🍅 | Spain | Italy | Mexico | India | La Tomatina uses more than 100,000 kg of tomatoes!
+In which country can you see wild penguins on a sunny beach? 🐧 | South Africa | Brazil | India | Egypt | At Boulders Beach the penguins share the sand with swimmers!
+In 1932, soldiers in Australia "lost" a war against which bird? 🪶 | Emus | Parrots | Penguins | Ostriches | It's called the Great Emu War. The emus were too fast!
+In Finland there is a world championship for carrying your... 🏃 | Wife | Fridge | Sheep | Grandma | Racers carry their partner through sand, water and over fences. Wobbly fun!
+In England, people chase a giant rolling ___ down a steep hill. 🏔️ | Cheese | Pumpkin | Football | Watermelon | It's called Cooper's Hill Cheese-Rolling. The cheese usually wins!
+Which animal can you NOT find in Iceland? 🦟 | Mosquitoes | Sheep | Horses | Puffins | Iceland is almost completely mosquito-free!
+Which country has no snakes in the wild? 🐍 | Ireland | India | Australia | Brazil | Legend says St Patrick chased them away. Really it was just too cold after the Ice Age!
+Which country is shaped like a boot? 👢 | Italy | Chile | Japan | Norway | And the island of Sicily looks like a ball it's about to kick!
+In which country do kids leave shoes out for Sinterklaas on 5 December? 👞 | Netherlands | Mexico | Japan | Egypt | Sinterklaas fills them with sweets and chocolate letters!
+Which country builds a hotel made of ice every winter? 🧊 | Sweden | Spain | Brazil | Egypt | The Icehotel melts in spring and gets built all over again!
+The tallest building in the world, the Burj Khalifa, is in which country? 🏙️ | United Arab Emirates | United States | China | Saudi Arabia | It's 828 metres tall. The lifts go 10 metres every second!
+In Thailand, which animals get their own giant buffet party every year? 🐒 | Monkeys | Elephants | Cats | Tigers | The Lopburi Monkey Buffet has towers of fruit just for monkeys!
+In Denmark, if you're still single at 25, your friends throw what at you? 🎂 | Cinnamon | Flour | Feathers | Glitter | At 30 it becomes pepper! It's all for fun.
+Okunoshima in Japan is famous for hundreds of friendly... 🐰 | Rabbits | Pandas | Dogs | Penguins | Visitors call it Rabbit Island!
+Llanfairpwllgwyngyll... is one of the longest place names. Where is it? 🤪 | Wales | Iceland | Finland | Hungary | The full name has 58 letters!
+Which country has more horses than people? 🐎 | Mongolia | Japan | Italy | Egypt | Kids in Mongolia often learn to ride before they can walk far!
+Where do people eat 12 grapes at midnight on New Year's Eve, one for each bell? 🍇 | Spain | Kenya | Japan | Canada | One grape for each month, for good luck!
+In Venice, Italy, people get around the city mostly by... 🚤 | Boats | Camels | Skateboards | Elephants | Venice has canals instead of streets!
+Which country has more kangaroos than people? 🦘 | Australia | New Zealand | South Africa | India | Baby kangaroos are called joeys!
+Which country has more sheep than people? 🐑 | New Zealand | Japan | Egypt | Brazil | About 5 sheep for every person. That's a lot of wool!
+In which country is the world's highest mountain, Mount Everest? 🏔️ | Nepal | India | Switzerland | Peru | Everest grows a few millimetres taller every year!

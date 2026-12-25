@@ -3,6 +3,9 @@
 html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
 header{display:flex;align-items:center;gap:1.4rem;padding:1.2rem 2.4rem .8rem;font-size:1.9rem;height:9.4rem;white-space:nowrap;min-width:0}header>*{flex:none}header #hd>*{flex:none}
 header h2{font-size:2.9rem;color:var(--gold);text-wrap:nowrap;white-space:nowrap;flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.qno{background:#ffffff14;border:.2rem solid #ffffff22;border-radius:99px;padding:.2rem 1.1rem;font-weight:800;color:var(--ink)}.qno b{color:var(--gold)}.qn{font-size:3.4rem;line-height:1.25;color:var(--gold);margin-top:-.6rem;text-wrap:balance}.nat{display:block;font-size:.82em;color:var(--gold);opacity:.95;margin-top:.15rem}.opt.yes .nat{color:inherit}
+.fact{font-size:2.5rem;line-height:1.3;max-width:52rem;background:#fff6dd;color:#3a1530;border-radius:1.4rem;padding:1rem 1.5rem;box-shadow:0 .5rem 0 #e9b949,0 1rem 2.5rem #0007;animation:qimg .8s cubic-bezier(.3,1.6,.5,1) .4s both;text-align:left}.fact b{color:#d6336c;display:block;font-size:1.9rem}
+.qimg{height:15rem;max-width:30rem;object-fit:contain;border-radius:1rem;box-shadow:0 0 0 .35rem #fff,0 1rem 3rem #0009;margin-bottom:1rem;animation:qimg .7s cubic-bezier(.3,1.6,.5,1)}.qimg.sm{height:9rem;animation:none}
+@keyframes qimg{from{transform:scale(.3) rotate(-12deg);opacity:0}}
 .opts>.opt.hid{opacity:0;transform:scale(.85)}.opts>.opt.pop{animation:optpop .9s ease-out}
 @keyframes optpop{0%{opacity:0;transform:scale(.8)}35%{opacity:1;transform:scale(1.06);box-shadow:0 0 0 .5rem var(--gold),0 0 3rem var(--gold)}100%{transform:scale(1)}}
 .speaking{outline:.45rem solid var(--gold);outline-offset:.35rem;border-radius:2rem;animation:spk 1s infinite alternate}@keyframes spk{to{outline-color:transparent}}
@@ -50,6 +53,10 @@ body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{disp
 .fast{display:flex;flex-direction:column;gap:.45rem;width:100%;margin-top:.6rem;font-size:1.7rem}.fast h3{margin:0;font-size:1.6rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}.fast span{display:flex;align-items:center;gap:.7rem;background:var(--bg2);border-radius:99px;padding:.15rem 1.1rem .15rem .25rem;animation:fup .5s both}@keyframes fup{from{opacity:0;transform:translateX(3rem)}}.fast span:first-of-type{box-shadow:0 0 0 .25rem var(--gold)}.fast em{font-style:normal;margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
 .wrongs{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;font-size:1.6rem}.wrongs span.w{display:flex;gap:.5rem;align-items:center;background:var(--bg2);border-radius:99px;padding:.15rem 1rem .15rem .2rem}
 #cd{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:1.5rem;background:#1c0716ee;text-align:center;animation:fin .35s both}@keyframes fin{from{opacity:0}}#cd p{font-size:3.4rem;font-weight:800;margin:0}#cd b{font:400 26rem/1 var(--show);color:var(--gold);display:block;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}#cd .dim{font-size:2rem}
+#nx{display:inline-flex;align-items:center;gap:.6rem;font-size:1.5rem;font-weight:800;padding:.25rem .35rem .25rem 1.1rem;border-radius:2rem;background:#2b0f24;border:.2rem solid var(--gold);color:var(--ink);white-space:nowrap;animation:nxin .4s cubic-bezier(.3,1.6,.5,1) both}
+#nx b{font:400 2rem/1 var(--show);background:var(--gold);color:#2a0a1f;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center}
+#nx.tk b{animation:cdpulse .9s ease-out}
+@keyframes nxin{from{transform:scale(.4);opacity:0}}@keyframes cdpulse{0%{transform:scale(1.3)}40%{transform:scale(1)}}
 #strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 1.2rem;padding:1rem 2rem 1.3rem;background:#12030ecc;min-height:9.6rem;align-items:flex-end}
 .p{position:relative;display:flex;flex-direction:column;align-items:center;font-size:1.6rem;font-weight:800;line-height:1.1;width:var(--pw);transition:transform .7s;font-variant-numeric:tabular-nums}
 .p.off{opacity:.35}.p .tick{position:absolute;top:-.5rem;right:.2rem;background:var(--teal);color:#06231f;border-radius:50%;width:2.2rem;height:2.2rem;display:grid;place-items:center;font-size:1.4rem;transform:scale(0);transition:transform .3s cubic-bezier(.2,2,.4,1)}
@@ -70,6 +77,8 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 #mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
 
 .lobby{position:relative}
+.gm .new{position:absolute;top:-.9rem;right:-.6rem;font-style:normal;font-weight:800;font-size:1.05rem;background:#ea2b72;color:#fff;padding:.2rem .6rem;border-radius:1rem;box-shadow:0 .3rem .8rem #0006;transform:rotate(8deg);animation:newb 1.6s ease-in-out infinite}
+@keyframes newb{50%{transform:rotate(8deg) scale(1.12)}}
 .gm{transition:transform .35s,border-color .35s,box-shadow .35s}.gm.on{border-color:var(--gold);box-shadow:0 0 2.4rem #ffb41f88;transform:translateY(-.5rem) scale(1.05)}
 .peek{position:absolute;z-index:6;width:64rem;height:26rem;display:flex;flex-direction:column;gap:.8rem;padding:1.1rem 1.8rem 1.3rem;text-align:left;
  background:radial-gradient(ellipse at 50% 0,#5a1a45,#22071a 75%);border:.4rem solid var(--gold);border-radius:2rem;box-shadow:0 2rem 5rem #000c,0 0 4rem #ffb41f44;overflow:hidden}
@@ -144,6 +153,7 @@ body.lt .gm.on{border-color:var(--gold);box-shadow:0 0 2rem #ffb41f66}
 body.lt .wifi{background:#fff;border-color:var(--line);border-bottom-width:.5rem}
 body.lt #strip{background:#fff;border-top:.2rem solid #f1ecf2}
 body.lt #cd{background:#ffffffee}
+body.lt #nx{background:#fff;color:#3a1530}
 body.lt .board i{background:#fff;border:.15rem solid var(--line);color:#a8949f}body.lt .board .on{background:var(--gold);border-color:#e09a10;color:#2a0a1f}
 body.lt .fast span,body.lt .wrongs span.w,body.lt .rest .r{background:#fff;border:.15rem solid var(--line)}
 body.lt .peek{background:#fff;box-shadow:0 2rem 4rem #3b263733,0 0 3rem #ffb41f44}
@@ -204,6 +214,7 @@ let bits = []; const cv = $("#cf"), cx = cv.getContext("2d");
 function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; const C = ["#ffb41f", "#ea2b72", "#12b5a0", "#fff3dc", "#ff7a1a"]; const idle = !bits.length; for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 5, r: 5 + Math.random() * 8, a: Math.random() * 6, c: C[i % 5] }); if (idle) requestAnimationFrame(rain) }
 function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
 /* ---- stage ---- */
+const NEWG = ["world"];   // games that wear a "NEW" ribbon on the TV home screen
 const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
 const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
 const fast = top => top && top.length ? `<div class="fast"><h3>⏱ Fastest ${top.length}</h3>${top.map(([id, ms], i) => `<span style="animation-delay:${1 + i * .25}s">${i + 1}. ${F(id, "2.8rem")} ${starName(id)}<em>${(ms / 1000).toFixed(1)}s</em></span>`).join("")}</div>` : "";
@@ -216,7 +227,7 @@ function podium(list, title) {
 function stage(s) {
   const g = s.game;
   if (s.finale) return podium(rankOf(s).map(p => [p.id, p.score]), "Grand Finale");
-  if (!g) return `<div class="lobby"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p></section>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${(s.games || []).length ? `<h3 class="gh">✨ Tonight's games</h3><div class="gms" style="--n:${s.games.length};grid-template-columns:repeat(${Math.ceil(s.games.length / 2)},minmax(0,1fr))">${s.games.map((x, i) => `<div class="gm" style="--i:${i}"><i>${x.icon}</i><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></div>`).join("")}</div>` : ""}</div>`;
+  if (!g) return `<div class="lobby"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p></section>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${(s.games || []).length ? `<h3 class="gh">✨ Tonight's games</h3><div class="gms" style="--n:${s.games.length};grid-template-columns:repeat(${Math.ceil(s.games.length / 2)},minmax(0,1fr))">${s.games.map((x, i) => `<div class="gm" style="--i:${i}">${NEWG.includes(x.id) ? `<em class="new">✨ NEW</em>` : ""}<i>${x.icon}</i><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></div>`).join("")}</div>` : ""}</div>`;
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
   if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
@@ -226,9 +237,9 @@ function stage(s) {
   if (g.kind === "choice") {
     const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0);   // options pop in one by one
     const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
-    const emo = g.id === "emoji";
-    if (!rv) return `<div>${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
-    return `<div class="rv"><section>${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+    const emo = g.id === "emoji", pic = g.img ? `<img class="qimg ${rv ? "sm" : ""}" src="${g.img}" alt="Picture for the question">` : "";
+    if (!rv) return `<div>${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
+    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" ? `<p class="fact"><b>🤓 Fun fact!</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0, shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : shown(i) ? "" : "hid"}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
   if (g.kind === "write") {
@@ -275,13 +286,14 @@ const DEMO = {
   situation: { k: "choice", q: "Bhai studied the whole syllabus the night before the exam. Which fits?", o: ["Saying A", "Saying B", "Saying C", "Saying D"], a: 3, pts: 150, how: "📱 Read the situation · pick the saying that fits best" },
   emoji: { k: "choice", pre: "🐘👑🌴🎶", q: "Which film is this?", o: ["Jungle Ka Raja", "Haathi Ki Shaadi", "Van Ki Rani", "Raja Babu Returns"], a: 0, pts: 120, how: "🧐 Decode the emojis · pick the film on your phone" },
   puran: { k: "choice", q: "Which animal is Lord Ganesh's vahan (ride)?", o: ["Peacock", "Mouse", "Swan", "Bull"], a: 1, pts: 120, how: "📿 Questions on Mahabharat, Ramayan, Shiv Puran and our culture · pick on your phone" },
+  world: { k: "choice", q: "Which country is famous for giant pandas? 🐼", o: ["Brazil", "China", "Canada", "Kenya"], a: 1, pts: 100, how: "🌍 Flags, capitals, food and wonders · pick on your phone · a funny fact after every answer" },
   whoami: { k: "choice", q: "Who am I? A forest rakshasi, I fell in love with Bhima and married him.", o: ["Madri", "Hidimbi", "Uttara", "Subhadra"], a: 1, pts: 120, how: "🕵️ A character describes themselves · guess who it is on your phone · faster = more points" },
   dialogue: { k: "choice", q: "“Chai thandi ho gayi, par baat abhi garam hai!”", o: ["Kitli Kumar", "Garam Masala 2", "Chai Pe Charcha", "Biscuit Bhai"], a: 2, pts: 100, how: "🎬 Read the famous line · pick which film it is from" },
   bluff: { k: "write", q: "A baby kangaroo is called a ___", ans: ["Joey", "Kangi", "Pouchie"], t: 0, v: [2, 1, 2], msg: "😈 Fooled 3 people! +50 each", how: "✍️ Write a fake answer · then find the real one · fool others for points" },
   quip: { k: "write", q: "If our house had a robot, its first job would be…", ans: ["Finding the TV remote", "Making 100 rotlis", "Ending every argument"], t: 1, v: [1, 3, 1], msg: "😂 Funniest answer! +100", how: "✍️ Write the funniest answer · everyone votes for their favourite" },
   likely: { k: "likely", q: "Who is most likely to fall asleep during the movie?", names: ["Kaka", "Masi", "Dada", "Bhabhi"], w: [92, 55, 70, 30], how: "🗳️ Vote for a family member on your phone · the most votes wins the crown" },
   draw: { k: "draw", how: "🎨 One player draws on their phone · everyone else types their guess" },
-  charades: { k: "act", how: "🎭 One player acts out a film, no talking · everyone else guesses" },
+  charades: { k: "act", how: "🎭 Act out a film, an animal, a job or a cartoon, no talking · everyone else guesses" },
   antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
   tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
   family: { k: "choice", q: "Who in the family makes the best chai?", o: ["Mummy", "Papa", "Dadi", "Kaka"], a: 0, pts: 100, how: "🏡 Questions about our own family · pick the answer on your phone" },
@@ -294,7 +306,7 @@ function pkBody(d) {
   if (d.k === "write") { let at = 2.6; return `<p class="pk-q">${esc(d.q)}</p><div class="pk-w" style="--d:.8s">${d.ans.map((t, i) => `<span class="${i === d.t ? "ok" : ""}" style="--d:${1 + i * .3}s">${esc(t)}<em>${Array.from({ length: d.v[i] }, (_, j) => `<u style="--d:${(at += .25).toFixed(2)}s">${PKF[(i + j) % 4]}</u>`).join("")}</em></span>`).join("")}</div>${P(d.msg)}`; }
   if (d.k === "likely") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-l" style="--d:.8s">${d.names.map((n, i) => `<span><b>${n}</b><i style="--w:${d.w[i]}%;--d:${1.2 + i * .12}s"></i><em>${i === 0 ? "👑" : ""}</em></span>`).join("")}</div>`;
   if (d.k === "draw") return `<p class="pk-q">What is being drawn? 🤔</p><div class="pk-art" style="--d:.6s"><svg viewBox="0 0 200 120"><path pathLength="1" style="--d:.9s" d="M45 110 V62 H115 V110 Z"/><path pathLength="1" style="--d:1.6s" d="M37 64 L80 26 L123 64"/><path pathLength="1" style="--d:2.3s" d="M72 110 V86 H88 V110"/><path class="sun" pathLength="1" style="--d:2.8s" d="M151 32 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0"/></svg><div class="pk-g"><span style="--d:2.6s">😄 A tent?</span><span style="--d:3.4s">😎 A temple?</span><span class="ok" style="--d:4.3s">🤩 Ghar! ✓ +120</span></div></div>`;
-  if (d.k === "act") return `<div class="pk-art" style="--d:.5s"><div class="pk-act">🕺</div><div class="pk-g"><p class="pk-q" style="margin-bottom:.4rem">Act it out, no talking! 🤐</p><span style="--d:1.8s">😄 Dancing?</span><span style="--d:2.7s">🥳 A wedding film?</span><span class="ok" style="--d:3.8s">🤩 Got it! ✓ +120</span></div></div>`;
+  if (d.k === "act") return `<div class="pk-art" style="--d:.5s"><div class="pk-act">🕺</div><div class="pk-g"><p class="pk-q" style="margin-bottom:.4rem">Act it out, no talking! 🤐</p><span style="--d:1.8s">😄 A monkey?</span><span style="--d:2.7s">🤔 A robot?</span><span class="ok" style="--d:3.8s">🤩 Got it! ✓ +120</span></div></div>`;
   if (d.k === "tambola") { const t = [[7, "", 23, "", 41, "", 62, "", 85], ["", 14, "", 35, "", 58, "", 77, ""], [3, "", 29, "", 46, "", 69, 80, ""]], dab = { 23: 1.1, 58: 2.2, 7: 3.3 }; return `<p class="pk-q">Housie night! Who fills a line first? 🎉</p><div class="pk-tb" style="--d:.6s"><div class="balls">${[23, 58, 7].map((n, i) => `<b style="--d:${.8 + i * 1.1}s">${n}</b>`).join("")}</div><div class="tk">${t.flat().map(n => `<i class="${dab[n] ? "dab" : ""}" style="--d:${(dab[n] || 0) + .3}s">${n}</i>`).join("")}</div></div>${P("🎉 Early Five wins a prize!", 4.2)}`; }
   return "";
 }
@@ -357,11 +369,19 @@ let lastSec = 0, lastCd = 0;
 function countdown() {
   const g = S && S.game, allin = g && g.allin && ["play", "vote"].includes(g.phase) && g.ends;
   const left = g && g.ends && (allin || g.phase === "reveal") ? g.ends - serverNow() : Infinity, on = left <= (g && g.cd || 5000);
-  let e = $("#cd"); if (!on) { if (e) e.remove(); lastCd = 0; return }
-  const n = Math.max(1, Math.ceil(left / 1000)), key = (allin ? "a" : "r") + n; if (key === lastCd) return; lastCd = key;
-  if (!e) { e = document.createElement("div"); e.id = "cd"; document.body.append(e) }
-  if (allin) { e.innerHTML = `<p>🙌 Everyone has answered!</p><b>${n}</b><span class="dim">The answer is coming…</span>`; sfx.tick(); return }
-  e.innerHTML = `<p>${g.i + 1 >= g.n ? "Final scores in" : "Next question in"}</p><b>${n}</b><span class="dim">${g.i + 1 >= g.n ? "" : `Question ${g.i + 2} of ${g.n}`}</span>`; sfx.tick();
+  let e = $("#cd"), m = $("#nx");
+  if (!on || allin) { if (m) m.remove() } if (!on || !allin) { if (e) e.remove() }
+  if (!on) { lastCd = 0; return }
+  const n = Math.max(1, Math.ceil(left / 1000)), key = (allin ? "a" : "r") + n;
+  if (allin) {
+    if (key === lastCd && e) return; lastCd = key;
+    if (!e) { e = document.createElement("div"); e.id = "cd"; document.body.append(e) }
+    e.innerHTML = `<p>🙌 Everyone has answered!</p><b>${n}</b><span class="dim">The answer is coming…</span>`; sfx.tick(); return;
+  }
+  /* after an answer: a small chip in the top bar, next to the game name, so the answer and the winner stay in full view */
+  if (!m) { const hd = $("#hd"), at = hd && (hd.querySelector(".qno") || hd.querySelector("h2")); if (!at) return; m = document.createElement("span"); m.id = "nx"; at.after(m); lastCd = 0 }
+  if (key === lastCd) return; lastCd = key;
+  m.innerHTML = `${g.i + 1 >= g.n ? "🏆 Final scores in" : "⏭️ Next question in"} <b>${n}</b>`; m.classList.remove("tk"); void m.offsetWidth; m.classList.add("tk"); sfx.tick();
 }
 setInterval(countdown, 100);
 setInterval(() => {   // bring in each option at its moment, with a flash

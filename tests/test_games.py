@@ -171,5 +171,15 @@ try:
     j = call("/api/join", {"room": code, "name": "Zz-Back", "av": av}); assert j["token"] != tok, "the star is free again"
     assert next(p for p in call(f"/api/state?room={code}&role=admin&pin=123456")["players"] if p["id"] == j["id"])["score"] == 0
     print("ok rejoin and leave")
+    # name and star can change at any time, even mid-game; the new real name never reaches the TV
+    j2 = call("/api/join", {"room": code, "name": "Zz-Two", "av": S.load_avatars()[6]["id"]})
+    call("/api/admin", {"pin": "123456", "room": code, "do": "start", "game": "world", "n": 2}); call("/api/admin", {"pin": "123456", "room": code, "do": "next"})
+    assert call("/api/play", {"room": code, "token": j2["token"], "do": "rename", "text": "  Zz-Renamed  "})["ok"]
+    assert "error" in call("/api/play", {"room": code, "token": j2["token"], "do": "rename", "text": "   "})
+    assert call("/api/play", {"room": code, "token": j2["token"], "do": "star", "av": S.load_avatars()[7]["id"]})["ok"], "star switch mid-game"
+    assert "took" in call("/api/play", {"room": code, "token": j2["token"], "do": "star", "av": av}).get("error", ""), "someone else's star"
+    me = call(f"/api/state?room={code}&token={j2['token']}")["me"]; assert me["name"] == "Zz-Renamed" and me["av"] == S.load_avatars()[7]["id"]
+    assert "Zz-Renamed" not in json.dumps(call(f"/api/state?room={code}")), "real name stays off the TV"
+    print("ok rename and star any time")
     print("ALL PASSED")
 finally: srv.terminate()

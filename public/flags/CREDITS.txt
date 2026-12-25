@@ -1,0 +1,37 @@
+Country flags from flagcdn.com (Flagpedia.net), drawn from Wikimedia Commons.
+National flags are in the public domain.
+
+ar.svg
+au.svg
+br.svg
+bt.svg
+ca.svg
+ch.svg
+cn.svg
+cy.svg
+de.svg
+dk.svg
+eg.svg
+es.svg
+fr.svg
+gb.svg
+gh.svg
+gr.svg
+ie.svg
+in.svg
+it.svg
+jm.svg
+jp.svg
+ke.svg
+kr.svg
+lb.svg
+lk.svg
+mx.svg
+np.svg
+nz.svg
+ru.svg
+se.svg
+th.svg
+tr.svg
+us.svg
+za.svg

@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil guide</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+@page{size:letter portrait;margin:0}
+html,body{background:#e9e2ea;color:#2b0f24;margin:0}
+body{font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.8rem;background:#1c0716;color:#fff3dc}
+#bar button{font-size:1.1rem}#bar small{color:#d3a9bd}
+#pg{width:8.5in;height:11in;margin:1rem auto;background:#fffaf2;box-shadow:0 .5rem 2rem #0003;overflow:hidden;position:relative;--s:1}
+#in{padding:.38in .42in;display:flex;flex-direction:column;gap:calc(.16in*var(--s));font-size:calc(13.5px*var(--s));box-sizing:border-box}
+@media print{#bar{display:none}html,body{background:#fff}#pg{margin:0;box-shadow:none}}
+h1,h2,h3,p{margin:0}
+.hd{display:flex;align-items:center;gap:.9em;border-bottom:.22em dashed #f0b43c;padding-bottom:.6em}
+.hd .logo{font-size:3.3em;line-height:1}.hd h1{font-size:2.5em;color:#c2185b;line-height:1.05}.hd p{font-size:1.15em;color:#6b4a60}
+.hd .room{margin-left:auto;text-align:center;background:#2b0f24;color:#ffd166;border-radius:.6em;padding:.35em .8em}.hd .room b{display:block;font-size:2.1em;letter-spacing:.18em;line-height:1}.hd .room small{color:#f3d9e6;font-size:.85em}
+.steps{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.7em}
+.st{position:relative;background:#fff;border:.18em solid var(--c);border-radius:1em;padding:1.2em .7em .7em;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.35em}
+.st .no{position:absolute;top:-.85em;left:50%;transform:translateX(-50%);width:1.8em;height:1.8em;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:1.25em;display:grid;place-items:center;box-shadow:0 .15em 0 #0002}
+.st .ic{font-size:2.6em;line-height:1}.st h3{font-size:1.2em;line-height:1.15}.st p{font-size:.95em;line-height:1.3;color:#4a2d40}
+.st img{width:7.2em;height:7.2em;border-radius:.4em;border:.15em solid #eee}
+.st .big{font-size:1.15em;font-weight:800;color:#2b0f24;word-break:break-all;line-height:1.2}
+.arrow{display:none}
+.gh{display:flex;align-items:baseline;gap:.7em;flex-wrap:wrap}.gh h2{font-size:1.55em;color:#c2185b}.gh .tot{margin-left:auto;background:#12b5a0;color:#fff;font-weight:800;border-radius:2em;padding:.25em .9em;font-size:1.1em}
+.gms{display:grid;grid-template-columns:1fr 1fr;gap:.5em .7em;align-content:start}
+.gm{display:grid;grid-template-columns:2.6em 1fr;gap:.15em .6em;background:#fff;border-radius:.8em;padding:.5em .65em;border-left:.35em solid #f0b43c;box-shadow:0 .1em .3em #0001;break-inside:avoid}
+.gm .i{font-size:2.1em;line-height:1;grid-row:span 2;align-self:center;text-align:center}
+.gm h3{font-size:1.08em;line-height:1.15}.gm h3 span{color:#8a6a7d;font-weight:600;font-size:.85em}
+.gm p{font-size:.86em;line-height:1.28;color:#4a2d40}
+.gm .ch{grid-column:2;display:flex;gap:.3em;flex-wrap:wrap;margin-top:.15em}.gm .ch i{font-style:normal;font-size:.8em;font-weight:700;background:#fdf0d5;color:#7a4a00;border-radius:1em;padding:.1em .55em}.gm .ch i.t{background:#d8f5f0;color:#0b6b5e}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;border-top:.22em dashed #f0b43c;padding-top:.55em}
+.tip{display:flex;gap:.45em;align-items:flex-start;font-size:.88em;line-height:1.28;color:#4a2d40}.tip b{font-size:1.6em;line-height:1}
+.ft{text-align:center;font-size:.8em;color:#9a7b8d}
+#msg{max-width:30rem;margin:3rem auto;text-align:center;color:#2b0f24}
+</style></head>
+<body>
+<div id="bar"><button class="go" onclick="print()">🖨️ Print or save as PDF</button><small>In the print window, choose your printer, or "Save as PDF" to download.</small></div>
+<div id="pg"><div id="in"><p id="msg">Loading…</p></div></div>
+<script src="/common.js"></script>
+<script>
+const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), pin = store.get("pin");
+const dur = sec => { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` };
+const leftOf = (s, id, pack) => { const L = s.qleft && s.qleft[id]; if (!L) return null; return pack && L.packs[pack] != null ? L.packs[pack] : L.mix != null ? L.mix : L.left };
+function rounds(s, x) { if (x.id === "tambola") return 1; const want = x.n || s.defn[x.id] || 10, l = leftOf(s, x.id, x.pack); return l == null ? want : Math.min(want, l) }
+function secs(s, x) { return x.id === "tambola" ? 9 + (s.per.tambola || 420) + 20 : 9 + rounds(s, x) * (s.per[x.id] || 40) + 20 }
+const WHAT = {   // what players do, in a few plain words
+  choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
+  buzz: "Be first to buzz, then say the answer out loud.", write: "Write a funny answer, then vote for the best one.",
+  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", tambola: "Mark the numbers on your phone ticket. Shout when you win!" };
+function page(s, tv) {
+  const G = id => META.games.find(g => g.id === id) || {};
+  const list = s.queue.length ? s.queue : [];
+  const total = list.reduce((t, x) => t + secs(s, x), 0);
+  const steps = [];
+  if (tv.wifi) steps.push({ c: "#2f80ed", ic: "📶", h: "Join our Wi-Fi", body: `<img src="/api/qr?wifi=1" alt="Wi-Fi QR code"><p>Scan with your phone camera, or type:</p><p>Network<br><span class="big">${esc(tv.wifi.ssid)}</span></p><p>Password<br><span class="big">${esc(tv.wifi.pw)}</span></p>` });
+  steps.push({ c: "#c2185b", ic: "📷", h: "Scan to join the game", body: `<img src="/api/qr?room=${room}" alt="QR code to join room ${room}"><p>Or open<br><span class="big" style="font-size:.82em;word-break:normal;white-space:nowrap">${esc(s.join.replace(/^https?:\/\//, ""))}</span></p>` });
+  steps.push({ c: "#f08c00", ic: "⭐", h: "Pick a name and a secret star", body: `<p style="font-size:2em;line-height:1">🙋 → 🌟</p><p>Type your name, then choose a film star. That star is <b>you</b> on the TV.</p><p><b>🤫 Keep it a secret!</b> Names are shown only at the end.</p>` });
+  steps.push({ c: "#12b5a0", ic: "📺", h: "Watch the TV, play on your phone", body: `<p style="font-size:1.6em;line-height:1;white-space:nowrap">📺 → 📱 → 🏆</p><p>The question shows on the TV. Answer on your phone when the options appear.</p><p><b>Right + fast = more points!</b></p>` });
+  return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Mehfil · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
+  <div class="steps" style="--n:${steps.length}">${steps.map((t, i) => `<div class="st" style="--c:${t.c}"><span class="no">${i + 1}</span><span class="ic">${t.ic}</span><h3>${t.h}</h3>${t.body}</div>`).join("")}</div>
+  <div class="gh"><h2>🎮 Tonight's games</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : ""}</div>
+  ${list.length ? `<div class="gms">${list.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${i + 1}. ${esc(g.name)}${x.pack ? ` <span>· ${esc(x.pack)}</span>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc(WHAT[g.mcq ? "choice" : g.kind] || "")}</p><div class="ch">${x.id === "tambola" ? "<i>Full house wins</i>" : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>` : `<p class="dim">No games lined up yet. Add games to the line-up on the admin page, then print again.</p>`}
+  <div class="tips"><div class="tip"><b>🔄</b><span>Phone went to sleep or the page closed? Just scan again. You go straight back in, with your points.</span></div><div class="tip"><b>👆</b><span>Wait for all the options to appear on the TV, then tap your answer.</span></div><div class="tip"><b>🧒👵</b><span>Everyone can play: kids, parents and grandparents. Ask a neighbour for help!</span></div><div class="tip"><b>🚪</b><span>Need to go? Tap "Leave the room" on your phone between games.</span></div></div>
+  <p class="ft">Have fun! 🎊 Hosted with Mehfil</p>`;
+}
+function fitPage() {   // shrink everything a little until it fits on one sheet
+  const pg = $("#pg"), inn = $("#in"); let s = 1.15;
+  do { pg.style.setProperty("--s", s); s -= .03 } while (inn.offsetHeight > pg.clientHeight && s > .5);
+}
+(async () => {
+  if (!room || !pin) { $("#in").innerHTML = `<p id="msg">Open this guide from the admin page (Line-up → 🖨️ Printable guide).</p>`; return }
+  try {
+    await loadMeta();
+    const s = await api(`/api/state?room=${room}&role=admin&pin=${encodeURIComponent(pin)}&v=`), tv = await api(`/api/state?room=${room}&role=tv&v=`);
+    document.title = `${s.room}: game night guide`;
+    $("#in").innerHTML = page(s, tv);
+    await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r)));
+    fitPage();
+  } catch (e) { $("#in").innerHTML = `<p id="msg">${esc(e.message || "Could not load the room.")}</p>` }
+})();
+</script></body></html>

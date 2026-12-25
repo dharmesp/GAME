@@ -1,7 +1,7 @@
 """Mehfil: family game night server. Needs only Python 3.9+, nothing to install.
    python server.py            then open the admin page it prints.
 Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
-import difflib, hashlib, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
+import difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
 import urllib.parse, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -42,6 +42,8 @@ GAMES = [
       rules="Questions from the Mahabharat, Ramayan, Shiv Puran and Indian culture. Pick the right answer. Speed counts."),
  dict(id="whoami", pts=120, icon="🕵️", name="Who Am I?", tag="Guess the epic character from clues", kind="choice", file="whoami", secs=25, n=10,
       rules="A character from the Mahabharat or Ramayan describes themselves. Guess who it is! Speed counts."),
+ dict(id="world", pts=100, icon="🌍", name="World Tour", tag="Flags, capitals, food & funny facts", kind="choice", file="world", secs=20, n=10,
+      rules="A trip around the world for kids: guess the flag, the capital, the language, the wonder and the yummy food. A funny fact after every answer!"),
  dict(id="dialogue", pts=100, icon="🎬", name="Filmy Dialogue", tag="Which film is this line from?", kind="choice", file="dialogue", secs=20, n=10,
       rules="Which film is the line from? Do the voice out loud for respect."),
  dict(id="bluff", pts=100, icon="🤥", name="Jhooth Bole Kauwa Kaate", tag="Write a fake answer, fool everyone", kind="write", file="bluff", secs=70, n=5, min=3,
@@ -52,7 +54,7 @@ GAMES = [
       rules="Vote for a person in the room. You score if you agree with the majority."),
  dict(id="draw", pts=120, icon="🎨", name="Chitrakaar", tag="Draw it, the others guess", kind="perform", file="draw", secs=80, n=6, ink=True, min=2,
       rules="One secret artist draws on their phone and it shows on the TV. Everyone else types guesses."),
- dict(id="charades", pts=120, icon="🎭", name="Dumb Charades", tag="Act it out, no talking!", kind="perform", file="charades", secs=90, n=6, min=2,
+ dict(id="charades", pts=120, icon="🎭", name="Dumb Charades", tag="Act out films, animals & more", kind="perform", file="charades", secs=90, n=6, min=2,
       rules="One phone gets a film. Stand up and act it out, no talking! Everyone else types guesses. (The actor's secret will be out.)"),
  dict(id="antakshari", pts=100, icon="🎤", name="Antakshari Buzzer", tag="Buzz in, sing from the letter", kind="buzz", file=None, secs=30, n=10,
       rules="A letter appears. Buzz first, then sing a song that starts with it. The admin judges."),
@@ -69,8 +71,9 @@ def slug(n): return re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
 def parse_line(line, kind):
     f = [x.strip() for x in line.split("|")]
     it, fin = {}, [x for x in f if x.startswith("finale:")]
-    pts = [x for x in f if x.startswith("points:")]
-    f = [x for x in f if not x.startswith(("finale:", "points:"))]
+    pts = [x for x in f if x.startswith("points:")]; img = [x for x in f if x.startswith("img:")]
+    f = [x for x in f if not x.startswith(("finale:", "points:", "img:"))]
+    if img: it["img"] = img[0][4:].strip()
     if pts:
         try: it["pts"] = max(10, min(1000, int(pts[0][7:].strip())))
         except ValueError: pass
@@ -197,7 +200,7 @@ def load_packs(g):
             continue
         if cur is None: cur = "Questions"; packs[cur] = []
         it = parse_line(line, kind)
-        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"]; it["pack"] = cur; packs[cur].append(it)
+        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"] + (" #" + it["img"] if it.get("img") else ""); it["pack"] = cur; packs[cur].append(it)
     if g["id"] == "song":
         mine = []
         for f in sorted(SONGS.iterdir()):
@@ -320,7 +323,7 @@ def save_vc():
     with VLOCK: data = json.dumps(VC, ensure_ascii=False)
     tmp = _vc_f.with_suffix(".tmp"); tmp.write_text(data, "utf8"); tmp.replace(_vc_f)
 
-READ_GAMES = {"puran", "whoami", "kbc", "kahevat", "situation", "dialogue", "muhavara", "likely", "bluff", "quip", "family", "emoji", "antakshari"}
+READ_GAMES = {"puran", "whoami", "world", "kbc", "kahevat", "situation", "dialogue", "muhavara", "likely", "bluff", "quip", "family", "emoji", "antakshari"}
 EMOJI_SAY = "Which film is this? Decode the emojis!"
 LANG = dict(gu=("gu-IN", "gu-t-i0-und"), hi=("hi-IN", "hi-t-i0-und"), en=("en-IN", None))
 GU_RE, HI_RE = re.compile(r"[\u0A80-\u0AFF]"), re.compile(r"[\u0900-\u097F]")
@@ -331,7 +334,7 @@ there here first last best worst never always without within through over under 
 new old big small good bad until while during because whole people""".split())
 
 def lang_hint(gid, pack):
-    if gid in ("kbc", "puran", "whoami", "likely", "quip", "bluff"): return "en"
+    if gid in ("kbc", "puran", "whoami", "world", "likely", "quip", "bluff"): return "en"
     p = (pack or "").lower()
     if re.search(r"gujarat|kahevat|garba", p): return "gu"
     if re.search(r"english|hollywood|christmas", p): return "en"
@@ -622,6 +625,14 @@ def start_item(r):
     live(r, {"t": "clear"}); touch(r)
 
 READ_GAP = 450
+
+# ---- question pictures (flags). The link is a code, so the file name (fr.svg) never gives the answer away.
+IMG_KEY, IMG = secrets.token_bytes(16), {}
+def img_url(ref):
+    m = re.fullmatch(r"flag:([a-z]{2}(?:-[a-z]{2,3})?)", ref or "")
+    f = m and PUBLIC / "flags" / f"{m[1]}.svg"
+    if not f or not f.exists(): return None
+    t = hmac.new(IMG_KEY, ref.encode(), "sha256").hexdigest()[:20]; IMG[t] = f; return f"/qimg/{t}.svg"
 OPT_LEAD = 3000   # after the question, this long before the first option
 OPT_STEP = 1000   # then the options pop in on the TV one after another, this far apart
 
@@ -788,8 +799,11 @@ def play(r, p, b):
         return {}
     if do == "leave":   # gone for good: joining again makes a new player with a score of 0
         r["players"].pop(p["id"], None); touch(r); return {"ok": 1}
-    if do == "star":
-        if g and g["phase"] != "end": raise Oops("You can switch stars between games.")
+    if do == "rename":   # any time; the real name stays hidden until the reveal, as always
+        name = str(b.get("text", "")).strip()[:20]
+        if not name: raise Oops("Please type your name.")
+        p["name"] = name; touch(r); return {"ok": 1}
+    if do == "star":   # any time, even in the middle of a game
         if b.get("av") not in [x["id"] for x in load_avatars()] or any(x["av"] == b["av"] for x in r["players"].values() if x is not p): raise Oops("Someone just took that star! Pick another.")
         p["av"] = b["av"]; touch(r); return {"ok": 1}
     if not g: return {}
@@ -867,6 +881,9 @@ def admin(r, b):
     elif do == "qn" and isinstance(b.get("i"), int) and 0 <= b["i"] < len(r["queue"]) and isinstance(b.get("n"), (int, float)):
         q = r["queue"][b["i"]]; q["n"] = max(1, min(int(b["n"]), max_rounds(r, q["id"], q.get("pack"))))
     elif do == "reuse" and b.get("game") in G: r["used"].pop(b["game"], None)
+    elif do == "qpack" and isinstance(b.get("i"), int) and 0 <= b["i"] < len(r["queue"]):   # change a lined-up game's category
+        q = r["queue"][b["i"]]; d = G[q["id"]]; pk = b.get("pack") or None
+        if pk is None or pk in packs_cached(d): q["pack"] = pk; q["n"] = max(1, min(int(q.get("n") or d["n"]), max_rounds(r, q["id"], pk)))
     elif do == "reuseall": r["used"] = {}   # fresh start: every question in every game can come up again
     elif do == "next":
         # "seen" stops a double tap from skipping a step
@@ -958,6 +975,7 @@ def view(r, role, me, base):
         if k == "choice": o["optn"] = [nat.get(x, "") for x in it["opts"]]
     if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
     if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor
+    if it.get("img") and "q" in o: o["img"] = img_url(it["img"])
     if k == "choice":
         o["opts"] = it["opts"]
         if pid: o["mine"] = g["ans"].get(pid, {}).get("o"); o["cut"] = g.get("cut", {}).get(f'{pid}:{g["i"]}', [])
@@ -1020,7 +1038,7 @@ def lan_ip():
     except OSError: return "127.0.0.1"
     finally: s.close()
 LAN = lan_ip(); FAILS = []
-PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html"}
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html"}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -1072,6 +1090,8 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
         if parts[0] != "api":
             if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
+            if parts[0] == "qimg" and len(parts) == 2:
+                f = IMG.get(parts[1].removesuffix(".svg")); return self.file(f, "max-age=3600") if f else self.send(404, {"error": "not found"})
             if parts[0] == "voice" and len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}\.mp3", parts[1]):
                 f = VOICE / parts[1]; return self.file(f, "max-age=31536000") if f.exists() else self.send(404, {"error": "not found"})
             if parts[0] == "music" and len(parts) == 3 and parts[1] in THEMES:
@@ -1084,7 +1104,7 @@ class H(BaseHTTPRequestHandler):
             if PUBLIC in p.parents and p.is_file(): return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
             return self.send(404, {"error": "not found"})
         a = parts[1] if len(parts) > 1 else ""
-        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "n", "rules", "min", "kind", "file")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
+        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
         if a == "qr":
             if q.get("wifi"):
                 if not SET["wifi_ssid"]: raise Oops("No Wi-Fi set")

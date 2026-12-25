@@ -3,6 +3,7 @@
 html,body{height:100%;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 #top{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--bg2);position:sticky;top:0;z-index:5}
 #top button{background:none;padding:0;display:flex;gap:.6rem;align-items:center;text-align:left;flex:1;min-width:0}
+#top button.ed{flex:none;font-size:1.25rem;width:2.6rem;height:2.6rem;justify-content:center;border-radius:50%;background:#fff6e0;border:2px solid #ffd77a}
 #top b{font-size:1.5rem;color:var(--gold);font-variant-numeric:tabular-nums}
 #bar{height:7px;background:#12030e}#bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
 main{flex:1;min-height:0;overflow:hidden;padding:.9rem 1rem 1rem;width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:.6rem}
@@ -10,6 +11,7 @@ main{flex:1;min-height:0;overflow:hidden;padding:.9rem 1rem 1rem;width:100%;max-
 h1{font-size:2rem}h2{font-size:1.6rem}
 .q{font-size:1.45rem;font-weight:700;line-height:1.3}
 .big{font-size:1.2rem;padding:.75em 1em;width:100%}
+.qimg{display:block;margin:0 auto;max-height:20vh;max-width:70%;border-radius:10px;box-shadow:0 0 0 3px #fff,0 4px 14px #0004}
 .opts{display:grid;gap:.7rem}.opts button{font-size:1.15rem;text-align:left;padding:.85em 1em;border:3px solid var(--line);display:flex;gap:.7em;overflow-wrap:anywhere}
 .opts button::before{content:attr(data-l);color:var(--gold)}
 .opts button.sel{background:var(--gold);border-color:var(--gold);color:#2a0a1f;opacity:1}.opts button.sel::before{color:inherit}
@@ -52,9 +54,7 @@ input:focus{outline:none;border-color:var(--ok);background:#fff}
 #bar{height:16px;margin:.55rem 1rem 0;border-radius:99px;background:#ece6ee;overflow:hidden}
 #bar i{border-radius:99px;background:linear-gradient(180deg,#ffd257 0 40%,#ffb41f 40%);box-shadow:inset 0 -3px 0 #e79c00;transition:transform .1s linear}
 /* the question: a host in a speech bubble */
-.q{position:relative;margin:0 0 0 4.4rem;padding:.8rem 1rem .9rem 2.6rem;background:#fff;border:2px solid var(--line);border-radius:18px;font-size:1.3rem;line-height:1.35;color:var(--ink)}
-.q::before{content:"🦚";position:absolute;left:-4.5rem;bottom:-.5rem;font-size:3.5rem;line-height:1;filter:drop-shadow(0 4px 0 #0001)}
-.q::after{content:"🔊";position:absolute;left:.75rem;top:.8rem;font-size:1.1rem}
+.q{position:relative;margin:0;padding:.8rem 1rem .9rem;background:#fff;border:2px solid var(--line);border-radius:18px;font-size:1.3rem;line-height:1.35;color:var(--ink)}
 .mid .q,.q.plain{margin-left:0;padding-left:1rem}.mid .q::before,.mid .q::after,.q.plain::before,.q.plain::after{display:none}
 .qn{margin:-.5rem 0 0 4.4rem;padding:.6rem 1rem;background:#fff8e6;border:2px solid #ffe2a0;border-top:0;border-radius:0 0 18px 18px;font-size:1.25rem;font-weight:700;color:#9a6200}
 /* answer tiles */
@@ -65,6 +65,11 @@ input:focus{outline:none;border-color:var(--ok);background:#fff}
 .opts button:disabled:not(.sel){color:#b9adb7}
 .opts button.cut{opacity:.25}
 .opts button small{color:#9a6200!important}
+/* same layout as the TV: A B / C D, with the same gold letter circles, so what you see on the TV is where it is on your phone */
+.opts.grid{grid-template-columns:1fr 1fr;gap:.6rem}
+.opts.grid button{padding:.65em .6em;font-size:1.05rem;line-height:1.2;min-height:4.6rem;border-radius:18px;gap:.5em;text-align:left}
+.opts button::before{border:0!important;border-radius:50%!important;background:linear-gradient(#ffd66b,#f3a51c);color:#3a1530!important;font-weight:800;box-shadow:0 2px 0 #c77f00}
+.opts button.sel::before{background:#fff;box-shadow:none}
 /* bottom bars */
 .sticky{background:#fff;border-top:2px solid #f1ecf2}
 #react{background:#fff;border-top:2px solid #f1ecf2}#react button{border:0;background:none}#react button:active{transform:scale(1.35)}
@@ -84,7 +89,7 @@ main:has(.banner){padding-bottom:0}.banner{flex:none;display:grid;gap:.15rem;mar
 <div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
 <script src="/common.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
-let token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
+let prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
 if (!room) location.href = "/";
 const M = $("#m"), say = t => { $("#fb").textContent = t || ""; requestAnimationFrame(fitM) };
 async function send(b) {
@@ -115,11 +120,12 @@ async function join() {
 function gone(why) { if (why === "left") { token = null; store.set(TK, null); pick = null; return joinScreen() } $("#top").hidden = $("#react").hidden = true; M.innerHTML = `<div class="mid"><h1>${esc(why || "This room is closed.")}</h1><a href="/">Enter another code</a></div>` }
 /* ---- play ---- */
 const L = "ABCDEFGH", mid = (big, h, p = "") => `<div class="mid"><div class="huge pop">${big}</div><h1>${h}</h1>${p ? `<p class="dim">${p}</p>` : ""}</div>`;
-const optList = (o, mine, cut = [], own = [], nat = [], off = false) => `<div class="opts">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${off || mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${nat[i] ? `<br><small style="color:var(--gold)">${esc(nat[i])}</small>` : ""}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
+const optList = (o, mine, cut = [], own = [], nat = [], off = false) => `<div class="opts ${o.length <= 8 && o.every((x, i) => String(x.t ?? x).length + (nat[i] || "").length <= 28) ? "grid" : ""}">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${off || mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${nat[i] ? `<br><small style="color:var(--gold)">${esc(nat[i])}</small>` : ""}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
 const qn = g => g.qn ? `<p class="qn">${esc(g.qn)}</p>` : "";
 const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="go big">${btn}</button></form>`;
 function screen(s) {
   const g = s.game, me = s.me;
+  if (prof) return `<h1>My profile</h1><form data-act="rename" class="row" style="flex-wrap:nowrap"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off" style="flex:1;min-width:0"><button class="go">Save name</button></form><p class="dim" style="margin:-.3rem 0 0">🤫 Your real name stays secret until the names are revealed.</p><p style="margin:.2rem 0 0"><b>Pick a new secret star</b> <span class="dim">(you keep your points)</span></p><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="prof0">Done</button>`;
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="sw0">Keep my star</button>`;
@@ -132,9 +138,9 @@ function screen(s) {
   if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
   if (g.kind === "tambola") return tambola(s, g);
   if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${g.myGain > 0 ? "ok" : "bad"}"><small>${g.myGain > 0 ? "✓ Correct answer" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
-  if (g.phase === "read") return `<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
+  if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
-  if (g.kind === "choice") return `<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
+  if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
   if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine)}`;
   if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
   if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
@@ -168,10 +174,11 @@ function draw() {
   if (uid !== lastUid) { lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") navigator.vibrate && navigator.vibrate([200, 100, 200]) }
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
-  zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><b>${me.score}</b>`);
+  zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><b>${me.score}</b>`);
   let html = screen(s);
-  if (g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
-  if (zone(M, html)) { const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
+  if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
+  const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
+  if (zone(M, html)) { const p2 = $("#pn"); if (keep && p2) { p2.value = keep[0]; if (keep[1]) p2.focus({ preventScroll: true }) } const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
   fitM();
 }
 setInterval(() => {
@@ -193,18 +200,21 @@ function pad(c) {
 }
 document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, i = $("input", f), text = i.value.trim(); if (!text) return;
-  const r = await send({ do: f.dataset.act, text }); if (!r.error && i.isConnected) { i.value = ""; i.focus() }
+  const r = await send({ do: f.dataset.act, text });
+  if (f.dataset.act === "rename") { if (r.ok) { prof = false; say(`✅ Name changed to ${text}`); draw() } return }
+  if (!r.error && i.isConnected) { i.value = ""; i.focus() }
 });
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
   if (b.id === "jn") return join();
-  if (d.av) { if (token) { const r = await send({ do: "star", av: d.av }); if (r.ok) { switching = false; peek = false; draw() } return } pick = d.av; say(""); $$("[data-av]").forEach(x => x.setAttribute("aria-pressed", x.dataset.av === pick)); return }
+  if (d.av) { if (token) { const r = await send({ do: "star", av: d.av }); if (r.ok) { const was = prof; switching = prof = peek = false; draw(); if (was) say("⭐ New star picked! Tap 🤫 to peek at it.") } return } pick = d.av; say(""); $$("[data-av]").forEach(x => x.setAttribute("aria-pressed", x.dataset.av === pick)); return }
   if (d.team) { if (token) return send({ do: "team", team: d.team }); team = d.team; $$("[data-team]").forEach(x => x.classList.toggle("on", x.dataset.team === team)); return }
   if (d.e) return send({ do: "react", e: d.e.replace("\uFE0F", "") === "❤" ? "❤️" : d.e });
   if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
   if (d.n) { const k = "tk:" + S.game.uid, m = new Set(JSON.parse(store.get(k) || "[]")), n = +d.n; m.has(n) ? m.delete(n) : m.add(n); store.set(k, JSON.stringify([...m])); return draw() }
   if (d.p) return send({ do: "claim", prize: d.p });
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
+  if (d.x === "prof") { prof = !prof; switching = false; draw(); return } if (d.x === "prof0") { prof = false; draw(); return }
   if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
   if (d.x === "leave") { if (!confirm("Leave the room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); gone("left") } return }
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
