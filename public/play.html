@@ -125,14 +125,14 @@ function screen(s) {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="sw0">Keep my star</button>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     return (g ? mid(r === 0 ? "🏆" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", "Names are out! Look at the TV.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon."))
-      + `<button class="big" data-x="sw">Switch to a new secret star</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+      + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Leave the room</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
   if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
   if (g.kind === "tambola") return tambola(s, g);
   if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${g.myGain > 0 ? "ok" : "bad"}"><small>${g.myGain > 0 ? "✓ Correct answer" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
-  if (g.phase === "read") return `<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" ? optList(g.opts, null, [], [], g.optn || [], true) : ""}${mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
+  if (g.phase === "read") return `<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
   if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine)}`;
@@ -206,7 +206,13 @@ document.addEventListener("click", async e => {
   if (d.p) return send({ do: "claim", prize: d.p });
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
   if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
+  if (d.x === "leave") { if (!confirm("Leave the room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); gone("left") } return }
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
 });
-loadMeta().then(() => token ? start() : joinScreen());
+async function resume() {   // the same phone opening the room again goes straight back in, with its score
+  try { const r = await api("/api/resume", { room, token }); if (r.token) { token = r.token; store.set(TK, token); if (r.back) say(`Welcome back, ${r.name}!`); return start() } }
+  catch { if (token) return start() }   // the server will say what is wrong (room closed, …)
+  token = null; store.set(TK, null); joinScreen();
+}
+loadMeta().then(resume);
 </script></body></html>

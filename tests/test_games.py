@@ -37,6 +37,12 @@ for d in (S.G["kbc"], S.G["kahevat"], S.G["muhavara"], S.G["emoji"]):
                 l = S.lang_of(t, S.lang_hint(d["id"], pk)); k = S.clip_key(S.speak_text(t, l), l); S.VC["ms"][k] = 1200; (S.VOICE / (k + ".mp3")).write_bytes(b"x")
 with S.CV:
     vr = S.new_room("Voice"); vr["players"]["p1"] = dict(id="p1", token="t", name="A", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+    vr["voice"] = False; S.start_game(vr, "kbc", None, 2); S.advance(vr); vg = vr["game"]   # voice off: options pop in on the TV, 1.5 s apart, no clips
+    assert vg["phase"] == "read" and vg["say"] == [] and vg["steps"] == [3000, 4000, 5000, 6000] and vg["ends"] == vg["read0"] + 6900, vg.get("steps")
+    assert S.view(vr, "tv", None, "")["game"]["steps"] and S.play(vr, vr["players"]["p1"], {"do": "pick", "o": 0, "uid": vg["uid"]}) is not None and not vg["ans"], "no answers until all options are shown"
+    S.advance(vr); assert vg["phase"] == "play"
+    S.start_game(vr, "muhavara", None, 2); S.advance(vr); assert vr["game"]["phase"] == "play", "typed games start at once when voice is off"
+    vr["voice"] = True
     for gid in ("kbc", "kahevat"):
         S.start_game(vr, gid, None, 3); S.advance(vr); vg = vr["game"]
         assert vg["phase"] == "read" and len(vg["say"]) == 5 and vg["ends"] >= vg["read0"] + 5 * 1200, (gid, vg["phase"])
@@ -148,5 +154,22 @@ try:
     assert f.read_bytes() == was, "a refused save must not touch the file"
     assert call("/api/content", {"pin": "123456", "game": "tambola"})["http"] == 400
     print("ok question editor")
+    # the same phone comes back: by its saved token, else by its device cookie; leaving frees the star and the score
+    code = call("/api/create", {"pin": "123456", "name": "Back"})["code"]; av = S.load_avatars()[5]["id"]
+    q = urllib.request.Request(B + "/api/join", json.dumps({"room": code, "name": "Zz-Back", "av": av}).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(q, timeout=30) as resp: tok = json.load(resp)["token"]; ck = resp.headers.get("Set-Cookie", "")
+    assert ck.startswith("mdev=") and "HttpOnly" in ck, ck
+    dev = ck.split(";")[0]
+    def resume(token=None, cookie=None):
+        h = {"Content-Type": "application/json", **({"Cookie": cookie} if cookie else {})}
+        return json.load(urllib.request.urlopen(urllib.request.Request(B + "/api/resume", json.dumps({"room": code, "token": token}).encode(), h), timeout=30))
+    assert resume(tok)["token"] == tok and resume(tok)["back"] is False, "saved token"
+    r = resume(None, dev); assert r["token"] == tok and r["back"] and r["name"] == "Zz-Back", "lost the token: the cookie finds the player"
+    assert resume(None) == {} and resume("nope", "mdev=someoneelse_123456789") == {}, "a stranger is not matched (and 127.0.0.1 never matches by address)"
+    assert call("/api/play", {"room": code, "token": tok, "do": "leave"})["ok"] and resume(tok, dev) == {}, "after leaving, nothing to resume"
+    assert call(f"/api/state?room={code}&token={tok}").get("left") == 1
+    j = call("/api/join", {"room": code, "name": "Zz-Back", "av": av}); assert j["token"] != tok, "the star is free again"
+    assert next(p for p in call(f"/api/state?room={code}&role=admin&pin=123456")["players"] if p["id"] == j["id"])["score"] == 0
+    print("ok rejoin and leave")
     print("ALL PASSED")
 finally: srv.terminate()

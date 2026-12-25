@@ -3,6 +3,8 @@
 html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
 header{display:flex;align-items:center;gap:1.4rem;padding:1.2rem 2.4rem .8rem;font-size:1.9rem;height:9.4rem;white-space:nowrap;min-width:0}header>*{flex:none}header #hd>*{flex:none}
 header h2{font-size:2.9rem;color:var(--gold);text-wrap:nowrap;white-space:nowrap;flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.qno{background:#ffffff14;border:.2rem solid #ffffff22;border-radius:99px;padding:.2rem 1.1rem;font-weight:800;color:var(--ink)}.qno b{color:var(--gold)}.qn{font-size:3.4rem;line-height:1.25;color:var(--gold);margin-top:-.6rem;text-wrap:balance}.nat{display:block;font-size:.82em;color:var(--gold);opacity:.95;margin-top:.15rem}.opt.yes .nat{color:inherit}
+.opts>.opt.hid{opacity:0;transform:scale(.85)}.opts>.opt.pop{animation:optpop .9s ease-out}
+@keyframes optpop{0%{opacity:0;transform:scale(.8)}35%{opacity:1;transform:scale(1.06);box-shadow:0 0 0 .5rem var(--gold),0 0 3rem var(--gold)}100%{transform:scale(1)}}
 .speaking{outline:.45rem solid var(--gold);outline-offset:.35rem;border-radius:2rem;animation:spk 1s infinite alternate}@keyframes spk{to{outline-color:transparent}}
 .listen{background:var(--teal);color:#06231f;border-radius:99px;padding:.2rem 1.3rem;font-weight:800;animation:spk2 1s infinite alternate}@keyframes spk2{to{opacity:.55}}
 .pts{background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;border-radius:99px;padding:.2rem 1.3rem;font-weight:800;box-shadow:0 .4rem 1.4rem #ffb41f55;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}header .sp{flex:1}
@@ -171,7 +173,7 @@ function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false 
 const BGA = new Audio(); BGA.preload = "auto";   // the admin's own tracks for the theme, when there are any
 BGA.onended = () => { if (!BG.lk) return; BG.li = (BG.li + 1) % BG.list.length; BGA.src = BG.list[BG.li]; BGA.play().catch(() => { }) };
 function bgm() {
-  const want = bgWant(), vol = (S && S.vol != null ? S.vol : 70) / 70, level = !want ? 0 : (S.game && S.game.phase === "read" ? .3 : .9) * vol;
+  const want = bgWant(), vol = (S && S.vol != null ? S.vol : 70) / 70, level = !want ? 0 : (S.game && S.game.phase === "read" && S.game.say && S.game.say.length ? .3 : .9) * vol;
   const files = want && S.tracks && S.tracks.length ? S.tracks : null, key = level + "|" + (files ? files.join("|") : "");
   if (key === BG.key) return; BG.key = key; BG.level = level; if (!AC) return;
   bgOut();
@@ -222,12 +224,13 @@ function stage(s) {
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
   if (g.kind === "choice") {
-    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : ""}"><i>${L[i]}</i><span>${esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
+    const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0);   // options pop in one by one
+    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
     const emo = g.id === "emoji";
     if (!rv) return `<div>${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
     return `<div class="rv"><section>${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
-  if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0; return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : ""}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
+  if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0, shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : shown(i) ? "" : "hid"}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
   if (g.kind === "write") {
     if (g.phase === "play") return `<div>${Q(g.q)}<p class="lead dim">${g.id === "bluff" ? "Write a fake answer on your phone" : "Write something funny on your phone"}</p></div>`;
     return `<div>${`<p class="q long">${esc(g.q)}</p>`}${opts(g.opts, (x, i) => `<div class="opt ${rv ? x.true || (g.id === "quip" && x.votes.length && x.votes.length === Math.max(...g.opts.map(y => y.votes.length))) ? "yes" : "nah" : ""}" style="${rv ? "opacity:1" : ""}"><i>${L[i] || i + 1}</i><span>${esc(x.t)}${rv ? `<br><small style="font-size:1.4rem">${x.true ? "The truth!" : "by " + x.by.map(starName).join(", ")}</small>` : ""}</span><span class="who">${rv ? x.votes.map(p => F(p, "3.4rem")).join("") : ""}</span></div>`)}</div>`;
@@ -323,7 +326,7 @@ let lastCall = 0, lastShout = 0;
 function draw(s) {
   S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look();
   document.body.classList.toggle("lb", st === "lobby");
-  zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">🔊 Listen…</span>` : ""}` : `<h2>Mehfil</h2>`);
+  zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">${g.say && g.say.length ? "🔊 Listen…" : "👀 Get ready…"}</span>` : ""}` : `<h2>Mehfil</h2>`);
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
   if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); strip(s, fresh); fit();
@@ -339,9 +342,9 @@ function reader() {
   const g = S && S.game, on = g && g.phase === "read" && g.say && g.say.length;
   if (!on) { if (readKey) { readKey = ""; readStop() } return }
   if (readKey === g.uid) return; readKey = g.uid; readStop();
-  let at = g.read0 - serverNow();
+  const at = g.read0 - serverNow();
   g.say.forEach((c, i) => {
-    const t = at; at += c.ms + (g.gap || 450); if (at < 0) return;   // a TV that joins halfway skips what is already said
+    const t = at + (i === 0 ? 0 : (g.steps || [])[i - 1] ?? 0); if (t + c.ms < 0) return;   // the question at once; each option's clip when it appears. A TV that joins halfway skips what is already said
     readT.push(setTimeout(() => {
       for (const e of document.querySelectorAll(".speaking")) e.classList.remove("speaking");
       const el = i === 0 ? $("#stage .q") : $(`#stage .opts > :nth-child(${i})`); el && el.classList.add("speaking");
@@ -361,6 +364,10 @@ function countdown() {
   e.innerHTML = `<p>${g.i + 1 >= g.n ? "Final scores in" : "Next question in"}</p><b>${n}</b><span class="dim">${g.i + 1 >= g.n ? "" : `Question ${g.i + 2} of ${g.n}`}</span>`; sfx.tick();
 }
 setInterval(countdown, 100);
+setInterval(() => {   // bring in each option at its moment, with a flash
+  const g = S && S.game; if (!g || g.phase !== "read" || !g.steps) return; const t = serverNow() - g.read0;
+  for (const e of document.querySelectorAll("#stage .opts > .opt.hid")) { const i = [...e.parentNode.children].indexOf(e); if (t >= (g.steps[i] ?? 0)) { e.classList.remove("hid"); e.classList.add("pop") } }
+}, 100);
 setInterval(() => { const g = S && S.game, c = $("#clock"), bar = $("#tbar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola";
   if (!on) { c.textContent = ""; c.className = ""; bar.className = ""; lastSec = -1; return }
   const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur || 1))); bar.firstChild.style.transform = `scaleX(${f})`; bar.className = f < .25 ? "on hot" : "on"; const n = Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)); c.style.setProperty("--f", f); if (n !== lastSec) { lastSec = n; c.innerHTML = `<span>${n}</span>`; c.className = n <= 5 ? "hot" : ""; if (n <= 5 && n > 0 && !g.allin) sfx.tick() } }, 100);

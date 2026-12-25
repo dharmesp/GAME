@@ -1,4 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
-<style>main{min-height:100dvh;display:grid;place-content:center;gap:1.1rem;padding:1.5rem;width:min(26rem,100%);margin:auto}h1{font-size:4.5rem;color:var(--gold)}input{font-size:2rem;text-align:center;letter-spacing:.3em;text-transform:uppercase}button{font-size:1.2rem;width:100%}</style></head>
-<body><main><h1>Mehfil</h1><p>Type the four letters shown on the TV.</p><form><input id="c" maxlength="4" autocomplete="off" aria-label="Room code" required minlength="4"><br><br><button class="go">Join the room</button></form><a href="/admin">I'm the admin</a></main>
-<script>document.querySelector("form").onsubmit=e=>{e.preventDefault();location.href="/j/"+encodeURIComponent(document.querySelector("#c").value.toUpperCase())}</script></body></html>
+<style>
+main{min-height:100dvh;display:grid;align-content:center;gap:1rem;padding:1.5rem;width:min(30rem,100%);margin:auto}
+h1{font-size:4rem;color:var(--gold);text-align:center;line-height:1}.sub{text-align:center;color:var(--dim);margin-top:-.4rem}
+.code{font-size:2rem;text-align:center;letter-spacing:.3em;text-transform:uppercase;width:100%}
+.pick{display:grid;gap:.75rem}
+.pick a,.pick button{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.9rem 1rem;border-radius:18px;background:var(--bg2);border:2px solid var(--line);color:var(--ink);text-decoration:none;font:inherit}
+.pick a:hover,.pick button:hover,.pick :focus-visible{border-color:var(--gold)}
+.pick .i{font-size:2.2rem;text-align:center}.pick b{display:block;font-size:1.25rem}.pick small{color:var(--dim)}.pick .ar{font-size:1.4rem;color:var(--gold)}
+.pick .go{background:var(--gold);border-color:var(--gold);color:#2a0a1f}.pick .go small{color:#5a2a10}.pick .go .ar{color:#2a0a1f}
+#err{color:var(--red);font-weight:700;text-align:center;min-height:1.3em;margin:0}
+</style></head>
+<body><main>
+  <h1>Mehfil</h1><p class="sub">Family game night</p>
+  <form id="f" class="pick">
+    <input id="c" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code (the four letters on the TV)">
+    <p id="err" role="alert"></p>
+    <button class="go" data-to="j"><span class="i">📱</span><span><b>Player</b><small>Join the game on this phone</small></span><span class="ar">›</span></button>
+    <button type="button" data-to="tv"><span class="i">📺</span><span><b>TV</b><small>Show the game on this screen</small></span><span class="ar">›</span></button>
+  </form>
+  <div class="pick"><a href="/admin"><span class="i">🛠️</span><span><b>Admin</b><small>Make rooms and run the games (PIN needed)</small></span><span class="ar">›</span></a></div>
+</main>
+<script>
+const $ = s => document.querySelector(s), c = $("#c"), err = $("#err");
+try { c.value = new URLSearchParams(location.search).get("code") || localStorage.getItem("lastroom") || "" } catch { }
+c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z]/g, ""); err.textContent = "" };
+async function go(to) {
+  const code = c.value.trim().toUpperCase();
+  if (code.length !== 4) { err.textContent = "Type the four letters shown on the TV (the admin can see them too)."; c.focus(); return }
+  try { const r = await fetch(`/api/state?room=${code}&role=tv&v=`); if (r.status === 404 || r.status === 400) { err.textContent = `No room called ${code}. Check the letters.`; c.focus(); return } } catch { }
+  try { localStorage.setItem("lastroom", code) } catch { }
+  location.href = `/${to}/${encodeURIComponent(code)}`;
+}
+$("#f").onsubmit = e => { e.preventDefault(); go((e.submitter && e.submitter.dataset.to) || "j") };
+$("[data-to=tv]").onclick = () => go("tv");
+</script></body></html>

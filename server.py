@@ -497,7 +497,7 @@ def start_job(tasks, numbers=False, full=False):
         JOB.update(running=True, done=0, total=1, errors=0, msg="", last="")
     threading.Thread(target=prepare, args=(tasks, numbers, full), daemon=True).start(); return True
 
-def round_voice(g):
+def round_voice(g, voice=True):
     """At the start of a question: the clips to read and the native script to show, from what is already prepared."""
     it, gid = item(g), g["id"]; texts = item_texts(gid, it); pack = it.get("pack", "")
     k = kind(g); nat = {}
@@ -505,7 +505,7 @@ def round_voice(g):
         n = native_of(t, lang_of(t, lang_hint(gid, pack)))
         if n: nat[t] = n
     say = []
-    if SET["tts"] and gkey() and texts:
+    if voice and SET["tts"] and gkey() and texts:
         lead = texts[0] if gid == "emoji" else it.get("q")
         seq = [lead, *it["opts"]] if k == "choice" else texts[:1]
         need = 1 if gid == "emoji" else len(seq)   # emoji: the prompt is enough if some film names are not recorded yet
@@ -535,7 +535,7 @@ def new_room(name):
         code = "".join(secrets.choice("BCDFGHJKLMNPRSTVWXZ") for _ in range(4))
         if code not in ROOMS: break
     r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
-                           auto=True, bgm=True, music="xmas", vol=70, look="dark", first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
+                           auto=True, bgm=True, voice=False, music="xmas", vol=70, look="dark", first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
     touch(r); return r
 
 def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
@@ -561,9 +561,12 @@ def start_game(r, gid, pack, n):
     if gid == "tambola":
         nums = list(range(1, 91)); random.shuffle(nums)
         g.update(items=[dict(q="Tambola", a="")], pool=nums, called=[], tickets={}, claims={}, paused=False); touch(r); return
-    used = set(r["used"].get(gid, [])); fresh = [x for x in pool if x["key"] not in used]
-    if len(fresh) < n: r["used"][gid] = []; fresh = fresh + [x for x in pool if x not in fresh]; pick = fresh[:]
-    else: pick = random.sample(fresh, len(fresh))
+    used = set(r["used"].get(gid, []))
+    if gid == "antakshari" and len([x for x in pool if x["key"] not in used]) < n: r["used"][gid] = []; used = set()   # letters come round again
+    fresh = [x for x in pool if x.get("finale") or x["key"] not in used]   # the finale line closes every game, so it never runs out
+    if not any(not x.get("finale") for x in fresh):
+        r["game"] = None; raise Oops(f"Every {d['name']} question has been played in this room. Tap ↺ Reuse questions on its card to play them again.")
+    pick = random.sample(fresh, len(fresh))   # always a random order; never the file's order
     if gid == "song":
         g.update(phase="loading", want=n); cand = pick[:n + 5]; touch(r)
         threading.Thread(target=load_songs, args=(r, g, cand), daemon=True).start(); return
@@ -581,7 +584,7 @@ def start_game(r, gid, pack, n):
             for answers in (uniq(packs.get(x.get("pack"), [])), every):
                 others = [a for a in answers if a.casefold() != x["a"].casefold()]
                 if len(others) >= 3: x.update(kind="choice", wrong=random.sample(others, 3)); break
-    if SET["tts"] and gkey() and gid in READ_GAMES:
+    if r.get("voice") and SET["tts"] and gkey() and gid in READ_GAMES:
         tasks = [(t, gid, x.get("pack", "")) for x in g["items"] for t in item_texts(gid, x)]
         if any(True for t, gg, pk in tasks if clip_key(speak_text(t, lang_of(t, lang_hint(gg, pk))), lang_of(t, lang_hint(gg, pk))) not in VC["ms"]): start_job(tasks)
     if d["kind"] == "perform": g["actors"] = random.sample([p["id"] for p in r["players"].values()], len(r["players"]))
@@ -605,13 +608,65 @@ def start_item(r):
         if not on: return end_game(r)
         acted = g.setdefault("acted", {}); g["actor"] = min(on, key=lambda p: acted.get(p, 0)); acted[g["actor"]] = acted.get(g["actor"], 0) + 1
     if k == "tambola": g["ends"] = now() + 4000
-    say, g["nat"] = round_voice(g) if k != "tambola" else ([], {})
-    if say:  # read the question and options first; answers open when the reading ends
-        g.update(phase="read", say=say, read0=now() + 700)
-        g["ends"] = g["read0"] + sum(c["ms"] for c in say) + READ_GAP * (len(say) - 1) + 900
+    say, g["nat"] = round_voice(g, r.get("voice", False)) if k != "tambola" else ([], {})
+    nopt = len(it.get("opts") or []) if k == "choice" else len(it.get("people") or []) if k == "likely" else 0
+    if say or nopt:  # the TV shows the question, waits, then brings in the options one by one (read aloud if the room wants); phones get them after
+        at = say[0]["ms"] if say else 0   # the question (and its reading)
+        steps = []
+        for j in range(nopt):
+            at += OPT_LEAD if j == 0 else OPT_STEP
+            steps.append(at)
+            if j + 1 < len(say): at += say[j + 1]["ms"]   # this option's clip plays as it appears
+        g.update(phase="read", say=say, read0=now() + 700, steps=steps)
+        g["ends"] = g["read0"] + at + 900
     live(r, {"t": "clear"}); touch(r)
 
 READ_GAP = 450
+OPT_LEAD = 3000   # after the question, this long before the first option
+OPT_STEP = 1000   # then the options pop in on the TV one after another, this far apart
+
+_packs_cache = {}
+def packs_cached(d):
+    """load_packs, but only reread a file when it changed (the admin page asks often)."""
+    if not d["file"]: return {}
+    f = CONTENT / (d["file"] + ".txt"); m = f.stat().st_mtime if f.exists() else 0
+    c = _packs_cache.get(d["id"])
+    if not c or c[0] != m: c = _packs_cache[d["id"]] = (m, load_packs(d))
+    return c[1]
+
+def left_info(r):
+    """Questions not yet played in this room, per game and per pack. Antakshari and Tambola never run out."""
+    out = {}
+    for d in GAMES:
+        if d["id"] in ("antakshari", "tambola"): continue
+        used = set(r["used"].get(d["id"], []))
+        if d["id"] == "family":
+            keys = [it["q"] for l in r["custom"].splitlines() if "|" in l and not l.startswith("#") for it in [parse_line(l, "choice" if l.count("|") >= 2 else "qa")] if it]
+            out["family"] = dict(total=len(keys), left=len([k for k in keys if k not in used]), packs={}); continue
+        packs = packs_cached(d)
+        per = {k: [x for x in v if not x.get("finale")] for k, v in packs.items()}
+        allk = {x["key"] for v in per.values() for x in v}
+        left = {k: len([x for x in v if x["key"] not in used]) for k, v in per.items()}
+        mix = sum(n for k, n in left.items() if k.startswith("Bollywood")) if d["id"] == "song" and any(k.startswith("Bollywood") for k in left) else None   # the song game's mix is Hindi songs only
+        out[d["id"]] = dict(total=len(allk), left=len(allk - used), packs=left, mix=mix)
+    return out
+
+def max_rounds(r, gid, pack):
+    """Most rounds a game can have: the questions still unplayed in the chosen pack (or the whole game), at most 30."""
+    L = left_info(r).get(gid)
+    if not L: return 30
+    n = L["packs"].get(pack) if pack in L["packs"] else (L["mix"] if L.get("mix") is not None else L["left"])
+    return max(1, min(30, n))
+
+def round_secs(r, d):
+    """A rough length of one round, in seconds: reading, answering (people usually answer early), the answer and the countdown."""
+    k, pace = d["kind"], r["pace"]
+    if k == "tambola": return int(60 * 7 * pace)   # one "round": about 60 numbers until a full house
+    voice = r.get("voice") and SET["tts"] and gkey() and d["id"] in READ_GAMES
+    read = (12 if voice else 7) if k in ("choice", "likely") or d.get("mcq") else (6 if voice else 0)
+    answer = d["secs"] * pace * (.8 if k == "perform" else .6)
+    vote = 20 * pace if k == "write" else 0
+    return int(read + answer + vote + reveal_ms(k) / 1000)
 def begin_play(r):
     g = r["game"]; g.update(phase="play", t0=now()); g["ends"] = now() + g["dur"]; touch(r)
 
@@ -679,8 +734,11 @@ def advance(r):
     g = r["game"]
     if not g or g["phase"] in ("end", "error"):
         r["game"] = None
-        if r["queue"]: q = r["queue"].pop(0); start_game(r, q["id"], q.get("pack"), q.get("n"))
-        else: touch(r)
+        while r["queue"]:
+            q = r["queue"].pop(0)
+            try: start_game(r, q["id"], q.get("pack"), q.get("n")); return
+            except Oops: r["game"] = None   # nothing left to play in it: on to the next one
+        touch(r)
     elif g["phase"] == "intro": g["text"] = {}; start_item(r)
     elif g["phase"] == "read": begin_play(r)
     elif g["phase"] == "play" and kind(g) == "write" and g["text"]: start_vote(r)
@@ -728,6 +786,8 @@ def play(r, p, b):
     if do == "team":
         if b.get("team") in [t["id"] for t in r["teams"]]: p["team"] = b["team"]; touch(r)
         return {}
+    if do == "leave":   # gone for good: joining again makes a new player with a score of 0
+        r["players"].pop(p["id"], None); touch(r); return {"ok": 1}
     if do == "star":
         if g and g["phase"] != "end": raise Oops("You can switch stars between games.")
         if b.get("av") not in [x["id"] for x in load_avatars()] or any(x["av"] == b["av"] for x in r["players"].values() if x is not p): raise Oops("Someone just took that star! Pick another.")
@@ -792,7 +852,9 @@ def admin(r, b):
         need = G[b["game"]].get("min", 1)
         if len(r["players"]) < need: raise Oops(f"This game needs at least {need} players.")
         start_game(r, b["game"], b.get("pack"), b.get("n"))
-    elif do == "queue" and b.get("game") in G: r["queue"].append(dict(id=b["game"], pack=b.get("pack"), n=b.get("n")))
+    elif do == "queue" and b.get("game") in G:
+        n = b.get("n") if isinstance(b.get("n"), (int, float)) else G[b["game"]]["n"]
+        r["queue"].append(dict(id=b["game"], pack=b.get("pack"), n=max(1, min(int(n), max_rounds(r, b["game"], b.get("pack"))))))
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
     elif do == "queueall":
         for d in GAMES:
@@ -802,6 +864,10 @@ def admin(r, b):
         i = b["i"]; j = i + (1 if (b.get("n") or 0) > 0 else -1); q = r["queue"]
         if 0 <= i < len(q) and 0 <= j < len(q): q[i], q[j] = q[j], q[i]
     elif do == "clearq": r["queue"] = []
+    elif do == "qn" and isinstance(b.get("i"), int) and 0 <= b["i"] < len(r["queue"]) and isinstance(b.get("n"), (int, float)):
+        q = r["queue"][b["i"]]; q["n"] = max(1, min(int(b["n"]), max_rounds(r, q["id"], q.get("pack"))))
+    elif do == "reuse" and b.get("game") in G: r["used"].pop(b["game"], None)
+    elif do == "reuseall": r["used"] = {}   # fresh start: every question in every game can come up again
     elif do == "next":
         # "seen" stops a double tap from skipping a step
         if b.get("seen") and g and b["seen"] != step(g): return {}
@@ -835,7 +901,7 @@ def admin(r, b):
         ps = list(r["players"].values()); random.shuffle(ps)
         for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
     elif do == "set":
-        for k in ("auto", "bgm", "first_only", "buzz", "finale"):
+        for k in ("auto", "bgm", "voice", "first_only", "buzz", "finale"):
             if k in b: r[k] = bool(b[k])
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
         if b.get("music") in THEMES: r["music"] = b["music"]
@@ -861,8 +927,9 @@ def view(r, role, me, base):
     g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
     ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
-             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
+             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     if role == "admin":
+        s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["custom"] = r["custom"]; s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
@@ -889,7 +956,7 @@ def view(r, role, me, base):
     if SET["native"] and nat:
         if it.get("q") in nat and "q" in o: o["qn"] = nat[it["q"]]
         if k == "choice": o["optn"] = [nat.get(x, "") for x in it["opts"]]
-    if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP)
+    if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
     if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor
     if k == "choice":
         o["opts"] = it["opts"]
@@ -963,6 +1030,13 @@ class H(BaseHTTPRequestHandler):
         h = self.headers.get("Host", ""); name = h.rsplit(":", 1)[0]
         if name in ("localhost", "127.0.0.1", "") or not re.fullmatch(r"[\w.\-]+(:\d+)?", h): return f"http://{LAN}:{PORT}"
         return f'{"https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"}://{h}'
+    def device(self):
+        """This phone's id from its long-lived cookie, or None."""
+        m = re.search(r"(?:^|;\s*)mdev=([\w-]{16,40})", self.headers.get("Cookie", "")); return m and m[1]
+    def ip(self):
+        """The phone's address on the home Wi-Fi. Behind a proxy every phone looks the same, so then there is none."""
+        a = self.client_address[0]
+        return None if self.headers.get("X-Forwarded-For") or a.startswith("127.") or a == "::1" else a
     def send(self, code, body, ctype="application/json; charset=utf-8", extra=()):
         if not isinstance(body, bytes): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
@@ -1051,6 +1125,7 @@ class H(BaseHTTPRequestHandler):
         if a in ("/api/rooms", "/api/create", "/api/admin", "/api/content", "/api/voice"): self.pin_ok(b.get("pin"))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
+        cookie = None
         with CV:
             if a == "/api/create": out = {"code": new_room(str(b.get("name", "")).strip())["code"]}
             elif a == "/api/rooms": out = {"rooms": [dict(code=r["code"], name=r["name"], players=len(r["players"]), online=len(active(r)), game=r["game"] and G[r["game"]["id"]]["name"], tv=f'{self.base()}/tv/{r["code"]}', join=f'{self.base()}/j/{r["code"]}') for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
@@ -1064,13 +1139,25 @@ class H(BaseHTTPRequestHandler):
                     if av not in [x["id"] for x in load_avatars()]: raise Oops("Please pick a star.")
                     if any(p["av"] == av for p in r["players"].values()): raise Oops("Someone just took that star! Pick another.")
                     p = dict(id=secrets.token_hex(4), token=secrets.token_urlsafe(16), name=name, av=av, team=b.get("team") if b.get("team") in [t["id"] for t in r["teams"]] else None, score=0, seen=now(), fifty=True)
-                    r["players"][p["id"]] = p; touch(r); out = {"token": p["token"], "id": p["id"]}
+                    dev = self.device() or secrets.token_urlsafe(18); p.update(dev=dev, ip=self.ip())
+                    r["players"][p["id"]] = p; touch(r); out = {"token": p["token"], "id": p["id"]}; cookie = dev
+                elif a == "/api/resume":   # a phone opening the room: same player as before? (its saved token, else this phone's cookie, else its Wi-Fi address)
+                    dev, ip, ps = self.device(), self.ip(), list(r["players"].values())
+                    p = next((p for p in ps if b.get("token") and p["token"] == b["token"]), None) \
+                        or next((p for p in ps if dev and p.get("dev") == dev), None)
+                    if not p and ip:
+                        same = [p for p in ps if p.get("ip") == ip]
+                        if len(same) == 1: p = same[0]   # only when exactly one player came from this address
+                    if p:
+                        dev = p.get("dev") or dev or secrets.token_urlsafe(18); p.update(dev=dev, ip=ip or p.get("ip"), seen=now()); touch(r)
+                        out = {"token": p["token"], "id": p["id"], "name": p["name"], "back": p["token"] != b.get("token")}; cookie = dev
+                    else: out = {}
                 elif a == "/api/play":
                     p = next((p for p in r["players"].values() if b.get("token") and p["token"] == b["token"]), None)
                     if not p: raise Oops("Please join again.")
                     out = play(r, p, b)
                 else: raise Oops("Unknown request")
-        self.send(200, out)
+        self.send(200, out, extra=[("Set-Cookie", f"mdev={cookie}; Max-Age=31536000; Path=/; SameSite=Lax; HttpOnly")] if cookie and cookie != self.device() else ())
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True; request_queue_size = 64; allow_reuse_address = os.name != "nt"
