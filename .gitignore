@@ -7,3 +7,6 @@ data/
 songs/*
 !songs/.gitkeep
 .env
+# your own background music, by theme
+music/*
+!music/README.txt

@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
+MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
+THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
+for _t in THEMES: (MUSIC / _t).mkdir(parents=True, exist_ok=True)
+def tracks(theme):
+    d = MUSIC / theme
+    return sorted(f.name for f in d.iterdir() if f.is_file() and f.suffix.lower() in (".mp3", ".m4a", ".ogg", ".wav")) if d.is_dir() else []
 DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 for d in (DATA, SONGS): d.mkdir(exist_ok=True)
 PORT = int(os.environ.get("PORT", 8000))
@@ -529,7 +535,7 @@ def new_room(name):
         code = "".join(secrets.choice("BCDFGHJKLMNPRSTVWXZ") for _ in range(4))
         if code not in ROOMS: break
     r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
-                           auto=True, bgm=True, music="xmas", first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
+                           auto=True, bgm=True, music="xmas", vol=70, first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
     touch(r); return r
 
 def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
@@ -832,7 +838,8 @@ def admin(r, b):
         for k in ("auto", "bgm", "first_only", "buzz", "finale"):
             if k in b: r[k] = bool(b[k])
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
-        if b.get("music") in ("xmas", "calm"): r["music"] = b["music"]
+        if b.get("music") in THEMES: r["music"] = b["music"]
+        if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if "custom" in b:
             r["custom"] = str(b["custom"])[:20000]
@@ -853,8 +860,11 @@ def view(r, role, me, base):
     g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
     ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
-             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), music=r.get("music", "xmas"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
-    if role == "admin": s["custom"] = r["custom"]
+             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
+    if role == "admin":
+        s["custom"] = r["custom"]; s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
+        s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
+    if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
     if role == "tv" and not g: s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in GAMES]
     if role == "tv" and SET["wifi_ssid"]: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
     if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
@@ -989,6 +999,9 @@ class H(BaseHTTPRequestHandler):
             if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
             if parts[0] == "voice" and len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}\.mp3", parts[1]):
                 f = VOICE / parts[1]; return self.file(f, "max-age=31536000") if f.exists() else self.send(404, {"error": "not found"})
+            if parts[0] == "music" and len(parts) == 3 and parts[1] in THEMES:
+                d = (MUSIC / parts[1]).resolve(); f = (d / parts[2]).resolve()
+                return self.file(f, "max-age=3600") if f.parent == d and f.is_file() else self.send(404, {"error": "not found"})
             if parts[0] == "media" and len(parts) == 4:
                 with CV: r = ROOMS.get(parts[1]); g = r and r["game"]; f = g and g["uid"] == parts[2] and parts[3].isdigit() and int(parts[3]) < len(g["items"]) and g["items"][int(parts[3])].get("file")
                 return self.file(SONGS / f, "no-store") if f else self.send(404, {"error": "not found"})
