@@ -1,0 +1,48 @@
+# Desi Words
+# Format: word ; other accepted answers
+Auto rickshaw ; rickshaw ; auto ; tuk tuk
+Taj Mahal
+Samosa
+Kite ; patang
+Elephant ; hathi
+Peacock ; mor
+Chai ; tea
+Cricket bat ; bat
+Mango ; aam ; keri
+Pressure cooker ; cooker
+Wedding ; shaadi ; baraat
+Dandiya ; garba
+Tabla ; drums ; dhol
+Pani puri ; golgappa
+Diya ; lamp
+Rangoli
+Turban ; pagdi
+Jalebi
+Rakhi
+Coconut ; nariyal
+Monsoon ; rain
+Snake charmer ; snake
+Sari ; saree
+Cow ; gai
+
+# Everyday Words
+Snowman
+Pizza
+Giraffe
+Rocket
+Umbrella
+Spider web ; spider ; web
+Birthday cake ; cake
+Pirate
+Lighthouse
+Dinosaur
+Bicycle ; cycle ; bike
+Butterfly
+Ice cream
+Guitar
+Penguin
+Christmas tree
+Santa Claus ; santa
+Helicopter
+Mermaid
+Volcano

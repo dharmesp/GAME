@@ -1,0 +1,103 @@
+# Bollywood Golden Era
+# Format: song ; other accepted names | singer (used to find the right recording) | film
+Mere Sapno Ki Rani | Kishore Kumar | Aradhana
+Yeh Dosti ; yeh dosti hum nahi todenge | Kishore Kumar | Sholay
+Lag Ja Gale ; lag ja gale ke phir | Lata Mangeshkar | Woh Kaun Thi
+Pyar Hua Iqrar Hua | Lata Mangeshkar | Shree 420
+Chura Liya Hai Tumne ; chura liya ; chura liya hai tumne jo dil ko | Asha Bhosle | Yaadon Ki Baaraat
+Dum Maro Dum | Asha Bhosle | Hare Rama Hare Krishna
+Roop Tera Mastana | Kishore Kumar | Aradhana
+Khaike Paan Banaras Wala ; khaike paan banaraswala | Kishore Kumar | Don
+Papa Kehte Hain ; papa kehte hai bada naam karega | Udit Narayan | Qayamat Se Qayamat Tak
+Ek Do Teen | Alka Yagnik | Tezaab
+Piya Tu Ab To Aaja ; piya tu | Asha Bhosle | Caravan
+Aap Jaisa Koi | Nazia Hassan | Qurbani
+Pal Pal Dil Ke Paas | Kishore Kumar | Blackmail
+Mera Joota Hai Japani | Mukesh | Shree 420
+
+# Bollywood 90s & 2000s
+Tujhe Dekha To ; tujhe dekha to yeh jaana sanam | Kumar Sanu | Dilwale Dulhania Le Jayenge
+Chaiyya Chaiyya | Sukhwinder | Dil Se
+Kuch Kuch Hota Hai | Udit Narayan | Kuch Kuch Hota Hai
+Mehndi Laga Ke Rakhna | Udit Narayan | Dilwale Dulhania Le Jayenge
+Didi Tera Devar Deewana | Lata Mangeshkar | Hum Aapke Hain Koun
+Chunari Chunari | Abhijeet | Biwi No. 1
+Bole Chudiyan | Udit Narayan | Kabhi Khushi Kabhie Gham
+Taal Se Taal ; taal se taal mila | Alka Yagnik | Taal
+Dil To Pagal Hai | Lata Mangeshkar | Dil To Pagal Hai
+Kal Ho Naa Ho ; har ghadi badal rahi hai | Sonu Nigam | Kal Ho Naa Ho
+Kajra Re | Alisha Chinai | Bunty Aur Babli
+Dhoom Machale | Sunidhi Chauhan | Dhoom
+Koi Kahe Kehta Rahe | Shankar Mahadevan | Dil Chahta Hai
+Mauja Hi Mauja | Mika Singh | Jab We Met
+Dard E Disco ; dard-e-disco | Sukhwinder | Om Shanti Om
+Jai Ho | A.R. Rahman | Slumdog Millionaire
+Maahi Ve | Sonu Nigam | Kal Ho Naa Ho
+Desi Girl | Shankar Mahadevan | Dostana
+
+# Bollywood New Hits
+Badtameez Dil | Benny Dayal | Yeh Jawaani Hai Deewani
+Tum Hi Ho | Arijit Singh | Aashiqui 2
+Gallan Goodiyaan ; gallan goodiyan | Shankar Mahadevan | Dil Dhadakne Do
+London Thumakda | Labh Janjua | Queen
+Kala Chashma | Badshah | Baar Baar Dekho
+Kesariya | Arijit Singh | Brahmastra
+Jhoome Jo Pathaan | Arijit Singh | Pathaan
+Lungi Dance | Honey Singh | Chennai Express
+Ghungroo | Arijit Singh | War
+Nashe Si Chadh Gayi | Arijit Singh | Befikre
+Balam Pichkari | Vishal Dadlani | Yeh Jawaani Hai Deewani
+Naatu Naatu | Rahul Sipligunj | RRR
+Apna Time Aayega | Ranveer Singh | Gully Boy
+Chaleya | Arijit Singh | Jawan
+Channa Mereya | Arijit Singh | Ae Dil Hai Mushkil
+Nagada Sang Dhol ; nagada | Shreya Ghoshal | Ram-Leela
+Malhari | Vishal Dadlani | Bajirao Mastani
+Cutiepie | Pardeep Singh | Ae Dil Hai Mushkil
+
+# Garba & Gujarati
+Chogada ; chogada tara ; chogada tara chabila tara | Darshan Raval | Loveyatri
+Dholida | Neha Kakkar | Loveyatri
+Dholi Taro Dhol Baaje ; dholi taro ; dhol baaje | Kavita Krishnamurthy | Hum Dil De Chuke Sanam
+Odhni ; odhani | Neha Kakkar | Made In China
+Kamariya | Darshan Raval | Mitron
+Shubhaarambh ; shubharambh | Shruti Pathak | Kai Po Che
+Radha Kaise Na Jale | Asha Bhosle | Lagaan
+Sanedo ; sanedo sanedo | Maniraj Barot | Gujarati folk
+Pankhida ; pankhida o pankhida ; pankhida tu udi jaje | Falguni Pathak | Garba classic
+Maine Payal Hai Chhankai ; maine payal | Falguni Pathak | Indipop, 1999
+Khalasi ; gotilo | Aditya Gadhvi | Coke Studio Bharat
+Vagyo Re Dhol | Bhoomi Trivedi | Hellaro
+
+# Christmas & Holidays
+All I Want for Christmas Is You ; all i want for christmas | Mariah Carey | Holiday hit
+Last Christmas | Wham! | Holiday hit
+Feliz Navidad | José Feliciano | Holiday hit
+Jingle Bell Rock | Bobby Helms | Holiday hit
+Rockin' Around the Christmas Tree ; rocking around the christmas tree | Brenda Lee | Holiday hit
+Let It Snow ; let it snow let it snow let it snow | Dean Martin | Holiday hit
+White Christmas | Bing Crosby | Holiday hit
+Santa Tell Me | Ariana Grande | Holiday hit
+It's Beginning to Look a Lot Like Christmas | Michael Bublé | Holiday hit
+Santa Claus Is Coming to Town ; santa claus is comin to town | Jackson 5 | Holiday hit
+A Holly Jolly Christmas ; holly jolly christmas | Burl Ives | Holiday hit
+
+# English Party Hits
+Happy | Pharrell Williams | Despicable Me 2
+Shape of You | Ed Sheeran | 2017
+Uptown Funk | Mark Ronson | 2014
+Dancing Queen | ABBA | 1976
+Billie Jean | Michael Jackson | 1982
+We Will Rock You | Queen | 1977
+Let It Go | Idina Menzel | Frozen
+My Heart Will Go On | Céline Dion | Titanic
+Eye of the Tiger | Survivor | Rocky III
+Despacito | Luis Fonsi | 2017
+Waka Waka ; waka waka this time for africa | Shakira | World Cup 2010
+Shake It Off | Taylor Swift | 2014
+Gangnam Style | PSY | 2012
+Stayin' Alive ; staying alive | Bee Gees | Saturday Night Fever
+Thriller | Michael Jackson | 1982
+Blinding Lights | The Weeknd | 2019
+Can't Stop the Feeling | Justin Timberlake | Trolls
+Dynamite | BTS | 2020

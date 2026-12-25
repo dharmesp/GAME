@@ -1,0 +1,62 @@
+# Bollywood
+# Format: name | emoji shown when there is no photo | Wikipedia page (if different)
+Shah Rukh Khan | 🌹
+Amitabh Bachchan | 🎤
+Salman Khan | 💪
+Aamir Khan | 🎓
+Rajinikanth | 🕶️
+Hrithik Roshan | 🕺
+Akshay Kumar | 🥋
+Ranveer Singh | 🎩
+Ranbir Kapoor | 🎸
+Ajay Devgn | 🏍️
+Govinda | 🎭 | Govinda (actor)
+Anil Kapoor | 😎
+Kamal Haasan | 🎬
+Ram Charan | 🐎
+N. T. Rama Rao Jr. | 🐯
+Paresh Rawal | 🤓
+Madhuri Dixit | 💃
+Sridevi | 👑
+Rekha | 💄
+Hema Malini | 🪷
+Kajol | ❤️
+Aishwarya Rai Bachchan | 💎 | Aishwarya Rai
+Deepika Padukone | ✨
+Priyanka Chopra | 🌟
+Alia Bhatt | 🌸
+Kareena Kapoor | 💅
+Juhi Chawla | 🌼
+Katrina Kaif | 🔥
+Vidya Balan | 🥻
+Kangana Ranaut | 👸
+
+# Hollywood
+Tom Cruise | 🛩️
+Dwayne Johnson | 🪨
+Robert Downey Jr. | 🤖
+Leonardo DiCaprio | 🚢
+Will Smith | 👽
+Johnny Depp | 🏴‍☠️
+Brad Pitt | 🏎️
+Keanu Reeves | 💊
+Arnold Schwarzenegger | 🦾
+Jackie Chan | 🐉
+Tom Hanks | 🏃
+Tom Holland | 🕷️ | Tom Holland (actor)
+Chris Hemsworth | 🔨
+Morgan Freeman | 🎙️
+Harrison Ford | 🤠
+Ryan Reynolds | ⚔️
+Emma Watson | 📚
+Scarlett Johansson | 🕸️
+Angelina Jolie | 🗡️
+Julia Roberts | 😄
+Jennifer Lawrence | 🏹
+Meryl Streep | 🏆
+Gal Gadot | 🛡️
+Zendaya | 🌙
+Anne Hathaway | 🐈‍⬛
+Sandra Bullock | 🚌
+Margot Robbie | 🎀
+Michelle Yeoh | 🥢

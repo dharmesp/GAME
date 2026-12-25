@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
+<style>
+body{min-height:100dvh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
+#top{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--bg2);position:sticky;top:0;z-index:5}
+#top button{background:none;padding:0;display:flex;gap:.6rem;align-items:center;text-align:left;flex:1;min-width:0}
+#top b{font-size:1.5rem;color:var(--gold);font-variant-numeric:tabular-nums}
+#bar{height:7px;background:#12030e}#bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
+main{flex:1;padding:1.1rem 1rem 1.5rem;width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+h1{font-size:2rem}h2{font-size:1.6rem}
+.q{font-size:1.45rem;font-weight:700;line-height:1.3}
+.big{font-size:1.2rem;padding:.75em 1em;width:100%}
+.opts{display:grid;gap:.7rem}.opts button{font-size:1.15rem;text-align:left;padding:.85em 1em;border:3px solid var(--line);display:flex;gap:.7em;overflow-wrap:anywhere}
+.opts button::before{content:attr(data-l);color:var(--gold)}
+.opts button.sel{background:var(--gold);border-color:var(--gold);color:#2a0a1f;opacity:1}.opts button.sel::before{color:inherit}
+.opts button.cut{opacity:.15}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.9rem}
+.huge{font-size:4rem;line-height:1.1}
+form{display:grid;gap:.7rem}form input{font-size:1.35rem}
+#fb{min-height:1.6em;font-weight:700;color:var(--gold);text-align:center;font-size:1.15rem}
+.stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.1rem,1fr));gap:.8rem .4rem}
+.stars button{background:none;padding:.2rem;font-size:.8rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.3rem;font-weight:500}
+.stars button[aria-pressed=true] .face{outline:4px solid var(--rani);outline-offset:2px}
+.stars button:disabled{opacity:.28;filter:grayscale(1)}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom))}
+#react{display:flex;justify-content:center;gap:.3rem;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));background:var(--bg2)}
+#react button{font-size:1.5rem;padding:.2rem .55rem;background:none}#react button:active{transform:scale(1.4)}
+canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-action:none;display:block}
+.tools{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.tools [data-c]{width:2.3rem;height:2.3rem;border-radius:50%;padding:0;border:3px solid var(--line)}.tools .on{outline:3px solid var(--gold)}
+.tk{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--gold);padding:5px;border-radius:12px}
+.tk button,.tk span{aspect-ratio:3/4;border-radius:5px;background:#fff3dc;color:#2a0a1f;padding:0;font-size:1.05rem;display:grid;place-items:center}.tk span{background:#e39a12}
+.tk .m{background:var(--rani);color:#fff}
+.prz{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.prz button{border:2px solid var(--teal)}
+.buzz{width:min(72vw,17rem);height:min(72vw,17rem);border-radius:50%;background:var(--rani);font:400 3.2rem var(--show);box-shadow:0 12px 0 #8d1040}.buzz:active{transform:translateY(9px);box-shadow:0 3px 0 #8d1040}
+.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{from{transform:scale(.3)}}
+</style></head><body>
+<div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m" style="display:contents"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
+<script src="/common.js"></script><script>
+const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
+let token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
+if (!room) location.href = "/";
+const M = $("#m"), say = t => { $("#fb").textContent = t || "" };
+async function send(b) {
+  try { const r = await api("/api/play", { room, token, uid: S && S.game && S.game.uid, ...b }); if (r.msg) { say(r.msg); navigator.vibrate && navigator.vibrate(60) } return r }
+  catch (e) { say(e.status ? e.message : "No connection. Try again."); return { error: 1 } }
+}
+const starGrid = (s, mine) => ["Bollywood", "Hollywood"].concat([...new Set(META.avatars.map(a => a.group))].filter(g => !["Bollywood", "Hollywood"].includes(g))).map(g => {
+  const l = META.avatars.filter(a => a.group === g); if (!l.length) return ""; const taken = new Set(s.players.map(p => p.av));
+  return `<h2>${esc(g)}</h2><div class="stars">${l.map(a => `<button type="button" data-av="${a.id}" aria-pressed="${pick === a.id}" ${taken.has(a.id) && a.id !== mine ? "disabled" : ""}>${face(a.id, "4.2rem")}${esc(a.name)}</button>`).join("")}</div>`
+}).join("");
+/* ---- join ---- */
+function joinScreen() {
+  M._h = null; $("#top").hidden = $("#react").hidden = $("#bar").hidden = true;
+  M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Only shown at the end"></label><div id="tm"></div><p><b>Pick your secret star.</b> Nobody sees who you are until the game ends, so don't tell!</p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div>`;
+  $("#nm").value = store.get("name") || "";
+  stopFollow = follow(() => "room=" + encodeURIComponent(room), s => {
+    S = s; $("#rn").textContent = s.room; if (pick && s.players.some(p => p.av === pick)) { pick = null; say("Someone just took that star! Pick another.") }
+    zone($("#st"), starGrid(s));
+    zone($("#tm"), s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+  }, gone);
+}
+async function join() {
+  const name = $("#nm").value.trim(); if (!name) { say("Please type your name."); $("#nm").focus(); return } if (!pick) return say("Please pick a star.");
+  $("#jn").disabled = true;
+  try { const r = await api("/api/join", { room, name, av: pick, team }); store.set("name", name); token = r.token; store.set(TK, token); stopFollow(); say(""); start() }
+  catch (e) { say(e.message); $("#jn") && ($("#jn").disabled = false) }
+}
+function gone(why) { if (why === "left") { token = null; store.set(TK, null); pick = null; return joinScreen() } $("#top").hidden = $("#react").hidden = true; M.innerHTML = `<div class="mid"><h1>${esc(why || "This room is closed.")}</h1><a href="/">Enter another code</a></div>` }
+/* ---- play ---- */
+const L = "ABCDEFGH", mid = (big, h, p = "") => `<div class="mid"><div class="huge pop">${big}</div><h1>${h}</h1>${p ? `<p class="dim">${p}</p>` : ""}</div>`;
+const optList = (o, mine, cut = [], own = []) => `<div class="opts">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
+const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="go big">${btn}</button></form>`;
+function screen(s) {
+  const g = s.game, me = s.me;
+  if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
+  if (!g || g.phase === "end") {
+    if (switching) return `<h1>Pick a new secret star</h1>${starGrid(s, me.av)}<button class="big" data-x="sw0">Keep my star</button>`;
+    const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
+    return (g ? mid(r === 0 ? "🏆" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", "Names are out! Look at the TV.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon."))
+      + `<button class="big" data-x="sw">Switch to a new secret star</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+  }
+  switching = false;
+  if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
+  if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
+  if (g.kind === "tambola") return tambola(s, g);
+  if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<p class="q" style="text-align:center">${esc(g.a)}</p>` : "");
+  if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
+  if (g.kind === "choice") return `<p class="q">${esc(g.q)}</p>${optList(g.opts, g.mine, g.cut)}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
+  if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${optList(g.opts, g.mine)}`;
+  if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
+  if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
+  if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
+  if (g.right) return mid("🎉", `+${g.myGain}`, g.first === me.id ? "You were first! Keep quiet." : "You got it! Keep quiet.");
+  return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
+}
+function tambola(s, g) {
+  const key = "tk:" + g.uid, m = new Set(JSON.parse(store.get(key) || "[]")), last = g.called[g.called.length - 1];
+  return `<div style="display:flex;align-items:center;gap:1rem"><span class="huge" style="color:var(--gold);font-family:var(--show)">${last ?? "–"}</span><span class="dim">Before: ${g.called.slice(-5, -1).reverse().join(", ") || "nothing yet"}</span></div>
+  <div class="tk">${g.ticket.flat().map(n => n ? `<button data-n="${n}" class="${m.has(n) ? "m" : ""}">${n}</button>` : "<span></span>").join("")}</div>
+  <p class="dim">Tap your numbers, then claim:</p><div class="prz">${g.prizes.map(p => `<button data-p="${p.id}" ${p.by ? "disabled" : ""}>${p.by ? (p.by === s.me.id ? "✓ Yours: " : "Gone: ") : ""}${p.name}<br><small>${p.pts} points</small></button>`).join("")}</div>`;
+}
+function start() {
+  zone($("#react"), [..."👏😂🔥❤️😱🍅".match(/\p{Extended_Pictographic}\uFE0F?/gu)].map(e => `<button data-e="${e}" aria-label="Send ${e}">${e}</button>`).join(""));
+  stopFollow = follow(() => `room=${encodeURIComponent(room)}&token=${encodeURIComponent(token)}`, s => { S = s; draw() }, gone);
+}
+function draw() {
+  const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
+  if (uid !== lastUid) { lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") navigator.vibrate && navigator.vibrate([200, 100, 200]) }
+  $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
+  const t = teamOf(s, me);
+  zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><b>${me.score}</b>`);
+  const html = screen(s);
+  if (zone(M, html)) { const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
+}
+setInterval(() => {
+  const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola"; b.hidden = !on;
+  if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / g.dur)); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
+}, 150);
+/* ---- drawing pad ---- */
+let ink = { c: "#2a0a1f", w: 9 };
+function pad(c) {
+  const x = c.getContext("2d"); let cur = null, buf = [], busy = false; ink = { c: "#2a0a1f", w: 9 };
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] };
+  const line = (a, b) => { x.strokeStyle = ink.c; x.lineWidth = ink.w; x.lineCap = "round"; x.beginPath(); x.moveTo(a[0] * 1000, a[1] * 750); x.lineTo(b[0] * 1000 + .1, b[1] * 750); x.stroke() };
+  const queue = []; const cut = () => { if (buf.length >= 4) { queue.push({ p: buf, c: ink.c, w: ink.w }); buf = cur ? buf.slice(-2) : [] } };
+  const iv = setInterval(async () => { if (!c.isConnected) return clearInterval(iv); cut(); if (busy) return; busy = true; while (queue.length) { const op = queue.shift(); await send({ do: "ink", ...(op.clear ? op : { ops: op }) }) } busy = false }, 110);
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = pt(e); buf = [...cur, ...cur]; line(cur, cur) };
+  c.onpointermove = e => { if (!cur) return; const mv = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of mv.length ? mv : [e]) { const n = pt(q); line(cur, n); cur = n; buf.push(...n); if (buf.length > 380) cut() } };
+  c.onpointerup = c.onpointercancel = () => { cur = null; cut(); buf = [] };
+  c.wipe = () => { x.clearRect(0, 0, 1000, 750); buf = []; queue.length = 0; queue.push({ clear: 1 }) };
+}
+document.addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, i = $("input", f), text = i.value.trim(); if (!text) return;
+  const r = await send({ do: f.dataset.act, text }); if (!r.error && i.isConnected) { i.value = ""; i.focus() }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
+  if (b.id === "jn") return join();
+  if (d.av) { if (token) { const r = await send({ do: "star", av: d.av }); if (r.ok) { switching = false; peek = false; draw() } return } pick = d.av; say(""); $$("[data-av]").forEach(x => x.setAttribute("aria-pressed", x.dataset.av === pick)); return }
+  if (d.team) { if (token) return send({ do: "team", team: d.team }); team = d.team; $$("[data-team]").forEach(x => x.classList.toggle("on", x.dataset.team === team)); return }
+  if (d.e) return send({ do: "react", e: d.e.replace("\uFE0F", "") === "❤" ? "❤️" : d.e });
+  if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
+  if (d.n) { const k = "tk:" + S.game.uid, m = new Set(JSON.parse(store.get(k) || "[]")), n = +d.n; m.has(n) ? m.delete(n) : m.add(n); store.set(k, JSON.stringify([...m])); return draw() }
+  if (d.p) return send({ do: "claim", prize: d.p });
+  if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
+  if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
+  if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
+});
+loadMeta().then(() => token ? start() : joinScreen());
+</script></body></html>

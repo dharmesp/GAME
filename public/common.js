@@ -1,0 +1,46 @@
+"use strict";
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch { } } };
+let META = null, AV = {}, clockOff = 0;
+const serverNow = () => Date.now() + clockOff;
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({ error: "No answer from the server." }));
+  if (!r.ok) throw Object.assign(new Error(j.error || "Error"), { status: r.status, gone: j.gone });
+  return j;
+}
+async function loadMeta() {
+  while (!META) try { META = await api("/api/meta") } catch { net(true); await sleep(1500) }
+  net(false); for (const a of META.avatars) AV[a.id] = a;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function net(bad) { let n = $("#net"); if (!n) { n = document.createElement("div"); n.id = "net"; n.textContent = "Reconnecting…"; document.body.append(n) } n.hidden = !bad }
+const avOf = id => AV[id] || { name: "Mystery star", emoji: "⭐" };
+function face(av, size, color, cls = "") {
+  const a = avOf(av);
+  return `<span class="face ${cls}" style="${size ? `--s:${size};` : ""}${color ? `--tc:${esc(color)}` : ""}">${a.pic ? `<img src="${esc(a.pic)}" alt="${esc(a.name)}">` : esc(a.emoji)}</span>`;
+}
+/* Only touch the page when something changed, so typing is never interrupted. */
+function zone(el, html) { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true }
+/* Long polling: survives phones sleeping and Wi-Fi drops. */
+function follow(query, onState, onGone) {
+  let v = "", ctl = null, stop = false, slept = 0;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) slept = Date.now(); else if (Date.now() - slept > 3000) { v = ""; ctl && ctl.abort() } });
+  (async () => {
+    while (!stop) {
+      ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(`/api/state?${query()}&v=${v}`, { signal: ctl.signal }), j = await r.json();
+        if (!r.ok) { if (j.gone || r.status === 400) { stop = true; onGone(j.error); break } throw 0 }
+        net(false); clockOff = j.now ? j.now - Date.now() : clockOff;
+        if (j.left) { stop = true; onGone("left"); break }
+        v = j.v; try { onState(j) } catch (e) { console.error(e) }
+      } catch (e) { if (!(e && e.name === "AbortError")) { net(true); await sleep(1200) } }
+      clearTimeout(t);
+    }
+  })();
+  return () => { stop = true; ctl && ctl.abort() };
+}
+function rankOf(s) { return [...s.players].sort((a, b) => b.score - a.score) }
+const teamOf = (s, p) => s.teams.find(t => t.id === p.team);

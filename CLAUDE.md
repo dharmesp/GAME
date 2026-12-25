@@ -1,0 +1,26 @@
+# Mehfil: project context
+
+Family party game. A TV shows questions, phones join by QR code, an admin runs rooms and games.
+Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No build step, no pip packages.
+
+## Layout
+- `server.py`: everything on the server: content loading, answer matching, game engine, HTTP.
+- `public/`: `admin.html`, `tv.html`, `play.html` (phone), `index.html`, `common.js`, `common.css`.
+- `content/*.txt`: questions, one per line, fields split by `|`. `# Name` starts a pack. Read at every game start.
+- `data/` (not in git): admin PIN, saved rooms, song preview cache. `songs/`: the user's own mp3s, not in git.
+- `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`.
+
+## How it works
+- Screens long-poll `/api/state`; a room's `v` number changes whenever anything changes. Drawing strokes and emoji reactions use `/api/live`.
+- Engines (`kind`): choice, type, buzz, write (then vote), likely, perform (draw/charades), tambola. A game is one entry in `GAMES` plus a content file.
+- Phases: intro, play, (vote or buzzed), reveal, end. `advance()` moves on; `ticker()` handles timeouts.
+- `view()` decides what each screen may see.
+
+## Rules to keep
+- **Secret identity:** a star belongs to one player per room. Real names must never reach the TV, admin or other phones until the game ends (or the grand finale, if set). "Most Likely To" lists real names, but never links them to stars.
+- Never send the answer to the TV or phones before the reveal.
+- Team score per round is the best member's score, so uneven teams are fair.
+- "Gharda gada vale" is always last in the kahevat games (`finale:` field).
+- Typed answers must accept loose spelling in Roman, Gujarati and Hindi script (`judge()`).
+- Update only changed parts of a page (`zone()`), so typing on phones is not interrupted.
+- Star photos are freely licensed; keep `public/avatars/CREDITS.txt` in step (`fetch_photos.py`).

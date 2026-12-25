@@ -1,0 +1,690 @@
+"""Mehfil: family game night server. Needs only Python 3.9+, nothing to install.
+   python server.py            then open the admin page it prints.
+Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
+import difflib, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
+import urllib.parse, urllib.request, webbrowser
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "vendor"))
+import segno
+CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
+DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
+for d in (DATA, SONGS): d.mkdir(exist_ok=True)
+PORT = int(os.environ.get("PORT", 8000))
+AUDIO = {".mp3", ".m4a", ".ogg", ".wav"}
+now = lambda: int(time.time() * 1000)
+
+# ---------------------------------------------------------------- games
+GAMES = [
+ dict(id="kbc", icon="💰", name="Kaun Banega Champion", kind="choice", file="kbc", secs=20, n=10, ladder=True,
+      rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
+ dict(id="kahevat", icon="🦚", name="Kahevat Ka Tadka", kind="choice", file="kahevat_mcq", secs=22, n=12,
+      rules="Pick the real ending of the Gujarati kahevat. Three of the four are nonsense. Speed counts."),
+ dict(id="song", icon="🎵", name="Guess the Song", kind="type", file="songs", secs=45, n=8, audio=True,
+      rules="You hear 3 seconds, then 6, then 12. Type the song name on your phone. First one in gets the most."),
+ dict(id="muhavara", icon="🗣️", name="Finish the Muhavara", kind="type", file="muhavara", secs=40, n=10,
+      rules="Type the second half. The meaning appears as a hint halfway through, and points drop."),
+ dict(id="situation", icon="🎯", name="Which Kahevat Fits?", kind="choice", file="situation", secs=30, n=8,
+      rules="Read the situation and pick the kahevat an elder would say."),
+ dict(id="emoji", icon="🤯", name="Emoji Cinema", kind="type", file="emoji", secs=45, n=10,
+      rules="Decode the film from the emojis and type its name. A hint appears halfway through."),
+ dict(id="dialogue", icon="🎬", name="Filmy Dialogue", kind="choice", file="dialogue", secs=20, n=10,
+      rules="Which film is the line from? Do the voice out loud for respect."),
+ dict(id="bluff", icon="🤥", name="Jhooth Bole Kauwa Kaate", kind="write", file="bluff", secs=70, n=5, min=3,
+      rules="Invent a fake answer that sounds true. Then find the real one. You score for every person you fool."),
+ dict(id="quip", icon="😂", name="Comedy Darbar", kind="write", file="quip", secs=80, n=5, min=3,
+      rules="Write the funniest answer. Then everybody votes, with nobody knowing who wrote what."),
+ dict(id="likely", icon="👀", name="Who Is Most Likely To", kind="likely", file="likely", secs=25, n=8, min=3,
+      rules="Vote for a person in the room. You score if you agree with the majority."),
+ dict(id="draw", icon="🎨", name="Chitrakaar", kind="perform", file="draw", secs=80, n=6, ink=True, min=2,
+      rules="One secret artist draws on their phone and it shows on the TV. Everyone else types guesses."),
+ dict(id="charades", icon="🎭", name="Dumb Charades", kind="perform", file="charades", secs=90, n=6, min=2,
+      rules="One phone gets a film. Stand up and act it out, no talking! Everyone else types guesses. (The actor's secret will be out.)"),
+ dict(id="antakshari", icon="🎤", name="Antakshari Buzzer", kind="buzz", file=None, secs=30, n=10,
+      rules="A letter appears. Buzz first, then sing a song that starts with it. The admin judges."),
+ dict(id="tambola", icon="🎱", name="Tambola", kind="tambola", file=None, secs=7, n=1,
+      rules="Your ticket is on your phone. Tap numbers as they are called and claim your prizes before anyone else."),
+ dict(id="family", icon="🏡", name="Our Family Quiz", kind="choice", file=None, secs=25, n=20,
+      rules="Questions about us, written by us."),
+]
+G = {g["id"]: g for g in GAMES}
+TEAM_COLORS = ["#ff8a00", "#1fb6a6", "#e83f6f", "#8c6cff", "#4aa8ff", "#a4c639", "#ffd23f", "#ff6f91"]
+
+def slug(n): return re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+
+def parse_line(line, kind):
+    f = [x.strip() for x in line.split("|")]
+    it, fin = {}, [x for x in f if x.startswith("finale:")]
+    f = [x for x in f if not x.startswith("finale:")]
+    if fin: it["finale"] = fin[0][7:].strip()
+    if kind == "choice" and len(f) >= 3: it.update(kind="choice", q=f[0], a=f[1], wrong=f[2:5], note=f[5] if len(f) > 5 else "")
+    elif kind == "songs":
+        alts = [x.strip() for x in f[0].split(";")]
+        it.update(q="Name that song", a=alts[0], alt=alts[1:], artist=f[1] if len(f) > 1 else "", note=" • ".join(f[1:3]))
+    elif kind == "single":
+        alts = [x.strip() for x in f[0].split(";")]
+        it.update(q=alts[0], a=alts[0], alt=alts[1:], note="")
+    else:
+        if len(f) < 2 or not f[1]: return None
+        alts = [x.strip() for x in f[1].split(";")]
+        it.update(q=f[0], a=alts[0], alt=alts[1:], note=f[2] if len(f) > 2 else "")
+    return it
+
+def load_packs(g):
+    """Read content files fresh each time, so edits show up without a restart."""
+    kind = {"songs": "songs", "quip": "single", "likely": "single", "draw": "single", "charades": "single"}.get(g["file"], "choice" if g["kind"] == "choice" else "qa")
+    packs, cur = {}, None
+    if not g["file"]: return packs
+    for line in (CONTENT / (g["file"] + ".txt")).read_text("utf-8-sig").splitlines():
+        line = line.strip()
+        if not line: continue
+        if line.startswith("#"):
+            t = line[1:].strip()
+            if cur is None or packs[cur]: cur = t; packs[cur] = []
+            continue
+        if cur is None: cur = "Questions"; packs[cur] = []
+        it = parse_line(line, kind)
+        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"]; packs[cur].append(it)
+    if g["id"] == "song":
+        mine = []
+        for f in sorted(SONGS.iterdir()):
+            if f.suffix.lower() in AUDIO:
+                p = f.stem.split(" - ")
+                mine.append(dict(q="Name that song", a=p[0].strip(), alt=[], note=" - ".join(p[1:]), file=f.name, key=f.name))
+        if mine: packs["My songs folder"] = mine
+    return {k: v for k, v in packs.items() if v}
+
+def load_avatars():
+    out, grp = [], ""
+    for line in (CONTENT / "avatars.txt").read_text("utf-8-sig").splitlines():
+        line = line.strip()
+        if line.startswith("# Format") or not line: continue
+        if line.startswith("#"): grp = line[1:].strip(); continue
+        f = [x.strip() for x in line.split("|")]; s = slug(f[0])
+        pic = next((f"/avatars/{s}{e}" for e in (".jpg", ".png", ".webp") if (PUBLIC / "avatars" / (s + e)).exists()), None)
+        out.append(dict(id=s, name=f[0], emoji=f[1] if len(f) > 1 else "⭐", group=grp, pic=pic))
+    return out
+
+# ---------------------------------------------------------------- forgiving answer matching
+_DEV = dict(zip("कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ", "k kh g gh n ch chh j jh n t th d dh n t th d dh n p f b bh m y r l v sh sh s h l".split()))
+_VOW = dict(zip("अआइईउऊऋएऐऑओऔऍ", "a a i i u u ri e e o o o e".split()))
+_SGN = dict(zip("ािीुूृेैॉोौॅ", "a i i u u ri e e o o o e".split()))
+def translit(s):
+    s = unicodedata.normalize("NFC", s)
+    s = "".join(chr(ord(c) - 0x180) if 0x0A80 <= ord(c) <= 0x0AFF else c for c in s)
+    out = []
+    for i, c in enumerate(s):
+        if c in _DEV:
+            nx = s[i + 1] if i + 1 < len(s) else " "
+            if nx == "़": nx = s[i + 2] if i + 2 < len(s) else " "
+            out.append(_DEV[c] + ("" if nx in _SGN or nx == "्" or not (nx in _DEV or nx in "ंँ") else "a"))
+        elif c in _VOW: out.append(_VOW[c])
+        elif c in _SGN: out.append(_SGN[c])
+        elif c in "ंँ": out.append("n")
+        elif c in "़्": pass
+        else: out.append(c)
+    return "".join(out)
+_NUM = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5"}
+def phon(s):
+    s = unicodedata.normalize("NFKD", translit(s).lower().replace("&", " and "))
+    s = "".join(c for c in s if not unicodedata.combining(c)); s = re.sub(r"['’.]", "", s)
+    w = [_NUM.get(x, x) for x in re.findall(r"[a-z0-9]+", s)]
+    if len(w) > 1 and w[0] in ("the", "a", "an"): w = w[1:]
+    s = "".join(w)
+    for a, b in (("ee", "i"), ("oo", "u"), ("ph", "f"), ("w", "v"), ("z", "j"), ("q", "k"), ("x", "ks"), ("ck", "k"), ("y", "i")): s = s.replace(a, b)
+    s = re.sub(r"(?<=[bcdgjkpst])h", "", s)
+    return re.sub(r"(.)\1+", r"\1", s)
+def variants(a):
+    m = re.match(r"^(.*?)\s*\(([^)]*)\)\s*$", a)
+    return [m[1], m[2]] if m and m[1] else [a]
+def judge(guess, it):
+    """2 = right, 1 = close, 0 = wrong"""
+    g = phon(guess); best = 0
+    if not g: return 0
+    for a in [v for x in [it["a"], *it.get("alt", [])] for v in variants(x)]:
+        t = phon(a)
+        if not t: continue
+        if g == t: return 2
+        if re.sub(r"\D", "", g) != re.sub(r"\D", "", t): continue
+        if len(t) <= 3: continue
+        r = difflib.SequenceMatcher(None, g, t).ratio()
+        sk = lambda s: re.sub(r"[aeiou]", "", s)
+        if r >= (.8 if len(t) > 5 else .86) or (len(sk(t)) >= 4 and sk(g) == sk(t)): return 2
+        if len(t) >= 5 and t in g and len(g) <= len(t) * 2.2: return 2
+        if r >= .7 or (len(g) >= 4 and g in t): best = 1
+    return best
+
+# ---------------------------------------------------------------- song previews (Apple's public search)
+_cache_f = DATA / "songs_cache.json"
+try: SONG_CACHE = json.loads(_cache_f.read_text("utf8"))
+except Exception: SONG_CACHE = {}
+def find_preview(it):
+    k = it["a"] + "|" + it.get("artist", ""); hit = SONG_CACHE.get(k)
+    if hit and time.time() - hit[1] < 5 * 86400: return hit[0]
+    words = [w for w in re.findall(r"\w+", it.get("artist", "")) if len(w) > 2 or w.isupper()]
+    for country in ("IN", "US"):
+        q = urllib.parse.urlencode(dict(term=f'{it["a"]} {it.get("artist","")}', entity="song", country=country, limit=12))
+        try: res = json.load(urllib.request.urlopen(urllib.request.Request("https://itunes.apple.com/search?" + q, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))["results"]
+        except Exception: continue
+        for t in res:
+            name = t.get("trackName", ""); low = name.lower()
+            if not t.get("previewUrl") or re.search(r"karaoke|instrumental|remix|lofi|lo-fi|cover|tribute|unplugged|reprise|slowed|mashup|ringtone", low + t.get("collectionName", "").lower()): continue
+            title = re.split(r"[(\[]| - |\|", name)[0]
+            if judge(title, it) == 2 and any(phon(w) in phon(t.get("artistName", "")) for w in words):
+                SONG_CACHE[k] = [t["previewUrl"], time.time()]; return t["previewUrl"]
+    return None
+def load_songs(r, g, cand):
+    def one(it):
+        if it.get("file"): return {**it, "audio": "local"}
+        u = find_preview(it); return {**it, "audio": u} if u else None
+    with ThreadPoolExecutor(4) as ex: got = [x for x in ex.map(one, cand) if x][:g["want"]]
+    try: _cache_f.write_text(json.dumps(SONG_CACHE), "utf8")
+    except OSError: pass
+    with CV:
+        if r.get("game") is not g: return
+        if got: g.update(items=got, n=len(got), phase="intro"); set_intro_timer(r, g)
+        else: g.update(phase="error", error="Couldn't load any songs. Check the internet connection, or add mp3 files to the songs folder.")
+        touch(r)
+
+# ---------------------------------------------------------------- rooms
+CV = threading.Condition(threading.RLock())
+ROOMS, LIVE, DIRTY = {}, {}, [False]
+_rooms_f, _pin_f = DATA / "rooms.json", DATA / "admin_pin.txt"
+PIN = os.environ.get("ADMIN_PIN") or (_pin_f.read_text().strip() if _pin_f.exists() else "")
+if not PIN: PIN = f"{secrets.randbelow(10**6):06d}"; _pin_f.write_text(PIN)
+
+def touch(r): r["v"] = max(now(), r["v"] + 1); DIRTY[0] = True; CV.notify_all()
+def online(p): return now() - p["seen"] < 45000
+def active(r): return [p for p in r["players"].values() if online(p)]
+def live(r, ev):
+    L = LIVE.setdefault(r["code"], []); ev["n"] = (L[-1]["n"] if L else now()) + 1; ev["at"] = now()
+    if ev["t"] == "clear": L.clear()
+    L.append(ev); del L[:-6000]; CV.notify_all()
+
+def new_room(name):
+    while True:
+        code = "".join(secrets.choice("BCDFGHJKLMNPRSTVWXZ") for _ in range(4))
+        if code not in ROOMS: break
+    r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
+                           auto=False, first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
+    touch(r); return r
+
+def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
+def kind(g): return g["items"][g["i"]].get("kind") or g["kind"] if 0 <= g["i"] < len(g["items"]) else g["kind"]
+def item(g): return g["items"][g["i"]]
+def secs(r, s): return int(s * 1000 * r["pace"])
+
+def start_game(r, gid, pack, n):
+    d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
+    g = dict(id=gid, uid=secrets.token_hex(4), kind=d["kind"], pack=pack or "Mix", i=-1, phase="intro", ends=None, items=[], n=n, game_score={})
+    for p in r["players"].values(): p["fifty"] = True
+    r["game"] = g; packs = load_packs(d)
+    pool = packs.get(pack) or [x for v in packs.values() for x in v]
+    if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() for x in v]
+    if gid == "family":
+        pool = []
+        for l in r["custom"].splitlines():
+            it = parse_line(l, "choice" if l.count("|") >= 2 else "qa") if "|" in l and not l.startswith("#") else None
+            if it: it.setdefault("kind", "type"); it["key"] = it["q"]; pool.append(it)
+        if not pool: r["game"] = None; raise Oops("Add your family questions first.")
+    if gid == "antakshari": pool = [dict(q=c, a="", key=c) for c in "A B CH D DH G H J K KH L M N P R S T Y".split()]
+    if gid == "tambola":
+        nums = list(range(1, 91)); random.shuffle(nums)
+        g.update(items=[dict(q="Tambola", a="")], pool=nums, called=[], tickets={}, claims={}, paused=False); touch(r); return
+    used = set(r["used"].get(gid, [])); fresh = [x for x in pool if x["key"] not in used]
+    if len(fresh) < n: r["used"][gid] = []; fresh = fresh + [x for x in pool if x not in fresh]; pick = fresh[:]
+    else: pick = random.sample(fresh, len(fresh))
+    if gid == "song":
+        g.update(phase="loading", want=n); cand = pick[:n + 5]; touch(r)
+        threading.Thread(target=load_songs, args=(r, g, cand), daemon=True).start(); return
+    finale = [x for x in pick if x.get("finale")][:1]
+    pick = [x for x in pick if not x.get("finale")]
+    pick = pick[:n - len(finale)] if n > 1 else pick[:n]
+    if d.get("ladder"): order = {x["key"]: i / len(v) for v in packs.values() for i, x in enumerate(v)}; pick.sort(key=lambda x: order[x["key"]])
+    else: random.shuffle(pick)
+    if n > 1: pick += finale
+    g["items"] = [dict(x) for x in pick]; g["n"] = len(pick)
+    if d["kind"] == "perform": g["actors"] = random.sample([p["id"] for p in r["players"].values()], len(r["players"]))
+    set_intro_timer(r, g); touch(r)
+
+def start_item(r):
+    g = r["game"]; g["i"] += 1
+    if g["i"] >= len(g["items"]): return end_game(r)
+    it, d, k = item(g), G[g["id"]], kind(g)
+    if it.get("key"): r["used"].setdefault(g["id"], []).append(it["key"])
+    if k == "type" and r["buzz"]: it["kind"] = k = "buzz"
+    g.update(phase="play", ans={}, gain={}, order=[], wrong=[], hint=False, clip=0, replay=0, buzzed=None, locked=[], closest={},
+             t0=now(), dur=secs(r, d["secs"]), first=None)
+    g["ends"] = now() + g["dur"]
+    if k == "choice": it["opts"] = [it["a"], *it["wrong"]]; random.shuffle(it["opts"])
+    if k == "likely": names = [[p["id"], p["name"]] for p in r["players"].values()]; random.shuffle(names); it["people"] = names
+    if k == "perform":
+        on = [p for p in g["actors"] if p in r["players"] and online(r["players"][p])] or [p for p in g["actors"] if p in r["players"]]
+        late = [p["id"] for p in active(r) if p["id"] not in g["actors"]]; g["actors"] += late; on += late
+        if not on: return end_game(r)
+        acted = g.setdefault("acted", {}); g["actor"] = min(on, key=lambda p: acted.get(p, 0)); acted[g["actor"]] = acted.get(g["actor"], 0) + 1
+    if k == "tambola": g["ends"] = now() + 4000
+    live(r, {"t": "clear"}); touch(r)
+
+def award(r, pid, pts):
+    g = r["game"]
+    if pid in r["players"] and pts: r["players"][pid]["score"] += pts; g["gain"][pid] = g["gain"].get(pid, 0) + pts; g["game_score"][pid] = g["game_score"].get(pid, 0) + pts
+
+def reveal(r):
+    g = r["game"]
+    if g["phase"] not in ("play", "vote", "buzzed"): return
+    it, k, pts = item(g), kind(g), 50 * (g["i"] + 1)
+    if k == "choice":
+        ok = sorted((a["t"], pid) for pid, a in g["ans"].items() if it["opts"][a["o"]] == it["a"])
+        g["order"] = [p for _, p in ok]; g["first"] = ok[0][1] if ok else None
+        for i, (t, pid) in enumerate(ok):
+            if G[g["id"]].get("ladder"): award(r, pid, min(pts, 500) if i == 0 else min(pts, 500) // 2)
+            elif r["first_only"]: award(r, pid, 100 if i == 0 else 0)
+            else: award(r, pid, 50 + int(50 * max(0, 1 - t / g["dur"])) + (25 if i == 0 else 0))
+    if k == "likely":
+        c = {}
+        for v in g["ans"].values(): c[v] = c.get(v, 0) + 1
+        top = max(c.values(), default=0); g["tally"] = c; g["winners"] = [p for p, x in c.items() if x == top]
+        for pid, v in g["ans"].items():
+            if v in g["winners"]: award(r, pid, 50); g["order"].append(pid)
+    if k == "write":
+        opts = g.get("opts", []) ; best = 0
+        for o in opts: o["votes"] = [p for p, v in g["ans"].items() if v == o["id"]]; best = max(best, len(o["votes"]) if not o.get("true") else 0)
+        for o in opts:
+            if o.get("true"):
+                for p in o["votes"]: award(r, p, 100); g["order"].append(p)
+            else:
+                for a in o["by"]: award(r, a, 50 * len(o["votes"]) + (50 if g["id"] == "quip" and best and len(o["votes"]) == best else 0))
+        if g["gain"]: g["first"] = max(g["gain"], key=g["gain"].get)
+    if k == "perform" and g["order"]: award(r, g["actor"], min(120, 30 + 30 * len(g["order"])))
+    for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
+    g["phase"] = "reveal"; g["ends"] = now() + (14000 if k == "write" else 9000) if r["auto"] else None; touch(r)
+
+def start_vote(r):
+    g = r["game"]; it = item(g); opts = []
+    for pid, t in g["text"].items():
+        same = next((o for o in opts if phon(o["t"]) == phon(t) and phon(t)), None)
+        if same: same["by"].append(pid)
+        else: opts.append(dict(id=secrets.token_hex(3), t=t, by=[pid]))
+    if g["id"] == "bluff": opts.append(dict(id=secrets.token_hex(3), t=it["a"], by=[], true=True))
+    random.shuffle(opts); g.update(opts=opts, ans={})
+    if len(opts) < 2: g["phase"] = "vote"; return reveal(r)
+    g.update(phase="vote", t0=now(), dur=secs(r, 20 + 4 * len(opts))); g["ends"] = now() + g["dur"]; touch(r)
+
+def end_game(r):
+    g = r["game"]; g.update(phase="end", ends=now() + 20000 if r["auto"] and r["queue"] else None); touch(r)
+
+def advance(r):
+    g = r["game"]
+    if not g or g["phase"] in ("end", "error"):
+        r["game"] = None
+        if r["queue"]: q = r["queue"].pop(0); start_game(r, q["id"], q.get("pack"), q.get("n"))
+        else: touch(r)
+    elif g["phase"] == "intro": g["text"] = {}; start_item(r)
+    elif g["phase"] == "play" and kind(g) == "write" and g["text"]: start_vote(r)
+    elif g["phase"] == "play" and kind(g) == "tambola": end_game(r)
+    elif g["phase"] in ("play", "vote", "buzzed"): reveal(r)
+    elif g["phase"] == "reveal": g["text"] = {}; start_item(r)
+
+def eligible(r, g): return [p["id"] for p in active(r) if p["id"] != (g.get("actor") if kind(g) == "perform" else None)]
+def maybe_done(r):
+    """Everyone has answered: no need to wait for the clock."""
+    g = r["game"]; k = kind(g); e = eligible(r, g)
+    if not e: return
+    if g["phase"] == "vote" or k in ("choice", "likely"): done = all(p in g["ans"] for p in e)
+    elif k == "write": done = all(p in g["text"] for p in e)
+    else: done = all(p in g["order"] for p in e)
+    if done: start_vote(r) if k == "write" and g["phase"] == "play" else reveal(r)
+
+class Oops(Exception): pass
+
+# ---------------------------------------------------------------- tambola
+def make_ticket():
+    while True:
+        cnt = [1] * 9
+        for _ in range(6): c = random.choice([i for i in range(9) if cnt[i] < 3]); cnt[c] += 1
+        rows = [[0] * 9 for _ in range(3)]
+        for c in range(9):
+            lo, hi = (1, 9) if c == 0 else (c * 10, 90 if c == 8 else c * 10 + 9)
+            for rr, x in zip(sorted(random.sample(range(3), cnt[c])), sorted(random.sample(range(lo, hi + 1), cnt[c]))): rows[rr][c] = x
+        if all(sum(1 for x in row if x) == 5 for row in rows): return rows
+PRIZES = dict(early5=("Early Five", 100), corners=("Four Corners", 100), top=("Top Line", 150), middle=("Middle Line", 150), bottom=("Bottom Line", 150), house=("Full House", 400))
+def has_prize(t, prize, called):
+    rows = [[x for x in row if x] for row in t]; al = sum(rows, []); s = set(called)
+    need = dict(corners=[rows[0][0], rows[0][-1], rows[2][0], rows[2][-1]], top=rows[0], middle=rows[1], bottom=rows[2], house=al)
+    return sum(x in s for x in al) >= 5 if prize == "early5" else all(x in s for x in need[prize])
+
+# ---------------------------------------------------------------- player + admin actions
+def play(r, p, b):
+    g, do = r["game"], b.get("do")
+    if do == "react":
+        if str(b.get("e")) in "👏😂🔥❤️😱🍅" and now() - p.get("rt", 0) > 350: p["rt"] = now(); live(r, {"t": "react", "e": b["e"], "id": p["id"]})
+        return {}
+    if do == "team":
+        if b.get("team") in [t["id"] for t in r["teams"]]: p["team"] = b["team"]; touch(r)
+        return {}
+    if do == "star":
+        if g and g["phase"] != "end": raise Oops("You can switch stars between games.")
+        if b.get("av") not in [x["id"] for x in load_avatars()] or any(x["av"] == b["av"] for x in r["players"].values() if x is not p): raise Oops("Someone just took that star! Pick another.")
+        p["av"] = b["av"]; touch(r); return {"ok": 1}
+    if not g: return {}
+    pid, k, text = p["id"], kind(g), str(b.get("text", "")).strip()[:90]
+    if b.get("uid") != f'{g["uid"]}-{g["i"]}': return {"msg": "That round is over."}
+    if do == "ink" and k == "perform" and g["phase"] == "play" and pid == g["actor"] and G[g["id"]].get("ink"):
+        ops = b.get("ops")
+        if b.get("clear"): live(r, {"t": "clear"})
+        elif isinstance(ops, dict) and isinstance(ops.get("p"), list) and len(ops["p"]) <= 400:
+            try: live(r, {"t": "ink", "p": [round(float(x), 4) for x in ops["p"]], "c": str(ops.get("c"))[:7], "w": min(40.0, float(ops.get("w", 6)))})
+            except (TypeError, ValueError): pass
+        return {}
+    if g["phase"] == "play":
+        if do == "pick" and k == "choice" and pid not in g["ans"]:
+            o = b.get("o")
+            if isinstance(o, int) and 0 <= o < len(item(g)["opts"]): g["ans"][pid] = dict(o=o, t=now() - g["t0"]); touch(r); maybe_done(r)
+        elif do == "fifty" and k == "choice" and G[g["id"]].get("ladder") and p.get("fifty") and pid not in g["ans"]:
+            it = item(g); wrong = [i for i, x in enumerate(it["opts"]) if x != it["a"]]
+            p["fifty"] = False; g.setdefault("cut", {})[f'{pid}:{g["i"]}'] = random.sample(wrong, max(0, len(wrong) - 1)); touch(r)
+        elif do == "pick" and k == "likely" and pid not in g["ans"]:
+            i = b.get("o"); pp = item(g)["people"]
+            if isinstance(i, int) and 0 <= i < len(pp): g["ans"][pid] = pp[i][0]; touch(r); maybe_done(r)
+        elif do == "guess" and k in ("type", "perform") and text and pid not in g["order"] and not (k == "perform" and pid == g["actor"]):
+            j = judge(text, item(g))
+            if j < 2:
+                g["wrong"].append(dict(id=pid, t=text)); del g["wrong"][:-60]; touch(r)
+                return {"msg": "So close! Try again." if j else "Not that one. Try again.", "close": j}
+            g["order"].append(pid); rank = len(g["order"]) - 1
+            if rank == 0: g["first"] = pid
+            pts = [100, 80, 65, 50][rank] if rank < 4 else 40
+            award(r, pid, int(pts * 2 / 3) if g["hint"] else pts); touch(r)
+            if r["first_only"] and k == "type": reveal(r)
+            else: maybe_done(r)
+            return {"ok": 1}
+        elif do == "write" and k == "write" and text and pid not in g["text"]:
+            if g["id"] == "bluff" and judge(text, item(g)) == 2: return {"msg": "That's the real answer! Shh. Now write a fake one."}
+            g["text"][pid] = text; touch(r); maybe_done(r)
+        elif do == "buzz" and k == "buzz":
+            tl = [r["players"][x]["team"] for x in g["locked"] if x in r["players"] and r["players"][x]["team"]]
+            if pid in g["locked"] or p["team"] in tl: return {"msg": "You already had a go."}
+            g.update(phase="buzzed", buzzed=pid, left=max(5000, g["ends"] - now()), ends=None); touch(r)
+        elif do == "claim" and k == "tambola":
+            z = b.get("prize"); t = g["tickets"].get(pid)
+            if z not in PRIZES or not t: return {}
+            if z in g["claims"]: return {"msg": "Already claimed!"}
+            if not has_prize(t, z, g["called"]): return {"msg": "Bogey! Not complete yet."}
+            g["claims"][z] = pid; award(r, pid, PRIZES[z][1]); g["shout"] = dict(id=pid, prize=PRIZES[z][0], at=now())
+            for tm in r["teams"]:
+                if tm["id"] == p["team"]: tm["score"] += PRIZES[z][1]
+            if z == "house": end_game(r)
+            touch(r); return {"ok": 1}
+    elif g["phase"] == "vote" and do == "pick" and pid not in g["ans"]:
+        o = next((o for o in g["opts"] if o["id"] == b.get("o")), None)
+        if o and pid not in o["by"]: g["ans"][pid] = o["id"]; touch(r); maybe_done(r)
+    return {}
+
+def admin(r, b):
+    do, g = b.get("do"), r["game"]; P = r["players"].get(b.get("id"))
+    if do == "start":
+        if b.get("game") not in G: raise Oops("Unknown game")
+        need = G[b["game"]].get("min", 1)
+        if len(r["players"]) < need: raise Oops(f"This game needs at least {need} players.")
+        start_game(r, b["game"], b.get("pack"), b.get("n"))
+    elif do == "queue" and b.get("game") in G: r["queue"].append(dict(id=b["game"], pack=b.get("pack"), n=b.get("n")))
+    elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
+    elif do == "next":
+        # "seen" stops a double tap from skipping a step
+        if b.get("seen") and g and b["seen"] != step(g): return {}
+        r["finale"] = False; advance(r)
+    elif do == "stop": r["game"] = None
+    elif do == "replay" and g: g["replay"] = g.get("replay", 0) + 1; g["clip"] = min(3, g.get("clip", 0) + (1 if b.get("more") else 0))
+    elif do == "hint" and g and g["phase"] == "play": g["hint"] = True
+    elif do == "time" and g and g.get("ends"): g["ends"] += 15000; g["dur"] = g.get("dur", 0) + 15000
+    elif do == "pause" and g and g["kind"] == "tambola": g["paused"] = not g["paused"]; g["ends"] = now() + 3000
+    elif do == "judge" and g and g["phase"] == "buzzed":
+        pid = g["buzzed"]
+        if b.get("ok"): g["order"], g["first"] = [pid], pid; award(r, pid, 100); reveal(r)
+        else:
+            g["locked"].append(pid); g.update(phase="play", buzzed=None, ends=now() + g["left"], replay=g["replay"] + 1)
+            lt = {r["players"][x]["team"] for x in g["locked"] if x in r["players"]} - {None}
+            if all(p["id"] in g["locked"] or p["team"] in lt for p in active(r)): reveal(r)
+    elif do == "points" and P:
+        n = max(-500, min(500, int(b.get("n", 0)))); P["score"] += n
+        for t in r["teams"]:
+            if t["id"] == P["team"]: t["score"] += n
+        if b.get("funny"): live(r, {"t": "react", "e": "😂", "id": P["id"]})
+    elif do == "kick" and P: del r["players"][P["id"]]
+    elif do == "addteam" and len(r["teams"]) < 8:
+        c = next((c for c in TEAM_COLORS if c not in [t["color"] for t in r["teams"]]), TEAM_COLORS[0])
+        r["teams"].append(dict(id=secrets.token_hex(3), name=str(b.get("name") or f"Team {len(r['teams'])+1}")[:24], color=c, score=0))
+    elif do == "delteam":
+        r["teams"] = [t for t in r["teams"] if t["id"] != b.get("team")]
+        for p in r["players"].values(): p["team"] = None if p["team"] == b.get("team") else p["team"]
+    elif do == "team" and P: P["team"] = b.get("team") if b.get("team") in [t["id"] for t in r["teams"]] else None
+    elif do == "shuffle" and r["teams"]:
+        ps = list(r["players"].values()); random.shuffle(ps)
+        for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
+    elif do == "set":
+        for k in ("auto", "first_only", "buzz", "finale"):
+            if k in b: r[k] = bool(b[k])
+        if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
+        if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
+        if "custom" in b: r["custom"] = str(b["custom"])[:20000]
+        if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + 9000
+        if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
+    elif do == "zero":
+        for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
+    elif do == "close": del ROOMS[r["code"]]; LIVE.pop(r["code"], None)
+    touch(r); return {}
+
+def step(g): return f'{g["uid"]}-{g["i"]}-{g["phase"]}'
+
+# ---------------------------------------------------------------- what each screen may see
+def view(r, role, me, base):
+    g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
+    ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
+    s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
+             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
+    if role == "admin": s["custom"] = r["custom"]
+    if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
+    if not g: return s
+    d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
+    o = s["game"] = dict(id=g["id"], name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
+                         uid=f'{g["uid"]}-{g["i"]}', step=step(g), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
+    if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); return s
+    if ph in ("intro", "loading", "error") or g["i"] < 0: return s
+    it, rv = item(g), ph == "reveal"
+    actor = k == "perform" and pid == g["actor"]
+    if k == "tambola":
+        o.update(called=g["called"], paused=g["paused"], shout=g.get("shout"), prizes=[dict(id=z, name=n, pts=x, by=g["claims"].get(z)) for z, (n, x) in PRIZES.items()])
+        if me: o["ticket"] = g["tickets"].setdefault(pid, make_ticket())
+        return s
+    o["done"] = list(g["text"]) if k == "write" and ph == "play" else g["order"] if k in ("type", "perform") else list(g["ans"])
+    if k != "perform" or actor or rv or role == "admin": o["q"] = it["q"]
+    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor
+    if k == "choice":
+        o["opts"] = it["opts"]
+        if pid: o["mine"] = g["ans"].get(pid, {}).get("o"); o["cut"] = g.get("cut", {}).get(f'{pid}:{g["i"]}', [])
+    if k == "likely":
+        o["opts"] = [n for _, n in it["people"]]
+        if pid: o["mine"] = next((i for i, x in enumerate(it["people"]) if x[0] == g["ans"].get(pid)), None)
+    if k == "write":
+        if pid: o["wrote"] = g["text"].get(pid)
+        if ph != "play":
+            o["opts"] = [dict(id=x["id"], t=x["t"], **(dict(by=x["by"], votes=x.get("votes", []), true=x.get("true", False)) if rv else {})) for x in g.get("opts", [])]
+            if pid: o["mine"] = g["ans"].get(pid); o["own"] = [x["id"] for x in g.get("opts", []) if pid in x["by"]]
+    if k == "buzz": o.update(buzzed=g["buzzed"], locked=g["locked"])
+    if it.get("audio") and role in ("tv", "admin"): o.update(audio=f'/media/{r["code"]}/{g["uid"]}/{g["i"]}' if it["audio"] == "local" else it["audio"], clip=g["clip"], replay=g["replay"])
+    if it.get("audio"): o["song"] = True
+    if g["hint"] and it.get("note"): o["hint"] = it["note"]
+    if pid: o["right"] = pid in g["order"]; o["myGain"] = g["gain"].get(pid, 0)
+    if rv or role == "admin": o["a"] = it["a"]; o["note"] = it.get("note"); o["wrong"] = g["wrong"][-14:]
+    if rv:
+        o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"))
+        if k == "choice": o["picks"] = {p: x["o"] for p, x in g["ans"].items()}
+        if k == "likely": o["tally"] = [g["tally"].get(x[0], 0) for x in it["people"]]
+    return s
+
+def ticker():
+    saved = 0; seen_on = {}
+    while True:
+        time.sleep(.2)
+        with CV:
+            for r in list(ROOMS.values()):
+                on = tuple(p["id"] for p in active(r))
+                if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
+                g = r["game"]
+                if not g: continue
+                try:
+                    if g["phase"] == "play" and g.get("ends"):
+                        k, el = kind(g), (now() - g["t0"]) / max(1, g["dur"])
+                        if k == "tambola":
+                            if not g["paused"] and now() >= g["ends"]:
+                                if g["pool"]: g["called"].append(g["pool"].pop()); g["ends"] = now() + secs(r, 7); touch(r)
+                                else: end_game(r)
+                            continue
+                        if item(g).get("audio"):
+                            c = 2 if el > .5 else 1 if el > .24 else 0
+                            if c > g["clip"]: g["clip"] = c; touch(r)
+                        if k == "type" and not g["hint"] and el > .5 and item(g).get("note"): g["hint"] = True; touch(r)
+                    if g.get("ends") and now() >= g["ends"]:
+                        if g["phase"] == "play" and kind(g) == "write" and not g["text"]: reveal(r)
+                        else: advance(r)
+                except Exception as e: print("ticker:", r["code"], repr(e)); r["game"] = None; touch(r)
+            if DIRTY[0] and time.time() - saved > 2: snap = json.dumps(ROOMS); DIRTY[0] = False; saved = time.time()
+            else: snap = None
+        if snap:
+            try: tmp = _rooms_f.with_suffix(".tmp"); tmp.write_text(snap, "utf8"); os.replace(tmp, _rooms_f)
+            except OSError as e: print("save failed:", e); DIRTY[0] = True
+
+# ---------------------------------------------------------------- http
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try: s.connect(("192.0.2.1", 9)); return s.getsockname()[0]
+    except OSError: return "127.0.0.1"
+    finally: s.close()
+LAN = lan_ip(); FAILS = []
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html"}
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"; timeout = 65
+    def log_message(self, *a): pass
+    def base(self):
+        if os.environ.get("PUBLIC_URL"): return os.environ["PUBLIC_URL"].rstrip("/")
+        h = self.headers.get("Host", ""); name = h.rsplit(":", 1)[0]
+        if name in ("localhost", "127.0.0.1", "") or not re.fullmatch(r"[\w.\-]+(:\d+)?", h): return f"http://{LAN}:{PORT}"
+        return f'{"https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"}://{h}'
+    def send(self, code, body, ctype="application/json; charset=utf-8", extra=()):
+        if not isinstance(body, bytes): body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+        h = dict([("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), *extra])
+        for k, v in h.items(): self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD": self.wfile.write(body)
+    def file(self, p, cache="no-cache"):
+        data = p.read_bytes(); ct = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        if p.suffix in (".html", ".js", ".css"): ct = {"html": "text/html", "js": "text/javascript", "css": "text/css"}[p.suffix[1:]] + "; charset=utf-8"
+        m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        if m and int(m[1]) < len(data):
+            a, b = int(m[1]), min(int(m[2] or len(data) - 1), len(data) - 1)
+            return self.send(206, data[a:b + 1], ct, [("Content-Range", f"bytes {a}-{b}/{len(data)}"), ("Accept-Ranges", "bytes")])
+        self.send(200, data, ct, [("Accept-Ranges", "bytes"), ("Cache-Control", cache)])
+    def pin_ok(self, pin):
+        FAILS[:] = [t for t in FAILS if time.time() - t < 60]
+        if len(FAILS) > 12: raise Oops("Too many wrong PINs. Wait a minute.")
+        if secrets.compare_digest(str(pin or "").encode(), PIN.encode()): return True
+        FAILS.append(time.time()); raise Oops("Wrong admin PIN.")
+    def handle_one(self, fn):
+        try: fn()
+        except Oops as e: self.send(400, {"error": str(e)})
+        except (ConnectionError, TimeoutError): self.close_connection = True
+        except Exception as e:
+            print("error:", self.path.split("?")[0], repr(e))
+            try: self.send(500, {"error": "Something went wrong."})
+            except OSError: pass
+    def do_GET(self): self.handle_one(self._get)
+    do_HEAD = do_GET
+    def do_POST(self): self.handle_one(self._post)
+    def _get(self):
+        u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
+        if parts[0] != "api":
+            if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
+            if parts[0] == "media" and len(parts) == 4:
+                with CV: r = ROOMS.get(parts[1]); g = r and r["game"]; f = g and g["uid"] == parts[2] and parts[3].isdigit() and int(parts[3]) < len(g["items"]) and g["items"][int(parts[3])].get("file")
+                return self.file(SONGS / f, "no-store") if f else self.send(404, {"error": "not found"})
+            p = (PUBLIC / "/".join(parts)).resolve()
+            if PUBLIC in p.parents and p.is_file(): return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
+            return self.send(404, {"error": "not found"})
+        a = parts[1] if len(parts) > 1 else ""
+        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "n", "rules", "min", "kind")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
+        if a == "qr":
+            with CV: ok = q.get("room") in ROOMS
+            if not ok: raise Oops("No such room")
+            b = io.BytesIO(); segno.make(f'{self.base()}/j/{q["room"]}', error="m", micro=False).save(b, kind="svg", border=2, dark="#2a0a1f", light="#fff", xmldecl=False, svgns=True, omitsize=True)
+            return self.send(200, b.getvalue(), "image/svg+xml")
+        if a in ("state", "live"):
+            admin_role = q.get("role") == "admin"
+            if admin_role: self.pin_ok(q.get("pin"))
+            end = time.time() + 20
+            with CV:
+                while True:
+                    r = ROOMS.get(q.get("room", "").upper())
+                    if not r: return_code = 404, {"error": "This room is closed.", "gone": 1}; break
+                    if a == "live":
+                        n = int(q.get("n", 0)); ev = [e for e in LIVE.get(r["code"], []) if e["n"] > n]
+                        if ev or time.time() >= end: return_code = 200, dict(now=now(), ev=ev); break
+                    else:
+                        me = next((p for p in r["players"].values() if q.get("token") and p["token"] == q["token"]), None)
+                        if q.get("token") and not me: return_code = 200, dict(left=1, v=0); break
+                        if me: me["seen"] = now()
+                        if str(r["v"]) != q.get("v") or time.time() >= end: return_code = 200, view(r, "admin" if admin_role else "tv" if not me else "player", me, self.base()); break
+                    CV.wait(max(.05, end - time.time()))
+            return self.send(*return_code)
+        self.send(404, {"error": "not found"})
+    def _post(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 200000: self.close_connection = True; raise Oops("Too big")
+        try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
+        except (ValueError, AssertionError): raise Oops("Bad request")
+        a = urllib.parse.urlsplit(self.path).path
+        if a in ("/api/rooms", "/api/create", "/api/admin"): self.pin_ok(b.get("pin"))
+        with CV:
+            if a == "/api/create": out = {"code": new_room(str(b.get("name", "")).strip())["code"]}
+            elif a == "/api/rooms": out = {"rooms": [dict(code=r["code"], name=r["name"], players=len(r["players"]), online=len(active(r)), game=r["game"] and G[r["game"]["id"]]["name"], tv=f'{self.base()}/tv/{r["code"]}', join=f'{self.base()}/j/{r["code"]}') for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
+            else:
+                r = ROOMS.get(str(b.get("room", "")).upper())
+                if not r: raise Oops("No room with that code.")
+                if a == "/api/admin": out = admin(r, b)
+                elif a == "/api/join":
+                    name, av = str(b.get("name", "")).strip()[:20], b.get("av")
+                    if not name: raise Oops("Please type your name.")
+                    if av not in [x["id"] for x in load_avatars()]: raise Oops("Please pick a star.")
+                    if any(p["av"] == av for p in r["players"].values()): raise Oops("Someone just took that star! Pick another.")
+                    p = dict(id=secrets.token_hex(4), token=secrets.token_urlsafe(16), name=name, av=av, team=b.get("team") if b.get("team") in [t["id"] for t in r["teams"]] else None, score=0, seen=now(), fifty=True)
+                    r["players"][p["id"]] = p; touch(r); out = {"token": p["token"], "id": p["id"]}
+                elif a == "/api/play":
+                    p = next((p for p in r["players"].values() if b.get("token") and p["token"] == b["token"]), None)
+                    if not p: raise Oops("Please join again.")
+                    out = play(r, p, b)
+                else: raise Oops("Unknown request")
+        self.send(200, out)
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True; request_queue_size = 64; allow_reuse_address = os.name != "nt"
+    def handle_error(self, *a): pass
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf8", errors="replace")
+    if _rooms_f.exists():
+        try:
+            for c, r in json.loads(_rooms_f.read_text("utf8")).items():
+                if now() - r["v"] < 14 * 86400000:
+                    r["v"] = now(); ROOMS[c] = r
+                    if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
+                    elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
+        except Exception as e: print("Could not restore rooms:", e)
+    srv = Server(("0.0.0.0", PORT), H); threading.Thread(target=ticker, daemon=True).start()
+    print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
+    if not os.environ.get("NO_BROWSER"): webbrowser.open(f"http://localhost:{PORT}/admin#pin={PIN}")
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass

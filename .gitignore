@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+# private: admin PIN, rooms, players
+data/
+# your own music stays on your computer
+songs/*
+!songs/.gitkeep
+.env

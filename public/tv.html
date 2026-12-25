@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil TV</title><link rel="stylesheet" href="/common.css">
+<style>
+html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
+header{display:flex;align-items:center;gap:1.6rem;padding:1.4rem 2.4rem .6rem;font-size:1.9rem}
+header h2{font-size:2.7rem;color:var(--gold)}header .sp{flex:1}
+.team{display:inline-flex;gap:.6rem;border-radius:99px;padding:.1em .8em;color:#1c0716;font-weight:800}
+#clock{font:400 4rem/1 var(--show);min-width:5.5rem;text-align:right;font-variant-numeric:tabular-nums}#clock.hot{color:var(--red);animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.18)}}
+#stage{padding:0 4rem;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;min-height:0;overflow:hidden}
+#stage>div{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2rem;min-width:0}
+h1{font-size:6rem}.q{font-size:4.3rem;font-weight:700;line-height:1.25;text-wrap:balance;max-width:80rem}.q.long{font-size:3.2rem}
+.lead{font-size:2.4rem;max-width:60rem;text-wrap:balance}
+.lobby{flex-direction:row!important;gap:6rem!important;text-align:left!important}.lobby img{width:31rem;height:31rem;border-radius:2rem;border:.9rem solid var(--gold)}
+.code{font:400 9rem/1 var(--show);color:var(--gold);letter-spacing:.08em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;width:100%;max-width:78rem}
+.opt{border:.35rem solid var(--line);background:#26091d;border-radius:1.6rem;padding:1rem 1.8rem;font-size:2.5rem;font-weight:700;text-align:left;display:flex;align-items:center;gap:1.2rem;min-height:6.4rem;line-height:1.15}
+.opt>i{font:400 2.6rem var(--show);color:var(--gold)}.opt .who{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}.opt .who .face{margin-left:-.7rem}
+.opt.yes{background:var(--teal);border-color:var(--teal);color:#06231f;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}.opt.yes>i{color:inherit}.opt.nah{opacity:.42}
+.many .opt{font-size:1.9rem;min-height:4.6rem;padding:.6rem 1.4rem}
+@keyframes pop{from{transform:scale(.6)}}
+.rv{display:grid!important;grid-template-columns:1fr auto;gap:4rem!important;align-items:center;width:100%}.rv>section{display:flex;flex-direction:column;gap:1.5rem;align-items:center;min-width:0}
+.ans{font:400 5.6rem/1.1 var(--show);color:var(--gold);animation:pop .6s cubic-bezier(.2,1.8,.4,1);text-wrap:balance}
+.hero{position:relative;width:25rem;display:flex;flex-direction:column;align-items:center;gap:.8rem;font-size:2.1rem;font-weight:800}
+.hero .ring{position:relative;display:grid;place-items:center;width:23rem;height:23rem}
+.hero .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--gold) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(#000 45%,transparent 71%);mask:radial-gradient(#000 45%,transparent 71%);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.hero .face{animation:land 1s cubic-bezier(.2,1.6,.35,1) both;position:relative}@keyframes land{from{transform:translateY(38rem) scale(.2) rotate(-300deg)}}
+.hero .crown{position:absolute;top:-.6rem;font-size:5rem;line-height:1;z-index:2;animation:drop .5s .8s cubic-bezier(.2,1.8,.4,1) both}@keyframes drop{from{transform:translateY(-14rem);opacity:0}}
+.hero b{font:400 4rem/1 var(--show);color:var(--gold)}
+.wrongs{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;font-size:1.6rem}.wrongs span.w{display:flex;gap:.5rem;align-items:center;background:var(--bg2);border-radius:99px;padding:.15rem 1rem .15rem .2rem}
+#strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 1.2rem;padding:1rem 2rem 1.3rem;background:#12030ecc;min-height:9.6rem;align-items:flex-end}
+.p{position:relative;display:flex;flex-direction:column;align-items:center;font-size:1.6rem;font-weight:800;line-height:1.1;width:var(--pw);transition:transform .7s;font-variant-numeric:tabular-nums}
+.p.off{opacity:.35}.p .tick{position:absolute;top:-.5rem;right:.2rem;background:var(--teal);color:#06231f;border-radius:50%;width:2.2rem;height:2.2rem;display:grid;place-items:center;font-size:1.4rem;transform:scale(0);transition:transform .3s cubic-bezier(.2,2,.4,1)}
+.p.done .tick{transform:scale(1)}.p.right .face{animation:hop .6s 3 cubic-bezier(.3,0,.5,1);box-shadow:0 0 0 .45rem var(--teal),0 0 2.5rem var(--teal)}@keyframes hop{45%{transform:translateY(-2.6rem) rotate(10deg)}}
+.p.first .face{animation:flip 1s 2;box-shadow:0 0 0 .6rem var(--gold),0 0 4rem var(--gold)}@keyframes flip{40%{transform:translateY(-4.5rem) rotate(200deg) scale(1.25)}100%{transform:rotate(360deg)}}
+.p.act .face{animation:beat 1s infinite}
+.gain{position:absolute;top:-2.6rem;color:var(--gold);font-size:2.2rem;animation:up 2.6s both}@keyframes up{0%{transform:translateY(2rem);opacity:0}20%,75%{opacity:1}100%{transform:translateY(-1.4rem);opacity:0}}
+canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-radius:1.6rem;border:.6rem solid var(--gold)}
+.board{display:grid;grid-template-columns:repeat(15,1fr);gap:.4rem}.board i{font-style:normal;font-size:1.7rem;font-weight:700;width:3.3rem;height:2.9rem;display:grid;place-items:center;border-radius:.5rem;background:var(--bg2);color:#9a6d84}.board .on{background:var(--gold);color:#2a0a1f}.board .last{background:var(--rani);color:#fff;transform:scale(1.25)}
+.ball{width:15rem;height:15rem;border-radius:50%;background:var(--ink);color:var(--rani);border:1rem solid var(--rani);font:400 8rem var(--show);display:grid;place-items:center;animation:pop .5s}
+.pod{display:flex;align-items:flex-end;gap:2.4rem;justify-content:center}.pod>div{display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:2rem;font-weight:700;width:21rem;animation:rise .9s cubic-bezier(.2,1.3,.4,1) both}.pod>div>u{text-decoration:none;width:100%;border-radius:1.2rem 1.2rem 0 0;background:var(--rani);font:400 4.5rem var(--show);display:grid;place-items:center}
+@keyframes rise{from{transform:translateY(50vh)}}.nm{font:400 3.4rem/1.05 var(--show);color:var(--gold);animation:pop .7s 1.6s cubic-bezier(.2,1.8,.4,1) both;overflow-wrap:anywhere}
+.rest{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;font-size:1.7rem}.rest span.r{display:flex;align-items:center;gap:.6rem}
+.eq{display:flex;gap:1rem;height:13rem;align-items:center}.eq i{width:1.7rem;height:22%;border-radius:1rem;background:var(--gold)}.eq.on i{animation:eq .7s infinite alternate ease-in-out}@keyframes eq{to{height:100%}}
+.fly{position:fixed;bottom:9rem;font-size:5rem;animation:fly 3.2s ease-out both;pointer-events:none;z-index:20;display:flex;align-items:center}@keyframes fly{60%{opacity:1}to{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+#snd{position:fixed;right:2rem;top:1.2rem;z-index:30;font-size:1.8rem}
+#mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6rem;border-radius:.6rem}
+</style></head><body>
+<header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
+<main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="snd" class="go">🔊 Turn on sound and full screen</button>
+<script src="/common.js"></script><script>
+const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
+const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
+const F = (id, size) => { const p = P(id); return face(p.av, size, col(p)) }, starName = id => esc(avOf(P(id).av).name);
+/* ---- sound ---- */
+let AC = null; const au = new Audio(); au.preload = "auto"; let auStop = 0, auKey = "", auUid = "";
+function tone(f, at = 0, len = .18, type = "triangle", vol = .22) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len) }
+const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)) };
+$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music() };
+function clip(sec) { clearTimeout(auStop); au.volume = 1; try { au.currentTime = 0 } catch { } au.play().catch(() => { }); auStop = setTimeout(() => au.pause(), sec * 1000 + 150) }
+function music() {
+  const g = S && S.game; if (!g || !g.audio || !["play", "reveal", "buzzed"].includes(g.phase)) { au.pause(); auKey = ""; return }
+  if (g.uid !== auUid) { auUid = g.uid; au.src = g.audio }
+  const k = [g.uid, g.phase === "reveal" ? "r" : g.phase, g.clip, g.replay].join(); if (k === auKey || !AC) return; auKey = k;
+  if (g.phase === "buzzed") au.pause(); else clip(g.phase === "reveal" ? 14 : [3, 6, 12, 28][g.clip]);
+}
+au.onplaying = au.onpause = () => $$(".eq").forEach(e => e.classList.toggle("on", !au.paused));
+/* ---- confetti ---- */
+let bits = []; const cv = $("#cf"), cx = cv.getContext("2d");
+function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; const C = ["#ffb41f", "#ea2b72", "#12b5a0", "#fff3dc", "#ff7a1a"]; const idle = !bits.length; for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 5, r: 5 + Math.random() * 8, a: Math.random() * 6, c: C[i % 5] }); if (idle) requestAnimationFrame(rain) }
+function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
+/* ---- stage ---- */
+const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>`;
+const RUNG = ["₹1,000", "₹5,000", "₹10,000", "₹50,000", "₹1 Lakh", "₹5 Lakh", "₹10 Lakh", "₹25 Lakh", "₹50 Lakh", "₹1 Crore", "₹2 Crore", "₹5 Crore", "₹7 Crore"];
+const rung = g => RUNG[g.n <= 1 ? 9 : Math.round(g.i * Math.max(9, Math.min(g.n, 13) - 1) / (g.n - 1))];
+const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
+const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class="crown">👑</span>${F(id, "16rem")}</div><span>${starName(id)}</span><b>+${S.game.gain[id] || 0}</b><span class="dim">${txt}</span></div>` : `<div class="hero"><div style="font-size:12rem;line-height:1">🙈</div><span>Nobody got it!</span></div>`;
+function podium(list, title) {
+  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]];
+  const h = ["13rem", "9rem", "6.5rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1><div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]); return `<div style="animation-delay:${(2 - i) * .35}s">${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};${i ? "" : "background:var(--gold);color:#2a0a1f"}">${x[1]}</u></div>` }).join("")}</div>
+  ${list.length > 3 ? `<div class="rest">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${starName(x[0])} · ${x[1]}</span>`).join("")}</div>` : ""}</div>`;
+}
+function stage(s) {
+  const g = s.game;
+  if (s.finale) return podium(rankOf(s).map(p => [p.id, p.score]), "Grand Finale");
+  if (!g) return `<div class="lobby"><img src="/api/qr?room=${s.code}" alt="QR code to join"><section><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))}</p><p class="lead">🤫 Pick a star and keep it secret!</p></section></div>`;
+  if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
+  if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
+  if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
+  if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`);
+  if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
+  const rv = g.phase === "reveal";
+  if (g.kind === "choice") {
+    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : ""}"><i>${L[i]}</i>${esc(t)}<span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
+    if (!rv) return `<div>${g.ladder ? `<p class="lead" style="color:var(--gold)">Playing for ${rung(g)}</p>` : ""}${Q(g.q)}${o}</div>`;
+    return `<div class="rv"><section>${`<p class="q long">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+  }
+  if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0; return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : ""}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
+  if (g.kind === "write") {
+    if (g.phase === "play") return `<div>${Q(g.q)}<p class="lead dim">${g.id === "bluff" ? "Write a fake answer on your phone" : "Write something funny on your phone"}</p></div>`;
+    return `<div>${`<p class="q long">${esc(g.q)}</p>`}${opts(g.opts, (x, i) => `<div class="opt ${rv ? x.true || (g.id === "quip" && x.votes.length && x.votes.length === Math.max(...g.opts.map(y => y.votes.length))) ? "yes" : "nah" : ""}" style="${rv ? "opacity:1" : ""}"><i>${L[i] || i + 1}</i><span>${esc(x.t)}${rv ? `<br><small style="font-size:1.4rem">${x.true ? "The truth!" : "by " + x.by.map(starName).join(", ")}</small>` : ""}</span><span class="who">${rv ? x.votes.map(p => F(p, "3.4rem")).join("") : ""}</span></div>`)}</div>`;
+  }
+  const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
+  if (rv) return `<div class="rv"><section>${g.kind !== "perform" && !g.song && g.kind !== "buzz" ? `<p class="q long">${esc(g.q)}</p>` : ""}${g.ink ? `<canvas id="ink" width="1000" height="750" style="height:24rem"></canvas>` : ""}<p class="ans">${esc(g.a || g.q)}</p>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}${g.wrong.length ? `<div class="wrongs">${g.wrong.slice(-7).map(w => `<span class="w">${F(w.id, "2.6rem")}${esc(w.t)}</span>`).join("")}</div>` : ""}</section>${hero(g.first, "First to get it")}</div>`;
+  if (g.phase === "buzzed") return `<div><div class="hero">${F(g.buzzed, "17rem")}</div><h1>${starName(g.buzzed)} buzzed!</h1>${g.song ? "" : Q(g.q)}</div>`;
+  if (g.kind === "perform") return g.ink ? `<div><canvas id="ink" width="1000" height="750"></canvas><p class="lead">Type your guess on your phone</p></div>` : `<div><div style="font-size:13rem;line-height:1">🎭</div><h1>Someone's phone just buzzed…</h1><p class="lead">Stand up and act! Everyone else, type your guess.</p></div>`;
+  const hint = g.hint ? `<p class="lead" style="color:var(--gold)">Hint: ${esc(g.hint)}</p>` : "";
+  if (g.song) return `<div>${eq}<h1>Name that song</h1>${hint}</div>`;
+  if (g.id === "antakshari") return `<div><p class="lead">Buzz, then sing a song starting with</p><div class="code" style="font-size:22rem">${esc(g.q)}</div></div>`;
+  return `<div><p class="q" style="${g.id === "emoji" ? "font-size:10rem" : "font-size:5.6rem"}">${esc(g.q)}</p>${hint}</div>`;
+}
+const $H = o => o.replace(/^<div class="[^"]*">/, "").replace(/<\/div>$/, "");
+/* Shrink tall screens so nothing is ever cut off, whatever the TV size. */
+function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return; c.style.transform = ""; const k = Math.min(1, (b.clientHeight - 14) / c.offsetHeight); if (k < 1) c.style.transform = `scale(${k})` }
+addEventListener("resize", fit); document.fonts && document.fonts.addEventListener("loadingdone", fit);
+/* ---- star strip: elements persist, so they can animate ---- */
+const els = {};
+function strip(s, fresh) {
+  const g = s.game, box = $("#strip"), n = s.players.length, size = n <= 12 ? 5.4 : n <= 20 ? 4.2 : 3.3; box.style.setProperty("--pw", size + 1.4 + "rem");
+  const old = {}; for (const id in els) old[id] = els[id].offsetLeft;
+  for (const id in els) if (!s.players.some(p => p.id === id)) { els[id].remove(); delete els[id] }
+  const rv = g && g.phase === "reveal", done = new Set(g && g.done || []), ord = new Set(rv ? g.order : []);
+  rankOf(s).forEach((p, i) => {
+    let e = els[p.id]; if (!e) { e = els[p.id] = document.createElement("div"); e.innerHTML = `<div class="f"></div><span class="sc"></span><span class="tick">✓</span>`; box.append(e); if (prev) sfx.lock() }
+    zone($(".f", e), face(p.av, size + "rem", (teamOf(s, p) || {}).color)); const c = $(".sc", e); if (c.textContent !== String(p.score)) c.textContent = p.score;
+    e.className = `p ${p.on ? "" : "off"} ${!rv && done.has(p.id) ? "done" : ""} ${ord.has(p.id) ? "right" : ""} ${rv && g.first === p.id ? "first" : ""} ${g && g.phase === "play" && g.ink && g.actor === p.id ? "act" : ""}`; e.style.order = i;
+    if (fresh && rv && g.gain[p.id]) { const b = document.createElement("span"); b.className = "gain"; b.textContent = "+" + g.gain[p.id]; e.append(b); setTimeout(() => b.remove(), 2700) }
+  });
+  for (const id in els) if (old[id] != null) { const d = old[id] - els[id].offsetLeft; if (Math.abs(d) > 2) { const e = els[id]; e.style.transition = "none"; e.style.transform = `translateX(${d}px)`; e.offsetWidth; e.style.transition = ""; e.style.transform = "" } }
+  box.style.visibility = n ? "" : "hidden";
+}
+let lastCall = 0, lastShout = 0;
+function draw(s) {
+  S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev;
+  zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="dim">${g.i + 1} of ${g.n}</span>` : ""}` : `<h2>Mehfil</h2>`);
+  zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
+  zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
+  if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); strip(s, fresh); fit();
+  const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
+  if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { sfx.end(); confetti(320) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
+  if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
+  prev = st; music();
+}
+let lastSec = 0;
+setInterval(() => { const g = S && S.game, c = $("#clock"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola"; if (!on) { c.textContent = ""; c.className = ""; return } const n = Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)); if (n !== lastSec) { lastSec = n; c.textContent = n; c.className = n <= 5 ? "hot" : ""; if (n <= 5 && n > 0) sfx.tick() } }, 100);
+/* ---- live drawing and reactions ---- */
+function paint(list) { const c = $("#ink"); if (!c) return; const x = c.getContext("2d"); x.lineCap = x.lineJoin = "round"; for (const o of list) { x.strokeStyle = o.c; x.lineWidth = o.w; x.beginPath(); x.moveTo(o.p[0] * 1000, o.p[1] * 750); for (let i = 2; i < o.p.length; i += 2) x.lineTo(o.p[i] * 1000 + .1, o.p[i + 1] * 750); x.stroke() } }
+async function liveLoop() { let n = 0; for (; ;) { try { const r = await api(`/api/live?room=${encodeURIComponent(room)}&n=${n}`); for (const e of r.ev) { n = e.n; if (e.t === "clear") { ops = []; const c = $("#ink"); c && c.getContext("2d").clearRect(0, 0, 1000, 750) } else if (e.t === "ink") { ops.push(e); paint([e]) } else if (r.now - e.at < 5000 && S) { const d = document.createElement("div"); d.className = "fly"; d.style.left = 6 + Math.random() * 84 + "vw"; d.style.setProperty("--r", (Math.random() * 60 - 30) + "deg"); d.innerHTML = F(e.id, "3.4rem") + esc(e.e); document.body.append(d); setTimeout(() => d.remove(), 3300) } } await sleep(60) } catch (e) { if (e.gone) return; await sleep(1500) } } }
+/* On the admin's own computer, space or the right arrow moves the game on. */
+addEventListener("keydown", e => { const pin = store.get("pin"); if (pin && S && [" ", "ArrowRight"].includes(e.key) && e.target.tagName !== "BUTTON") { e.preventDefault(); api("/api/admin", { pin, room, do: "next", seen: S.game && S.game.step }).catch(() => { }) } });
+loadMeta().then(() => { follow(() => "room=" + encodeURIComponent(room), draw, m => { $("#stage").innerHTML = `<div><h1>${esc(m)}</h1></div>` }); liveLoop() });
+</script></body></html>

@@ -1,0 +1,103 @@
+"""Plays every game with simulated players.  python tests/test_games.py"""
+import json, os, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R)); PORT = 8765; B = f"http://127.0.0.1:{PORT}"
+os.environ["DATA_DIR"] = tempfile.mkdtemp()
+import server as S
+def call(path, b=None):
+    q = urllib.request.Request(B + path, json.dumps(b).encode() if b is not None else None, {"Content-Type": "application/json"})
+    try: return json.load(urllib.request.urlopen(q, timeout=30))
+    except urllib.error.HTTPError as e: return {"http": e.code, **json.load(e)}
+# answer matching
+def it(g, key): return next(i for v in S.load_packs(S.G[g]).values() for i in v if key in i["q"] or key == i["a"])
+for g, key, text, want in [("muhavara", "Naach na", "Aangan tedaa", 2), ("muhavara", "Naach na", "आंगन टेढ़ा", 2), ("muhavara", "Chor ni", "તણખલું", 2), ("muhavara", "Chor ni", "tankhalu", 2),
+    ("muhavara", "Gharda", "gaada vaale", 2), ("muhavara", "Gharda", "bavaliye", 0), ("muhavara", "Dali dali", "ઢાંકણીમાં", 2), ("emoji", "3 Idiots", "three idiots", 2), ("song", "Tujhe Dekha To", "tujhe dekha toh", 2),
+    ("song", "Chaiyya Chaiyya", "chaiya chaiya", 2), ("song", "Happy", "sad", 0), ("draw", "Samosa", "somosa", 2), ("draw", "Diya", "dog", 0), ("bluff", "octopus", "brains", 0), ("song", "Jai Ho", "jay ho", 2)]:
+    got = S.judge(text, it(g, key)); assert got == want, (text, got, want)
+for g in S.GAMES:
+    for name, pk in S.load_packs(g).items():
+        for x in pk:
+            if g["kind"] == "choice": assert len(x["wrong"]) == 3 and len({x["a"], *x["wrong"]}) == 4, x
+            assert x["a"], x
+        assert len({x["key"] for x in pk}) == len(pk), ("duplicate", g["id"], name)
+for _ in range(300):
+    t = S.make_ticket(); assert all(sum(map(bool, r)) == 5 for r in t) and all(any(r[c] for r in t) for c in range(9))
+env = {**os.environ, "PORT": str(PORT), "ADMIN_PIN": "123456", "NO_BROWSER": "1"}
+srv = subprocess.Popen([sys.executable, str(R / "server.py")], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+try:
+    for _ in range(40):
+        try: call("/api/meta"); break
+        except OSError: time.sleep(.2)
+    assert call("/api/create", {"pin": "000000"})["http"] == 400
+    def run(gid):
+        code = call("/api/create", {"pin": "123456", "name": "Test"})["code"]
+        A = lambda do, **k: call("/api/admin", {"pin": "123456", "room": code, "do": do, **k})
+        names = ["Zz-Asha", "Zz-Bina", "Zz-Chirag", "Zz-Dev"]; avs = [a["id"] for a in S.load_avatars()]; T = []
+        for i, n in enumerate(names):
+            T.append(call("/api/join", {"room": code, "name": n, "av": avs[i]})["token"])
+        assert "took that star" in call("/api/join", {"room": code, "name": "x", "av": avs[0]})["error"]
+        A("addteam", name="Red"); A("addteam", name="Blue"); A("shuffle")
+        st = lambda t=None, adm=False: call(f"/api/state?room={code}" + (f"&token={t}" if t else "") + ("&role=admin&pin=123456" if adm else ""))
+        pl = lambda t, do, s, **k: call("/api/play", {"room": code, "token": t, "do": do, "uid": s["game"]["uid"], **k})
+        if gid == "family": A("set", custom="Who burnt it? | Papa | Mummy | Dada | Kaka\nWhere? | Surat")
+        n = 2 if gid not in ("kahevat", "muhavara") else 4
+        r = A("start", game=gid, n=n, pack="Gujarati Kahevat" if gid == "muhavara" else None); assert not r.get("error"), (gid, r)
+        for _ in range(100):
+            if st()["game"]["phase"] != "loading": break
+            time.sleep(.3)
+        seen = set(); lastq = None
+        for step in range(40):
+            tv = st(); g = tv["game"]; seen.add(g["phase"]); raw = json.dumps(tv, ensure_ascii=False); ad = st(adm=True)["game"]
+            assert g["phase"] != "error", gid
+            if g["phase"] == "end": break
+            if g["phase"] == "reveal": assert g.get("a") is not None; lastq = ad
+            if gid != "likely": assert "Zz-" not in raw, (gid, "real name leaked")
+            else: assert not any("name" in p for p in tv["players"])
+            if g["phase"] == "play" and gid != "tambola":
+                for v in (tv, st(T[0])): assert "a" not in v["game"] and "note" not in v["game"], "answer leaked"
+                if gid in ("draw", "charades"): assert "q" not in g
+                if gid == "song": assert "audio" in g and "audio" not in st(T[0])["game"]
+                for j, t in enumerate(T):
+                    s = st(t); q = s["game"]
+                    if q["phase"] != "play": break
+                    k = q["kind"]
+                    if k == "choice":
+                        if j == 3 and q["ladder"] and s["me"]["fifty"]: pl(t, "fifty", s); c = st(t)["game"]["cut"]; assert len(c) == 2 and q["opts"].index(ad["a"]) not in c
+                        pl(t, "pick", s, o=q["opts"].index(ad["a"]) if j != 1 else random.randrange(4))
+                    elif k == "likely": pl(t, "pick", s, o=0 if j < 3 else 1)
+                    elif k == "write":
+                        if gid == "bluff": assert "real answer" in pl(t, "write", s, text=ad["a"])["msg"]
+                        pl(t, "write", s, text=f"fib number {'abcd'[j]*3}")
+                    elif k == "buzz": pl(t, "buzz", s); assert st()["game"]["phase"] == "buzzed"; A("judge", ok=(j == 1)); 
+                    elif q.get("amActor"): 
+                        if q["ink"]: pl(t, "ink", s, ops={"p": [.1, .1, .5, .5], "c": "#ff0000", "w": 9})
+                    else:
+                        assert pl(t, "guess", s, text="qqqq")["msg"]; assert pl(t, "guess", s, text=ad["a"]).get("ok"), ad["a"]
+                if st()["game"]["phase"] == "play" and st()["game"]["uid"] == g["uid"]: A("next")
+            elif g["phase"] == "vote":
+                for j, t in enumerate(T):
+                    s = st(t); q = s["game"]
+                    if q["phase"] != "vote": break
+                    own = [o for o in q["opts"] if o["id"] in q["own"]]; assert len(own) == 1 and "true" not in q["opts"][0]; 
+                    pl(t, "pick", s, o=own[0]["id"]); assert st(t)["game"]["mine"] is None
+                    pl(t, "pick", s, o=random.choice([o["id"] for o in q["opts"] if o["id"] not in q["own"]]))
+            elif gid == "tambola" and g["phase"] == "play":
+                s = st(T[0]); assert "Bogey" in pl(T[0], "claim", s, prize="house")["msg"]; time.sleep(4.6); assert st()["game"]["called"]; A("next")
+            else: A("next", seen=g["step"]); 
+        assert g["phase"] == "end", (gid, g["phase"]); assert "Zz-Asha" in raw, "names should appear at the end"
+        assert gid == "tambola" or g["rank"], gid
+        if gid == "muhavara": assert "Gharda" in lastq["q"] and lastq["finale"]
+        print("ok", gid, sorted(seen))
+        return code, A, st, T, avs, names
+    with ThreadPoolExecutor(5) as ex: rooms = list(ex.map(run, [g["id"] for g in S.GAMES]))
+    code, A, st, T, avs, names = rooms[0]
+    assert call("/api/play", {"room": code, "token": T[0], "do": "star", "av": avs[20]})["ok"]
+    A("stop"); assert "Zz-" not in json.dumps(st()); before = {p["id"]: p["score"] for p in st()["players"]}
+    time.sleep(3); srv.terminate(); srv.wait(); srv = subprocess.Popen([sys.executable, str(R / "server.py")], env=env, stdout=subprocess.DEVNULL); time.sleep(2)
+    assert {p["id"]: p["score"] for p in st()["players"]} == before and st(T[0])["me"]["name"] == names[0]; print("ok restart keeps players and scores", before.values())
+    # admin-only and path safety
+    assert call(f"/api/state?room={code}&role=admin&pin=1")["http"] == 400
+    for p in ("/../server.py", "/..%2fdata%2fadmin_pin.txt", "/%2e%2e/server.py"): assert call(p)["http"] == 404
+    print("ALL PASSED")
+finally: srv.terminate()

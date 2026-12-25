@@ -1,0 +1,26 @@
+# Filmy Dialogues
+# Which film is it from? Format: line | right film | wrong | wrong | wrong
+"Kitne aadmi the?" | Sholay | Deewaar | Don | Zanjeer
+"Mogambo khush hua!" | Mr. India | Karma | Tezaab | Tridev
+"Mere paas maa hai." | Deewaar | Sholay | Trishul | Agneepath
+"Bade bade deshon mein aisi chhoti chhoti baatein hoti rehti hain." | Dilwale Dulhania Le Jayenge | Kuch Kuch Hota Hai | Swades | Pardes
+"All izz well." | 3 Idiots | PK | Munna Bhai M.B.B.S. | Dil Chahta Hai
+"Picture abhi baaki hai, mere dost." | Om Shanti Om | Chennai Express | Main Hoon Na | Don
+"How's the josh?" | Uri: The Surgical Strike | Border | Shershaah | Lakshya
+"Tareekh pe tareekh!" | Damini | Ghayal | Pink | Jolly LLB
+"Thappad se darr nahi lagta sahab, pyaar se lagta hai." | Dabangg | Rowdy Rathore | Singham | Wanted
+"Main apni favourite hoon!" | Jab We Met | Queen | Tamasha | Cocktail
+"Don ko pakadna mushkil hi nahi, namumkin hai." | Don | Agneepath | Dhoom 2 | Shaan
+"Mhaari chhoriyan chhoron se kam hain ke?" | Dangal | Sultan | Mary Kom | Panga
+"Aata majhi satakli!" | Singham | Dabangg | Simmba | Gangaajal
+"Haar kar jeetne wale ko Baazigar kehte hain." | Baazigar | Darr | Anjaam | Karan Arjun
+"Rishte mein toh hum tumhare baap lagte hain, naam hai Shahenshah." | Shahenshah | Coolie | Deewaar | Hum
+"Mere Karan Arjun aayenge." | Karan Arjun | Koyla | Trimurti | Khalnayak
+"I'll be back." | The Terminator | Die Hard | Predator | Rocky
+"May the Force be with you." | Star Wars | Star Trek | Avatar | Dune
+"I'm the king of the world!" | Titanic | The Lion King | Gladiator | Avatar
+"To infinity and beyond!" | Toy Story | WALL-E | Up | Cars
+"Just keep swimming." | Finding Nemo | Moana | The Little Mermaid | Luca
+"Why so serious?" | The Dark Knight | Joker | Batman Begins | Suicide Squad
+"I am inevitable." | Avengers: Endgame | Iron Man | Thor | Doctor Strange
+"There's no place like home." | The Wizard of Oz | Home Alone | Cinderella | Mary Poppins

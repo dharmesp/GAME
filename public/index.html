@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
+<style>main{min-height:100dvh;display:grid;place-content:center;gap:1.1rem;padding:1.5rem;width:min(26rem,100%);margin:auto}h1{font-size:4.5rem;color:var(--gold)}input{font-size:2rem;text-align:center;letter-spacing:.3em;text-transform:uppercase}button{font-size:1.2rem;width:100%}</style></head>
+<body><main><h1>Mehfil</h1><p>Type the four letters shown on the TV.</p><form><input id="c" maxlength="4" autocomplete="off" aria-label="Room code" required minlength="4"><br><br><button class="go">Join the room</button></form><a href="/admin">I'm the admin</a></main>
+<script>document.querySelector("form").onsubmit=e=>{e.preventDefault();location.href="/j/"+encodeURIComponent(document.querySelector("#c").value.toUpperCase())}</script></body></html>

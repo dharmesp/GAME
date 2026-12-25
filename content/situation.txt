@@ -1,0 +1,17 @@
+# Gujarati Kahevat Situations
+# Which kahevat fits? Format: situation | right | wrong | wrong | wrong
+A teacher's own child fails the exam. | Diva tale andharu | Adhuro ghado chhalkay ghano | Jevo desh tevo vesh | Pahelo sago padoshi
+Someone gets defensive before anyone accuses them. | Chor ni dadhi ma tankhlu | Na bolva ma nav gun | Lalo labh vina na lote | Dukal ma adhik maas
+Your phone breaks, then the car won't start, then it rains. | Dukal ma adhik maas | Kankre kankre paal bandhay | Tel juo, tel ni dhaar juo | Fare te chare, bandhyo bhukhe mare
+Five uncles are all giving directions to one driver. | Jhajha rasoiya rasoi bagade | Gharda gada vale | Sher ne mathe savasher | Vave tevu lane
+The security guard is caught stealing from the shop. | Vaad thai ne chibhda gale | Mor na inda chitarva na pade | Gajya megh varse nahi | Dungra door thi raliyamana
+A singer's daughter sings beautifully without any lessons. | Mor na inda chitarva na pade | Suthar nu man bavaliye | Bandhi muththi lakh ni | Kaag nu besvu ne daal nu padvu
+"Double your money in 30 days!" and people line up. | Lobhiya hoy tyan dhutara bhukhe na mare | Raja ne game te rani | Baar gaue boli badlay | Pahelo sago padoshi
+You save ten rupees a day and buy a scooter. | Kankre kankre paal bandhay | Dali dali ne dhankni ma | Vakhaneli khichdi dante valge | Dashera na divase ghodu na dode
+The laptop dies in the middle of your big presentation. | Dashera na divase ghodu na dode | Diva tale andharu | Lalo labh vina na lote | Saap mare ne lathi na bhange
+The super-hyped film turns out to be terrible. | Vakhaneli khichdi dante valge | Doodh no dajhyo chhaash pan funki ne pie | Jevo desh tevo vesh | Na bolva ma nav gun
+Your guest talks for an hour before admitting he needs a loan. | Chhaash leva javu ne doni santadvi | Gharda gada vale | Fare te chare, bandhyo bhukhe mare | Sher ne mathe savasher
+Nobody can fix the old scooter until Dada does it in two minutes. | Gharda gada vale | Gaam na modhe garnu na bandhay | Kaag nu besvu ne daal nu padvu | Lobhiya hoy tyan dhutara bhukhe na mare
+A boaster meets someone even better. | Sher ne mathe savasher | Parki maa j kaan vindhe | Dukal ma adhik maas | Kankre kankre paal bandhay
+You settle a family fight and nobody is upset. | Saap mare ne lathi na bhange | Hathi na daant chavva na juda, dekhadva na juda | Dali dali ne dhankni ma | Vaad thai ne chibhda gale
+The whole society is talking and you decide to ignore it. | Gaam na modhe garnu na bandhay | Tel juo, tel ni dhaar juo | Mor na inda chitarva na pade | Vave tevu lane
