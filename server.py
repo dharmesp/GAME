@@ -535,7 +535,7 @@ def new_room(name):
         code = "".join(secrets.choice("BCDFGHJKLMNPRSTVWXZ") for _ in range(4))
         if code not in ROOMS: break
     r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
-                           auto=True, bgm=True, music="xmas", vol=70, first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
+                           auto=True, bgm=True, music="xmas", vol=70, look="dark", first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
     touch(r); return r
 
 def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
@@ -839,6 +839,7 @@ def admin(r, b):
             if k in b: r[k] = bool(b[k])
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
         if b.get("music") in THEMES: r["music"] = b["music"]
+        if b.get("look") in ("dark", "light"): r["look"] = b["look"]
         if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if "custom" in b:
@@ -860,7 +861,7 @@ def view(r, role, me, base):
     g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
     ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
-             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
+             finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     if role == "admin":
         s["custom"] = r["custom"]; s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview

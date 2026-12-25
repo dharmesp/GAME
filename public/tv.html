@@ -119,9 +119,43 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 @keyframes pkwig{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(12deg) translateY(-.6rem)}}
 @keyframes pkeq{from{height:20%}to{height:100%}}
 @keyframes pkroll{from{opacity:0;transform:translateX(-6rem) rotate(-360deg)}}
+
+/* ===== light look, like the phones: white tiles with a chunky edge and the 🦚 host. Turned on with body.lt ===== */
+body.lt{--bg:#fff;--bg2:#f6f2f7;--line:#e7e0ea;--ink:#3b2637;--dim:#8d7a8a;--edge:#d9d0dd;--amber:#c98500;color-scheme:light;color:var(--ink);background:radial-gradient(ellipse at 50% 30%,#fff 0,#fbf6fb 45%,#f0e7f2 100%)}
+body.lt header h2,body.lt .brand,body.lt .gh,body.lt .qn,body.lt .ans,body.lt .hero b,body.lt .fast h3,body.lt .wifi b,body.lt .qno b,body.lt .pk-h b{color:var(--amber)}
+body.lt .code{color:var(--gold);text-shadow:0 .35rem 0 #e09a1055}
+body.lt .qno{background:#fff;border-color:var(--line);box-shadow:0 .3rem 0 var(--edge)}
+body.lt .pts{box-shadow:0 .3rem 0 #e09a10}
+body.lt #clock{background:conic-gradient(var(--c) calc(var(--f) * 1turn),#ece6ee 0)}body.lt #clock::before{background:#fff}
+body.lt #tbar{background:#ece6ee}
+body.lt .q{text-shadow:none;color:var(--ink)}
+body.lt #stage>div>.q,body.lt #stage>div>p.q{position:relative;background:#fff;border:.25rem solid var(--line);border-bottom-width:.6rem;border-radius:2.6rem;padding:1.3rem 2.6rem;margin-left:8rem}
+body.lt #stage>div>.q::before{content:"🦚";position:absolute;left:-8.4rem;bottom:-1rem;font-size:7rem;line-height:1;filter:drop-shadow(0 .4rem 0 #0001)}
+body.lt .opt{background:#fff;border:.25rem solid var(--line);border-bottom-width:.65rem;color:var(--ink);box-shadow:none}
+body.lt .opt>i{background:#fff;border:.25rem solid var(--line);color:var(--dim);border-radius:1.2rem}
+body.lt .opt .nat{color:#9a6200}
+body.lt .opt.yes{background:#e2f7f3;border-color:#7fd9cb;border-bottom-color:var(--teal);color:#0b6f62;box-shadow:0 0 2.4rem #12b5a044}
+body.lt .opt.yes>i{background:var(--teal);border-color:var(--teal);color:#fff}
+body.lt .gm{background:#fff;border:.22rem solid var(--line);border-bottom-width:.5rem}
+body.lt .gm i{filter:drop-shadow(0 .3rem 0 #0001)}
+body.lt .gm.on{border-color:var(--gold);box-shadow:0 0 2rem #ffb41f66}
+body.lt .wifi{background:#fff;border-color:var(--line);border-bottom-width:.5rem}
+body.lt #strip{background:#fff;border-top:.2rem solid #f1ecf2}
+body.lt #cd{background:#ffffffee}
+body.lt .board i{background:#fff;border:.15rem solid var(--line);color:#a8949f}body.lt .board .on{background:var(--gold);border-color:#e09a10;color:#2a0a1f}
+body.lt .fast span,body.lt .wrongs span.w,body.lt .rest .r{background:#fff;border:.15rem solid var(--line)}
+body.lt .peek{background:#fff;box-shadow:0 2rem 4rem #3b263733,0 0 3rem #ffb41f44}
+body.lt .pk-h span,body.lt .pk-buzz>span,body.lt .pk-g span{background:var(--bg2);color:var(--ink)}body.lt .pk-g span.ok{background:var(--teal);color:#fff}
+body.lt .pk-bar{background:#ece6ee}
+body.lt .pk-o span,body.lt .pk-w span{background:#fff;border:.2rem solid var(--line);border-bottom-width:.4rem}
+body.lt .pk-o b{background:#fff;border:.2rem solid var(--line);color:var(--dim)}
+body.lt .pk-in{border:.2rem solid var(--line)}
+body.lt .pk-how{background:var(--bg2);border-top-color:var(--line)}
+#look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover{opacity:1}
+body.lt #look{background:#fff;border-color:var(--line)}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
-<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="snd" class="go">🔊 Turn on sound and full screen</button>
+<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="snd" class="go">🔊 Turn on sound and full screen</button>
 <script src="/common.js"></script><script src="/music.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
 const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
@@ -280,9 +314,14 @@ setInterval(() => {
   if (PK.el) { if (t - PK.at >= PEEK_OPEN) { peekClose(); PK.at = t } return }
   if (t - PK.at >= PEEK_GAP) { PK.i = (PK.i + 1) % n; peekOpen(PK.i); PK.at = t }
 }, 500);
+function look() {
+  let mine = null; try { mine = JSON.parse(store.get("tvlook")) } catch { } const admin = S && S.look || "dark", l = mine && mine.admin === admin ? mine.l : admin;
+  document.body.classList.toggle("lt", l === "light"); $("#look").textContent = l === "light" ? "🌙" : "☀️";
+}
+$("#look").onclick = () => { const admin = S && S.look || "dark", now = document.body.classList.contains("lt") ? "light" : "dark"; store.set("tvlook", JSON.stringify({ admin, l: now === "light" ? "dark" : "light" })); look(); fit() };
 let lastCall = 0, lastShout = 0;
 function draw(s) {
-  S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev;
+  S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look();
   document.body.classList.toggle("lb", st === "lobby");
   zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">🔊 Listen…</span>` : ""}` : `<h2>Mehfil</h2>`);
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
