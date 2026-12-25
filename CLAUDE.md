@@ -12,7 +12,7 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 
 ## How it works
 - Screens long-poll `/api/state`; a room's `v` number changes whenever anything changes. Drawing strokes and emoji reactions use `/api/live`.
-- Engines (`kind`): choice, type, buzz, write (then vote), likely, perform (draw/charades), tambola. A game is one entry in `GAMES` plus a content file.
+- Engines (`kind`): choice, type, buzz, write (then vote), likely, order (tap 4 in the right order), perform (draw/charades), tambola. A game is one entry in `GAMES` plus a content file.
 - Phases: intro, play, (vote or buzzed), reveal, end. `advance()` moves on; `ticker()` handles timeouts.
 - `view()` decides what each screen may see.
 

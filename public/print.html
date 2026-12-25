@@ -37,15 +37,17 @@ h1,h2,h3,p{margin:0}
 <div id="pg"><div id="in"><p id="msg">Loading…</p></div></div>
 <script src="/common.js"></script>
 <script>
-const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), pin = store.get("pin");
+const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), hp = location.hash.match(/pin=(\d+)/);
+if (hp) { store.set("pin", hp[1]); history.replaceState(null, "", location.pathname) }   // the admin page passes its PIN; take it off the address bar
+let pin = store.get("pin");
 const dur = sec => { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` };
 const leftOf = (s, id, pack) => { const L = s.qleft && s.qleft[id]; if (!L) return null; return pack && L.packs[pack] != null ? L.packs[pack] : L.mix != null ? L.mix : L.left };
 function rounds(s, x) { if (x.id === "tambola") return 1; const want = x.n || s.defn[x.id] || 10, l = leftOf(s, x.id, x.pack); return l == null ? want : Math.min(want, l) }
 function secs(s, x) { return x.id === "tambola" ? 9 + (s.per.tambola || 420) + 20 : 9 + rounds(s, x) * (s.per[x.id] || 40) + 20 }
 const WHAT = {   // what players do, in a few plain words
-  choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
+  bluff: "Write a fake answer that sounds true, then find the real one.", choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
   buzz: "Be first to buzz, then say the answer out loud.", write: "Write a funny answer, then vote for the best one.",
-  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", tambola: "Mark the numbers on your phone ticket. Shout when you win!" };
+  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!" };
 function page(s, tv) {
   const G = id => META.games.find(g => g.id === id) || {};
   const list = s.queue.length ? s.queue : [];
@@ -58,7 +60,7 @@ function page(s, tv) {
   return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Mehfil · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
   <div class="steps" style="--n:${steps.length}">${steps.map((t, i) => `<div class="st" style="--c:${t.c}"><span class="no">${i + 1}</span><span class="ic">${t.ic}</span><h3>${t.h}</h3>${t.body}</div>`).join("")}</div>
   <div class="gh"><h2>🎮 Tonight's games</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : ""}</div>
-  ${list.length ? `<div class="gms">${list.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${i + 1}. ${esc(g.name)}${x.pack ? ` <span>· ${esc(x.pack)}</span>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc(WHAT[g.mcq ? "choice" : g.kind] || "")}</p><div class="ch">${x.id === "tambola" ? "<i>Full house wins</i>" : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>` : `<p class="dim">No games lined up yet. Add games to the line-up on the admin page, then print again.</p>`}
+  ${list.length ? `<div class="gms">${list.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${i + 1}. ${esc(g.name)}${x.pack ? ` <span>· ${esc(x.pack)}</span>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc((WHAT[g.id] || WHAT[g.mcq ? "choice" : g.kind]) || "")}</p><div class="ch">${x.id === "tambola" ? "<i>Full house wins</i>" : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>` : `<p class="dim">No games lined up yet. Add games to the line-up on the admin page, then print again.</p>`}
   <div class="tips"><div class="tip"><b>🔄</b><span>Phone went to sleep or the page closed? Just scan again. You go straight back in, with your points.</span></div><div class="tip"><b>👆</b><span>Wait for all the options to appear on the TV, then tap your answer.</span></div><div class="tip"><b>🧒👵</b><span>Everyone can play: kids, parents and grandparents. Ask a neighbour for help!</span></div><div class="tip"><b>🚪</b><span>Need to go? Tap "Leave the room" on your phone between games.</span></div></div>
   <p class="ft">Have fun! 🎊 Hosted with Mehfil</p>`;
 }
@@ -67,7 +69,8 @@ function fitPage() {   // shrink everything a little until it fits on one sheet
   do { pg.style.setProperty("--s", s); s -= .03 } while (inn.offsetHeight > pg.clientHeight && s > .5);
 }
 (async () => {
-  if (!room || !pin) { $("#in").innerHTML = `<p id="msg">Open this guide from the admin page (Line-up → 🖨️ Printable guide).</p>`; return }
+  if (!room) { $("#in").innerHTML = `<p id="msg">Open this guide from the admin page (Line-up → 🖨️ Printable guide).</p>`; return }
+  if (!pin) return askPin();
   try {
     await loadMeta();
     const s = await api(`/api/state?room=${room}&role=admin&pin=${encodeURIComponent(pin)}&v=`), tv = await api(`/api/state?room=${room}&role=tv&v=`);
@@ -75,6 +78,10 @@ function fitPage() {   // shrink everything a little until it fits on one sheet
     $("#in").innerHTML = page(s, tv);
     await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r)));
     fitPage();
-  } catch (e) { $("#in").innerHTML = `<p id="msg">${esc(e.message || "Could not load the room.")}</p>` }
+  } catch (e) { if (/PIN/i.test(e.message || "")) { store.set("pin", null); return askPin("That PIN didn't work. Try again.") } $("#in").innerHTML = `<p id="msg">${esc(e.message || "Could not load the room.")}</p>` }
 })();
+function askPin(err) {   // opened without the admin's PIN (another device, a new browser): ask for it here
+  $("#in").innerHTML = `<form id="msg" style="display:grid;gap:.8rem;justify-items:center"><b>Enter the admin PIN to make the guide for room ${esc(room)}</b><input id="pp" inputmode="numeric" autocomplete="off" style="font-size:1.4rem;padding:.4rem .8rem;width:10rem;text-align:center;background:#fff;color:#2b0f24;border:2px solid #c2185b;border-radius:10px"><button class="go">Show the guide</button>${err ? `<span style="color:#c2185b">${esc(err)}</span>` : ""}</form>`;
+  $("#pp").focus(); $("#msg").onsubmit = e => { e.preventDefault(); const v = $("#pp").value.trim(); if (v) { store.set("pin", v); location.reload() } };
+}
 </script></body></html>

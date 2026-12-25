@@ -68,6 +68,9 @@ input:focus{outline:none;border-color:var(--ok);background:#fff}
 /* same layout as the TV: A B / C D, with the same gold letter circles, so what you see on the TV is where it is on your phone */
 .opts button small.film{display:block;font-size:.8em;font-weight:600;color:var(--dim)!important;margin-top:.1em}
 .opts.grid{grid-template-columns:1fr 1fr;gap:.6rem}
+/* Put in Order: tap in order; the letter circle turns into 1, 2, 3, 4 */
+.opts.ord button.sel::before{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:900}
+.ordbar{display:flex;gap:.6rem}.ordbar button{flex:1}.ordbar .go:disabled{opacity:.45}
 .opts.grid button{padding:.65em .6em;font-size:1.05rem;line-height:1.2;min-height:4.6rem;border-radius:18px;gap:.5em;text-align:left}
 .opts button::before{border:0!important;border-radius:50%!important;background:linear-gradient(#ffd66b,#f3a51c);color:#3a1530!important;font-weight:800;box-shadow:0 2px 0 #c77f00}
 .opts button.sel::before{background:#fff;box-shadow:none}
@@ -90,6 +93,7 @@ main:has(.banner){padding-bottom:0}.banner{flex:none;display:grid;gap:.15rem;mar
 <div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
 <script src="/common.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
+let ORD = { uid: "", seq: [] };   // Put in Order: the taps so far, on this phone only
 let prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
 if (!room) location.href = "/";
 const M = $("#m"), say = t => { $("#fb").textContent = t || ""; requestAnimationFrame(fitM) };
@@ -138,11 +142,16 @@ function screen(s) {
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
   if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
   if (g.kind === "tambola") return tambola(s, g);
-  if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${g.myGain > 0 ? "ok" : "bad"}"><small>${g.myGain > 0 ? "✓ Correct answer" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
-  if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
+  if (g.phase === "reveal") return (g.kind === "order" && g.myGain > 0 && !g.right ? mid("👍", `+${g.myGain}`, "Some in the right place. So close!") : g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
+  if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" || g.kind === "order" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
   if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine)}`;
+  if (g.kind === "order") {
+    if (ORD.uid !== g.uid) ORD = { uid: g.uid, seq: [] };
+    const seq = g.mine || ORD.seq, locked = g.mine != null, all = seq.length === g.opts.length;
+    return `<p class="q">${esc(g.q)}</p><p class="dim" style="margin:-.2rem 0 0;text-align:center">${locked ? "🔒 Locked in!" : "Tap them in order: 1, 2, 3, 4. Tap again to undo."}</p><div class="opts ord">${g.opts.map((t, i) => { const at = seq.indexOf(i); return `<button data-ord="${i}" data-l="${at >= 0 ? at + 1 : L[i]}" class="${at >= 0 ? "sel" : ""}" ${locked ? "disabled" : ""}>${esc(t)}</button>` }).join("")}</div>${locked ? "" : `<div class="ordbar"><button data-x="ord0" ${seq.length ? "" : "disabled"}>↺ Start over</button><button class="go" data-x="ordgo" ${all ? "" : "disabled"}>✅ Lock in</button></div>`}`;
+  }
   if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
   if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
   if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
@@ -211,6 +220,9 @@ document.addEventListener("click", async e => {
   if (d.av) { if (token) { const r = await send({ do: "star", av: d.av }); if (r.ok) { const was = prof; switching = prof = peek = false; draw(); if (was) say("⭐ New star picked! Tap 🤫 to peek at it.") } return } pick = d.av; say(""); $$("[data-av]").forEach(x => x.setAttribute("aria-pressed", x.dataset.av === pick)); return }
   if (d.team) { if (token) return send({ do: "team", team: d.team }); team = d.team; $$("[data-team]").forEach(x => x.classList.toggle("on", x.dataset.team === team)); return }
   if (d.e) return send({ do: "react", e: d.e.replace("\uFE0F", "") === "❤" ? "❤️" : d.e });
+  if (d.ord != null) { const i = +d.ord, at = ORD.seq.indexOf(i); if (at >= 0) ORD.seq.splice(at); else ORD.seq.push(i); navigator.vibrate && navigator.vibrate(15); return draw() }
+  if (d.x === "ord0") { ORD.seq = []; return draw() }
+  if (d.x === "ordgo") { if (ORD.seq.length !== S.game.opts.length) return; $$("[data-ord], [data-x=ordgo]").forEach(x => x.disabled = true); const r = await send({ do: "order", o: ORD.seq.slice() }); if (r.error) draw(); return }
   if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
   if (d.n) { const k = "tk:" + S.game.uid, m = new Set(JSON.parse(store.get(k) || "[]")), n = +d.n; m.has(n) ? m.delete(n) : m.add(n); store.set(k, JSON.stringify([...m])); return draw() }
   if (d.p) return send({ do: "claim", prize: d.p });

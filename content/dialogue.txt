@@ -24,3 +24,57 @@
 "Why so serious?" | The Dark Knight | Joker | Batman Begins | Suicide Squad
 "I am inevitable." | Avengers: Endgame | Iron Man | Thor | Doctor Strange
 "There's no place like home." | The Wizard of Oz | Home Alone | Cinderella | Mary Poppins
+
+# Golden Classics
+# Which film is it from? Format: line | right film | wrong | wrong | wrong
+"Pushpa, I hate tears." | Amar Prem | Anand | Kati Patang | Aradhana
+"Babumoshai, zindagi badi honi chahiye, lambi nahi." | Anand | Namak Haraam | Bawarchi | Safar
+"Aapke paon dekhe, bahut haseen hain. Inhe zameen par mat utariyega, maile ho jayenge." | Pakeezah | Mughal-e-Azam | Umrao Jaan | Waqt
+"Jinke apne ghar sheeshe ke hon, woh doosron par patthar nahi phenka karte." | Waqt | Pakeezah | Saudagar | Mughal-e-Azam
+"Itna sannata kyun hai bhai?" | Sholay | Deewaar | Trishul | Zanjeer
+"Basanti, in kutton ke saamne mat naachna!" | Sholay | Seeta Aur Geeta | Dharam Veer | Chupke Chupke
+"Main aaj bhi phenke hue paise nahi uthata." | Deewaar | Sholay | Kaala Patthar | Zanjeer
+"Hum jahan khade ho jaate hain, line wahi se shuru hoti hai." | Kaalia | Naseeb | Coolie | Laawaris
+"Mard ko dard nahi hota." | Mard | Coolie | Sharaabi | Naseeb
+"Jaani, hum tumhe marenge, aur zaroor marenge. Par bandook bhi hamari hogi, goli bhi hamari hogi, aur waqt bhi hamara hoga." | Saudagar | Tirangaa | Waqt | Pakeezah
+
+# 90s & 2000s Blockbusters
+"Ek ladka aur ek ladki kabhi dost nahi ho sakte." | Maine Pyar Kiya | Hum Aapke Hain Koun | Saajan | Hum Saath Saath Hain
+"Pyaar dosti hai." | Kuch Kuch Hota Hai | Dil To Pagal Hai | Mohabbatein | Kabhi Khushi Kabhie Gham
+"Crime Master Gogo naam hai mera, aankhen nikal ke gotiyan khelta hoon main." | Andaz Apna Apna | Hera Pheri | Chupke Chupke | Judwaa
+"Utha le re baba, utha le!" | Hera Pheri | Phir Hera Pheri | Welcome | Golmaal
+"Tension lene ka nahi, sirf dene ka." | Munna Bhai M.B.B.S. | Lage Raho Munna Bhai | Vaastav | Hera Pheri
+"Kaun kambakht hai jo bardaasht karne ke liye peeta hai?" | Devdas | Kabhi Alvida Naa Kehna | Veer-Zaara | Paheli
+"Ek chutki sindoor ki keemat tum kya jaano, Ramesh babu?" | Om Shanti Om | Main Hoon Na | Kal Ho Naa Ho | Billu
+"Kehte hain agar kisi cheez ko dil se chaho, toh poori kainaat usse tumse milane ki koshish mein lag jaati hai." | Om Shanti Om | Kal Ho Naa Ho | Rab Ne Bana Di Jodi | Veer-Zaara
+"Sattar minute. Sattar minute hai tumhare paas." | Chak De! India | Lagaan | Iqbal | Dangal
+"Ek baar jo maine commitment kar di, uske baad toh main khud ki bhi nahi sunta." | Wanted | Dabangg | Ready | Bodyguard
+"Control Uday, control!" | Welcome | Hera Pheri | Golmaal | Housefull
+
+# Today's Hits
+"Main udna chahta hoon, daudna chahta hoon, girna bhi chahta hoon... bas rukna nahi chahta." | Yeh Jawaani Hai Deewani | Zindagi Na Milegi Dobara | Wake Up Sid | Tamasha
+"Don't underestimate the power of a common man." | Chennai Express | Dilwale | Happy New Year | Raees
+"Apna time aayega!" | Gully Boy | Sultan | Dangal | Super 30
+"Tumse na ho payega." | Gangs of Wasseypur | Dabangg | Bareilly Ki Barfi | Masaan
+"Main jhukega nahi!" | Pushpa: The Rise | K.G.F: Chapter 1 | Baahubali | Kantara
+"Bete ko haath lagane se pehle, baap se baat kar." | Jawan | Pathaan | Dunki | Animal
+
+# Hollywood & Cartoons
+"Hakuna Matata!" | The Lion King | Jungle Book | Madagascar | Tarzan
+"Some people are worth melting for." | Frozen | Moana | Tangled | Encanto
+"Ohana means family, and family means nobody gets left behind." | Lilo & Stitch | Moana | Coco | Encanto
+"Adventure is out there!" | Up | Cars | WALL-E | Toy Story
+"Ka-chow!" | Cars | Planes | Toy Story | The Incredibles
+"Skadoosh!" | Kung Fu Panda | Madagascar | Shrek | Ice Age
+"I am Groot." | Guardians of the Galaxy | Thor | Ant-Man | Avengers
+"Wakanda forever!" | Black Panther | Captain Marvel | Thor | Eternals
+"I can do this all day." | Captain America: The First Avenger | Iron Man | Thor | Ant-Man
+"With great power comes great responsibility." | Spider-Man | Batman Begins | Superman | Iron Man
+"You shall not pass!" | The Lord of the Rings | Harry Potter | The Chronicles of Narnia | Star Wars
+"After all this time? Always." | Harry Potter | Twilight | The Hunger Games | The Lord of the Rings
+"Life is like a box of chocolates." | Forrest Gump | Charlie and the Chocolate Factory | Big | Cast Away
+"Houston, we have a problem." | Apollo 13 | Interstellar | Gravity | The Martian
+"E.T. phone home." | E.T. the Extra-Terrestrial | Close Encounters | Men in Black | Home Alone
+"Hasta la vista, baby." | Terminator 2 | RoboCop | Total Recall | Die Hard
+"You're gonna need a bigger boat." | Jaws | Titanic | The Meg | Pirates of the Caribbean
+"I'm gonna make him an offer he can't refuse." | The Godfather | Scarface | Goodfellas | The Irishman

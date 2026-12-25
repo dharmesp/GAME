@@ -18,6 +18,7 @@ for g, key, text, want in [("muhavara", "Naach na", "Aangan tedaa", 2), ("muhava
 for g in S.GAMES:
     for name, pk in S.load_packs(g).items():
         for x in pk:
+            if g["kind"] == "order": assert len(x["seq"]) == 4 and len({y.casefold() for y in x["seq"]}) == 4, x
             if g["kind"] == "choice": assert len(x["wrong"]) == 3 and len({x["a"], *x["wrong"]}) == 4, x
             assert x["a"], x
         assert len({x["key"] for x in pk}) == len(pk), ("duplicate", g["id"], name)
@@ -87,7 +88,7 @@ try:
             if g["phase"] in ("play", "reveal") and gid != "tambola": assert g["pts"] and g["pts"] > 0, (gid, "every question has max points")
             if g["phase"] == "reveal" and g["kind"] != "write": assert all(v <= g["pts"] for v in g["gain"].values()), (gid, g["pts"], g["gain"])
             if g["phase"] == "reveal" and g.get("allin"): assert g["ends"], (gid, "everyone answered: should move on by itself")
-            if g["phase"] == "reveal" and g["kind"] in ("choice", "type", "perform") and g["order"]: assert g["top"] and g["top"][0][0] == g["first"] and len(g["top"]) <= 5, (gid, g["top"])
+            if g["phase"] == "reveal" and g["kind"] in ("choice", "type", "perform", "order") and g["order"]: assert g["top"] and g["top"][0][0] == g["first"] and len(g["top"]) <= 5, (gid, g["top"])
             if gid != "likely": assert "Zz-" not in raw, (gid, "real name leaked")
             else: assert not any("name" in p for p in tv["players"])
             if g["phase"] == "play" and gid != "tambola":
@@ -102,6 +103,11 @@ try:
                         if j == 3 and q["ladder"] and s["me"]["fifty"]: pl(t, "fifty", s); c = st(t)["game"]["cut"]; assert len(c) == 2 and q["opts"].index(ad["a"]) not in c
                         pl(t, "pick", s, o=q["opts"].index(ad["a"]) if j != 1 else random.randrange(4))
                     elif k == "likely": pl(t, "pick", s, o=0 if j < 3 else 1)
+                    elif k == "order":
+                        assert "seq" not in q, "order: the right order stays secret"
+                        right = [q["opts"].index(x) for x in ad["a"].split(" → ")]
+                        assert pl(t, "order", s, o=[0, 0, 1, 2]) == {} and st(t)["game"]["mine"] is None, "order: must use each item once"
+                        pl(t, "order", s, o=right if j != 1 else right[::-1]); assert st(t)["game"]["mine"] is not None
                     elif k == "write":
                         if gid == "bluff": assert "real answer" in pl(t, "write", s, text=ad["a"])["msg"]
                         pl(t, "write", s, text=f"fib number {'abcd'[j]*3}")
@@ -114,7 +120,7 @@ try:
                     else:
                         assert pl(t, "guess", s, text="qqqq")["msg"]; gr = pl(t, "guess", s, text=ad["a"]); assert gr.get("ok"), (gid, ad["a"], gr, s["game"]["uid"], ad["uid"])
                 now_s = st(); g2 = now_s["game"]
-                if g2["phase"] == "play" and g2["uid"] == g["uid"] and g2["kind"] in ("choice", "likely", "type", "perform"):
+                if g2["phase"] == "play" and g2["uid"] == g["uid"] and g2["kind"] in ("choice", "likely", "type", "perform", "order"):
                     assert g2["allin"] and g2["ends"] - now_s["now"] <= S.ALLIN_WAIT, (gid, "everyone answered: 2 second clock")
                 if st()["game"]["phase"] == "play" and st()["game"]["uid"] == g["uid"]: A("next")
             elif g["phase"] == "vote":

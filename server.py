@@ -22,7 +22,7 @@ PORT = int(os.environ.get("PORT", 8000))
 AUDIO = {".mp3", ".m4a", ".ogg", ".wav"}
 now = lambda: int(time.time() * 1000)
 ALLIN_WAIT = 2000  # everyone has answered: the answer shows this soon
-COUNTDOWN = 5000  # autopilot: after the answer shows, the TV counts down this long, then moves on
+COUNTDOWN = 3000  # autopilot: after the answer shows, the TV counts down this long, then moves on
 def reveal_ms(k): return (14000 if k == "write" else 5000) + COUNTDOWN
 
 # ---------------------------------------------------------------- games
@@ -47,6 +47,8 @@ GAMES = [
       rules="A trip around the world for kids: guess the flag, the capital, the language, the wonder and the yummy food. A funny fact after every answer!"),
  dict(id="dialogue", pts=100, icon="🎬", name="Filmy Dialogue", tag="Which film is this line from?", kind="choice", file="dialogue", secs=20, n=10,
       rules="Which film is the line from? Do the voice out loud for respect."),
+ dict(id="order", pts=120, icon="🔢", name="Put in Order", tag="Tap them in the right order, fast!", kind="order", file="order", secs=35, n=8,
+      rules="Four things pop up. Tap them on your phone in the right order: oldest first, smallest first, whatever the TV asks. All right and fast wins the most!"),
  dict(id="bluff", pts=100, icon="🤥", name="Jhooth Bole Kauwa Kaate", tag="Write a fake answer, fool everyone", kind="write", file="bluff", secs=70, n=5, min=3,
       rules="Invent a fake answer that sounds true. Then find the real one. You score for every person you fool."),
  dict(id="quip", pts=100, icon="😂", name="Comedy Darbar", tag="Funniest answer wins the votes", kind="write", file="quip", secs=80, n=5, min=3,
@@ -80,6 +82,9 @@ def parse_line(line, kind):
         except ValueError: pass
     if fin: it["finale"] = fin[0][7:].strip()
     if kind == "choice" and len(f) >= 3: it.update(kind="choice", q=f[0], a=f[1], wrong=f[2:5], note=f[5] if len(f) > 5 else "")
+    elif kind == "order":
+        if len(f) < 5 or not all(f[1:5]): return None
+        it.update(q=f[0], seq=f[1:5], a=" → ".join(f[1:5]), note=f[5] if len(f) > 5 else "")
     elif kind == "songs":
         alts = [x.strip() for x in f[0].split(";")]
         it.update(q="Name that song", a=alts[0], alt=alts[1:], artist=f[1] if len(f) > 1 else "", film=f[2] if len(f) > 2 else "", note=" • ".join(f[1:3]))
@@ -92,7 +97,7 @@ def parse_line(line, kind):
         it.update(q=f[0], a=alts[0], alt=alts[1:], note=f[2] if len(f) > 2 else "")
     return it
 
-def ckind(g): return {"songs": "songs", "quip": "single", "likely": "single", "draw": "single", "charades": "single"}.get(g["file"], "choice" if g["kind"] == "choice" else "qa")
+def ckind(g): return {"songs": "songs", "quip": "single", "likely": "single", "draw": "single", "charades": "single"}.get(g["file"], "choice" if g["kind"] == "choice" else "order" if g["kind"] == "order" else "qa")
 
 # ---------------------------------------------------------------- question editor (admin)
 def read_raw(g):
@@ -124,6 +129,7 @@ def save_raw(g, packs):
         for ri, l in enumerate(lines):
             it = None if l.startswith("#") else parse_line(l, kind)
             if not it or not it.get("a"): errs.append(dict(pack=pi, row=ri, msg="Fill in the question and the answer.")); continue
+            if kind == "order" and len({x.casefold() for x in it["seq"]}) < 4: errs.append(dict(pack=pi, row=ri, msg="The 4 items must all be different.")); continue
             if kind == "choice" and (len(it["wrong"]) < 3 or not all(it["wrong"])): errs.append(dict(pack=pi, row=ri, msg="Needs the right answer and 3 wrong ones.")); continue
             if kind == "choice" and len({it["a"].lower(), *[w.lower() for w in it["wrong"]]}) < 4: errs.append(dict(pack=pi, row=ri, msg="The 4 options must all be different.")); continue
         total += len(lines)
@@ -201,7 +207,7 @@ def load_packs(g):
             continue
         if cur is None: cur = "Questions"; packs[cur] = []
         it = parse_line(line, kind)
-        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"] + (" #" + it["img"] if it.get("img") else ""); it["pack"] = cur; packs[cur].append(it)
+        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"] + (" #" + it["img"] if it.get("img") else "") + (" #" + it["a"] if it.get("seq") else ""); it["pack"] = cur; packs[cur].append(it)
     if g["id"] == "song":
         mine = []
         for f in sorted(SONGS.iterdir()):
@@ -621,6 +627,9 @@ def start_item(r):
     g["pts"] = max_points(g) if k != "tambola" else None  # tambola prizes carry their own points
     g["ends"] = now() + g["dur"]
     if k == "choice": it["opts"] = [it["a"], *it["wrong"]]; random.shuffle(it["opts"])
+    if k == "order":
+        it["opts"] = list(it["seq"])
+        while it["opts"] == it["seq"]: random.shuffle(it["opts"])
     if k == "likely": names = [[p["id"], p["name"]] for p in r["players"].values()]; random.shuffle(names); it["people"] = names
     if k == "perform":
         on = [p for p in g["actors"] if p in r["players"] and online(r["players"][p])] or [p for p in g["actors"] if p in r["players"]]
@@ -629,7 +638,7 @@ def start_item(r):
         acted = g.setdefault("acted", {}); g["actor"] = min(on, key=lambda p: acted.get(p, 0)); acted[g["actor"]] = acted.get(g["actor"], 0) + 1
     if k == "tambola": g["ends"] = now() + 4000
     say, g["nat"] = round_voice(g, r.get("voice", False)) if k != "tambola" else ([], {})
-    nopt = len(it.get("opts") or []) if k == "choice" else len(it.get("people") or []) if k == "likely" else 0
+    nopt = len(it.get("opts") or []) if k in ("choice", "order") else len(it.get("people") or []) if k == "likely" else 0
     if say or nopt:  # the TV shows the question, waits, then brings in the options one by one (read aloud if the room wants); phones get them after
         at = say[0]["ms"] if say else 0   # the question (and its reading)
         steps = []
@@ -691,7 +700,7 @@ def round_secs(r, d):
     k, pace = d["kind"], r["pace"]
     if k == "tambola": return int(60 * 7 * pace)   # one "round": about 60 numbers until a full house
     voice = r.get("voice") and SET["tts"] and gkey() and d["id"] in READ_GAMES
-    read = (12 if voice else 7) if k in ("choice", "likely") or d.get("mcq") else (6 if voice else 0)
+    read = (12 if voice else 7) if k in ("choice", "likely", "order") or d.get("mcq") else (6 if voice else 0)
     answer = d["secs"] * pace * (.8 if k == "perform" else .6)
     vote = 20 * pace if k == "write" else 0
     return int(read + answer + vote + reveal_ms(k) / 1000)
@@ -723,6 +732,13 @@ def reveal(r):
             if G[g["id"]].get("ladder"): award(r, pid, P if i == 0 else r5(P / 2))
             elif r["first_only"]: award(r, pid, P if i == 0 else 0)
             else: award(r, pid, P if i == 0 else r5(P * (.5 + .4 * max(0, 1 - t / g["dur"]))))
+    if k == "order":   # all four right: points like a quiz (faster is more); otherwise a little for each one in the right place
+        seq = it["seq"]; g["places"] = {pid: sum(it["opts"][i] == seq[j] for j, i in enumerate(a["o"])) for pid, a in g["ans"].items()}
+        ok = sorted((a["t"], pid) for pid, a in g["ans"].items() if g["places"][pid] == len(seq))
+        g["order"] = [p for _, p in ok]; g["first"] = ok[0][1] if ok else None
+        for i, (t, pid) in enumerate(ok): award(r, pid, P if i == 0 else r5(P * (.5 + .4 * max(0, 1 - t / g["dur"]))))
+        for pid, n in g["places"].items():
+            if 0 < n < len(seq): award(r, pid, r5(P * .1 * n))
     if k == "likely":
         c = {}
         for v in g["ans"].values(): c[v] = c.get(v, 0) + 1
@@ -738,7 +754,7 @@ def reveal(r):
             else:
                 for a in o["by"]: award(r, a, r5(P / 2) * len(o["votes"]) + (r5(P / 2) if g["id"] == "quip" and best and len(o["votes"]) == best else 0))
         if g["gain"]: g["first"] = max(g["gain"], key=g["gain"].get)
-    if k == "choice": g["top"] = [[p, t] for t, p in ok[:5]]
+    if k in ("choice", "order"): g["top"] = [[p, t] for t, p in ok[:5]]
     elif k in ("type", "perform"): g["top"] = [[p, g["times"][p]] for p in g["order"][:5] if p in g.get("times", {})]
     if k == "perform" and g["order"]: award(r, g["actor"], min(P, r5(P * (.3 + .3 * len(g["order"])))))
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
@@ -782,7 +798,7 @@ def maybe_done(r):
     if g["phase"] == "play" and k == "write":
         if all(p in g["text"] for p in e): start_vote(r)
         return
-    if g["phase"] == "vote" or (g["phase"] == "play" and k in ("choice", "likely")): done = all(p in g["ans"] for p in e)
+    if g["phase"] == "vote" or (g["phase"] == "play" and k in ("choice", "likely", "order")): done = all(p in g["ans"] for p in e)
     elif g["phase"] == "play" and k in ("type", "perform"): done = all(p in g["order"] for p in e)
     else: return
     if done and not g.get("allin") and g.get("ends"): g["allin"] = True; g["ends"] = min(g["ends"], now() + ALLIN_WAIT); touch(r)
@@ -837,6 +853,9 @@ def play(r, p, b):
         if do == "pick" and k == "choice" and pid not in g["ans"]:
             o = b.get("o")
             if isinstance(o, int) and 0 <= o < len(item(g)["opts"]): g["ans"][pid] = dict(o=o, t=now() - g["t0"]); touch(r); maybe_done(r)
+        elif do == "order" and k == "order" and pid not in g["ans"]:
+            o, n = b.get("o"), len(item(g)["opts"])
+            if isinstance(o, list) and sorted(x for x in o if isinstance(x, int)) == list(range(n)): g["ans"][pid] = dict(o=o, t=now() - g["t0"]); touch(r); maybe_done(r)
         elif do == "fifty" and k == "choice" and G[g["id"]].get("ladder") and p.get("fifty") and pid not in g["ans"]:
             it = item(g); wrong = [i for i, x in enumerate(it["opts"]) if x != it["a"]]
             p["fifty"] = False; g.setdefault("cut", {})[f'{pid}:{g["i"]}'] = random.sample(wrong, max(0, len(wrong) - 1)); touch(r)
@@ -998,6 +1017,9 @@ def view(r, role, me, base):
     if k == "choice":
         o["opts"] = it["opts"]
         if pid: o["mine"] = g["ans"].get(pid, {}).get("o"); o["cut"] = g.get("cut", {}).get(f'{pid}:{g["i"]}', [])
+    if k == "order":
+        o["opts"] = it["opts"]
+        if pid: o["mine"] = g["ans"].get(pid, {}).get("o")
     if k == "likely":
         o["opts"] = [n for _, n in it["people"]]
         if pid: o["mine"] = next((i for i, x in enumerate(it["people"]) if x[0] == g["ans"].get(pid)), None)
@@ -1015,6 +1037,7 @@ def view(r, role, me, base):
     if rv:
         o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"), top=g.get("top", []))
         if k == "choice": o["picks"] = {p: x["o"] for p, x in g["ans"].items()}
+        if k == "order": o["seq"] = it["seq"]; o["places"] = g.get("places", {})
         if k == "likely": o["tally"] = [g["tally"].get(x[0], 0) for x in it["people"]]
     return s
 

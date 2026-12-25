@@ -8,7 +8,7 @@ header h2{font-size:2.9rem;color:var(--gold);text-wrap:nowrap;white-space:nowrap
 .fact{font-size:2.5rem;line-height:1.3;max-width:52rem;background:#fff6dd;color:#3a1530;border-radius:1.4rem;padding:1rem 1.5rem;box-shadow:0 .5rem 0 #e9b949,0 1rem 2.5rem #0007;animation:qimg .8s cubic-bezier(.3,1.6,.5,1) .4s both;text-align:left}.fact b{color:#d6336c;display:block;font-size:1.9rem}
 .qimg{height:15rem;max-width:30rem;object-fit:contain;border-radius:1rem;box-shadow:0 0 0 .35rem #fff,0 1rem 3rem #0009;margin-bottom:1rem;animation:qimg .7s cubic-bezier(.3,1.6,.5,1)}.qimg.sm{height:9rem;animation:none}
 @keyframes qimg{from{transform:scale(.3) rotate(-12deg);opacity:0}}
-.opts>.opt.hid{opacity:0;transform:scale(.85)}.opts>.opt.pop{animation:optpop .9s ease-out}
+.opts>.opt.hid{opacity:0;transform:scale(.85)}.opts.ordr>.opt{animation:ordin .5s cubic-bezier(.2,1.5,.4,1) backwards}.opts.ordr>.opt>i{background:var(--teal);color:#06231f}@keyframes ordin{from{opacity:0;transform:translateX(-4rem) scale(.8)}}.opts>.opt.pop{animation:optpop .9s ease-out}
 @keyframes optpop{0%{opacity:0;transform:scale(.8)}35%{opacity:1;transform:scale(1.06);box-shadow:0 0 0 .5rem var(--gold),0 0 3rem var(--gold)}100%{transform:scale(1)}}
 .speaking{outline:.45rem solid var(--gold);outline-offset:.35rem;border-radius:2rem;animation:spk 1s infinite alternate}@keyframes spk{to{outline-color:transparent}}
 .listen{background:var(--teal);color:#06231f;border-radius:99px;padding:.2rem 1.3rem;font-weight:800;animation:spk2 1s infinite alternate}@keyframes spk2{to{opacity:.55}}
@@ -52,6 +52,14 @@ body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{disp
 .hero .face{animation:land 1s cubic-bezier(.2,1.6,.35,1) both;position:relative}@keyframes land{from{transform:translateY(38rem) scale(.2) rotate(-300deg)}}
 .hero .crown{position:absolute;top:-.6rem;font-size:5rem;line-height:1;z-index:2;animation:drop .5s .8s cubic-bezier(.2,1.8,.4,1) both}@keyframes drop{from{transform:translateY(-14rem);opacity:0}}
 .hero b{font:400 4rem/1 var(--show);color:var(--gold)}
+.hero.sad{animation:sadin .8s ease-out both}@keyframes sadin{from{opacity:0;transform:translateY(-3rem)}}
+.hero.sad .cloud{font-size:6rem;line-height:1;margin-bottom:-2.5rem;animation:cloud 3s ease-in-out infinite}@keyframes cloud{50%{transform:translateX(1.2rem)}}
+.hero.sad .sf{position:relative;font-size:12rem;line-height:1;animation:sob 1.6s ease-in-out infinite;transform-origin:50% 90%;filter:saturate(.8)}
+@keyframes sob{0%,100%{transform:rotate(0) scaleY(1)}20%{transform:rotate(-6deg) scaleY(.94)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg) scaleY(.96)}}
+.hero.sad .sf i{position:absolute;top:55%;width:1.1rem;height:1.6rem;background:#5bc0ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;animation:tear 1.4s ease-in infinite}
+.hero.sad .sf i:nth-of-type(1){left:28%}.hero.sad .sf i:nth-of-type(2){left:66%;animation-delay:.5s}.hero.sad .sf i:nth-of-type(3){left:36%;animation-delay:.95s}
+@keyframes tear{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translateY(9rem) scale(1)}}
+.hero.sad>span:not(.dim){font-size:2.6rem}
 .fast{display:flex;flex-direction:column;gap:.45rem;width:100%;margin-top:.6rem;font-size:1.7rem}.fast h3{margin:0;font-size:1.6rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}.fast span{display:flex;align-items:center;gap:.7rem;background:var(--bg2);border-radius:99px;padding:.15rem 1.1rem .15rem .25rem;animation:fup .5s both}@keyframes fup{from{opacity:0;transform:translateX(3rem)}}.fast span:first-of-type{box-shadow:0 0 0 .25rem var(--gold)}.fast em{font-style:normal;margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
 .wrongs{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;font-size:1.6rem}.wrongs span.w{display:flex;gap:.5rem;align-items:center;background:var(--bg2);border-radius:99px;padding:.15rem 1rem .15rem .2rem}
 #cd{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:1.5rem;background:#1c0716ee;text-align:center;animation:fin .35s both}@keyframes fin{from{opacity:0}}#cd p{font-size:3.4rem;font-weight:800;margin:0}#cd b{font:400 26rem/1 var(--show);color:var(--gold);display:block;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}#cd .dim{font-size:2rem}
@@ -81,11 +89,14 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 .lobby{position:relative}
 .opt small.film{display:block;font-size:.68em;font-weight:600;opacity:.85;margin-top:.15em}
 .feed{width:30rem;min-height:20rem;display:flex;flex-direction:column;gap:.7rem;text-align:left}.feed h3{font-size:2rem;color:var(--gold);margin:0 0 .3rem}
-.fd{display:flex;align-items:center;gap:.9rem;background:#2b0f24;border:.2rem solid #ffffff22;border-radius:1.2rem;padding:.5rem .9rem}.fd.new{animation:fdin .45s cubic-bezier(.3,1.6,.5,1) both}
+.fd{display:flex;align-items:center;gap:.9rem;background:#2b0f24;border:.2rem solid #ffffff22;border-radius:1.2rem;padding:.5rem .9rem}
 .fd span{display:flex;flex-direction:column;min-width:0}.fd b{font-size:1.2rem;color:var(--dim)}.fd q{font-size:2rem;font-weight:800;overflow-wrap:anywhere}.fd em{font-style:normal;font-size:1.9rem;font-weight:800}
 .fd.ok{background:linear-gradient(90deg,#0f8f7e,#12b5a0);border-color:#7ff0de}.fd.close{border-color:var(--gold)}
-.fd:nth-child(n+7){opacity:.55}
-@keyframes fdin{from{transform:translateX(3rem) scale(.8);opacity:0}}
+.fds{display:flex;flex-direction:column;gap:.7rem;overflow:hidden}
+.fd.new{animation:fdin .5s cubic-bezier(.3,1.5,.5,1) both}
+.fd.out{animation:fdout .6s ease-in forwards;overflow:hidden}
+@keyframes fdin{from{transform:translateY(2.5rem) scale(.85);opacity:0}}
+@keyframes fdout{0%{opacity:1;max-height:6rem}60%{opacity:0;transform:translateY(-2rem);max-height:6rem}100%{opacity:0;transform:translateY(-2rem);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:-.7rem;border-width:0}}
 body.lt .fd{background:#fff;border-color:var(--line)}body.lt .fd.ok{color:#fff}
 .gm .new{position:absolute;top:-.9rem;right:-.6rem;font-style:normal;font-weight:800;font-size:1.05rem;background:#ea2b72;color:#fff;padding:.2rem .6rem;border-radius:1rem;box-shadow:0 .3rem .8rem #0006;transform:rotate(8deg);animation:newb 1.6s ease-in-out infinite}
 @keyframes newb{50%{transform:rotate(8deg) scale(1.12)}}
@@ -101,7 +112,8 @@ body.lt .fd{background:#fff;border-color:var(--line)}body.lt .fd.ok{color:#fff}
 .pk-bar{height:.6rem;border-radius:99px;background:#ffffff1c;overflow:hidden}.pk-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:left;animation:pkbar 3.4s .9s linear both}
 .pk-o{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem}
 .pk-o span{display:flex;align-items:center;gap:.8rem;min-height:3.1rem;padding:.3rem 1.2rem .3rem .35rem;border-radius:99px;border:.2rem solid #ffb41f55;background:linear-gradient(180deg,#3d1030,#220719);font-size:1.6rem;font-weight:700;animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards}
-.pk-o b{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a0a1f;font:400 1.5rem/1 var(--show)}
+.pk-o b.pk-n{position:absolute;inset:0;width:auto;height:auto;background:var(--teal);color:#06231f;animation:pkdrop .4s var(--d) cubic-bezier(.2,1.8,.4,1) backwards}
+.pk-o b{position:relative;flex:none;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a0a1f;font:400 1.5rem/1 var(--show)}
 .pk-o span.ok{animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards,pkok .5s 4.3s both}.pk-o span.no{animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards,pkno .5s 4.3s both}
 .pk-o em,.pk-w em{margin-left:auto;display:flex;font-style:normal}.pk-o u,.pk-w u{text-decoration:none;font-size:1.8rem;margin-left:-.3rem;animation:pkdrop .4s var(--d) cubic-bezier(.2,1.8,.4,1) backwards}
 .pk-pts{align-self:center;background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;border-radius:99px;padding:.2rem 1.4rem;font-size:1.6rem;font-weight:800;animation:pkpop .5s 4.9s cubic-bezier(.2,1.8,.4,1) backwards!important}
@@ -226,12 +238,15 @@ function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; con
 function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
 /* ---- stage ---- */
 for (const ev of ["contextmenu", "selectstart", "dragstart", "copy", "cut"]) document.addEventListener(ev, e => e.preventDefault());   // view only
-const NEWG = ["world"];
+const NEWG = ["order", "world"];
 const songOpt = t => { const [a, b] = String(t).split(" — "); return b ? `${esc(a)}<small class="film">🎬 ${esc(b)}</small>` : esc(t) };   // song name, then its film underneath   // games that wear a "NEW" ribbon on the TV home screen
 const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
 const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
 const fast = top => top && top.length ? `<div class="fast"><h3>⏱ Fastest ${top.length}</h3>${top.map(([id, ms], i) => `<span style="animation-delay:${1 + i * .25}s">${i + 1}. ${F(id, "2.8rem")} ${starName(id)}<em>${(ms / 1000).toFixed(1)}s</em></span>`).join("")}</div>` : "";
-const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class="crown">👑</span>${F(id, "13rem")}</div><span>${starName(id)} wins!</span><b>+${S.game.gain[id] || 0}</b><span class="dim">${txt}</span>${fast(S.game.top)}</div>` : `<div class="hero"><div style="font-size:12rem;line-height:1">🙈</div><span>Nobody got it!</span></div>`;
+const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class="crown">👑</span>${F(id, "13rem")}</div><span>${starName(id)} wins!</span><b>+${S.game.gain[id] || 0}</b><span class="dim">${txt}</span>${fast(S.game.top)}</div>` : sad();
+// nobody got it: a sad face under a little rain cloud, crying, with a sad line (same face for the whole reveal)
+const SADF = ["😢", "😭", "🥺", "😞", "😿"], SADT = ["Nobody got it!", "Oh no… nobody got it!", "So close, yet so far…", "Not a single one!", "Better luck next time!"];
+const sad = () => { const k = (S.game.i || 0) % 5; return `<div class="hero sad"><div class="cloud">🌧️</div><div class="sf">${SADF[k]}<i></i><i></i><i></i></div><span>${SADT[k]}</span><span class="dim">Aww 💔</span></div>`; };
 function podium(list, title) {
   const top = list.slice(0, 3), ord = [top[1], top[0], top[2]];
   const h = ["13rem", "9rem", "6.5rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1><div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]); return `<div style="animation-delay:${(2 - i) * .35}s">${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};${i ? "" : "background:var(--gold);color:#2a0a1f"}">${x[1]}</u></div>` }).join("")}</div>
@@ -255,6 +270,11 @@ function stage(s) {
     if (!rv) return `<div>${g.song ? eq : ""}${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
     return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" ? `<p class="fact"><b>🤓 Fun fact!</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
+  if (g.kind === "order") {   // play: the four, shuffled, popping in like options; reveal: the right order, 1 2 3 4, one by one
+    if (!rv) { const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}<p class="lead dim" style="margin-top:-.6rem">🔢 Tap them in the right order on your phone</p>${opts(g.opts, (t, i) => `<div class="opt ${shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}</span></div>`)}</div>` }
+    const all = Object.keys(g.places || {}).filter(p => g.places[p] === g.seq.length);
+    return `<div class="rv"><section><p class="q long">${esc(g.q)}</p><div class="opts ordr" style="grid-template-columns:1fr">${g.seq.map((t, j) => `<div class="opt yes" style="animation-delay:${.3 + j * .45}s"><i>${j + 1}</i><span>${esc(t)}</span></div>`).join("")}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${all.length ? `<p class="lead">🎯 All ${g.seq.length} right: ${all.map(p => F(p, "3.4rem")).join(" ")}</p>` : ""}</section>${hero(g.first, "Fastest with the right order")}</div>`;
+  }
   if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0, shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : shown(i) ? "" : "hid"}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
   if (g.kind === "write") {
     if (g.phase === "play") return `<div>${Q(g.q)}<p class="lead dim">${g.id === "bluff" ? "Write a fake answer on your phone" : "Write something funny on your phone"}</p></div>`;
@@ -273,8 +293,10 @@ const $H = o => o.replace(/^<div class="[^"]*">/, "").replace(/<\/div>$/, "");
 let FEEDN = {};
 function feed(s) {   // live guesses for the drawing and acting games, newest on top, called out by star
   const el = $("#feed"), g = s.game; if (!el || !g) return;
-  const f = (g.feed || []).slice().reverse(), key = g.uid + g.i, seen = FEEDN[key] ?? -1; FEEDN = { [key]: Math.max(seen, ...f.map(x => x.n)) };
-  zone(el, `<h3>💬 Guesses</h3>${f.length ? f.map(x => `<div class="fd ${x.s} ${x.n > seen ? "new" : ""}" data-n="${x.n}">${F(x.id, "3.4rem")}<span><b>${starName(x.id)}</b>${x.s === "ok" ? `<em>✅ got it!</em>` : x.s === "close" ? `<em>🔥 so close!</em>` : `<q>${esc(x.t)}</q>`}</span></div>`).join("") : `<p class="dim">Guesses will pop up here…</p>`}`);
+  // chat style: the last 4, newest at the bottom; when a new one comes in, the oldest floats up and fades out at the top
+  const all = g.feed || [], key = g.uid + g.i, seen = FEEDN[key] ?? -1, top = Math.max(-1, ...all.map(x => x.n)); FEEDN = { [key]: top };
+  const fresh = top > seen && seen >= 0, f = all.slice(fresh && all.length > 4 ? -5 : -4), gone = fresh && all.length > 4 ? f[0].n : -1;
+  zone(el, `<h3>💬 Guesses</h3>${f.length ? `<div class="fds">${f.map(x => `<div class="fd ${x.s} ${x.n === gone ? "out" : x.n > seen ? "new" : ""}" data-n="${x.n}">${F(x.id, "3.4rem")}<span><b>${starName(x.id)}</b>${x.s === "ok" ? `<em>✅ got it!</em>` : x.s === "close" ? `<em>🔥 so close!</em>` : `<q>${esc(x.t)}</q>`}</span></div>`).join("")}</div>` : `<p class="dim">Guesses will pop up here…</p>`}`);
 }
 function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return; c.style.transform = ""; const k = Math.min(1, (b.clientHeight - 14) / c.offsetHeight); if (k < 1) c.style.transform = `scale(${k})` }
 addEventListener("resize", fit); new ResizeObserver(fit).observe($("#stage")); document.fonts && document.fonts.addEventListener("loadingdone", fit);
@@ -308,6 +330,7 @@ const DEMO = {
   world: { k: "choice", q: "Which country is famous for giant pandas? 🐼", o: ["Brazil", "China", "Canada", "Kenya"], a: 1, pts: 100, how: "🌍 Flags, capitals, food and wonders · pick on your phone · a funny fact after every answer" },
   whoami: { k: "choice", q: "Who am I? A forest rakshasi, I fell in love with Bhima and married him.", o: ["Madri", "Hidimbi", "Uttara", "Subhadra"], a: 1, pts: 120, how: "🕵️ A character describes themselves · guess who it is on your phone · faster = more points" },
   dialogue: { k: "choice", q: "“Chai thandi ho gayi, par baat abhi garam hai!”", o: ["Kitli Kumar", "Garam Masala 2", "Chai Pe Charcha", "Biscuit Bhai"], a: 2, pts: 100, how: "🎬 Read the famous line · pick which film it is from" },
+  order: { k: "order", q: "Smallest to biggest! 🐘", o: ["Elephant", "Mouse", "Horse", "Cat"], a: [1, 3, 2, 0], pts: 120, how: "🔢 Four things pop up · tap them in the right order on your phone · all right and fast wins" },
   bluff: { k: "write", q: "A baby kangaroo is called a ___", ans: ["Joey", "Kangi", "Pouchie"], t: 0, v: [2, 1, 2], msg: "😈 Fooled 3 people! +50 each", how: "✍️ Write a fake answer · then find the real one · fool others for points" },
   quip: { k: "write", q: "If our house had a robot, its first job would be…", ans: ["Finding the TV remote", "Making 100 rotlis", "Ending every argument"], t: 1, v: [1, 3, 1], msg: "😂 Funniest answer! +100", how: "✍️ Write the funniest answer · everyone votes for their favourite" },
   likely: { k: "likely", q: "Who is most likely to fall asleep during the movie?", names: ["Kaka", "Masi", "Dada", "Bhabhi"], w: [92, 55, 70, 30], how: "🗳️ Vote for a family member on your phone · the most votes wins the crown" },
@@ -320,6 +343,7 @@ const DEMO = {
 function pkBody(d) {
   const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
   if (d.k === "choice") return `<div class="pk-qr">${d.pre === "eq" ? `<div class="pk-eq">${Array.from({ length: 14 }, (_, i) => `<i style="--d:-${(i * .37) % 1}s"></i>`).join("")}</div>` : d.pre ? `<div class="pk-pre">${d.pre}</div>` : ""}<p class="pk-q">${esc(d.q)}</p></div><div class="pk-bar" style="--d:.6s"><i></i></div><div class="pk-o" style="--d:.6s">${d.o.map((t, i) => `<span class="${i === d.a ? "ok" : "no"}" style="--d:${.7 + i * .15}s"><b>${"ABCD"[i]}</b>${esc(t)}${i === d.a ? `<em>${PKF.slice(0, 3).map((f, j) => `<u style="--d:${4.5 + j * .15}s">${f}</u>`).join("")}</em>` : ""}</span>`).join("")}</div>${P(`+${d.pts} pts`)}`;
+  if (d.k === "order") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-o" style="--d:.6s">${d.o.map((t, i) => `<span class="ok" style="--d:${.7 + i * .15}s"><b>${"ABCD"[i]}<b class="pk-n" style="--d:${1.8 + d.a.indexOf(i) * .6}s">${d.a.indexOf(i) + 1}</b></b>${esc(t)}</span>`).join("")}</div>${P(`✓ Right order! +${d.pts} pts`)}`;
   if (d.k === "type") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-in" style="--d:.8s"><span style="--n:${d.a.length}">${esc(d.a)}</span></div>${P("✓ Correct! +100 pts", 3.4)}`;
   if (d.k === "buzz") return `<p class="pk-q">${esc(d.q)}</p>${d.big ? `<div class="pk-big">${d.big}</div>` : ""}<div class="pk-buzz" style="--d:.8s"><b>BUZZ!</b><span>🤩 buzzed first!</span></div>${P(`✓ ${esc(d.a)} +120 pts`, 3.8)}`;
   if (d.k === "write") { let at = 2.6; return `<p class="pk-q">${esc(d.q)}</p><div class="pk-w" style="--d:.8s">${d.ans.map((t, i) => `<span class="${i === d.t ? "ok" : ""}" style="--d:${1 + i * .3}s">${esc(t)}<em>${Array.from({ length: d.v[i] }, (_, j) => `<u style="--d:${(at += .25).toFixed(2)}s">${PKF[(i + j) % 4]}</u>`).join("")}</em></span>`).join("")}</div>${P(d.msg)}`; }

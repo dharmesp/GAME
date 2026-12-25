@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil Admin</title><link rel="stylesheet" href="/common.css">
 <style>
+a.btn{display:inline-block;cursor:pointer;border-radius:14px;background:var(--bg2);padding:.55em 1em;font-weight:700;color:inherit;text-decoration:none}
 main{max-width:76rem;margin:auto;padding:1rem;display:grid;gap:1.3rem}h1{font-size:2.3rem;color:var(--gold)}h2{font-size:1.5rem}
 section{display:grid;gap:.8rem;align-content:start;min-width:0}.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.row>input{flex:1 1 12rem;width:auto}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem}.card{background:var(--bg2);border-radius:16px;padding:1rem;display:grid;gap:.5rem;align-content:start}
@@ -79,7 +80,7 @@ function draw() {
   zone($("#now"), h);
   zone($("#links"), `<h2>Room ${s.code}</h2><div class="row" style="align-items:start;margin-top:.6rem"><img id="qr" src="/api/qr?room=${s.code}" alt="Join QR code"><div style="display:grid;gap:.5rem;flex:1 1 11rem"><span>TV link<br><code>${esc(s.tv)}</code></span><div class="row"><a href="/tv/${s.code}" target="_blank" rel="noopener"><button class="go">Open TV</button></a><button data-copy="${esc(s.tv)}">Copy TV link</button></div><button data-copy="${esc(s.join)}">Copy join link</button></div></div><h2 style="margin-top:1rem">Admin</h2>${adminQR()}`);
   const gi = id => (META.games.find(x => x.id === id) || {}).icon || "";
-  zone($("#line"), `<div class="games-hd"><h2>Line-up${s.queue.length ? ` (${s.queue.length})` : ""}${s.queue.length ? ` <small class="dim" style="font-size:1rem">⏱ about ${dur(lineupSecs(s))}${S.game && S.game.phase !== "end" ? " after this game" : ""}</small>` : ""}</h2><div class="row"><button data-do="queueall">➕ Add all games</button>${s.queue.length ? `<button data-x="print">🖨️ Printable guide</button>` : ""}${s.queue.length ? `<button class="no" data-do="clearq" data-sure="Remove every game from the line-up?">Clear</button>` : ""}</div></div>
+  zone($("#line"), `<div class="games-hd"><h2>Line-up${s.queue.length ? ` (${s.queue.length})` : ""}${s.queue.length ? ` <small class="dim" style="font-size:1rem">⏱ about ${dur(lineupSecs(s))}${S.game && S.game.phase !== "end" ? " after this game" : ""}</small>` : ""}</h2><div class="row"><button data-do="queueall">➕ Add all games</button>${s.queue.length ? `<a class="btn" data-x="print" href="/print/${room}#pin=${encodeURIComponent(pin || "")}" target="_blank" rel="noopener">🖨️ Printable guide</a>` : ""}${s.queue.length ? `<button class="no" data-do="clearq" data-sure="Remove every game from the line-up?">Clear</button>` : ""}</div></div>
     ${s.queue.length ? `<p class="dim">Games play in this order. ${s.auto ? "Autopilot starts the next one by itself." : "Tap Next on the top bar to start the next one."}</p><div class="lineup">${s.queue.map((x, i) => `<div class="lq"><span>${i + 1}. ${gi(x.id)} ${esc(gn(x.id))}${packSel(s, x, i)}<br><small class="dim">${left(s, x.id, x.pack)} · ⏱ ${dur(gameSecs(s, x.id, x.n, x.pack))}</small></span><span class="row">${x.id === "tambola" ? "" : `<input type="number" min="1" max="30" value="${Math.min(x.n || s.defn[x.id], maxR(s, x.id, x.pack))}" max="${maxR(s, x.id, x.pack)}" data-qn="${i}" aria-label="Rounds" title="Rounds (up to ${maxR(s, x.id, x.pack)})">`}<button data-do="move" data-i="${i}" data-n="-1" aria-label="Move up" ${i ? "" : "disabled"}>▲</button><button data-do="move" data-i="${i}" data-n="1" aria-label="Move down" ${i < s.queue.length - 1 ? "" : "disabled"}>▼</button><button data-do="unqueue" data-i="${i}" aria-label="Remove">✕</button></span></div>`).join("")}</div>` : `<p class="dim">No games lined up. Add them from the Games tab, or add all of them at once.</p>`}`);
   cards(s); const bd = $("#badge-line"); if (bd) { bd.hidden = !s.queue.length; bd.textContent = s.queue.length }
   const bp = $("#badge-people"); if (bp) { const on = s.players.filter(p => p.on).length; bp.hidden = !on; bp.textContent = on }
@@ -111,7 +112,6 @@ document.addEventListener("click", async e => {
   if (d.do === "reuseall") { if (!confirm(d.sure)) return; const r = await act({ do: "reuseall" }); r && toast("Fresh start: all questions can come up again"); return }
   if (d.do === "queueall") { const r = await act({ do: "queueall" }); r && toast("All games added to the line-up"); return }
   if (d.do) { if (d.sure && !confirm(d.sure)) return; return act({ do: d.do, id: d.id, team: d.team, i: d.i == null ? undefined : +d.i, n: d.n == null ? undefined : +d.n, ok: !!d.ok, more: !!d.more, funny: !!d.funny, seen: d.do === "next" && S.game ? S.game.step : undefined }) }
-  if (d.x === "print") { window.open(`/print/${room}`, "_blank", "noopener"); return }
   if (d.x === "home") home(); if (d.x === "show") { showA = showA === S.game.uid ? "" : S.game.uid; draw() } if (d.x === "cust") (await act({ do: "set", custom: $("#cust").value })) && toast("Saved"); if (d.x === "fin") act({ do: "set", finale: !S.finale });
 });
 /* ---------------- voice and Gujarati script (Google) ---------------- */
@@ -166,6 +166,7 @@ const FIELDS = {
   kahevat: ["Kahevat (first half)", "Real ending", "Funny wrong", "Funny wrong", "Funny wrong", "Meaning (optional)"],
   situation: ["Situation", "Right kahevat", ...F3, "Note (optional)"],
   world: ["Question", "Right answer", "Wrong answer", "Wrong answer", "Wrong answer", "Funny fact (optional)"],
+  order: ["What order? (e.g. Oldest first)", "1st", "2nd", "3rd", "4th", "Note (optional)"],
   whoami: ["Who am I? (the clue)", "Right character", "Wrong character", "Wrong character", "Wrong character", "Note (optional)"],
   dialogue: ["Dialogue", "Right film", "Wrong film", "Wrong film", "Wrong film", "Note (optional)"],
   muhavara: ["First half", "Second half (other spellings after ;)", "Meaning (shown as a hint)"],
