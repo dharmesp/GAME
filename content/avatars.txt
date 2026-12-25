@@ -1,5 +1,5 @@
 # Bollywood
-# Format: name | emoji shown when there is no photo | Wikipedia page (if different)
+# Format: name | emoji shown when there is no photo | Wikipedia page (if different; - for emoji only)
 Shah Rukh Khan | 🌹
 Amitabh Bachchan | 🎤
 Salman Khan | 💪
@@ -60,3 +60,33 @@ Anne Hathaway | 🐈‍⬛
 Sandra Bullock | 🚌
 Margot Robbie | 🎀
 Michelle Yeoh | 🥢
+
+# Ramayan & Mahabharat
+Arjuna | 🏹
+Bhima | 🏋️ | Bhima
+Yudhishthira | ⚖️
+Karna | ☀️ | -
+Bhishma | 🛡️
+Draupadi | 🔥
+Kunti | 🙏 | -
+Gandhari | 🙈 | Gandhari (Mahabharata)
+Dronacharya | 🎯 | -
+Abhimanyu | 🌀
+Eklavya | 👍 | -
+Duryodhana | 👑
+Shakuni | 🎲 | -
+Ghatotkacha | 🦣
+Ravana | 🔟
+Bharata | 👡 | -
+Jatayu | 🦅 | -
+Kumbhakarna | 😴
+Vibhishana | 🤝 | -
+Sugriva | 🐒
+Vali | 🦍 | Vali (Ramayana)
+Jambavan | 🐻
+Angada | 🦶 | -
+Shabari | 🍒 | -
+Kaikeyi | 💔
+Mandodari | 💎
+Valmiki | 📜
+Meghnad | ⚡ | -

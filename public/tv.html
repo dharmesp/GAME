@@ -1,22 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil TV</title><link rel="stylesheet" href="/common.css">
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil TV</title><link rel="stylesheet" href="/common.css">
 <style>
 html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
-header{display:flex;align-items:center;gap:1.6rem;padding:1.4rem 2.4rem .6rem;font-size:1.9rem}
-header h2{font-size:2.7rem;color:var(--gold)}header .sp{flex:1}
+header{display:flex;align-items:center;gap:1.4rem;padding:1.2rem 2.4rem .8rem;font-size:1.9rem;height:9.4rem;white-space:nowrap;min-width:0}header>*{flex:none}header #hd>*{flex:none}
+header h2{font-size:2.9rem;color:var(--gold);text-wrap:nowrap;white-space:nowrap;flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.qno{background:#ffffff14;border:.2rem solid #ffffff22;border-radius:99px;padding:.2rem 1.1rem;font-weight:800;color:var(--ink)}.qno b{color:var(--gold)}.qn{font-size:3.4rem;line-height:1.25;color:var(--gold);margin-top:-.6rem;text-wrap:balance}.nat{display:block;font-size:.82em;color:var(--gold);opacity:.95;margin-top:.15rem}.opt.yes .nat{color:inherit}
+.speaking{outline:.45rem solid var(--gold);outline-offset:.35rem;border-radius:2rem;animation:spk 1s infinite alternate}@keyframes spk{to{outline-color:transparent}}
+.listen{background:var(--teal);color:#06231f;border-radius:99px;padding:.2rem 1.3rem;font-weight:800;animation:spk2 1s infinite alternate}@keyframes spk2{to{opacity:.55}}
+.pts{background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;border-radius:99px;padding:.2rem 1.3rem;font-weight:800;box-shadow:0 .4rem 1.4rem #ffb41f55;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}header .sp{flex:1}
 .team{display:inline-flex;gap:.6rem;border-radius:99px;padding:.1em .8em;color:#1c0716;font-weight:800}
-#clock{font:400 4.6rem/1 var(--show);min-width:5.5rem;text-align:center;font-variant-numeric:tabular-nums}#clock:not(:empty){background:var(--bg2);border:.35rem solid var(--gold);border-radius:99px;padding:.35rem 1.4rem}#clock:not(:empty)::before{content:"⏱ ";font-size:.6em;vertical-align:middle}#clock.hot{border-color:var(--red)}
-#tbar{height:1.4rem;margin:0 2.4rem;border-radius:99px;background:var(--bg2);overflow:hidden;visibility:hidden}#tbar.on{visibility:visible}#tbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:left;transition:transform .1s linear,background .3s}#tbar.hot i{background:var(--red)}#clock.hot{color:var(--red);animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.18)}}
-#stage{padding:0 4rem;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;min-height:0;overflow:hidden}
+#clock{--f:1;--c:var(--gold);position:relative;width:7.4rem;height:7.4rem;border-radius:50%;display:grid;place-items:center;font:400 3.4rem/1 var(--show);font-variant-numeric:tabular-nums;background:conic-gradient(var(--c) calc(var(--f) * 1turn),#ffffff1c 0)}
+#clock::before{content:"";position:absolute;inset:.6rem;border-radius:50%;background:var(--bg)}#clock span{position:relative}#clock:empty{visibility:hidden}#clock.hot{--c:var(--red);color:var(--red)}
+#tbar{height:.9rem;margin:0 2.4rem .4rem;border-radius:99px;background:var(--bg2);overflow:hidden;visibility:hidden}#tbar.on{visibility:visible}#tbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:left;transition:transform .1s linear,background .3s}#tbar.hot i{background:var(--red)}#clock.hot span{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.18)}}
+#stage{padding:1.2rem 4rem;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;min-height:0;overflow:hidden}
 #stage>div{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2rem;min-width:0}
-h1{font-size:6rem}.q{font-size:4.3rem;font-weight:700;line-height:1.25;text-wrap:balance;max-width:80rem}.q.long{font-size:3.2rem}
+h1{font-size:6rem}.q{font-size:4.4rem;font-weight:700;line-height:1.22;text-wrap:balance;max-width:84rem;text-shadow:0 .3rem 1.6rem #0008}.q.long{font-size:3.2rem}
 .lead{font-size:2.4rem;max-width:60rem;text-wrap:balance}
-.lobby{flex-direction:row!important;gap:6rem!important;text-align:left!important}.lobby img{width:31rem;height:31rem;border-radius:2rem;border:.9rem solid var(--gold)}
+.lobby{gap:1.4rem!important;width:100%;max-width:120rem;justify-self:center}
+.ltop{display:flex;gap:3rem;align-items:center;justify-content:center;text-align:left;width:100%}.ltop section{display:grid;gap:.5rem}.ltop h1{font-size:4.2rem;line-height:1}.ltop .lead{font-size:1.9rem;max-width:none;white-space:nowrap}.ltop .code{font-size:6.6rem}
+.jq{width:17rem;height:17rem;border-radius:1.6rem;border:.7rem solid var(--gold);flex:none}
+.wifi{display:flex;gap:1.4rem;align-items:center;background:var(--bg2);border:3px solid var(--line);border-radius:1.6rem;padding:1rem 1.6rem 1rem 1rem;margin-left:auto}
+.wifi img{width:11rem;height:11rem;border-radius:1rem;background:#fff;flex:none}.wifi p{font-size:1.7rem;line-height:1.25;color:var(--dim)}.wifi p+p{margin-top:.5rem}.wifi p.wl{font-size:1.6rem;color:var(--ink);font-weight:700;white-space:nowrap}
+.wifi b{color:var(--gold);font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;font-size:2.5rem}
+.brand{font:400 2.2rem/1 var(--show);color:var(--gold);opacity:.8}.gh{font-size:1.9rem;color:var(--gold);letter-spacing:.06em;margin:0}
+.gms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.9rem;width:100%}
+.gm{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;background:linear-gradient(180deg,#3d1030,#220719);border:.22rem solid #ffb41f33;border-radius:1.4rem;padding:.7rem .5rem .8rem;
+ animation:gin .6s calc(var(--i) * 70ms) cubic-bezier(.2,1.6,.4,1) backwards}
+.gm i{font-style:normal;font-size:3.6rem;line-height:1.1;display:block;animation:bob 2.8s calc(var(--i) * -.37s) ease-in-out infinite;filter:drop-shadow(0 .4rem .6rem #0008)}
+.gm b{font-size:1.3rem;line-height:1.12;color:var(--ink);text-wrap:balance}.gm span{font-size:1.08rem;line-height:1.2;color:var(--dim);text-wrap:balance}
+@keyframes gin{from{opacity:0;transform:translateY(3rem) scale(.7)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-.7rem) rotate(4deg)}}
+body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{display:none}
 .code{font:400 9rem/1 var(--show);color:var(--gold);letter-spacing:.08em}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;width:100%;max-width:78rem}
-.opt{border:.35rem solid var(--line);background:#26091d;border-radius:1.6rem;padding:1rem 1.8rem;font-size:2.5rem;font-weight:700;text-align:left;display:flex;align-items:center;gap:1.2rem;min-height:6.4rem;line-height:1.15}
-.opt>i{font:400 2.6rem var(--show);color:var(--gold)}.opt .who{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}.opt .who .face{margin-left:-.7rem}
-.opt.yes{background:var(--teal);border-color:var(--teal);color:#06231f;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}.opt.yes>i{color:inherit}.opt.nah{opacity:.42}
-.many .opt{font-size:1.9rem;min-height:4.6rem;padding:.6rem 1.4rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 2rem;width:100%;max-width:86rem}
+.opt{border:.3rem solid #ffb41f55;background:linear-gradient(180deg,#3d1030,#220719);border-radius:99px;padding:.8rem 2.2rem .8rem .8rem;font-size:2.7rem;font-weight:700;text-align:left;display:flex;align-items:center;gap:1.4rem;min-height:6.8rem;line-height:1.15;box-shadow:0 .5rem 1.6rem #0007,inset 0 .15rem 0 #ffffff14}
+.opt>i{flex:none;width:5rem;height:5rem;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;font:400 2.6rem/1 var(--show);font-style:normal}.opt .who{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}.opt .who .face{margin-left:-.7rem}
+.opt.yes{background:linear-gradient(180deg,#2ee0c6,var(--teal));border-color:#bff7ee;color:#06231f;animation:pop .6s cubic-bezier(.2,1.8,.4,1);box-shadow:0 0 3rem #12b5a088}.opt.yes>i{background:#06231f;color:#bff7ee}.opt.nah{opacity:.42}
+.many .opt{font-size:2rem;min-height:4.8rem;padding:.5rem 1.6rem .5rem .5rem;border-radius:2.4rem}.many .opt>i{width:3.6rem;height:3.6rem;font-size:2rem}
 @keyframes pop{from{transform:scale(.6)}}
 .rv{display:grid!important;grid-template-columns:1fr auto;gap:4rem!important;align-items:center;width:100%}.rv>section{display:flex;flex-direction:column;gap:1.5rem;align-items:center;min-width:0}
 .ans{font:400 5.6rem/1.1 var(--show);color:var(--gold);animation:pop .6s cubic-bezier(.2,1.8,.4,1);text-wrap:balance}
@@ -46,8 +64,61 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 .eq{display:flex;gap:1rem;height:13rem;align-items:center}.eq i{width:1.7rem;height:22%;border-radius:1rem;background:var(--gold)}.eq.on i{animation:eq .7s infinite alternate ease-in-out}@keyframes eq{to{height:100%}}
 .fly{position:fixed;bottom:9rem;font-size:5rem;animation:fly 3.2s ease-out both;pointer-events:none;z-index:20;display:flex;align-items:center}@keyframes fly{60%{opacity:1}to{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
-#snd{position:fixed;right:2rem;top:1.2rem;z-index:30;font-size:1.8rem}
-#mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6rem;border-radius:.6rem}
+#snd{position:fixed;left:2rem;bottom:2rem;z-index:30;font-size:1.8rem;box-shadow:0 .6rem 2rem #000a}
+#mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
+
+.lobby{position:relative}
+.gm{transition:transform .35s,border-color .35s,box-shadow .35s}.gm.on{border-color:var(--gold);box-shadow:0 0 2.4rem #ffb41f88;transform:translateY(-.5rem) scale(1.05)}
+.peek{position:absolute;z-index:6;width:64rem;height:26rem;display:flex;flex-direction:column;gap:.8rem;padding:1.1rem 1.8rem 1.3rem;text-align:left;
+ background:radial-gradient(ellipse at 50% 0,#5a1a45,#22071a 75%);border:.4rem solid var(--gold);border-radius:2rem;box-shadow:0 2rem 5rem #000c,0 0 4rem #ffb41f44;overflow:hidden}
+.pk-h{display:flex;align-items:center;gap:.9rem;font-size:1.9rem;font-weight:800}.pk-h i{font-style:normal;font-size:2.6rem}.pk-h b{color:var(--gold);font:400 2.3rem/1 var(--show)}
+.pk-h span{margin-left:auto;background:#ffffff18;border-radius:99px;padding:.15rem 1rem;font-size:1.25rem;color:var(--dim);font-weight:700}
+.pk-b{flex:1;display:flex;flex-direction:column;gap:.6rem;justify-content:center;min-height:0}
+.pk-b>*{animation:pkin .45s var(--d,.3s) cubic-bezier(.2,1.5,.4,1) backwards}
+.pk-q{font-size:2.1rem;font-weight:700;line-height:1.2;text-wrap:balance}
+.pk-qr{display:flex;align-items:center;gap:1.4rem}.pk-pre{font-size:3rem;line-height:1;letter-spacing:.2rem;flex:none}
+.pk-bar{height:.6rem;border-radius:99px;background:#ffffff1c;overflow:hidden}.pk-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:left;animation:pkbar 3.4s .9s linear both}
+.pk-o{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem}
+.pk-o span{display:flex;align-items:center;gap:.8rem;min-height:3.1rem;padding:.3rem 1.2rem .3rem .35rem;border-radius:99px;border:.2rem solid #ffb41f55;background:linear-gradient(180deg,#3d1030,#220719);font-size:1.6rem;font-weight:700;animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards}
+.pk-o b{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a0a1f;font:400 1.5rem/1 var(--show)}
+.pk-o span.ok{animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards,pkok .5s 4.3s both}.pk-o span.no{animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards,pkno .5s 4.3s both}
+.pk-o em,.pk-w em{margin-left:auto;display:flex;font-style:normal}.pk-o u,.pk-w u{text-decoration:none;font-size:1.8rem;margin-left:-.3rem;animation:pkdrop .4s var(--d) cubic-bezier(.2,1.8,.4,1) backwards}
+.pk-pts{align-self:center;background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;border-radius:99px;padding:.2rem 1.4rem;font-size:1.6rem;font-weight:800;animation:pkpop .5s 4.9s cubic-bezier(.2,1.8,.4,1) backwards!important}
+.pk-in{align-self:center;min-width:28rem;background:#fff;color:#2a0a1f;border-radius:1rem;padding:.5rem 1.2rem;font:700 2.2rem/1.2 ui-monospace,Consolas,monospace;box-shadow:inset 0 -.3rem 0 #0002}
+.pk-in span{display:inline-block;vertical-align:bottom;overflow:hidden;white-space:nowrap;width:0;animation:pktype 1.8s 1.3s steps(var(--n)) forwards}.pk-in::after{content:"";display:inline-block;width:.15rem;height:2.2rem;background:#2a0a1f;vertical-align:middle;animation:pkblink .8s steps(1) infinite}
+.pk-buzz{display:flex;align-items:center;justify-content:center;gap:2rem}.pk-buzz>b{width:8.5rem;height:8.5rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ff7b8a,#d0213a);color:#fff;font:400 1.8rem/1 var(--show);box-shadow:0 .6rem 0 #7a0f20,0 0 2.4rem #ff3b5588;animation:pkpress .5s 2.1s both,pkpulse 1s 2.6s infinite}
+.pk-buzz>span{font-size:1.8rem;font-weight:800;background:#ffffff18;border-radius:99px;padding:.3rem 1.2rem;animation:pkpop .45s 2.4s cubic-bezier(.2,1.8,.4,1) backwards}
+.pk-big{font:400 6rem/1 var(--show);color:var(--gold);align-self:center;animation:pkpulse 1.2s infinite alternate!important}
+.pk-w{display:flex;gap:.8rem;justify-content:center}.pk-w span{flex:1;display:flex;flex-direction:column;gap:.4rem;border-radius:1.2rem;border:.2rem solid #ffb41f55;background:linear-gradient(180deg,#3d1030,#220719);padding:.6rem .9rem;font-size:1.5rem;font-weight:700;animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards}
+.pk-w span.ok{animation:pkin .4s var(--d) cubic-bezier(.2,1.6,.4,1) backwards,pkok .5s 4.3s both}.pk-w em{margin:0;min-height:2rem}
+.pk-l{display:grid;gap:.45rem}.pk-l span{display:grid;grid-template-columns:7rem 1fr 2.4rem;align-items:center;gap:.8rem;font-size:1.5rem;font-weight:700}
+.pk-l i{height:1.5rem;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));width:var(--w);transform-origin:left;animation:pkgrow 1.6s var(--d) cubic-bezier(.3,1.2,.4,1) backwards}.pk-l em{font-style:normal;font-size:1.8rem;animation:pkdrop .4s 3.6s cubic-bezier(.2,1.8,.4,1) backwards}
+.pk-art{display:flex;gap:2rem;align-items:center;justify-content:center}.pk-art svg{width:20rem;height:12rem;background:#fff;border-radius:1rem}
+.pk-art path{fill:none;stroke:#2a0a1f;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:pkdraw .9s var(--d) ease-out forwards}.pk-art path.sun{stroke:#f2a007}
+.pk-g{display:flex;flex-direction:column;gap:.5rem}.pk-g span{background:#ffffff18;border-radius:1rem 1rem 1rem .2rem;padding:.3rem 1rem;font-size:1.6rem;font-weight:700;animation:pkpop .4s var(--d) cubic-bezier(.2,1.8,.4,1) backwards}.pk-g span.ok{background:var(--teal);color:#06231f}
+.pk-act{font-size:7rem;line-height:1;animation:pkwig .7s infinite alternate ease-in-out}
+.pk-eq{display:flex;gap:.35rem;align-items:flex-end;height:3rem;flex:none}.pk-eq i{width:.9rem;border-radius:.3rem;background:var(--gold);animation:pkeq .6s var(--d) infinite alternate ease-in-out}
+.pk-tb{display:flex;gap:2rem;align-items:center;justify-content:center}.pk-tb .balls{display:flex;gap:.8rem}
+.pk-tb .balls b{width:5rem;height:5rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,#ffd36b 45%,var(--gold));color:#2a0a1f;font:400 2.2rem/1 var(--show);animation:pkroll .6s var(--d) cubic-bezier(.2,1.4,.4,1) backwards}
+.pk-tb .tk{display:grid;grid-template-columns:repeat(9,2.9rem);gap:.25rem;background:#fff;padding:.4rem;border-radius:.8rem}
+.pk-tb .tk i{height:2.6rem;display:grid;place-items:center;font:700 1.25rem/1 var(--body,inherit);font-style:normal;color:#2a0a1f;background:#fff4dd;border-radius:.3rem;position:relative}.pk-tb .tk i:empty{background:#f3e3ee}
+.pk-tb .tk i.dab::after{content:"";position:absolute;inset:.2rem;border-radius:50%;background:#d0213a99;animation:pkpop .35s var(--d) cubic-bezier(.2,1.8,.4,1) backwards}
+.pk-how{margin:0 -1.8rem -1.3rem;padding:.55rem 1.8rem;background:#12030ecc;border-top:.2rem solid #ffb41f44;font-size:1.45rem;font-weight:700;color:var(--ink);text-align:center;animation:pkin .45s .2s backwards}
+@keyframes pkin{from{opacity:0;transform:translateY(1.2rem) scale(.9)}}
+@keyframes pkpop{from{opacity:0;transform:scale(.3)}}
+@keyframes pkdrop{from{opacity:0;transform:translateY(-3rem)}}
+@keyframes pkbar{to{transform:scaleX(0)}}
+@keyframes pkok{to{background:linear-gradient(180deg,#2ee0c6,var(--teal));border-color:#bff7ee;color:#06231f;transform:scale(1.04)}}
+@keyframes pkno{to{opacity:.4}}
+@keyframes pktype{to{width:calc(var(--n) * 1ch)}}
+@keyframes pkblink{50%{opacity:0}}
+@keyframes pkpress{50%{transform:translateY(.5rem) scale(.94);box-shadow:0 .1rem 0 #7a0f20}}
+@keyframes pkpulse{50%{transform:scale(1.06)}}
+@keyframes pkgrow{from{transform:scaleX(0)}}
+@keyframes pkdraw{to{stroke-dashoffset:0}}
+@keyframes pkwig{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(12deg) translateY(-.6rem)}}
+@keyframes pkeq{from{height:20%}to{height:100%}}
+@keyframes pkroll{from{opacity:0;transform:translateX(-6rem) rotate(-360deg)}}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
 <div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="snd" class="go">🔊 Turn on sound and full screen</button>
@@ -59,7 +130,72 @@ const F = (id, size) => { const p = P(id); return face(p.av, size, col(p)) }, st
 let AC = null; const au = new Audio(); au.preload = "auto"; let auStop = 0, auKey = "", auUid = "";
 function tone(f, at = 0, len = .18, type = "triangle", vol = .22) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len) }
 const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)) };
-$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music() };
+$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm() };
+/* ---- Christmas carols (public-domain tunes) on music-box bells, with soft strings, a plucked bass and sleigh bells. */
+const NN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, nm = s => { const m = s.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3] + 1) + NN[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) };
+const XCH = { C: [48, 52, 55], F: [48, 53, 57], G: [47, 50, 55], G7: [47, 50, 53, 55], D: [50, 54, 57], D7: [48, 50, 54, 57], Am: [48, 52, 57], E: [47, 52, 56], Dm: [50, 53, 57], A7: [49, 52, 55, 57] };
+const XRT = { C: 36, F: 41, G: 43, G7: 43, D: 38, D7: 38, Am: 45, E: 40, Dm: 38, A7: 45 };
+const CAROLS = [
+  { spb: .4, bar: 4, pick: 0, sleigh: 2, ch: "C C C C F C D7 G C C C C F C G7 C",   // Jingle Bells
+    mel: "E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | E5:1 D5:1 D5:1 E5:1 | D5:2 G5:2 | E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | G5:1 G5:1 F5:1 D5:1 | C5:4" },
+  { spb: .42, bar: 3, pick: 1, sleigh: 0, ch: "C F D7 G Am F G7 C",                  // We Wish You a Merry Christmas
+    mel: "G4:1 | C5:1 C5:.5 D5:.5 C5:.5 B4:.5 | A4:1 A4:1 A4:1 | D5:1 D5:.5 E5:.5 D5:.5 C5:.5 | B4:1 G4:1 G4:1 | E5:1 E5:.5 F5:.5 E5:.5 D5:.5 | C5:1 A4:1 G4:.5 G4:.5 | A4:1 D5:1 B4:1 | C5:2 R:1" },
+  { spb: .55, bar: 3, pick: 0, sleigh: 0, ch: "C C C C G G C C F F C C F F C C G G C Am C G7 C C",   // Silent Night
+    mel: "G4:1.5 A4:.5 G4:1 | E4:3 | G4:1.5 A4:.5 G4:1 | E4:3 | D5:2 D5:1 | B4:3 | C5:2 C5:1 | G4:3 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 | D5:2 D5:1 | F5:1.5 D5:.5 B4:1 | C5:3 | E5:3 | C5:1.5 G4:.5 E4:1 | G4:1.5 F4:.5 D4:1 | C4:3 | R:3" },
+  { spb: .4, bar: 4, pick: 0, sleigh: 1, ch: "C C,G G7 C,G C C,G G7 C,G G C D7 G C F,C G7 C",   // Deck the Halls
+    mel: "G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 | C5:1 B4:1 C5:2 | G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 | C5:1 B4:1 C5:2 | D5:1.5 E5:.5 F5:1 D5:1 | E5:1.5 F5:.5 G5:1 D5:1 | E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 | B5:1 A5:1 G5:2 | G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 | E5:1 D5:1 C5:2" },
+];
+function carol(c, pass) {   // a list of [seconds, play-function], built once per song
+  const ev = []; let b = 0;
+  for (const tk of c.mel.split(/\s+/)) { if (!tk || tk === "|") continue; const [n, d] = tk.split(":"), len = +d; if (n !== "R") { const f = NOTE(nm(n)); ev.push([b * c.spb, t => (pass ? xGlock : xBell)(f, t, len * c.spb)]) } b += len }
+  const bars = c.ch.split(/\s+/);
+  bars.forEach((cs, k) => { const parts = cs.split(","), seg = c.bar / parts.length; parts.forEach((nmC, j) => { const at = (c.pick + k * c.bar + j * seg) * c.spb, len = seg * c.spb; ev.push([at, t => xPad(XCH[nmC], t, len)]); ev.push([at, t => xBass(XRT[nmC], t, len)]); if (c.bar === 4 && seg === 4) ev.push([at + 2 * c.spb, t => xBass(XRT[nmC] + 7, t, 2 * c.spb)]) }) });
+  const total = Math.max(b, c.pick + bars.length * c.bar);
+  if (c.sleigh) for (let x = 0; x < total; x += c.sleigh === 2 ? .5 : 1) ev.push([x * c.spb, t => xSleigh(t, x % 1 ? .6 : 1)]);
+  ev.sort((p, q) => p[0] - q[0]); return { ev, len: total * c.spb };
+}
+function xBell(f, t, d) { const L = Math.max(1.3, d * 1.6); bgVoice(f, t, L, "sine", .055, .005); bgVoice(f * 2, t, L * .45, "sine", .016, .005); bgVoice(f * 3, t, .35, "sine", .007, .003) }
+function xGlock(f, t, d) { bgVoice(f * 2, t, 1.5, "sine", .04, .003); bgVoice(f * 5.4, t, .25, "sine", .008, .002); bgVoice(f, t, Math.max(.8, d * 1.2), "triangle", .02, .01) }
+function xPad(ch, t, len) { for (const m of ch) for (const [mul, type, v] of [[1, "sine", .016], [1.003, "triangle", .006]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = NOTE(m) * mul; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .25); g.gain.setValueAtTime(v, t + len); g.gain.exponentialRampToValueAtTime(.0001, t + len + .9); o.connect(g).connect(BG.out); o.start(t); o.stop(t + len + 1) } }
+function xBass(m, t, len) { bgVoice(NOTE(m), t, Math.min(1.6, len * 1.1), "triangle", .06, .01) }
+function xSleigh(t, acc) {
+  if (!BG.noise) { const n = AC.createBuffer(1, AC.sampleRate * .2, AC.sampleRate), a = n.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; BG.noise = n }
+  const s = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = BG.noise; hp.type = "highpass"; hp.frequency.value = 7500;
+  g.gain.setValueAtTime(.022 * acc, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); s.connect(hp).connect(g).connect(BG.out); s.start(t); s.stop(t + .12);
+}
+function xmasTick() {
+  const now = AC.currentTime;
+  if (!BG.x || now > BG.x.t0 + BG.x.len + 1.4) {   // next carol; each plays twice, the second time on glockenspiel
+    const k = BG.x ? BG.x.k + 1 : 0, c = CAROLS[Math.floor(k / 2) % CAROLS.length], s = carol(c, k % 2);
+    BG.x = { k, ev: s.ev, len: s.len, i: 0, t0: Math.max(now + .15, BG.x ? BG.x.t0 + BG.x.len + 1.4 : 0) };
+  }
+  const x = BG.x; while (x.i < x.ev.length && x.t0 + x.ev[x.i][0] < now + .7) { const t = x.t0 + x.ev[x.i][0]; if (t >= now - .05) x.ev[x.i][1](Math.max(t, now)); x.i++ }
+}
+/* ---- soft background music, made right here (no files): a tanpura-like drone, warm chords and a few bells.
+   It stays on all night except in games whose questions are songs, and the admin can switch it off. */
+const BG = { out: null, timer: 0, next: 0, beat: 0, level: -1 };
+function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false && !(g && (g.id === "song" || g.song || g.audio) && g.phase !== "end")) }
+function bgm() {
+  const want = bgWant(), level = !want ? 0 : S.game && S.game.phase === "read" ? .3 : .9; if (level === BG.level) return; BG.level = level; if (!AC) return;
+  if (!BG.out) { BG.out = AC.createGain(); BG.out.gain.value = 0; const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; const dl = AC.createDelay(); dl.delayTime.value = .42; const fb = AC.createGain(); fb.gain.value = .32; BG.out.connect(lp); lp.connect(AC.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(AC.destination) }
+  BG.out.gain.cancelScheduledValues(AC.currentTime); BG.out.gain.setTargetAtTime(level, AC.currentTime, level ? .8 : .5);
+  if (want && !BG.timer) { BG.next = AC.currentTime + .1; BG.timer = setInterval(bgTick, 200) } else if (!want && BG.timer) { clearInterval(BG.timer); BG.timer = 0 }
+}
+const NOTE = m => 440 * 2 ** ((m - 69) / 12), BEAT = .8;
+const CHORDS = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];   // C, Am, F, G: calm and familiar
+const BELLS = [72, 74, 76, 79, 81, 84];                                       // a pentatonic, so any note fits
+function bgVoice(f, t, len, type, vol, att = .02) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(BG.out); o.start(t); o.stop(t + len + .05) }
+function bgTick() {
+  if (S && S.music !== "calm") { BG.next = 0; return xmasTick() }
+  BG.x = null; if (BG.next < AC.currentTime) BG.next = AC.currentTime + .1;
+  while (BG.next < AC.currentTime + .7) {
+    const t = BG.next, b = BG.beat++, ch = CHORDS[Math.floor(b / 16) % CHORDS.length];
+    const pluck = [43, 48, 48, 36][b % 4]; bgVoice(NOTE(pluck), t, 3.2, "triangle", .05); bgVoice(NOTE(pluck) * 2.003, t, 2.4, "sine", .012);  // Pa Sa Sa Sa
+    if (b % 16 === 0) for (const m of ch) { bgVoice(NOTE(m), t, 13.5, "sine", .022, 2.5); bgVoice(NOTE(m) * 1.004, t, 13.5, "sine", .012, 3) }
+    if (b % 2 === 1 && Math.random() < .35) bgVoice(NOTE(BELLS[Math.floor(Math.random() * BELLS.length)]), t, 1.8, "sine", .028, .01);
+    BG.next += BEAT;
+  }
+}
 function clip(sec) { clearTimeout(auStop); au.volume = 1; try { au.currentTime = 0 } catch { } au.play().catch(() => { }); auStop = setTimeout(() => au.pause(), sec * 1000 + 150) }
 function music() {
   const g = S && S.game; if (!g || !g.audio || !["play", "reveal", "buzzed"].includes(g.phase)) { au.pause(); auKey = ""; return }
@@ -73,9 +209,7 @@ let bits = []; const cv = $("#cf"), cx = cv.getContext("2d");
 function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; const C = ["#ffb41f", "#ea2b72", "#12b5a0", "#fff3dc", "#ff7a1a"]; const idle = !bits.length; for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 5, r: 5 + Math.random() * 8, a: Math.random() * 6, c: C[i % 5] }); if (idle) requestAnimationFrame(rain) }
 function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
 /* ---- stage ---- */
-const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>`;
-const RUNG = ["₹1,000", "₹5,000", "₹10,000", "₹50,000", "₹1 Lakh", "₹5 Lakh", "₹10 Lakh", "₹25 Lakh", "₹50 Lakh", "₹1 Crore", "₹2 Crore", "₹5 Crore", "₹7 Crore"];
-const rung = g => RUNG[g.n <= 1 ? 9 : Math.round(g.i * Math.max(9, Math.min(g.n, 13) - 1) / (g.n - 1))];
+const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
 const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
 const fast = top => top && top.length ? `<div class="fast"><h3>⏱ Fastest ${top.length}</h3>${top.map(([id, ms], i) => `<span style="animation-delay:${1 + i * .25}s">${i + 1}. ${F(id, "2.8rem")} ${starName(id)}<em>${(ms / 1000).toFixed(1)}s</em></span>`).join("")}</div>` : "";
 const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class="crown">👑</span>${F(id, "13rem")}</div><span>${starName(id)} wins!</span><b>+${S.game.gain[id] || 0}</b><span class="dim">${txt}</span>${fast(S.game.top)}</div>` : `<div class="hero"><div style="font-size:12rem;line-height:1">🙈</div><span>Nobody got it!</span></div>`;
@@ -87,7 +221,7 @@ function podium(list, title) {
 function stage(s) {
   const g = s.game;
   if (s.finale) return podium(rankOf(s).map(p => [p.id, p.score]), "Grand Finale");
-  if (!g) return `<div class="lobby"><img src="/api/qr?room=${s.code}" alt="QR code to join"><section><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))}</p><p class="lead">🤫 Pick a star and keep it secret!</p></section></div>`;
+  if (!g) return `<div class="lobby"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p></section>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${(s.games || []).length ? `<h3 class="gh">✨ Tonight's games</h3><div class="gms" style="--n:${s.games.length};grid-template-columns:repeat(${Math.ceil(s.games.length / 2)},minmax(0,1fr))">${s.games.map((x, i) => `<div class="gm" style="--i:${i}"><i>${x.icon}</i><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></div>`).join("")}</div>` : ""}</div>`;
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
   if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
@@ -95,9 +229,10 @@ function stage(s) {
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
   if (g.kind === "choice") {
-    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : ""}"><i>${L[i]}</i>${esc(t)}<span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
-    if (!rv) return `<div>${g.ladder ? `<p class="lead" style="color:var(--gold)">Playing for ${rung(g)}</p>` : ""}${Q(g.q)}${o}</div>`;
-    return `<div class="rv"><section>${`<p class="q long">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : ""}"><i>${L[i]}</i><span>${esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
+    const emo = g.id === "emoji";
+    if (!rv) return `<div>${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
+    return `<div class="rv"><section>${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0; return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : ""}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
   if (g.kind === "write") {
@@ -111,12 +246,12 @@ function stage(s) {
   const hint = g.hint ? `<p class="lead" style="color:var(--gold)">Hint: ${esc(g.hint)}</p>` : "";
   if (g.song) return `<div>${eq}<h1>Name that song</h1>${hint}</div>`;
   if (g.id === "antakshari") return `<div><p class="lead">Buzz, then sing a song starting with</p><div class="code" style="font-size:22rem">${esc(g.q)}</div></div>`;
-  return `<div><p class="q" style="${g.id === "emoji" ? "font-size:10rem" : "font-size:5.6rem"}">${esc(g.q)}</p>${hint}</div>`;
+  return `<div><p class="q" style="${g.id === "emoji" ? "font-size:10rem" : "font-size:5.6rem"}">${esc(g.q)}</p>${g.qn ? `<p class="qn">${esc(g.qn)}</p>` : ""}${hint}</div>`;
 }
 const $H = o => o.replace(/^<div class="[^"]*">/, "").replace(/<\/div>$/, "");
 /* Shrink tall screens so nothing is ever cut off, whatever the TV size. */
 function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return; c.style.transform = ""; const k = Math.min(1, (b.clientHeight - 14) / c.offsetHeight); if (k < 1) c.style.transform = `scale(${k})` }
-addEventListener("resize", fit); document.fonts && document.fonts.addEventListener("loadingdone", fit);
+addEventListener("resize", fit); new ResizeObserver(fit).observe($("#stage")); document.fonts && document.fonts.addEventListener("loadingdone", fit);
 /* ---- star strip: elements persist, so they can animate ---- */
 const els = {};
 function strip(s, fresh) {
@@ -133,17 +268,88 @@ function strip(s, fresh) {
   for (const id in els) if (old[id] != null) { const d = old[id] - els[id].offsetLeft; if (Math.abs(d) > 2) { const e = els[id]; e.style.transition = "none"; e.style.transform = `translateX(${d}px)`; e.offsetWidth; e.style.transition = ""; e.style.transform = "" } }
   box.style.visibility = n ? "" : "hidden";
 }
+/* ---- lobby sneak peeks: a small window opens out of each game card in turn and plays a made-up sample round.
+   The samples are written here, never read from content/, so no real question is shown before its game. */
+const PKF = ["🤩", "😎", "🥳", "😄"];
+const DEMO = {
+  kbc: { k: "choice", q: "How many colours are there in a rainbow?", o: ["5", "6", "7", "9"], a: 2, pts: 50, how: "📱 Pick the answer on your phone · each question is worth more · faster = more points" },
+  kahevat: { k: "type", q: "Ek ane ek ___ (a sample, not a real one!)", a: "agiyaar", how: "📱 Type the missing words on your phone · Gujarati or English letters both work" },
+  song: { k: "choice", pre: "eq", q: "Name the song you hear!", o: ["Chandni Ki Raat", "Dil Ka Radio", "Baarish Ka Gaana", "Sapno Ka Safar"], a: 1, pts: 150, how: "🎧 Listen to the clip · pick the song on your phone · first right answer wins most" },
+  muhavara: { k: "buzz", q: "Chai ke saath ___", a: "biscuit zaroori!", how: "🔴 Hit BUZZ on your phone first · then say the ending out loud" },
+  situation: { k: "choice", q: "Bhai studied the whole syllabus the night before the exam. Which fits?", o: ["Saying A", "Saying B", "Saying C", "Saying D"], a: 3, pts: 150, how: "📱 Read the situation · pick the saying that fits best" },
+  emoji: { k: "choice", pre: "🐘👑🌴🎶", q: "Which film is this?", o: ["Jungle Ka Raja", "Haathi Ki Shaadi", "Van Ki Rani", "Raja Babu Returns"], a: 0, pts: 120, how: "🧐 Decode the emojis · pick the film on your phone" },
+  puran: { k: "choice", q: "Which animal is Lord Ganesh's vahan (ride)?", o: ["Peacock", "Mouse", "Swan", "Bull"], a: 1, pts: 120, how: "📿 Questions on Mahabharat, Ramayan, Shiv Puran and our culture · pick on your phone" },
+  whoami: { k: "choice", q: "Who am I? A forest rakshasi, I fell in love with Bhima and married him.", o: ["Madri", "Hidimbi", "Uttara", "Subhadra"], a: 1, pts: 120, how: "🕵️ A character describes themselves · guess who it is on your phone · faster = more points" },
+  dialogue: { k: "choice", q: "“Chai thandi ho gayi, par baat abhi garam hai!”", o: ["Kitli Kumar", "Garam Masala 2", "Chai Pe Charcha", "Biscuit Bhai"], a: 2, pts: 100, how: "🎬 Read the famous line · pick which film it is from" },
+  bluff: { k: "write", q: "A baby kangaroo is called a ___", ans: ["Joey", "Kangi", "Pouchie"], t: 0, v: [2, 1, 2], msg: "😈 Fooled 3 people! +50 each", how: "✍️ Write a fake answer · then find the real one · fool others for points" },
+  quip: { k: "write", q: "If our house had a robot, its first job would be…", ans: ["Finding the TV remote", "Making 100 rotlis", "Ending every argument"], t: 1, v: [1, 3, 1], msg: "😂 Funniest answer! +100", how: "✍️ Write the funniest answer · everyone votes for their favourite" },
+  likely: { k: "likely", q: "Who is most likely to fall asleep during the movie?", names: ["Kaka", "Masi", "Dada", "Bhabhi"], w: [92, 55, 70, 30], how: "🗳️ Vote for a family member on your phone · the most votes wins the crown" },
+  draw: { k: "draw", how: "🎨 One player draws on their phone · everyone else types their guess" },
+  charades: { k: "act", how: "🎭 One player acts out a film, no talking · everyone else guesses" },
+  antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
+  tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
+  family: { k: "choice", q: "Who in the family makes the best chai?", o: ["Mummy", "Papa", "Dadi", "Kaka"], a: 0, pts: 100, how: "🏡 Questions about our own family · pick the answer on your phone" },
+};
+function pkBody(d) {
+  const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
+  if (d.k === "choice") return `<div class="pk-qr">${d.pre === "eq" ? `<div class="pk-eq">${Array.from({ length: 14 }, (_, i) => `<i style="--d:-${(i * .37) % 1}s"></i>`).join("")}</div>` : d.pre ? `<div class="pk-pre">${d.pre}</div>` : ""}<p class="pk-q">${esc(d.q)}</p></div><div class="pk-bar" style="--d:.6s"><i></i></div><div class="pk-o" style="--d:.6s">${d.o.map((t, i) => `<span class="${i === d.a ? "ok" : "no"}" style="--d:${.7 + i * .15}s"><b>${"ABCD"[i]}</b>${esc(t)}${i === d.a ? `<em>${PKF.slice(0, 3).map((f, j) => `<u style="--d:${4.5 + j * .15}s">${f}</u>`).join("")}</em>` : ""}</span>`).join("")}</div>${P(`+${d.pts} pts`)}`;
+  if (d.k === "type") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-in" style="--d:.8s"><span style="--n:${d.a.length}">${esc(d.a)}</span></div>${P("✓ Correct! +100 pts", 3.4)}`;
+  if (d.k === "buzz") return `<p class="pk-q">${esc(d.q)}</p>${d.big ? `<div class="pk-big">${d.big}</div>` : ""}<div class="pk-buzz" style="--d:.8s"><b>BUZZ!</b><span>🤩 buzzed first!</span></div>${P(`✓ ${esc(d.a)} +120 pts`, 3.8)}`;
+  if (d.k === "write") { let at = 2.6; return `<p class="pk-q">${esc(d.q)}</p><div class="pk-w" style="--d:.8s">${d.ans.map((t, i) => `<span class="${i === d.t ? "ok" : ""}" style="--d:${1 + i * .3}s">${esc(t)}<em>${Array.from({ length: d.v[i] }, (_, j) => `<u style="--d:${(at += .25).toFixed(2)}s">${PKF[(i + j) % 4]}</u>`).join("")}</em></span>`).join("")}</div>${P(d.msg)}`; }
+  if (d.k === "likely") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-l" style="--d:.8s">${d.names.map((n, i) => `<span><b>${n}</b><i style="--w:${d.w[i]}%;--d:${1.2 + i * .12}s"></i><em>${i === 0 ? "👑" : ""}</em></span>`).join("")}</div>`;
+  if (d.k === "draw") return `<p class="pk-q">What is being drawn? 🤔</p><div class="pk-art" style="--d:.6s"><svg viewBox="0 0 200 120"><path pathLength="1" style="--d:.9s" d="M45 110 V62 H115 V110 Z"/><path pathLength="1" style="--d:1.6s" d="M37 64 L80 26 L123 64"/><path pathLength="1" style="--d:2.3s" d="M72 110 V86 H88 V110"/><path class="sun" pathLength="1" style="--d:2.8s" d="M151 32 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0"/></svg><div class="pk-g"><span style="--d:2.6s">😄 A tent?</span><span style="--d:3.4s">😎 A temple?</span><span class="ok" style="--d:4.3s">🤩 Ghar! ✓ +120</span></div></div>`;
+  if (d.k === "act") return `<div class="pk-art" style="--d:.5s"><div class="pk-act">🕺</div><div class="pk-g"><p class="pk-q" style="margin-bottom:.4rem">Act it out, no talking! 🤐</p><span style="--d:1.8s">😄 Dancing?</span><span style="--d:2.7s">🥳 A wedding film?</span><span class="ok" style="--d:3.8s">🤩 Got it! ✓ +120</span></div></div>`;
+  if (d.k === "tambola") { const t = [[7, "", 23, "", 41, "", 62, "", 85], ["", 14, "", 35, "", 58, "", 77, ""], [3, "", 29, "", 46, "", 69, 80, ""]], dab = { 23: 1.1, 58: 2.2, 7: 3.3 }; return `<p class="pk-q">Housie night! Who fills a line first? 🎉</p><div class="pk-tb" style="--d:.6s"><div class="balls">${[23, 58, 7].map((n, i) => `<b style="--d:${.8 + i * 1.1}s">${n}</b>`).join("")}</div><div class="tk">${t.flat().map(n => `<i class="${dab[n] ? "dab" : ""}" style="--d:${(dab[n] || 0) + .3}s">${n}</i>`).join("")}</div></div>${P("🎉 Early Five wins a prize!", 4.2)}`; }
+  return "";
+}
+const PK = { i: -1, el: null, at: 0 }, PEEK_OPEN = 8000, PEEK_GAP = 5000;   // each peek stays open 8 s, then 5 s with none before the next
+function pkGeom(L, card, el) { const W = el.offsetWidth, H = el.offsetHeight, g = L.querySelector(".gms"); const left = (L.clientWidth - W) / 2, top = g.offsetTop + (g.offsetHeight - H) / 2; el.style.left = left + "px"; el.style.top = top + "px"; const dx = card.offsetLeft + card.offsetWidth / 2 - (left + W / 2), dy = card.offsetTop + card.offsetHeight / 2 - (top + H / 2); return `translate(${dx}px,${dy}px) scale(${card.offsetWidth / W},${card.offsetHeight / H})` }
+function peekClose() { const el = PK.el; PK.el = null; if (!el) return; el._card && el._card.classList.remove("on"); if (!el.isConnected) return; const L = el.parentNode; el.animate([{ transform: "none", opacity: 1 }, { transform: pkGeom(L, el._card, el), opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).onfinish = () => el.remove() }
+function peekOpen(i) {
+  const L = $(".lobby"), cards = L ? [...L.querySelectorAll(".gm")] : [], card = cards[i], x = S && S.games && S.games[i]; if (!card || !x) return;
+  const d = DEMO[x.id]; if (!d) return;
+  const el = document.createElement("div"); el.className = "peek"; el._card = card;
+  el.innerHTML = `<div class="pk-h"><i>${x.icon}</i><b>${esc(x.name)}</b><span>👀 Sneak peek · sample round</span></div><div class="pk-b">${pkBody(d)}</div><div class="pk-how">${esc(d.how || "")}</div>`;
+  L.appendChild(el); card.classList.add("on"); PK.el = el;
+  el.animate([{ transform: pkGeom(L, card, el), opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.2,1.25,.4,1)" });
+}
+setInterval(() => {
+  const L = $(".lobby"), n = L ? L.querySelectorAll(".gm").length : 0;
+  if (!n) { PK.el = null; PK.i = -1; PK.at = 0; return }
+  if (PK.el && !PK.el.isConnected) PK.el = null;   // the lobby was redrawn
+  const t = Date.now(); if (!PK.at) { PK.at = t - PEEK_GAP + 2000; return }   // the first one opens 2 s after the lobby shows
+  if (PK.el) { if (t - PK.at >= PEEK_OPEN) { peekClose(); PK.at = t } return }
+  if (t - PK.at >= PEEK_GAP) { PK.i = (PK.i + 1) % n; peekOpen(PK.i); PK.at = t }
+}, 500);
 let lastCall = 0, lastShout = 0;
 function draw(s) {
   S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev;
-  zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="dim">${g.i + 1} of ${g.n}</span>` : ""}` : `<h2>Mehfil</h2>`);
+  document.body.classList.toggle("lb", st === "lobby");
+  zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">🔊 Listen…</span>` : ""}` : `<h2>Mehfil</h2>`);
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
   if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); strip(s, fresh); fit();
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
   if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { sfx.end(); confetti(320) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
-  if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
-  prev = st; music();
+  if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
+  prev = st; music(); bgm(); reader();
+}
+/* Reading phase: question, then each option, each lit up while it is read. Answers open when it ends. */
+let readKey = "", readT = [], readAu = null;
+function readStop() { readT.forEach(clearTimeout); readT = []; if (readAu) { readAu.pause(); readAu = null } for (const e of document.querySelectorAll(".speaking")) e.classList.remove("speaking") }
+function reader() {
+  const g = S && S.game, on = g && g.phase === "read" && g.say && g.say.length;
+  if (!on) { if (readKey) { readKey = ""; readStop() } return }
+  if (readKey === g.uid) return; readKey = g.uid; readStop();
+  let at = g.read0 - serverNow();
+  g.say.forEach((c, i) => {
+    const t = at; at += c.ms + (g.gap || 450); if (at < 0) return;   // a TV that joins halfway skips what is already said
+    readT.push(setTimeout(() => {
+      for (const e of document.querySelectorAll(".speaking")) e.classList.remove("speaking");
+      const el = i === 0 ? $("#stage .q") : $(`#stage .opts > :nth-child(${i})`); el && el.classList.add("speaking");
+      if (AC) { readAu = new Audio(c.u); readAu.play().catch(() => { }) }
+    }, Math.max(0, t)));
+  });
 }
 let lastSec = 0, lastCd = 0;
 /* Autopilot: the answer shows for a few seconds, then a full-screen countdown to the next question. */
@@ -158,8 +364,8 @@ function countdown() {
 }
 setInterval(countdown, 100);
 setInterval(() => { const g = S && S.game, c = $("#clock"), bar = $("#tbar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola";
-  if (!on) { c.textContent = ""; c.className = ""; bar.className = ""; return }
-  const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur || 1))); bar.firstChild.style.transform = `scaleX(${f})`; bar.className = f < .25 ? "on hot" : "on"; const n = Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)); if (n !== lastSec) { lastSec = n; c.textContent = n; c.className = n <= 5 ? "hot" : ""; if (n <= 5 && n > 0 && !g.allin) sfx.tick() } }, 100);
+  if (!on) { c.textContent = ""; c.className = ""; bar.className = ""; lastSec = -1; return }
+  const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur || 1))); bar.firstChild.style.transform = `scaleX(${f})`; bar.className = f < .25 ? "on hot" : "on"; const n = Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)); c.style.setProperty("--f", f); if (n !== lastSec) { lastSec = n; c.innerHTML = `<span>${n}</span>`; c.className = n <= 5 ? "hot" : ""; if (n <= 5 && n > 0 && !g.allin) sfx.tick() } }, 100);
 /* ---- live drawing and reactions ---- */
 function paint(list) { const c = $("#ink"); if (!c) return; const x = c.getContext("2d"); x.lineCap = x.lineJoin = "round"; for (const o of list) { x.strokeStyle = o.c; x.lineWidth = o.w; x.beginPath(); x.moveTo(o.p[0] * 1000, o.p[1] * 750); for (let i = 2; i < o.p.length; i += 2) x.lineTo(o.p[i] * 1000 + .1, o.p[i + 1] * 750); x.stroke() } }
 async function liveLoop() { let n = 0; for (; ;) { try { const r = await api(`/api/live?room=${encodeURIComponent(room)}&n=${n}`); for (const e of r.ev) { n = e.n; if (e.t === "clear") { ops = []; const c = $("#ink"); c && c.getContext("2d").clearRect(0, 0, 1000, 750) } else if (e.t === "ink") { ops.push(e); paint([e]) } else if (r.now - e.at < 5000 && S) { const d = document.createElement("div"); d.className = "fly"; d.style.left = 6 + Math.random() * 84 + "vw"; d.style.setProperty("--r", (Math.random() * 60 - 30) + "deg"); d.innerHTML = F(e.id, "3.4rem") + esc(e.e); document.body.append(d); setTimeout(() => d.remove(), 3300) } } await sleep(60) } catch (e) { if (e.gone) return; await sleep(1500) } } }

@@ -1,0 +1,96 @@
+# Mahabharat
+# Format: question | right answer | wrong | wrong | wrong | note shown after the answer (optional) | points: N (optional)
+Who narrated the Mahabharata while Lord Ganesha wrote it down? | Ved Vyasa | Valmiki | Narada | Vasishtha | Ganesha agreed to write only if Vyasa never paused.
+Who taught archery to both the Pandavas and the Kauravas? | Dronacharya | Parashurama | Bhishma | Vidura
+What was the name of Arjuna's bow? | Gandiva | Pinaka | Sharanga | Vijaya | Pinaka is Shiva's bow and Sharanga is Vishnu's.
+Who was the eldest of the Pandavas? | Yudhishthira | Bhima | Arjuna | Nakula
+Who was the mother of Karna? | Kunti | Gandhari | Madri | Draupadi | Karna was born to Kunti before her marriage, through a boon from Surya.
+How many Kaurava brothers were there? | 100 | 50 | 99 | 108
+Who was the father of Bhishma? | Shantanu | Pandu | Vichitravirya | Dhritarashtra
+What was Bhishma's name at birth? | Devavrata | Vikarna | Shikhandi | Sanjaya | He became "Bhishma" after his terrible vow of lifelong celibacy.
+Who described the war, as it happened, to the blind King Dhritarashtra? | Sanjaya | Vidura | Shakuni | Ved Vyasa | Vyasa gave Sanjaya divine sight to see the battlefield.
+On which battlefield was the great war fought? | Kurukshetra | Panipat | Hastinapur | Indraprastha
+How many days did the Kurukshetra war last? | 18 | 12 | 7 | 30
+Which battle formation trapped the young Abhimanyu? | Chakravyuha | Garudavyuha | Makaravyuha | Kraunchavyuha | He knew how to enter it, but not how to come out.
+Which uncle of the Kauravas was famous for his loaded dice? | Shakuni | Kansa | Jarasandha | Shishupala
+The Bhagavad Gita is a conversation between Krishna and whom? | Arjuna | Yudhishthira | Bhishma | Duryodhana
+Who killed Bhima's son Ghatotkacha? | Karna | Dronacharya | Ashwatthama | Duryodhana | Karna used the divine Shakti weapon he had saved for Arjuna.
+Draupadi was the princess of which kingdom? | Panchala | Matsya | Magadha | Gandhara
+In which king's court did the Pandavas spend their final year in disguise? | King Virata | King Drupada | King Jarasandha | King Shalya | Virata ruled the Matsya kingdom.
+Who wore a blindfold for life because her husband was blind? | Gandhari | Kunti | Madri | Satyavati
+Arjuna kept which warrior in front of his chariot to bring down Bhishma? | Shikhandi | Dhrishtadyumna | Satyaki | Virata
+Which youngest Pandava was known for his wisdom and astrology? | Sahadeva | Nakula | Bhima | Arjuna
+Who was Karna's closest friend? | Duryodhana | Dushasana | Ashwatthama | Shalya
+Ashwatthama was the son of which teacher? | Dronacharya | Kripacharya | Parashurama | Sandipani
+
+# Ramayan
+Who composed the original Sanskrit Ramayana? | Valmiki | Tulsidas | Ved Vyasa | Kalidasa | Tulsidas later retold it in Awadhi as the Ramcharitmanas.
+For how many years was Rama sent into exile? | 14 | 12 | 10 | 7
+Who was Rama's father? | King Dasharatha | King Janaka | King Bharata | King Sugriva
+Sita was the princess of which kingdom? | Mithila | Ayodhya | Lanka | Kishkindha
+Which queen asked King Dasharatha to send Rama into exile? | Kaikeyi | Kaushalya | Sumitra | Mandodari
+Which demon took the form of a golden deer to trick Sita? | Maricha | Subahu | Khara | Kumbhakarna
+Who cut off Shurpanakha's nose? | Lakshmana | Rama | Bharata | Hanuman
+Which brave vulture fought Ravana to save Sita? | Jatayu | Sampati | Garuda | Aruna | Sampati was Jatayu's elder brother.
+Which brother of Ravana joined Rama's side? | Vibhishana | Kumbhakarna | Khara | Ahiravana
+Which giant brother of Ravana slept for six months at a time? | Kumbhakarna | Vibhishana | Meghnad | Maricha
+Who was Hanuman's mother? | Anjana | Kaushalya | Tara | Ahalya
+Which two vanaras led the building of the bridge to Lanka? | Nala and Nila | Sugriva and Angada | Vali and Sugriva | Jambavan and Hanuman | Stones with Rama's name written on them floated.
+Which mountain did Hanuman carry back for the Sanjeevani herb? | Dronagiri | Kailash | Mandara | Govardhan
+What did Bharata place on Ayodhya's throne while Rama was away? | Rama's sandals | Rama's bow | Rama's crown | Rama's ring
+What are the names of Rama and Sita's twin sons? | Lava and Kusha | Nakula and Sahadeva | Angada and Hanuman | Bharata and Shatrughna
+In whose ashram were Lava and Kusha brought up? | Valmiki | Vasishtha | Vishwamitra | Agastya
+Whose bow did Rama break to win Sita's hand? | Shiva's bow | Indra's bow | Parashurama's bow | Janaka's bow | Shiva's bow is known as Pinaka.
+Which son of Ravana once defeated Indra himself? | Meghnad | Akshayakumar | Atikaya | Narantaka | That is why he was called Indrajit.
+Who became king of Kishkindha after Vali? | Sugriva | Angada | Hanuman | Jambavan
+In which garden of Lanka was Sita kept captive? | Ashok Vatika | Panchavati | Chitrakoot | Dandakaranya
+Who was Lakshmana's wife? | Urmila | Mandavi | Shrutakirti | Tara | Urmila was Sita's younger sister.
+Which ring did Hanuman show Sita to prove he was Rama's messenger? | Rama's signet ring | Dasharatha's ring | Sugriva's ring | Janaka's ring
+
+# Shiv Puran
+On which mountain does Lord Shiva live? | Mount Kailash | Mount Meru | Mount Mandara | Mount Abu
+Which bull is Shiva's vehicle? | Nandi | Airavata | Uchchaihshravas | Garuda
+What is the name of Shiva's small hand drum? | Damaru | Mridangam | Dhol | Tabla
+What name did Shiva get after holding the deadly poison in his throat? | Neelkanth | Mahadev | Pashupati | Gangadhar | The poison Halahala rose during the churning of the ocean.
+Which river flows from Shiva's matted hair? | Ganga | Yamuna | Saraswati | Narmada
+Who was Shiva's first wife, who gave up her life at her father's yagna? | Sati | Parvati | Lakshmi | Saraswati
+Who was Sati's father, who insulted Shiva? | Daksha | Himavan | Brahma | Kashyapa
+Which fierce warrior did Shiva create from his hair to destroy Daksha's yagna? | Virabhadra | Bhairava | Kartikeya | Nandi
+Which son of Shiva rides a peacock? | Kartikeya | Ganesha | Ayyappa | Hanuman
+How many Jyotirlingas of Shiva are there? | 12 | 7 | 18 | 108
+Which Jyotirlinga stands on the seashore at Prabhas Patan in Gujarat? | Somnath | Kedarnath | Mahakaleshwar | Kashi Vishwanath | It is honoured as the first of the twelve Jyotirlingas.
+Which Jyotirlinga is in Ujjain? | Mahakaleshwar | Omkareshwar | Bhimashankar | Trimbakeshwar
+What is Shiva's cosmic dance called? | Tandava | Lasya | Kathak | Garba | Lasya is the gentle dance of Parvati.
+Which demon got a boon to burn anyone to ash by touching their head? | Bhasmasura | Tarakasura | Andhakasura | Jalandhara | Vishnu, as Mohini, tricked him into touching his own head.
+Which night of the year is especially dedicated to Shiva? | Mahashivratri | Sharad Purnima | Kartik Purnima | Navratri
+Which god did Shiva burn to ashes with his third eye? | Kamadeva | Indra | Agni | Surya
+What is the name of Shiva's bow? | Pinaka | Gandiva | Sharanga | Kodanda
+Which holy beads are linked with Shiva? | Rudraksha | Tulsi beads | Sandalwood beads | Coral beads | Rudraksha means "the eye of Rudra".
+Which is Shiva's five-syllable (Panchakshara) mantra? | Om Namah Shivaya | Om Namo Narayanaya | Hare Rama Hare Krishna | Om Gan Ganapataye Namah
+Which leaves are traditionally offered to Shiva? | Bel leaves | Tulsi leaves | Neem leaves | Banana leaves | Tulsi is traditionally not offered to Shiva.
+Ardhanarishvara shows Shiva joined as one with whom? | Parvati | Ganga | Lakshmi | Saraswati
+What kind of head was placed on Ganesha after Shiva beheaded him? | An elephant's | A lion's | A horse's | A bull's
+
+# Indian Culture & Traditions
+How many Vedas are there? | 4 | 6 | 18 | 3
+Which is the oldest of the Vedas? | Rigveda | Samaveda | Yajurveda | Atharvaveda
+How many major Puranas (Mahapuranas) are there traditionally? | 18 | 12 | 4 | 108
+Which festival marks the birth of Lord Krishna? | Janmashtami | Ram Navami | Mahashivratri | Hanuman Jayanti
+Which festival celebrates the bond of brothers and sisters with a sacred thread? | Raksha Bandhan | Bhai Dooj | Karva Chauth | Teej
+Which Navratri folk dance of Gujarat is played with sticks? | Dandiya Raas | Bhangra | Ghoomar | Lavani
+Which classical dance from Kerala is known for its elaborate face make-up? | Kathakali | Bharatanatyam | Odissi | Kuchipudi
+Bharatanatyam comes from which state? | Tamil Nadu | Kerala | Odisha | Andhra Pradesh
+Whose giant effigy is burnt on Dussehra? | Ravana | Kansa | Mahishasura | Hiranyakashipu
+Durga Puja is the biggest festival of which state? | West Bengal | Gujarat | Punjab | Kerala
+Who wrote the Ramcharitmanas? | Tulsidas | Valmiki | Surdas | Kabir
+Which Gujarati poet-saint wrote "Vaishnav Jan To", Gandhiji's favourite bhajan? | Narsinh Mehta | Dayaram | Akho | Premanand
+Meera Bai's bhajans are devoted to which deity? | Krishna | Rama | Shiva | Ganesha
+Who wrote the Gita Govinda about Radha and Krishna? | Jayadeva | Kalidasa | Tulsidas | Surdas
+What is the hand gesture of Namaste called in yoga and dance? | Anjali mudra | Gyan mudra | Abhaya mudra | Chin mudra
+Every how many years is the Purna Kumbh Mela held at the same place? | 12 | 4 | 6 | 25
+What does "Atithi Devo Bhava" mean? | The guest is God | Mother is God | Truth always wins | The world is one family | "The world is one family" is Vasudhaiva Kutumbakam.
+Which of Rama's titles means "the ideal man who never crosses the line of dharma"? | Maryada Purushottam | Jagannath | Vishwanath | Gopal
+In which city is the Rath Yatra of Lord Jagannath held every year? | Puri | Dwarka | Mathura | Varanasi | Ahmedabad also holds a famous Rath Yatra on the same day.
+"Satyameva Jayate", India's national motto, comes from which text? | Mundaka Upanishad | Rigveda | Bhagavad Gita | Ramayana | It means "truth alone triumphs".
+Which festival is celebrated by worshipping the Sun at sunrise and sunset by rivers, especially in Bihar? | Chhath Puja | Pongal | Onam | Lohri
+Onam is the harvest festival of which state? | Kerala | Tamil Nadu | Karnataka | Goa | It welcomes the return of King Mahabali.

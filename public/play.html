@@ -1,11 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
 <style>
-body{min-height:100dvh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
+html,body{height:100%;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 #top{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--bg2);position:sticky;top:0;z-index:5}
 #top button{background:none;padding:0;display:flex;gap:.6rem;align-items:center;text-align:left;flex:1;min-width:0}
 #top b{font-size:1.5rem;color:var(--gold);font-variant-numeric:tabular-nums}
 #bar{height:7px;background:#12030e}#bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
-main{flex:1;padding:1.1rem 1rem 1.5rem;width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+main{flex:1;min-height:0;overflow:hidden;padding:.9rem 1rem 1rem;width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:.6rem}
+#m{flex:1;min-height:0;display:flex;flex-direction:column;gap:.9rem;transform-origin:top left}#st,.starbox{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.3rem;padding:0 .3rem}#fb:empty{display:none}
 h1{font-size:2rem}h2{font-size:1.6rem}
 .q{font-size:1.45rem;font-weight:700;line-height:1.3}
 .big{font-size:1.2rem;padding:.75em 1em;width:100%}
@@ -21,7 +22,7 @@ form{display:grid;gap:.7rem}form input{font-size:1.35rem}
 .stars button{background:none;padding:.2rem;font-size:.8rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.3rem;font-weight:500}
 .stars button[aria-pressed=true] .face{outline:4px solid var(--rani);outline-offset:2px}
 .stars button:disabled{opacity:.28;filter:grayscale(1)}
-.sticky{position:sticky;bottom:0;background:var(--bg);padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom))}
+.sticky{flex:none;background:var(--bg);padding:.6rem 0 calc(.2rem + env(safe-area-inset-bottom))}
 #react{display:flex;justify-content:center;gap:.3rem;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));background:var(--bg2)}
 #react button{font-size:1.5rem;padding:.2rem .55rem;background:none}#react button:active{transform:scale(1.4)}
 canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-action:none;display:block}
@@ -32,13 +33,60 @@ canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-a
 .prz{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.prz button{border:2px solid var(--teal)}
 .buzz{width:min(72vw,17rem);height:min(72vw,17rem);border-radius:50%;background:var(--rani);font:400 3.2rem var(--show);box-shadow:0 12px 0 #8d1040}.buzz:active{transform:translateY(9px);box-shadow:0 3px 0 #8d1040}
 .pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{from{transform:scale(.3)}}
+/* ===== light, chunky phone theme: big tactile buttons with a 3D edge, a host who asks the question ===== */
+:root{--bg:#fff;--bg2:#f6f2f7;--line:#e7e0ea;--ink:#3b2637;--dim:#8d7a8a;--edge:#d9d0dd;--ok:#12b5a0;--okd:#0c8b7b;--okl:#e2f7f3}
+html{color-scheme:light}body{background:#fff;color:var(--ink)}
+h1{color:var(--ink);font-weight:800}h2{color:var(--ink)}.dim{color:var(--dim)}
+button{background:#fff;color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;font-weight:800;transition:transform .06s,border-bottom-width .06s}
+button:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px}
+button:disabled{opacity:1;color:#b9adb7;background:#f3eff4;border-color:#ebe5ed}
+button.go{background:var(--ok);border-color:var(--okd);color:#fff;text-transform:uppercase;letter-spacing:.06em}
+button.go:disabled{background:#e9e4eb;border-color:#ddd6e0;color:#b2a6b0}
+button.no{background:#fff0f3;border-color:#f6b3c4;color:#c4174f}
+input,select,textarea{background:#f7f4f8;border:2px solid var(--line);border-radius:14px;color:var(--ink)}
+input:focus{outline:none;border-color:var(--ok);background:#fff}
+/* top: who I am + score, then a rounded timer bar */
+#top{background:#fff;border-bottom:2px solid #f1ecf2;padding:.7rem 1rem}
+#top button{border:0;box-shadow:none}#top button:active{transform:none}
+#top b{background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-bottom-width:4px;border-radius:99px;padding:.05rem .8rem;font-size:1.25rem}
+#bar{height:16px;margin:.55rem 1rem 0;border-radius:99px;background:#ece6ee;overflow:hidden}
+#bar i{border-radius:99px;background:linear-gradient(180deg,#ffd257 0 40%,#ffb41f 40%);box-shadow:inset 0 -3px 0 #e79c00;transition:transform .1s linear}
+/* the question: a host in a speech bubble */
+.q{position:relative;margin:0 0 0 4.4rem;padding:.8rem 1rem .9rem 2.6rem;background:#fff;border:2px solid var(--line);border-radius:18px;font-size:1.3rem;line-height:1.35;color:var(--ink)}
+.q::before{content:"🦚";position:absolute;left:-4.5rem;bottom:-.5rem;font-size:3.5rem;line-height:1;filter:drop-shadow(0 4px 0 #0001)}
+.q::after{content:"🔊";position:absolute;left:.75rem;top:.8rem;font-size:1.1rem}
+.mid .q,.q.plain{margin-left:0;padding-left:1rem}.mid .q::before,.mid .q::after,.q.plain::before,.q.plain::after{display:none}
+.qn{margin:-.5rem 0 0 4.4rem;padding:.6rem 1rem;background:#fff8e6;border:2px solid #ffe2a0;border-top:0;border-radius:0 0 18px 18px;font-size:1.25rem;font-weight:700;color:#9a6200}
+/* answer tiles */
+.opts{gap:.8rem}
+.opts button{border:2px solid var(--line);border-bottom-width:5px;background:#fff;padding:.85em 1em;align-items:center;font-size:1.15rem}
+.opts button::before{content:attr(data-l);flex:none;display:grid;place-items:center;width:2rem;height:2rem;border:2px solid var(--line);border-radius:9px;color:var(--dim);font-size:1rem}
+.opts button.sel{background:var(--okl);border-color:#7fd9cb;border-bottom-color:var(--ok);color:#0b6f62}.opts button.sel::before{border-color:var(--ok);color:var(--ok)}
+.opts button:disabled:not(.sel){color:#b9adb7}
+.opts button.cut{opacity:.25}
+.opts button small{color:#9a6200!important}
+/* bottom bars */
+.sticky{background:#fff;border-top:2px solid #f1ecf2}
+#react{background:#fff;border-top:2px solid #f1ecf2}#react button{border:0;background:none}#react button:active{transform:scale(1.35)}
+#fb{color:#c4174f}
+form input{font-size:1.3rem;padding:.8em .9em}
+.big{border-radius:16px;font-size:1.15rem;padding:.85em 1em}
+/* stars, tools, tambola, buzzer on a light page */
+.stars button{border:0;background:none}.stars button:active{transform:scale(.95)}
+.tools [data-c]{border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.tk{box-shadow:0 5px 0 #e09a10}.prz button{border-color:#9fe3d8;border-bottom-color:var(--ok)}
+.buzz{border:0;color:#fff}
+main:has(.banner){padding-bottom:0}.banner{flex:none;display:grid;gap:.15rem;margin:0 -1rem;padding:1rem 1.2rem 1.2rem;border-radius:20px 20px 0 0;animation:up .35s cubic-bezier(.2,1.4,.4,1)}@keyframes up{from{transform:translateY(100%)}}
+.banner small{font-size:1rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.banner b{font-size:1.35rem}
+.banner.ok{background:var(--okl);color:#0b6f62;border-top:3px solid #9fe3d8}.banner.bad{background:#fff0f3;color:#b3164a;border-top:3px solid #f6b3c4}
+.mid h1{font-size:1.9rem}.huge{filter:drop-shadow(0 6px 0 #0001)}
 </style></head><body>
-<div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m" style="display:contents"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
+<div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
 <script src="/common.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
 let token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
 if (!room) location.href = "/";
-const M = $("#m"), say = t => { $("#fb").textContent = t || "" };
+const M = $("#m"), say = t => { $("#fb").textContent = t || ""; requestAnimationFrame(fitM) };
 async function send(b) {
   try { const r = await api("/api/play", { room, token, uid: S && S.game && S.game.uid, ...b }); if (r.msg) { say(r.msg); navigator.vibrate && navigator.vibrate(60) } return r }
   catch (e) { say(e.status ? e.message : "No connection. Try again."); return { error: 1 } }
@@ -67,13 +115,14 @@ async function join() {
 function gone(why) { if (why === "left") { token = null; store.set(TK, null); pick = null; return joinScreen() } $("#top").hidden = $("#react").hidden = true; M.innerHTML = `<div class="mid"><h1>${esc(why || "This room is closed.")}</h1><a href="/">Enter another code</a></div>` }
 /* ---- play ---- */
 const L = "ABCDEFGH", mid = (big, h, p = "") => `<div class="mid"><div class="huge pop">${big}</div><h1>${h}</h1>${p ? `<p class="dim">${p}</p>` : ""}</div>`;
-const optList = (o, mine, cut = [], own = []) => `<div class="opts">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
+const optList = (o, mine, cut = [], own = [], nat = [], off = false) => `<div class="opts">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${off || mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${nat[i] ? `<br><small style="color:var(--gold)">${esc(nat[i])}</small>` : ""}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
+const qn = g => g.qn ? `<p class="qn">${esc(g.qn)}</p>` : "";
 const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="go big">${btn}</button></form>`;
 function screen(s) {
   const g = s.game, me = s.me;
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
-    if (switching) return `<h1>Pick a new secret star</h1>${starGrid(s, me.av)}<button class="big" data-x="sw0">Keep my star</button>`;
+    if (switching) return `<h1>Pick a new secret star</h1><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="sw0">Keep my star</button>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     return (g ? mid(r === 0 ? "🏆" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", "Names are out! Look at the TV.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon."))
       + `<button class="big" data-x="sw">Switch to a new secret star</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
@@ -82,10 +131,11 @@ function screen(s) {
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
   if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
   if (g.kind === "tambola") return tambola(s, g);
-  if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<p class="q" style="text-align:center">${esc(g.a)}</p>` : "");
+  if (g.phase === "reveal") return (g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${g.myGain > 0 ? "ok" : "bad"}"><small>${g.myGain > 0 ? "✓ Correct answer" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
+  if (g.phase === "read") return `<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" ? optList(g.opts, null, [], [], g.optn || [], true) : ""}${mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
-  if (g.kind === "choice") return `<p class="q">${esc(g.q)}</p>${optList(g.opts, g.mine, g.cut)}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
-  if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${optList(g.opts, g.mine)}`;
+  if (g.kind === "choice") return `<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
+  if (g.kind === "likely") return `<p class="q">${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine)}`;
   if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
   if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
   if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
@@ -102,14 +152,27 @@ function start() {
   zone($("#react"), [..."👏😂🔥❤️😱🍅".match(/\p{Extended_Pictographic}\uFE0F?/gu)].map(e => `<button data-e="${e}" aria-label="Send ${e}">${e}</button>`).join(""));
   stopFollow = follow(() => `room=${encodeURIComponent(room)}&token=${encodeURIComponent(token)}`, s => { S = s; draw() }, gone);
 }
+function fitM() {
+  const el = M; el.style.transform = el.style.width = el.style.height = "";
+  if (el.querySelector("#st, .starbox")) return;                 // the star picker scrolls inside itself instead
+  const space = el.clientHeight; let need = el.scrollHeight, k = 1;
+  for (let i = 0; i < 3 && need > space + 1; i++) {
+    k = Math.max(.55, Math.min(k, space / need));
+    el.style.width = 100 / k + "%"; el.style.height = space / k + "px"; el.style.transform = `scale(${k})`;
+    need = el.scrollHeight;
+  }
+}
+addEventListener("resize", () => requestAnimationFrame(fitM)); document.fonts && document.fonts.addEventListener("loadingdone", fitM);
 function draw() {
   const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
   if (uid !== lastUid) { lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") navigator.vibrate && navigator.vibrate([200, 100, 200]) }
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><b>${me.score}</b>`);
-  const html = screen(s);
+  let html = screen(s);
+  if (g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   if (zone(M, html)) { const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
+  fitM();
 }
 setInterval(() => {
   const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola"; b.hidden = !on;

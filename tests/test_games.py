@@ -23,6 +23,31 @@ for g in S.GAMES:
         assert len({x["key"] for x in pk}) == len(pk), ("duplicate", g["id"], name)
 for _ in range(300):
     t = S.make_ticket(); assert all(sum(map(bool, r)) == 5 for r in t) and all(any(r[c] for r in t) for c in range(9))
+# voice: language sense, what is spoken, MP3 length, and the reading phase (made-up clips, no internet)
+for t, hint, want in [("ચોરની દાઢીમાં... (Chor ni dadhi ma)", "gu", "gu"), ("Diva tale andharu", "gu", "gu"), ("have khali Thums Up pive", "gu", "gu"),
+                      ("Someone gets defensive before anyone accuses them.", "gu", "en"), ("Kitne aadmi the?", "hi", "hi"), ("Garba", "en", "en")]:
+    assert S.lang_of(t, hint) == want, (t, S.lang_of(t, hint))
+assert S.speak_text("ચોરની દાઢીમાં... (Chor ni dadhi ma)", "gu") == "ચોરની દાઢીમાં..."
+assert S.mp3_ms(bytes([0xFF, 0xF3, 0x44, 0xC4]) + bytes(3996)) == 1000  # MPEG-2 layer III, 32 kbps: 4000 bytes = 1 s
+S.SET.update(google_key="test", tts=True); S.VC["tr"]["gu"]["tankhlu"] = "તણખલું"
+for d in (S.G["kbc"], S.G["kahevat"], S.G["muhavara"], S.G["emoji"]):
+    for pk, items in S.load_packs(d).items():
+        for x in items:
+            for t in S.item_texts(d["id"], x):
+                l = S.lang_of(t, S.lang_hint(d["id"], pk)); k = S.clip_key(S.speak_text(t, l), l); S.VC["ms"][k] = 1200; (S.VOICE / (k + ".mp3")).write_bytes(b"x")
+with S.CV:
+    vr = S.new_room("Voice"); vr["players"]["p1"] = dict(id="p1", token="t", name="A", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+    for gid in ("kbc", "kahevat"):
+        S.start_game(vr, gid, None, 3); S.advance(vr); vg = vr["game"]
+        assert vg["phase"] == "read" and len(vg["say"]) == 5 and vg["ends"] >= vg["read0"] + 5 * 1200, (gid, vg["phase"])
+        v = S.view(vr, "tv", None, ""); assert v["game"]["say"] and "a" not in v["game"] and S.view(vr, "player", vr["players"]["p1"], "")["game"].get("say") is None
+        assert S.play(vr, vr["players"]["p1"], {"do": "pick", "o": 0, "uid": v["game"]["uid"]}) == {} and not vg["ans"], "no answers while reading"
+        S.advance(vr); assert vg["phase"] == "play" and vg["ends"] > S.now()
+    vr["buzz"] = True; S.start_game(vr, "muhavara", None, 2); S.advance(vr); assert vr["game"]["phase"] == "read", "buzzer mode questions are read too"
+    vr["buzz"] = False; S.start_game(vr, "emoji", None, 2); S.advance(vr); assert vr["game"]["phase"] == "read" and len(vr["game"]["say"]) in (1, 5), "emoji prompt is read (then the four films, once recorded)"
+assert S.kind(vr["game"]) == "choice" and len(S.item(vr["game"])["opts"]) == 4 and S.item(vr["game"])["a"] in S.item(vr["game"])["opts"], "emoji shows four choices"
+S.SET.update(google_key="", tts=True); S.ROOMS.pop(vr["code"])
+print("ok voice and reading phase")
 env = {**os.environ, "PORT": str(PORT), "ADMIN_PIN": "123456", "NO_BROWSER": "1"}
 srv = subprocess.Popen([sys.executable, str(R / "server.py")], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 try:
@@ -53,6 +78,8 @@ try:
             assert g["phase"] != "error", gid
             if g["phase"] == "end": break
             if g["phase"] == "reveal": assert g.get("a") is not None; lastq = ad
+            if g["phase"] in ("play", "reveal") and gid != "tambola": assert g["pts"] and g["pts"] > 0, (gid, "every question has max points")
+            if g["phase"] == "reveal" and g["kind"] != "write": assert all(v <= g["pts"] for v in g["gain"].values()), (gid, g["pts"], g["gain"])
             if g["phase"] == "reveal" and g.get("allin"): assert g["ends"], (gid, "everyone answered: should move on by itself")
             if g["phase"] == "reveal" and g["kind"] in ("choice", "type", "perform") and g["order"]: assert g["top"] and g["top"][0][0] == g["first"] and len(g["top"]) <= 5, (gid, g["top"])
             if gid != "likely": assert "Zz-" not in raw, (gid, "real name leaked")
@@ -109,5 +136,17 @@ try:
     # admin-only and path safety
     assert call(f"/api/state?room={code}&role=admin&pin=1")["http"] == 400
     for p in ("/../server.py", "/..%2fdata%2fadmin_pin.txt", "/%2e%2e/server.py"): assert call(p)["http"] == 404
+    # question editor: admin only, reads every file, refuses bad lines without writing
+    assert call("/api/content", {"pin": "1", "game": "kbc"})["http"] == 400
+    for g in S.GAMES:
+        if not g["file"]: continue
+        c = call("/api/content", {"pin": "123456", "game": g["id"]}); assert c["kind"] == S.ckind(g) and sum(len(x["lines"]) for x in c["packs"]) == sum(len(v) for v in S.load_packs(g).values() if v and "file" not in v[0]), g["id"]
+    f = S.CONTENT / "kbc.txt"; was = f.read_bytes(); c = call("/api/content", {"pin": "123456", "game": "kbc"})
+    c["packs"][0]["lines"].append("Two options only | A | B"); c["packs"][1]["lines"].append("Same | X | X | Y | Z")
+    bad = call("/api/content", {"pin": "123456", "game": "kbc", "packs": c["packs"]})["errors"]
+    assert [(e["pack"], e["row"]) for e in bad] == [(0, len(c["packs"][0]["lines"]) - 1), (1, len(c["packs"][1]["lines"]) - 1)], bad
+    assert f.read_bytes() == was, "a refused save must not touch the file"
+    assert call("/api/content", {"pin": "123456", "game": "tambola"})["http"] == 400
+    print("ok question editor")
     print("ALL PASSED")
 finally: srv.terminate()

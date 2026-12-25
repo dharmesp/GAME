@@ -1,4 +1,4 @@
-Actor photos from Wikimedia Commons (cropped on screen).
+Actor photos and epic artworks from Wikimedia Commons (cropped on screen).
 
 Shah Rukh Khan: Bollywood Hungama, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Shah_Rukh_Khan_graces_the_launch_of_the_new_Santro_(cropped).jpg
 Amitabh Bachchan: File:Amitabh Bacchan and Shrinivas Kulkarni.jpg :  Shrinivaskulkarni1388    derivative work:  Junior Jumper, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Indian_actor_Amitabh_Bachchan.jpg
@@ -58,3 +58,20 @@ Emma Watson: Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/Fil
 Scarlett Johansson: Harald Krichel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Scarlett_Johansson-8588.jpg
 Zendaya: PhilipRomano, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Zendaya-byPhilipRomano.jpg
 Anne Hathaway: PhilipRomano, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:AnneHathaway-byPhilipRomano-Crop.jpg
+Arjuna: Ilussion, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Arjuna_statue.JPG
+Bhima: Ravi Varma Press B, Public domain, https://commons.wikimedia.org/wiki/File:Vintage_Bhim_oleograph_litho_Ravi_Varma_Press_B.jpg
+Yudhishthira: Nanda Lal Bose, Public domain, https://commons.wikimedia.org/wiki/File:Yudhisthira_and_His_Dog,_Ascending.jpg
+Bhishma: Richard Friederisk, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Statue_of_Bhishma.jpg
+Draupadi: Raja Ravi Varma, Public domain, https://commons.wikimedia.org/wiki/File:Draupadi,_Raja_Ravi_Varma.jpg
+Gandhari: Purkhu, Public domain, https://commons.wikimedia.org/wiki/File:Gandhari_with_maids.jpg
+Abhimanyu: Pratap Mullick, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Abhimanyu_-_Pratap_Mullick.jpg
+Duryodhana: Raja Ravi Varma, Public domain, https://commons.wikimedia.org/wiki/File:Duryodhana%E2%80%94Raja_Ravi_Varma.jpg
+Ghatotkacha: william jon, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Karna_Try_To_Kill_Ghatotkacha.jpg
+Ravana: 19thC(early), Public domain, https://commons.wikimedia.org/wiki/File:Ravana_water_painting.jpg
+Kumbhakarna: Upendrakishore Ray Chowdhury, Public domain, https://commons.wikimedia.org/wiki/File:Depiction_of_Kumbhakarna_in_Ramayan_book_by_legendary_Bengali_writer_and_painter_Upendrakishore_Ray_Chowdhury.png
+Sugriva: Company School, Public domain, https://commons.wikimedia.org/wiki/File:Sugriva_Ramayana.jpg
+Vali: Company School, Public domain, https://commons.wikimedia.org/wiki/File:Vali,_the_Monkey_King_killed_by_R%C4%81ma..jpg
+Jambavan: Unknown artist Unknown artist, Public domain, https://commons.wikimedia.org/wiki/File:Jambavan.jpg
+Kaikeyi: M. V. Dhurandhar, Public domain, https://commons.wikimedia.org/wiki/File:Kaikeyi_and_Manthara_-_M._V._Dhurandhar.jpg
+Mandodari: Raja Ravi Varma, Public domain, https://commons.wikimedia.org/wiki/File:Mandodari_based_on_Raja_Ravi_Varma%27s_painting_(cropped).jpg
+Valmiki: unknown, Public domain, https://commons.wikimedia.org/wiki/File:Valmiki_Ramayana.jpg

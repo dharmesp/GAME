@@ -20,6 +20,23 @@ Everything in `content/` is plain text: open it, add lines, save. New questions 
 - Real song intros: put mp3s named `Song - Film.mp3` in `songs/`. They show up as the "My songs folder" pack.
 - Stars: edit `avatars.txt`; add a photo as `public/avatars/first-last.jpg`. Photo credits: `public/avatars/CREDITS.txt`.
 
+## Voice and Gujarati script (optional, Google)
+With a Google API key, the TV reads every question aloud (Gujarati questions in a Gujarati voice, English ones in an Indian English voice), then reads the options one by one, and only then opens the answers. Gujarati and Hindi typed in English letters is also shown in its own script (`Diva tale andharu` → દીવા તળે અંધારું), and Tambola numbers are called in Gujarati.
+
+Get the key (about 10 minutes, once):
+1. Open [console.cloud.google.com](https://console.cloud.google.com) and sign in.
+2. **Select a project → New project**, name it *Mehfil*, create it.
+3. **☰ → Billing**: link a billing account. Google needs a card even though the game stays far inside the free monthly allowance (the whole game is about 40,000 characters; see [Text-to-Speech pricing](https://cloud.google.com/text-to-speech/pricing)).
+4. **☰ → APIs & Services → Library**: enable **Cloud Text-to-Speech API**. Optional: also enable **Cloud Translation API** for better language detection.
+5. **APIs & Services → Credentials → Create credentials → API key**. Copy it.
+6. **Edit API key → API restrictions → Restrict key**: tick only the APIs above, and save.
+
+Then in the admin page, **Room tab → 🔊 Voice & Gujarati**: paste the key, **Save key**, **Test key and load voices**, pick voices if you like, and tap **Prepare everything**. It downloads all the voice clips and script once into `data/voice/`, so the game never waits on the internet. Run it again after adding questions or changing the voice; it only fetches what is new.
+
+- The key is kept in `data/settings.json` (not in git) and never sent to the TV or phones. When hosting, you can set `GOOGLE_API_KEY` instead.
+- Gujarati script comes from Google's free transliteration service (no key). It is not an official Cloud API, so if it ever stops working, questions simply show without the extra script.
+- New family questions are prepared in the background when their game starts; until a question has its voice, it starts without reading.
+
 ## Good to know
 - Built-in songs are 30-second previews from Apple's public search, so they need internet and often start mid-song.
 - Rooms and scores are saved in `data/`, so a restart does not lose the game.

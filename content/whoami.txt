@@ -1,0 +1,54 @@
+# Mahabharat Characters
+# Format: question | right answer | wrong | wrong | wrong | note shown after the answer (optional) | points: N (optional)
+# "Who am I?" questions about the people of the Mahabharat (no gods).
+Who am I? A tribal boy, I gave my right thumb to Dronacharya as guru dakshina. | Eklavya | Ghatotkacha | Babruvahana | Abhimanyu | He had learned archery by practising before a clay statue of Drona.
+Who am I? My mother is Hidimbi and my father is Bhima. | Ghatotkacha | Abhimanyu | Babruvahana | Eklavya
+Who am I? I learned how to break into the Chakravyuha while still in my mother's womb. | Abhimanyu | Ghatotkacha | Babruvahana | Ashwatthama | He heard Arjuna explain it to Subhadra, but she fell asleep before the way out.
+Who am I? Abhimanyu's wife, and the mother of King Parikshit. | Uttara | Subhadra | Hidimbi | Madri
+Who am I? The Kaurava who dragged Draupadi into the royal court. | Dushasana | Duryodhana | Vikarna | Jayadratha | Bhima vowed to avenge her, and did so in the war.
+Who am I? The only Kaurava brother who spoke up against Draupadi's insult. | Vikarna | Yuyutsu | Dushasana | Durmukha
+Who am I? A son of Dhritarashtra who crossed over to the Pandava side before the war. | Yuyutsu | Vikarna | Dushasana | Durmukha
+Who am I? The wise half-brother of Dhritarashtra and Pandu, born to a palace maid. | Vidura | Sanjaya | Kripacharya | Shakuni
+Who am I? The father of the Pandavas, cursed by a sage I shot while he was in the form of a deer. | Pandu | Shantanu | Vichitravirya | Dhritarashtra
+Who am I? A fisherman's daughter who became queen of Hastinapur and great-grandmother of the Pandavas. | Satyavati | Kunti | Gandhari | Madri
+Who am I? A princess wronged by Bhishma, reborn to bring about his fall. | Amba | Ambika | Ambalika | Uttara | She was reborn as Shikhandi.
+Who am I? The mother of the twins Nakula and Sahadeva. | Madri | Kunti | Gandhari | Satyavati
+Who am I? The Kaurava ally whom Arjuna vowed to kill before sunset to avenge Abhimanyu. | Jayadratha | Dushasana | Shalya | Kritavarma
+Who am I? King of Madra and uncle of the twins, I drove Karna's chariot in the war. | Shalya | Kritavarma | Jayadratha | Shakuni
+Who am I? Draupadi's brother, born from the sacrificial fire, who killed Dronacharya. | Dhrishtadyumna | Shikhandi | Drupada | Satyaki
+Who am I? Commander of King Virata's army, I troubled Draupadi while she served as a maid. | Keechaka | Jarasandha | Shishupala | Bakasura | Bhima, disguised as the cook, dealt with him one night.
+Who am I? A demon who demanded a cartload of food every day from the village of Ekachakra. | Bakasura | Hidimba | Keechaka | Jarasandha
+Who am I? King of Magadha, torn in two by Bhima in a wrestling match. | Jarasandha | Keechaka | Shishupala | Kamsa | The fight is said to have lasted thirteen days.
+Who am I? Ashwatthama's maternal uncle, a royal teacher who survived the whole war. | Kripacharya | Vidura | Shalya | Sanjaya
+Who am I? Arjuna's son with Chitrangada, I once defeated my own father in battle. | Babruvahana | Abhimanyu | Ghatotkacha | Eklavya
+Who am I? A warrior cursed to wander the earth for thousands of years with a wound on my forehead. | Ashwatthama | Kripacharya | Kritavarma | Jayadratha
+Who am I? The Pandava who worked as the cook Ballava in King Virata's kitchen. | Bhima | Arjuna | Nakula | Yudhishthira
+Who am I? The Pandava who spent the year in disguise as Brihannala, a dance teacher. | Arjuna | Nakula | Sahadeva | Bhima
+Who am I? The Pandava famed as the most handsome, and a master of horses. | Nakula | Sahadeva | Arjuna | Yudhishthira
+
+# Ramayan Characters
+# "Who am I?" questions about the people of the Ramayan (no gods).
+Who am I? A hunchbacked maid, I turned Queen Kaikeyi against Rama. | Manthara | Trijata | Shurpanakha | Mandodari
+Who am I? Ravana's chief queen, I begged him again and again to return Sita. | Mandodari | Shurpanakha | Trijata | Sulochana
+Who am I? An elderly forest devotee, I tasted each berry before offering it to Rama. | Shabari | Ahalya | Trijata | Anasuya | She had waited for years in Sage Matanga's ashram.
+Who am I? The boatman who washed Rama's feet before ferrying him across the Ganga. | Kevat | Sumantra | Angad | Jambavan
+Who am I? The wise old bear king who reminded Hanuman of his forgotten powers. | Jambavan | Sugriva | Angad | Sampati
+Who am I? Vali's son, whose foot no one in Ravana's court could move. | Angad | Nila | Sushena | Jambavan
+Who am I? Jatayu's elder brother, whose wings were burnt when I shielded him from the sun. | Sampati | Jambavan | Sushena | Maricha | He later told the vanaras that Sita was in Lanka.
+Who am I? The first demoness Rama killed, in Sage Vishwamitra's forest. | Tataka | Lankini | Shurpanakha | Surasa
+Who am I? The guardian of Lanka's gate, knocked down by Hanuman with a single punch. | Lankini | Tataka | Trijata | Surasa
+Who am I? A kind demoness who comforted Sita in Ashok Vatika with my dream of Ravana's fall. | Trijata | Mandodari | Shurpanakha | Lankini
+Who am I? King Dasharatha's minister and charioteer, who drove Rama to the forest. | Sumantra | Vasishtha | Kevat | Jambavan
+Who am I? The royal guru of Ayodhya's Raghu clan. | Vasishtha | Vishwamitra | Valmiki | Agastya
+Who am I? The sage who took young Rama and Lakshmana away to guard my yagna. | Vishwamitra | Vasishtha | Agastya | Bharadwaj
+Who am I? The mother of the twins Lakshmana and Shatrughna. | Sumitra | Kaushalya | Kaikeyi | Urmila
+Who am I? King Dasharatha's eldest queen, and Rama's mother. | Kaushalya | Sumitra | Kaikeyi | Mandodari
+Who am I? The king of Mithila, who found baby Sita in a furrow while ploughing. | King Janaka | King Dasharatha | King Kekaya | King Sugriva
+Who am I? Meghnad's devoted wife. | Sulochana | Mandodari | Trijata | Urmila
+Who am I? A devoted son of blind parents, struck by King Dasharatha's arrow by mistake. | Shravan Kumar | Lava | Angad | Bharata | His grieving parents' curse came true when Dasharatha died missing Rama.
+Who am I? The youngest of the four princes of Ayodhya. | Shatrughna | Bharata | Angad | Kusha
+Who am I? The vanara physician who knew which herb could save Lakshmana. | Sushena | Jambavan | Nala | Sampati
+Who am I? The vanara king shot by an arrow from behind a tree. | Vali | Sugriva | Angad | Kumbhakarna
+Who am I? Ruler of golden Lanka, I composed the Shiva Tandava Stotram. | Ravana | Kumbhakarna | Vibhishana | Meghnad
+Who am I? A sage's wife turned to stone, freed when Rama arrived. | Ahalya | Shabari | Anasuya | Tara
+Who am I? Vali's wise wife, who tried to stop him from fighting Sugriva. | Tara | Ruma | Mandodari | Sulochana

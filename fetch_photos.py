@@ -16,7 +16,9 @@ def main():
     want = {}
     for line in (ROOT / "content/avatars.txt").read_text("utf8").splitlines():
         if line.strip() and not line.startswith("#"):
-            p = [x.strip() for x in line.split("|")]; want[p[0]] = p[2] if len(p) > 2 else p[0]
+            p = [x.strip() for x in line.split("|")]
+            if len(p) > 2 and p[2] == "-": continue   # emoji only
+            want[p[0]] = p[2] if len(p) > 2 else p[0]
     old = OUT / "CREDITS.txt"
     credits = [l for l in old.read_text("utf8").splitlines() if ": " in l and l.split(": ")[0] in want] if old.exists() else []
     done = {l.split(": ")[0] for l in credits if (OUT / (slug(l.split(": ")[0]) + ".jpg")).exists()}
@@ -31,5 +33,5 @@ def main():
             credits.append(f"{name}: {val('Artist') or 'unknown'}, {val('LicenseShortName')}, {info['descriptionurl']}"); print("ok  ", name)
         except Exception as e: print("miss", name, "-", e)
         time.sleep(4)
-    (OUT / "CREDITS.txt").write_text("Actor photos from Wikimedia Commons (cropped on screen).\n\n" + "\n".join(credits), "utf8")
+    (OUT / "CREDITS.txt").write_text("Actor photos and epic artworks from Wikimedia Commons (cropped on screen).\n\n" + "\n".join(credits), "utf8")
 if __name__ == "__main__": main()

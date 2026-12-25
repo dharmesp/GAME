@@ -19,7 +19,7 @@ code{font:inherit;color:var(--gold);overflow-wrap:anywhere}#qr{width:11rem;borde
  #now{padding:.8rem;border-radius:0 0 18px 18px;margin:0 -.7rem}#now .next{flex:1 1 100%;font-size:1.25rem;min-height:3.6rem}
  #now p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  [data-pane]{display:none!important}
- body[data-tab=games] [data-pane=games],body[data-tab=line] [data-pane=line],body[data-tab=people] [data-pane=people],body[data-tab=room] [data-pane=room]{display:grid!important}
+ body[data-tab=games] [data-pane=games],body[data-tab=line] [data-pane=line],body[data-tab=people] [data-pane=people],body[data-tab=room] [data-pane=room],body[data-tab=edit] [data-pane=edit]{display:grid!important}
  #tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#12030ef2;border-top:2px solid var(--line);padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom))}
  #tabs button{background:none;display:grid;justify-items:center;gap:.1rem;font-size:.8rem;padding:.3rem 0;color:var(--dim);position:relative}#tabs button b{font-size:1.5rem;line-height:1}
  #tabs button.on{color:var(--gold);background:var(--bg2)}#tabs i{position:absolute;top:.1rem;right:22%;background:var(--rani);color:#fff;font-style:normal;font-size:.75rem;border-radius:99px;padding:0 .4em;min-width:1.3em}
@@ -28,6 +28,14 @@ code{font:inherit;color:var(--gold);overflow-wrap:anywhere}#qr{width:11rem;borde
  .pl{grid-template-columns:auto 1fr}.pl>span:last-child{grid-column:1/-1;justify-content:flex-end}
  #qr{width:9rem}
 }
+.ed-top{display:flex;flex-wrap:wrap;gap:.6rem}.ed-top select{flex:1 1 14rem;width:auto}.ed-top input{flex:1 1 12rem;width:auto}
+.pk{background:var(--bg2);border-radius:16px;padding:.7rem .8rem}.pk>summary{cursor:pointer;font-weight:800;font-size:1.15rem;padding:.2rem 0}.pk[open]>summary{margin-bottom:.6rem}
+.pk-hd{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem}.pk-hd input{flex:1 1 12rem;width:auto}
+.er{display:grid;grid-template-columns:2rem 1fr auto;gap:.5rem;align-items:start;padding:.5rem 0;border-top:1px solid var(--line)}.er>b{color:var(--dim);padding-top:.55rem;text-align:right;font-size:.9rem}
+.ef{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}.ef label{display:grid;gap:.15rem;font-size:.75rem;color:var(--dim)}.ef label.wide{grid-column:1/-1}.ef input{padding:.4em .6em;color:var(--ink);font-size:1rem}
+.er.bad{background:#5a152640;border-radius:12px}.er .msg{grid-column:2/-1;color:var(--red);font-weight:700;font-size:.9rem}.er.hide{display:none}
+#edbar{position:sticky;bottom:.5rem;z-index:6;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#12030ef2;border:2px solid var(--gold);border-radius:16px;padding:.6rem .8rem}#edbar[hidden]{display:none}#edbar span{flex:1 1 10rem;font-weight:700}
+@media(max-width:61.99rem){#tabs{grid-template-columns:repeat(5,1fr)}#tabs button{font-size:.72rem}#edbar{bottom:5.2rem}.er{grid-template-columns:1fr auto}.er>b{display:none}.ef{grid-template-columns:1fr}.ef input{min-height:2.7rem}}
 #toast{position:fixed;bottom:6.5rem;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a0a1f;font-weight:700;padding:.6em 1.2em;border-radius:12px;z-index:50;max-width:90vw}
 </style></head><body><main id="app"></main><div id="toast" role="status" hidden></div>
 <script src="/common.js"></script><script>
@@ -38,28 +46,31 @@ async function act(b, path = "/api/admin") { try { return await api(path, { pin,
 function login() { stop && stop(); pin = null; app.innerHTML = `<h1>Mehfil admin</h1><form id="lf" style="display:grid;gap:.8rem;max-width:20rem"><label>Admin PIN<input id="p" inputmode="numeric" autocomplete="off" required></label><button class="go">Sign in</button><p class="dim">The PIN is in the window where the server is running.</p></form>` }
 async function home() {
   stop && stop(); stop = null; room = null; S = null; const r = await act({}, "/api/rooms"); if (!r) return pin || login();
-  app.innerHTML = `<h1>Game rooms</h1><form id="cf" class="row"><input id="rn" maxlength="40" placeholder="Room name, e.g. Patel Family Night" aria-label="Room name"><button class="go">Create room</button></form><div class="rooms">${r.rooms.map(x => `<div class="card"><h2>${esc(x.name)}</h2><span><code>${x.code}</code> · ${x.online} of ${x.players} online</span><span class="dim">${x.game ? "Playing " + esc(x.game) : "No game running"}</span><button class="go" data-open="${x.code}">Manage room</button></div>`).join("") || `<p class="dim">No rooms yet. Create one to get its TV link and QR code.</p>`}</div>${adminQR()}`;
+  app.innerHTML = `<h1>Game rooms</h1><form id="cf" class="row"><input id="rn" maxlength="40" placeholder="Room name, e.g. Patel Family Night" aria-label="Room name"><button class="go">Create room</button></form><div class="rooms">${r.rooms.map(x => `<div class="card"><h2>${esc(x.name)}</h2><span><code>${x.code}</code> · ${x.online} of ${x.players} online</span><span class="dim">${x.game ? "Playing " + esc(x.game) : "No game running"}</span><button class="go" data-open="${x.code}">Manage room</button></div>`).join("") || `<p class="dim">No rooms yet. Create one to get its TV link and QR code.</p>`}</div>${adminQR()}<h2>🔊 Voice &amp; Gujarati <span class="dim" style="font-size:1rem">(for every room)</span></h2><div id="vox" class="card" style="gap:.8rem"></div><h2>📶 Guest Wi-Fi <span class="dim" style="font-size:1rem">(QR code and password on the TV lobby)</span></h2><form id="wf" class="card row"><input id="ws" maxlength="63" placeholder="Wi-Fi name (SSID)" aria-label="Wi-Fi name"><input id="wp" maxlength="63" placeholder="Password (empty if open)" aria-label="Wi-Fi password" autocomplete="off"><button class="go">Save Wi-Fi</button></form>`;
+  voxLoad();
+  act({ do: "get" }, "/api/voice").then(v => { if (v) { $("#ws").value = v.wifi_ssid || ""; $("#wp").value = v.wifi_pass || "" } });
+  $("#wf").onsubmit = async e => { e.preventDefault(); const v = await act({ do: "save", wifi_ssid: $("#ws").value, wifi_pass: $("#wp").value }, "/api/voice"); if (v) toast(v.wifi_ssid ? "Wi-Fi saved: the TV lobby shows it now" : "Wi-Fi removed from the TV") };
 }
 function open(code) {
   room = code; store.set("aroom", code);
-  app.innerHTML = `<div class="row"><button data-x="home">← All rooms</button><h1 id="ttl"></h1></div><div id="now"></div><nav id="tabs">${[["games", "🎮", "Games"], ["line", "📋", "Line-up"], ["people", "👥", "Players"], ["room", "⚙️", "Room"]].map(([k, i, l]) => `<button data-tab="${k}"><b>${i}</b>${l}<i id="badge-${k}" hidden></i></button>`).join("")}</nav><div class="cols"><section data-pane="games"><div class="games-hd"><h2>Choose a game</h2><button data-do="queueall">➕ Add all games to line-up</button></div><div class="games">${META.games.map(g => `<div class="card" data-g="${g.id}"><h3>${g.icon} ${esc(g.name)}</h3><p>${esc(g.rules)}</p><div class="b" style="display:grid;gap:.4rem">${g.id === "tambola" ? "" : `<div class="f">${Object.keys(g.packs).length ? `<select aria-label="Pack"><option value="">${g.id === "song" ? "All Hindi songs" : "Mix of everything"}</option>${Object.entries(g.packs).map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("")}</select>` : "<span></span>"}<input type="number" min="1" max="30" value="${g.n}" aria-label="Number of rounds" title="Rounds"></div>`}<div class="row"><button class="go" data-start>Start now</button><button data-queue>Add to line-up</button></div></div></div>`).join("")}</div>
-  <h2>Our family questions</h2><p class="dim">One per line. With wrong options: <code>Who burnt the rotli? | Papa | Mummy | Dada | Kaka</code> (the first is right). Typed answer: <code>Where did Mummy and Papa meet? | Surat</code></p><textarea id="cust" rows="6" aria-label="Family questions"></textarea><button data-x="cust">Save questions</button></section>
-  <section><div data-pane="line" style="display:grid;gap:.8rem"><div id="line"></div></div><div data-pane="people" style="display:grid;gap:.8rem"><h2>Teams</h2><div id="teams"></div><form id="tf" class="row"><input id="tn" maxlength="24" placeholder="Team name" aria-label="Team name"><button class="go">Add team</button></form><h2>Players</h2><p class="dim">Even you can't see who is who.</p><div id="pls"></div></div><div data-pane="room" style="display:grid;gap:.8rem"><div id="links"></div><h2>Settings</h2><div id="set"></div></div></section></div>`;
-  tab(store.get("atab") || "games");
+  app.innerHTML = `<div class="row"><button data-x="home">← All rooms</button><h1 id="ttl"></h1></div><div id="now"></div><nav id="tabs">${[["games", "🎮", "Games"], ["line", "📋", "Line-up"], ["edit", "✏️", "Questions"], ["people", "👥", "Players"], ["room", "⚙️", "Room"]].map(([k, i, l]) => `<button data-tab="${k}"><b>${i}</b>${l}<i id="badge-${k}" hidden></i></button>`).join("")}</nav><div class="cols"><section><div data-pane="games" style="display:grid;gap:.8rem"><div class="games-hd"><h2>Choose a game</h2><button data-do="queueall">➕ Add all games to line-up</button></div><div class="games">${META.games.map(g => `<div class="card" data-g="${g.id}"><h3>${g.icon} ${esc(g.name)}</h3><p>${esc(g.rules)}</p><div class="b" style="display:grid;gap:.4rem">${g.id === "tambola" ? "" : `<div class="f">${Object.keys(g.packs).length ? `<select aria-label="Pack"><option value="">${g.id === "song" ? "All Hindi songs" : "Mix of everything"}</option>${Object.entries(g.packs).map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("")}</select>` : "<span></span>"}<input type="number" min="1" max="30" value="${g.n}" aria-label="Number of rounds" title="Rounds"></div>`}<div class="row"><button class="go" data-start>Start now</button><button data-queue>Add to line-up</button>${g.file ? `<button data-edit>✏️ Questions</button>` : ""}</div></div></div>`).join("")}</div>
+  <h2>Our family questions</h2><p class="dim">One per line. With wrong options: <code>Who burnt the rotli? | Papa | Mummy | Dada | Kaka</code> (the first is right). Typed answer: <code>Where did Mummy and Papa meet? | Surat</code></p><textarea id="cust" rows="6" aria-label="Family questions"></textarea><button data-x="cust">Save questions</button></div><div data-pane="edit" style="display:grid;gap:.8rem"><h2 id="edh">✏️ Edit questions</h2><div id="ed" style="display:grid;gap:.8rem"><p class="dim">Pick a game to see all its questions.</p></div></div></section>
+  <section><div data-pane="line" style="display:grid;gap:.8rem"><div id="line"></div></div><div data-pane="people" style="display:grid;gap:.8rem"><h2>Teams</h2><div id="teams"></div><form id="tf" class="row"><input id="tn" maxlength="24" placeholder="Team name" aria-label="Team name"><button class="go">Add team</button></form><h2>Players</h2><p class="dim">Even you can't see who is who.</p><div id="pls"></div></div><div data-pane="room" style="display:grid;gap:.8rem"><div id="links"></div><h2>Settings</h2><div id="set"></div><h2>🔊 Voice &amp; Gujarati</h2><div id="vox" class="card" style="gap:.8rem"></div></div></section></div>`;
+  tab(store.get("atab") || "games"); voxLoad();
   let first = true;
   stop = follow(() => `room=${code}&role=admin&pin=${encodeURIComponent(pin)}`, s => { S = s; if (first) { $("#cust").value = s.custom; first = false } draw() }, m => { toast(m); /PIN/.test(m) ? login() : home() });
 }
 function tab(k) { document.body.dataset.tab = k; store.set("atab", k); for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === k); scrollTo({ top: 0 }) }
 const adminQR = () => `<div class="row" style="align-items:center"><img src="/api/qr?admin=1&pin=${encodeURIComponent(pin)}" alt="QR code to sign in to admin" style="width:9rem;border-radius:12px"><span style="flex:1 1 12rem"><b>📱 Admin login QR</b><br><span class="dim">Scan with your phone camera to open the admin page, already signed in. Only show it to people who should run the game.</span></span></div>`;
 const P = id => S.players.find(p => p.id === id) || {}, nm = id => esc(avOf(P(id).av).name);
-const NEXT = { intro: "Start ▶", play: "Finish round ⏭", vote: "Show results ⏭", buzzed: "Skip and show answer", reveal: "Next ▶", end: "Done ▶", error: "Back", loading: "Loading…" };
+const NEXT = { read: "Skip reading ⏭", intro: "Start ▶", play: "Finish round ⏭", vote: "Show results ⏭", buzzed: "Skip and show answer", reveal: "Next ▶", end: "Done ▶", error: "Back", loading: "Loading…" };
 function draw() {
   const s = S, g = s.game; $("#ttl").textContent = s.room;
   let h; const q = s.queue[0], gn = id => (META.games.find(x => x.id === id) || {}).name;
   if (!g) h = `<div class="row"><b>${s.players.length ? s.players.length + " players in the room." : "Waiting for players to scan the QR code."}</b>${q ? `<button class="go next" data-do="next">Start line-up: ${esc(gn(q.id))} ▶</button>` : ""}<button data-x="fin">${s.finale ? "Close finale" : "🏆 Grand finale"}</button></div>`;
   else {
     const show = showA === g.uid, more = g.phase === "play";
-    h = `<div class="row"><b>${g.icon} ${esc(g.name)}</b><span class="dim">${g.i >= 0 && g.n > 1 ? `${g.i + 1} of ${g.n}` : ""} ${g.done && more ? `· ${g.done.length} answered` : ""}</span></div>${g.error ? `<p>${esc(g.error)}</p>` : ""}${g.q && g.kind !== "perform" ? `<p style="font-size:1.15rem">${esc(g.q)}</p>` : ""}${g.a ? `<p><button data-x="show">${show || g.phase === "reveal" ? `Answer: ${esc(g.a)}` : "Peek at the answer"}</button></p>` : ""}
+    h = `<div class="row"><b>${g.icon} ${esc(g.name)}</b><span class="dim">${g.i >= 0 && g.n > 1 ? `${g.i + 1} of ${g.n}` : ""} ${g.done && more ? `· ${g.done.length} answered` : ""}</span>${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="tag" style="background:var(--gold)">🏆 ${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="tag" style="background:var(--teal)">🔊 Reading aloud…</span>` : ""}</div>${g.error ? `<p>${esc(g.error)}</p>` : ""}${g.q && g.kind !== "perform" ? `<p style="font-size:1.15rem">${esc(g.q)}</p>` : ""}${g.a ? `<p><button data-x="show">${show || g.phase === "reveal" ? `Answer: ${esc(g.a)}` : "Peek at the answer"}</button></p>` : ""}
     ${g.phase === "buzzed" ? `<div class="row"><b>${nm(g.buzzed)} is answering:</b><button class="go next" data-do="judge" data-ok="1">✓ Right</button><button class="no next" data-do="judge">✗ Wrong</button></div>` : ""}
     <div class="row" style="margin-top:.7rem"><button class="go next" data-do="next" ${g.phase === "loading" ? "disabled" : ""}>${g.phase === "end" && q ? `Next: ${esc(gn(q.id))} ▶` : g.kind === "tambola" && more ? "End tambola" : g.kind === "write" && more ? "Go to voting ⏭" : NEXT[g.phase]}</button>${g.audio && more ? `<button data-do="replay">🔁 Play again</button><button data-do="replay" data-more="1">Play longer</button>` : ""}${more && g.kind === "type" && !g.hint && g.note ? `<button data-do="hint">Give hint</button>` : ""}${g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" ? `<button data-do="time">+15 s</button>` : ""}${g.kind === "tambola" && more ? `<button data-do="pause">${g.paused ? "Resume" : "Pause"}</button>` : ""}<button class="no" data-do="stop">Stop game</button></div>
     ${g.phase === "reveal" && g.wrong && g.wrong.length ? `<p class="dim" style="margin-top:.7rem">Hilarious wrong answer? Tap to give +30:</p><div class="row">${g.wrong.map(w => `<button data-do="points" data-id="${w.id}" data-n="30" data-funny="1">😂 ${esc(w.t)}</button>`).join("")}</div>` : ""}`;
@@ -74,7 +85,7 @@ function draw() {
   zone($("#teams"), s.teams.length ? `<div class="row">${s.teams.map(t => `<span class="tag" style="background:${esc(t.color)}">${esc(t.name)} · ${t.score} <button data-do="delteam" data-team="${t.id}" aria-label="Remove team" style="background:none;padding:0 .2em;color:inherit">✕</button></span>`).join("")}<button data-do="shuffle">🔀 Shuffle everyone</button></div>` : `<p class="dim">No teams: everyone plays for themselves.</p>`);
   zone($("#pls"), rankOf(s).map(p => `<div class="pl ${p.on ? "" : "off"}" style="margin-bottom:.5rem">${face(p.av, "2.6rem", (teamOf(s, p) || {}).color)}<span>${esc(avOf(p.av).name)}${p.name ? ` (${esc(p.name)})` : ""}<br><small class="dim">${p.score} points</small></span><span class="row" style="gap:.3rem">${s.teams.length ? `<select data-pt="${p.id}" aria-label="Team"><option value="">No team</option>${s.teams.map(t => `<option value="${t.id}" ${t.id === p.team ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>` : ""}<button data-do="points" data-id="${p.id}" data-n="-10">−10</button><button data-do="points" data-id="${p.id}" data-n="10">+10</button><button data-do="kick" data-id="${p.id}" data-sure="Remove this player and their score?" aria-label="Remove">✕</button></span></div>`).join(""));
   const T = (k, l) => `<label class="t"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}>${l}</label>`;
-  zone($("#set"), `<div style="display:grid;gap:.7rem">${T("auto", "Autopilot: move on by itself")}${T("first_only", "Only the first right answer scores")}${T("buzz", "Buzzer mode: buzz and shout instead of typing")}<label>Real names appear<select data-sel="reveal"><option value="game" ${s.reveal === "game" ? "selected" : ""}>at the end of every game</option><option value="finale" ${s.reveal === "finale" ? "selected" : ""}>only at the grand finale</option></select></label><label>Speed<select data-sel="pace">${[[1.5, "Relaxed"], [1, "Normal"], [.7, "Fast"]].map(([v, l]) => `<option value="${v}" ${s.pace === v ? "selected" : ""}>${l}</option>`).join("")}</select></label><div class="row"><button data-do="zero" data-sure="Set every score to zero?">Reset scores</button><button class="no" data-do="close" data-sure="Close this room for everyone?">Close room</button></div></div>`);
+  zone($("#set"), `<div style="display:grid;gap:.7rem">${T("auto", "Autopilot: move on by itself")}${T("bgm", "Background music on the TV (off during song questions)")}<label>Music<select data-sel="music"><option value="xmas" ${s.music !== "calm" ? "selected" : ""}>🎄 Christmas carols</option><option value="calm" ${s.music === "calm" ? "selected" : ""}>🪷 Calm Indian (tanpura and bells)</option></select></label>${T("first_only", "Only the first right answer scores")}${T("buzz", "Buzzer mode: buzz and shout instead of typing")}<label>Real names appear<select data-sel="reveal"><option value="game" ${s.reveal === "game" ? "selected" : ""}>at the end of every game</option><option value="finale" ${s.reveal === "finale" ? "selected" : ""}>only at the grand finale</option></select></label><label>Speed<select data-sel="pace">${[[1.5, "Relaxed"], [1, "Normal"], [.7, "Fast"]].map(([v, l]) => `<option value="${v}" ${s.pace === v ? "selected" : ""}>${l}</option>`).join("")}</select></label><div class="row"><button data-do="zero" data-sure="Set every score to zero?">Reset scores</button><button class="no" data-do="close" data-sure="Close this room for everyone?">Close room</button></div></div>`);
 }
 document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target.id;
@@ -87,12 +98,134 @@ document.addEventListener("click", async e => {
   const rp = e.target.closest(".card p"); if (rp && !e.target.closest("button")) rp.classList.toggle("open");
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = b.closest("[data-g]");
   if (d.open) return open(d.open);
-  if (d.tab) return tab(d.tab);
+  if (d.tab) { tab(d.tab); if (d.tab === "edit" && !ED) edLoad(store.get("aedit") || "kbc"); return }
+  if (d.edit != null && c) { tab("edit"); await edLoad(c.dataset.g); $("#edh").scrollIntoView({ behavior: "smooth" }); return }
+  if (d.ed) return edAct(b);
   if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast("Copied") } catch { prompt("Copy this link:", d.copy) } return }
   if (c) { const o = { game: c.dataset.g, pack: ($("select", c) || {}).value || null, n: +($("input", c) || {}).value || null }; const run = "start" in d; if (run && S.game && !["end", "error"].includes(S.game.phase) && !confirm("Stop the current game and start this one?")) return; const r = await act({ do: run ? "start" : "queue", ...o }); if (r) { toast(run ? "Sent to the TV" : "Added to the line-up"); if (run) scrollTo({ top: 0, behavior: "smooth" }) } return }
   if (d.do === "queueall") { const r = await act({ do: "queueall" }); r && toast("All games added to the line-up"); return }
   if (d.do) { if (d.sure && !confirm(d.sure)) return; return act({ do: d.do, id: d.id, team: d.team, i: d.i == null ? undefined : +d.i, n: d.n == null ? undefined : +d.n, ok: !!d.ok, more: !!d.more, funny: !!d.funny, seen: d.do === "next" && S.game ? S.game.step : undefined }) }
   if (d.x === "home") home(); if (d.x === "show") { showA = showA === S.game.uid ? "" : S.game.uid; draw() } if (d.x === "cust") (await act({ do: "set", custom: $("#cust").value })) && toast("Saved"); if (d.x === "fin") act({ do: "set", finale: !S.finale });
 });
+/* ---------------- voice and Gujarati script (Google) ---------------- */
+let VX = null, VOICES = null, vxPoll = 0;
+const HELP = `<details><summary><b>How to get the Google API key (about 10 minutes, once)</b></summary><ol style="display:grid;gap:.45rem;padding-left:1.3rem;margin-top:.6rem">
+<li>Open <code>console.cloud.google.com</code> and sign in with a Google account.</li>
+<li>Top bar: <b>Select a project → New project</b>. Name it <i>Mehfil</i> and create it.</li>
+<li>Menu <b>☰ → Billing</b>: link a billing account (a card is required, even though the free monthly allowance easily covers this game).</li>
+<li>Menu <b>☰ → APIs &amp; Services → Library</b>: search <b>Cloud Text-to-Speech API</b> and click <b>Enable</b>.</li>
+<li>Optional, for better language detection: also enable <b>Cloud Translation API</b>.</li>
+<li><b>APIs &amp; Services → Credentials → Create credentials → API key</b>. Copy the key.</li>
+<li>Click <b>Edit API key</b>, under <b>API restrictions</b> choose <b>Restrict key</b> and tick only the two APIs above. Save.</li>
+<li>Paste the key here, <b>Save</b>, then <b>Test</b>, and tap <b>Prepare everything</b>.</li></ol>
+<p class="dim">Cost: the whole game is about 40,000 characters, far inside Google's free monthly allowance. Check <code>cloud.google.com/text-to-speech/pricing</code> for today's limits. Gujarati script uses Google's free transliteration service, no key needed.</p></details>`;
+async function voxLoad() { const r = await act({ do: "get" }, "/api/voice"); if (r) { VX = r; voxDraw() } }
+function voxDraw() {
+  const v = VX, j = v.job, el = $("#vox"); if (!el) return;
+  const sel = (l, name) => { const list = VOICES && VOICES[l] || []; return `<label>${name}<select data-vx="voice_${l}"><option value="">Google's default</option>${list.map(x => `<option value="${esc(x.name)}" ${v["voice_" + l] === x.name ? "selected" : ""}>${esc(x.name)} ${x.g === "F" ? "♀" : x.g === "M" ? "♂" : ""}</option>`).join("")}${v["voice_" + l] && !list.some(x => x.name === v["voice_" + l]) ? `<option selected>${esc(v["voice_" + l])}</option>` : ""}</select></label>` };
+  const pct = j.total ? Math.round(100 * j.done / j.total) : 0;
+  zone(el, `<p class="dim">Reads every question aloud (Gujarati questions in a Gujarati voice), then the options, and only then opens the answers. Gujarati and Hindi typed in English letters is also shown in its own script.</p>
+    <form id="vkf" class="row"><input id="vk" type="password" autocomplete="off" placeholder="${v.key_set ? `Key saved (${esc(v.key_hint)}). Paste a new one to replace it` : "Paste your Google API key"}" aria-label="Google API key" ${v.key_env ? "disabled" : ""}><button class="go">Save key</button></form>
+    ${v.key_env ? `<p class="dim">The key comes from the GOOGLE_API_KEY setting on the server.</p>` : ""}
+    <div class="row"><button data-vx-do="voices" ${v.key_set ? "" : "disabled"}>🔑 Test key and load voices</button>${["gu", "en", "hi"].map(l => `<button data-vx-do="sample" data-l="${l}" ${v.key_set ? "" : "disabled"}>▶ ${{ gu: "ગુજરાતી", en: "English", hi: "हिंदी" }[l]}</button>`).join("")}</div>
+    <label class="t"><input type="checkbox" data-vxc="tts" ${v.tts ? "checked" : ""}>Read questions and options aloud before answers open</label>
+    <label class="t"><input type="checkbox" data-vxc="native" ${v.native ? "checked" : ""}>Show Gujarati / Hindi script under English letters</label>
+    <div style="display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">${sel("gu", "Gujarati voice")}${sel("en", "English voice (Indian)")}${sel("hi", "Hindi voice")}<label>Speed<select data-vx="rate">${[[.8, "Slow"], [.9, "Relaxed"], [1, "Normal"], [1.1, "Quick"]].map(([x, l]) => `<option value="${x}" ${v.rate === x ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    ${VOICES ? "" : `<p class="dim">Tap <b>Test key and load voices</b> to choose voices.</p>`}
+    <button class="go" data-vx-do="prepare" ${v.key_set && !j.running ? "" : "disabled"} style="font-size:1.1rem">🔄 Prepare everything: voices, Gujarati script, Tambola numbers</button>
+    ${j.running ? `<div><b>${esc(j.step || "Starting")}…</b> ${j.done} of ${j.total}<div style="height:.7rem;background:#12030e;border-radius:99px;overflow:hidden;margin-top:.3rem"><div style="height:100%;width:${pct}%;background:var(--gold)"></div></div></div>` : ""}
+    ${j.msg ? `<p>${esc(j.msg)}</p>` : ""}${j.last ? `<p class="dim">${esc(j.last)}</p>` : ""}
+    <p class="dim">Ready: ${v.clips} voice clips, ${v.script} lines in Gujarati/Hindi script${v.numbers ? ", Tambola numbers in Gujarati" : ""}. Run Prepare again after adding questions or changing the voice: it only fetches what is new.</p>
+    ${HELP}`);
+  clearTimeout(vxPoll); if (j.running) vxPoll = setTimeout(voxLoad, 1000);
+}
+document.addEventListener("submit", async e => { if (e.target.id !== "vkf") return; e.preventDefault(); e.stopImmediatePropagation(); const k = $("#vk").value.trim(); if (!k) return; const r = await act({ do: "save", google_key: k }, "/api/voice"); if (r) { VX = r; VOICES = null; toast("Key saved"); voxDraw() } }, true);
+document.addEventListener("change", async e => {
+  const d = e.target.dataset; if (!("vx" in d) && !("vxc" in d)) return;
+  const b = { do: "save" }; if (d.vxc) b[d.vxc] = e.target.checked; else b[d.vx] = d.vx === "rate" ? +e.target.value : e.target.value;
+  const r = await act(b, "/api/voice"); if (r) { VX = r; voxDraw(); toast(d.vx ? "Saved. Tap Prepare to record with the new voice." : "Saved") }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-vx-do]"); if (!b) return; const w = b.dataset.vxDo; b.disabled = true;
+  if (w === "voices") { const r = await act({ do: "voices" }, "/api/voice"); if (r) { VOICES = r.voices; toast(`Key works: ${r.voices.gu.length} Gujarati, ${r.voices.en.length} English, ${r.voices.hi.length} Hindi voices`) } }
+  if (w === "sample") { const r = await act({ do: "sample", lang: b.dataset.l }, "/api/voice"); if (r) new Audio(r.url).play().catch(() => toast("Tap again to play")) }
+  if (w === "prepare") { const r = await act({ do: "prepare" }, "/api/voice"); if (r) { VX = r; toast("Preparing… you can keep playing") } }
+  b.disabled = false; voxLoad();
+});
+/* ---------------- question editor: every game's questions, as forms ---------------- */
+const F3 = ["Wrong answer", "Wrong answer", "Wrong answer"];
+const FIELDS = {
+  kbc: ["Question", "Right answer", ...F3, "Note (optional)"],
+  kahevat: ["Kahevat (first half)", "Real ending", "Funny wrong", "Funny wrong", "Funny wrong", "Meaning (optional)"],
+  situation: ["Situation", "Right kahevat", ...F3, "Note (optional)"],
+  whoami: ["Who am I? (the clue)", "Right character", "Wrong character", "Wrong character", "Wrong character", "Note (optional)"],
+  dialogue: ["Dialogue", "Right film", "Wrong film", "Wrong film", "Wrong film", "Note (optional)"],
+  muhavara: ["First half", "Second half (other spellings after ;)", "Meaning (shown as a hint)"],
+  emoji: ["Emojis", "Film (other names after ;)", "Hint"],
+  bluff: ["Fact, with ____ for the blank", "Real answer"],
+  song: ["Song name (other names after ;)", "Singer", "Film"],
+  quip: ["Prompt"], likely: ["Question"],
+  draw: ["Word to draw (other accepted words after ;)"], charades: ["Film to act out (other names after ;)"],
+};
+const FIN = ["kahevat", "muhavara"];
+let ED = null, edDirty = false;
+const toRow = (line, n) => { const parts = line.split("|").map(x => x.trim()), fin = parts.find(x => x.startsWith("finale:")), pts = parts.find(x => x.startsWith("points:")), f = parts.filter(x => !x.startsWith("finale:") && !x.startsWith("points:")); return { f: [...f.slice(0, n), ...Array(Math.max(0, n - f.length)).fill("")], x: f.slice(n), fin: fin ? fin.slice(7).trim() : "", pts: pts ? pts.slice(7).trim() : "" } };
+const toLine = r => { const f = [...r.f.map(x => x.trim()), ...r.x]; while (f.length && !f[f.length - 1]) f.pop(); if (r.fin.trim()) f.push("finale: " + r.fin.trim()); if (String(r.pts || "").trim()) f.push("points: " + String(r.pts).trim()); return f.join(" | ") };
+const blank = r => !r.f.some(x => x.trim()) && !r.fin.trim();
+const NEWROW = () => ({ f: Array(ED.n).fill(""), x: [], fin: "", pts: "" });
+function edDirtySet(v) { edDirty = v; const b = $("#edbar"); if (b) b.hidden = !v }
+addEventListener("beforeunload", e => { if (edDirty) { e.preventDefault(); e.returnValue = "" } });
+async function edLoad(gid) {
+  if (edDirty && !confirm("You have unsaved changes. Throw them away?")) { $("#edg").value = ED.game; return }
+  const r = await act({ game: gid }, "/api/content"); if (!r) return;
+  const n = FIELDS[gid].length; store.set("aedit", gid);
+  ED = { game: gid, n, packs: r.packs.map(p => ({ name: p.name, notes: p.notes, rows: p.lines.map(l => toRow(l, n)) })) }; edDirtySet(false); edDraw();
+}
+function edRow(pi, ri, r, err) {
+  const lab = FIELDS[ED.game]; const inp = (i, v, l) => `<label class="${lab.length === 1 ? "wide" : ""}">${esc(l)}<input data-p="${pi}" data-r="${ri}" data-f="${i}" value="${esc(v)}"></label>`;
+  return `<div class="er ${err ? "bad" : ""}" data-pr="${pi}-${ri}"><b>${ri + 1}</b><div class="ef">${r.f.map((v, i) => inp(i, v, lab[i])).join("")}${FIN.includes(ED.game) ? inp("fin", r.fin, "Finale message (optional: makes it the last question)") : ""}<label>Max points (blank = ${ED.game === "kbc" ? "by question number" : "automatic"})<input data-p="${pi}" data-r="${ri}" data-f="pts" value="${esc(r.pts || "")}" inputmode="numeric" placeholder="auto"></label></div><button data-ed="del" data-p="${pi}" data-r="${ri}" aria-label="Delete question">🗑</button>${err ? `<span class="msg">${esc(err)}</span>` : ""}</div>`;
+}
+function edDraw(errs = []) {
+  const em = {}; for (const e of errs) em[e.pack + "-" + e.row] = e.msg;
+  const total = ED.packs.reduce((a, p) => a + p.rows.length, 0), eg = META.games.filter(g => g.file);
+  $("#ed").innerHTML = `<div class="ed-top"><select id="edg" aria-label="Game">${eg.map(g => `<option value="${g.id}" ${g.id === ED.game ? "selected" : ""}>${g.icon} ${esc(g.name)}</option>`).join("")}</select><input id="edq" type="search" placeholder="🔍 Search questions" aria-label="Search questions"></div>
+    <p class="dim">${total} questions in ${ED.packs.length} pack${ED.packs.length === 1 ? "" : "s"}. Changes are used from the next game you start. Packs show up in the pack menu on the game card.</p>
+    ${ED.packs.map((p, pi) => `<details class="pk" ${ED.packs.length <= 2 || p.open || errs.some(e => e.pack === pi) ? "open" : ""} data-pk="${pi}"><summary>${esc(p.name || "New pack")} <span class="dim">(${p.rows.length})</span></summary>
+      <div class="pk-hd"><input data-pn="${pi}" value="${esc(p.name)}" placeholder="Pack name" aria-label="Pack name"><button data-ed="add" data-p="${pi}">➕ Add question</button><button class="no" data-ed="delpack" data-p="${pi}">Delete pack</button></div>
+      ${em[pi + "--1"] ? `<p style="color:var(--red);font-weight:700">${esc(em[pi + "--1"])}</p>` : ""}
+      ${p.rows.map((r, ri) => edRow(pi, ri, r, em[pi + "-" + ri])).join("")}
+      ${p.rows.length > 4 ? `<button data-ed="add" data-p="${pi}" style="margin-top:.5rem">➕ Add question</button>` : ""}</details>`).join("")}
+    <button data-ed="addpack">➕ New pack</button>
+    <div id="edbar" hidden><span>Unsaved changes</span><button data-ed="discard">Discard</button><button class="go" data-ed="save">💾 Save questions</button></div>`;
+  edDirtySet(edDirty);
+}
+function edAct(b) {
+  const d = b.dataset, pi = +d.p, ri = +d.r, keepOpen = () => ED.packs.forEach((p, i) => p.open = !!($(`[data-pk="${i}"]`) || {}).open);
+  if (d.ed === "save") return edSave();
+  if (d.ed === "discard") { if (confirm("Throw away your changes?")) { edDirtySet(false); edLoad(ED.game) } return }
+  keepOpen();
+  if (d.ed === "del") { const r = ED.packs[pi].rows[ri]; if (!blank(r) && !confirm(`Delete "${r.f[0]}"?`)) return; ED.packs[pi].rows.splice(ri, 1) }
+  if (d.ed === "delpack") { const p = ED.packs[pi]; if (p.rows.length && !confirm(`Delete the pack "${p.name}" and its ${p.rows.length} questions?`)) return; ED.packs.splice(pi, 1) }
+  if (d.ed === "add") { const p = ED.packs[pi]; p.rows.push(NEWROW()); p.open = true; edDirtySet(true); edDraw(); const row = $(`[data-pr="${pi}-${p.rows.length - 1}"]`); row.scrollIntoView({ block: "center" }); $("input", row).focus(); return }
+  if (d.ed === "addpack") { ED.packs.push({ name: "", notes: [], rows: [NEWROW()], open: true }); edDirtySet(true); edDraw(); const i = $(`[data-pn="${ED.packs.length - 1}"]`); i.scrollIntoView({ block: "center" }); i.focus(); return }
+  edDirtySet(true); edDraw();
+}
+function edCards() {  /* new pack names and counts in the game cards' pack menus */
+  for (const g of META.games) { const sel = $(`[data-g="${g.id}"] select`); if (!sel) continue; const v = sel.value;
+    sel.innerHTML = `<option value="">${g.id === "song" ? "All Hindi songs" : "Mix of everything"}</option>${Object.entries(g.packs).map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("")}`; sel.value = g.packs[v] ? v : "" }
+}
+async function edSave() {
+  for (const p of ED.packs) p.rows = p.rows.filter(r => !blank(r));
+  const r = await act({ game: ED.game, packs: ED.packs.map(p => ({ name: p.name, notes: p.notes, lines: p.rows.map(toLine) })) }, "/api/content"); if (!r) return;
+  if (r.errors) { edDraw(r.errors); const first = $(".er.bad,.pk p[style]"); first && first.scrollIntoView({ block: "center" }); toast(`${r.errors.length} question${r.errors.length === 1 ? " needs" : "s need"} fixing`); return }
+  edDirtySet(false); toast(`Saved ${r.count} questions` + (r.voice === "started" ? ". Recording voices for new ones…" : r.voice === "busy" ? ". Voices are already being prepared; tap Prepare later for these." : "")); META = null; await loadMeta(); edCards(); edLoad(ED.game);
+}
+document.addEventListener("input", e => {
+  const d = e.target.dataset; if (!ED) return;
+  if (d.f != null && d.p != null) { const r = ED.packs[+d.p].rows[+d.r]; if (d.f === "fin") r.fin = e.target.value; else if (d.f === "pts") r.pts = e.target.value.replace(/\D/g, "").slice(0, 4); else r.f[+d.f] = e.target.value; edDirtySet(true) }
+  if (d.pn != null) { ED.packs[+d.pn].name = e.target.value; edDirtySet(true) }
+  if (e.target.id === "edq") { const q = e.target.value.trim().toLowerCase(); for (const row of document.querySelectorAll(".er")) { const [pi, ri] = row.dataset.pr.split("-").map(Number), r = ED.packs[pi].rows[ri]; row.classList.toggle("hide", !!q && ![...r.f, r.fin].join(" ").toLowerCase().includes(q)) } if (q) for (const x of document.querySelectorAll(".pk")) x.open = true }
+});
+document.addEventListener("change", e => { if (e.target.id === "edg") edLoad(e.target.value) });
 loadMeta().then(() => pin ? home() : login());
 </script></body></html>
