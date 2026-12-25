@@ -13,7 +13,7 @@ def call(path, b=None):
 def it(g, key): return next(i for v in S.load_packs(S.G[g]).values() for i in v if key in i["q"] or key == i["a"])
 for g, key, text, want in [("muhavara", "Naach na", "Aangan tedaa", 2), ("muhavara", "Naach na", "आंगन टेढ़ा", 2), ("muhavara", "Chor ni", "તણખલું", 2), ("muhavara", "Chor ni", "tankhalu", 2),
     ("muhavara", "Gharda", "gaada vaale", 2), ("muhavara", "Gharda", "bavaliye", 0), ("muhavara", "Dali dali", "ઢાંકણીમાં", 2), ("emoji", "3 Idiots", "three idiots", 2), ("song", "Tujhe Dekha To", "tujhe dekha toh", 2),
-    ("song", "Chaiyya Chaiyya", "chaiya chaiya", 2), ("song", "Happy", "sad", 0), ("draw", "Samosa", "somosa", 2), ("draw", "Diya", "dog", 0), ("bluff", "octopus", "brains", 0), ("song", "Jai Ho", "jay ho", 2)]:
+    ("song", "Chaiyya Chaiyya", "chaiya chaiya", 2), ("song", "Happy", "sad", 0), ("draw", "Samosa", "somosa", 2), ("draw", "Diya", "dog", 0), ("bluff", "octopus", "brains", 0), ("song", "Jai Ho", "jay ho", 2), ("muhavara", "Vave tevu", "લણે (lane)", 2), ("muhavara", "Vave tevu", "lane", 2), ("muhavara", "Vave tevu", "લણે", 2)]:
     got = S.judge(text, it(g, key)); assert got == want, (text, got, want)
 for g in S.GAMES:
     for name, pk in S.load_packs(g).items():
@@ -40,6 +40,7 @@ try:
         A("addteam", name="Red"); A("addteam", name="Blue"); A("shuffle")
         st = lambda t=None, adm=False: call(f"/api/state?room={code}" + (f"&token={t}" if t else "") + ("&role=admin&pin=123456" if adm else ""))
         pl = lambda t, do, s, **k: call("/api/play", {"room": code, "token": t, "do": do, "uid": s["game"]["uid"], **k})
+        if gid in ("kbc", "emoji", "quip"): A("set", auto=False)  # everyone answered still moves on by itself
         if gid == "family": A("set", custom="Who burnt it? | Papa | Mummy | Dada | Kaka\nWhere? | Surat")
         n = 2 if gid not in ("kahevat", "muhavara") else 4
         r = A("start", game=gid, n=n, pack="Gujarati Kahevat" if gid == "muhavara" else None); assert not r.get("error"), (gid, r)
@@ -52,6 +53,8 @@ try:
             assert g["phase"] != "error", gid
             if g["phase"] == "end": break
             if g["phase"] == "reveal": assert g.get("a") is not None; lastq = ad
+            if g["phase"] == "reveal" and g.get("allin"): assert g["ends"], (gid, "everyone answered: should move on by itself")
+            if g["phase"] == "reveal" and g["kind"] in ("choice", "type", "perform") and g["order"]: assert g["top"] and g["top"][0][0] == g["first"] and len(g["top"]) <= 5, (gid, g["top"])
             if gid != "likely": assert "Zz-" not in raw, (gid, "real name leaked")
             else: assert not any("name" in p for p in tv["players"])
             if g["phase"] == "play" and gid != "tambola":
@@ -69,11 +72,17 @@ try:
                     elif k == "write":
                         if gid == "bluff": assert "real answer" in pl(t, "write", s, text=ad["a"])["msg"]
                         pl(t, "write", s, text=f"fib number {'abcd'[j]*3}")
-                    elif k == "buzz": pl(t, "buzz", s); assert st()["game"]["phase"] == "buzzed"; A("judge", ok=(j == 1)); 
+                    elif k == "buzz":
+                        bz = pl(t, "buzz", s)
+                        if bz.get("msg") == "You already had a go.": continue  # a teammate was already judged wrong
+                        assert st()["game"]["phase"] == "buzzed", (j, bz); A("judge", ok=bool(q["locked"]))
                     elif q.get("amActor"): 
                         if q["ink"]: pl(t, "ink", s, ops={"p": [.1, .1, .5, .5], "c": "#ff0000", "w": 9})
                     else:
-                        assert pl(t, "guess", s, text="qqqq")["msg"]; assert pl(t, "guess", s, text=ad["a"]).get("ok"), ad["a"]
+                        assert pl(t, "guess", s, text="qqqq")["msg"]; gr = pl(t, "guess", s, text=ad["a"]); assert gr.get("ok"), (gid, ad["a"], gr, s["game"]["uid"], ad["uid"])
+                now_s = st(); g2 = now_s["game"]
+                if g2["phase"] == "play" and g2["uid"] == g["uid"] and g2["kind"] in ("choice", "likely", "type", "perform"):
+                    assert g2["allin"] and g2["ends"] - now_s["now"] <= S.COUNTDOWN, (gid, "everyone answered: 5 second clock")
                 if st()["game"]["phase"] == "play" and st()["game"]["uid"] == g["uid"]: A("next")
             elif g["phase"] == "vote":
                 for j, t in enumerate(T):
@@ -82,6 +91,7 @@ try:
                     own = [o for o in q["opts"] if o["id"] in q["own"]]; assert len(own) == 1 and "true" not in q["opts"][0]; 
                     pl(t, "pick", s, o=own[0]["id"]); assert st(t)["game"]["mine"] is None
                     pl(t, "pick", s, o=random.choice([o["id"] for o in q["opts"] if o["id"] not in q["own"]]))
+                if st()["game"]["phase"] == "vote" and st()["game"]["uid"] == g["uid"]: A("next")
             elif gid == "tambola" and g["phase"] == "play":
                 s = st(T[0]); assert "Bogey" in pl(T[0], "claim", s, prize="house")["msg"]; time.sleep(4.6); assert st()["game"]["called"]; A("next")
             else: A("next", seen=g["step"]); 

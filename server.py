@@ -15,6 +15,8 @@ for d in (DATA, SONGS): d.mkdir(exist_ok=True)
 PORT = int(os.environ.get("PORT", 8000))
 AUDIO = {".mp3", ".m4a", ".ogg", ".wav"}
 now = lambda: int(time.time() * 1000)
+COUNTDOWN = 5000  # autopilot: after the answer shows, the TV counts down this long, then moves on
+def reveal_ms(k): return (14000 if k == "write" else 5000) + COUNTDOWN
 
 # ---------------------------------------------------------------- games
 GAMES = [
@@ -138,7 +140,7 @@ def phon(s):
     return re.sub(r"(.)\1+", r"\1", s)
 def variants(a):
     m = re.match(r"^(.*?)\s*\(([^)]*)\)\s*$", a)
-    return [m[1], m[2]] if m and m[1] else [a]
+    return [a, m[1], m[2]] if m and m[1] else [a]  # the whole answer as written also counts
 def judge(guess, it):
     """2 = right, 1 = close, 0 = wrong"""
     g = phon(guess); best = 0
@@ -208,7 +210,7 @@ def new_room(name):
         code = "".join(secrets.choice("BCDFGHJKLMNPRSTVWXZ") for _ in range(4))
         if code not in ROOMS: break
     r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
-                           auto=False, first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
+                           auto=True, first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
     touch(r); return r
 
 def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
@@ -222,7 +224,7 @@ def start_game(r, gid, pack, n):
     for p in r["players"].values(): p["fifty"] = True
     r["game"] = g; packs = load_packs(d)
     pool = packs.get(pack) or [x for v in packs.values() for x in v]
-    if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() for x in v]
+    if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
     if gid == "family":
         pool = []
         for l in r["custom"].splitlines():
@@ -255,7 +257,7 @@ def start_item(r):
     it, d, k = item(g), G[g["id"]], kind(g)
     if it.get("key"): r["used"].setdefault(g["id"], []).append(it["key"])
     if k == "type" and r["buzz"]: it["kind"] = k = "buzz"
-    g.update(phase="play", ans={}, gain={}, order=[], wrong=[], hint=False, clip=0, replay=0, buzzed=None, locked=[], closest={},
+    g.update(phase="play", ans={}, gain={}, order=[], wrong=[], hint=False, clip=0, replay=0, buzzed=None, locked=[], closest={}, times={}, allin=False,
              t0=now(), dur=secs(r, d["secs"]), first=None)
     g["ends"] = now() + g["dur"]
     if k == "choice": it["opts"] = [it["a"], *it["wrong"]]; random.shuffle(it["opts"])
@@ -298,9 +300,11 @@ def reveal(r):
             else:
                 for a in o["by"]: award(r, a, 50 * len(o["votes"]) + (50 if g["id"] == "quip" and best and len(o["votes"]) == best else 0))
         if g["gain"]: g["first"] = max(g["gain"], key=g["gain"].get)
+    if k == "choice": g["top"] = [[p, t] for t, p in ok[:5]]
+    elif k in ("type", "perform"): g["top"] = [[p, g["times"][p]] for p in g["order"][:5] if p in g.get("times", {})]
     if k == "perform" and g["order"]: award(r, g["actor"], min(120, 30 + 30 * len(g["order"])))
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
-    g["phase"] = "reveal"; g["ends"] = now() + (14000 if k == "write" else 9000) if r["auto"] else None; touch(r)
+    g["phase"] = "reveal"; g["ends"] = now() + reveal_ms(k) if r["auto"] or g.get("allin") else None; touch(r)
 
 def start_vote(r):
     g = r["game"]; it = item(g); opts = []
@@ -309,7 +313,7 @@ def start_vote(r):
         if same: same["by"].append(pid)
         else: opts.append(dict(id=secrets.token_hex(3), t=t, by=[pid]))
     if g["id"] == "bluff": opts.append(dict(id=secrets.token_hex(3), t=it["a"], by=[], true=True))
-    random.shuffle(opts); g.update(opts=opts, ans={})
+    random.shuffle(opts); g.update(opts=opts, ans={}, allin=False)
     if len(opts) < 2: g["phase"] = "vote"; return reveal(r)
     g.update(phase="vote", t0=now(), dur=secs(r, 20 + 4 * len(opts))); g["ends"] = now() + g["dur"]; touch(r)
 
@@ -330,13 +334,16 @@ def advance(r):
 
 def eligible(r, g): return [p["id"] for p in active(r) if p["id"] != (g.get("actor") if kind(g) == "perform" else None)]
 def maybe_done(r):
-    """Everyone has answered: no need to wait for the clock."""
+    """Everyone has written: go to the vote. Everyone has answered or voted: 5 more seconds, then the reveal."""
     g = r["game"]; k = kind(g); e = eligible(r, g)
     if not e: return
-    if g["phase"] == "vote" or k in ("choice", "likely"): done = all(p in g["ans"] for p in e)
-    elif k == "write": done = all(p in g["text"] for p in e)
-    else: done = all(p in g["order"] for p in e)
-    if done: start_vote(r) if k == "write" and g["phase"] == "play" else reveal(r)
+    if g["phase"] == "play" and k == "write":
+        if all(p in g["text"] for p in e): start_vote(r)
+        return
+    if g["phase"] == "vote" or (g["phase"] == "play" and k in ("choice", "likely")): done = all(p in g["ans"] for p in e)
+    elif g["phase"] == "play" and k in ("type", "perform"): done = all(p in g["order"] for p in e)
+    else: return
+    if done and not g.get("allin") and g.get("ends"): g["allin"] = True; g["ends"] = min(g["ends"], now() + COUNTDOWN); touch(r)
 
 class Oops(Exception): pass
 
@@ -394,12 +401,11 @@ def play(r, p, b):
             if j < 2:
                 g["wrong"].append(dict(id=pid, t=text)); del g["wrong"][:-60]; touch(r)
                 return {"msg": "So close! Try again." if j else "Not that one. Try again.", "close": j}
-            g["order"].append(pid); rank = len(g["order"]) - 1
+            g["order"].append(pid); g["times"][pid] = now() - g["t0"]; rank = len(g["order"]) - 1
             if rank == 0: g["first"] = pid
             pts = [100, 80, 65, 50][rank] if rank < 4 else 40
-            award(r, pid, int(pts * 2 / 3) if g["hint"] else pts); touch(r)
-            if r["first_only"] and k == "type": reveal(r)
-            else: maybe_done(r)
+            if r["first_only"] and k == "type" and rank: pts = 0
+            award(r, pid, int(pts * 2 / 3) if g["hint"] else pts); touch(r); maybe_done(r)
             return {"ok": 1}
         elif do == "write" and k == "write" and text and pid not in g["text"]:
             if g["id"] == "bluff" and judge(text, item(g)) == 2: return {"msg": "That's the real answer! Shh. Now write a fake one."}
@@ -432,6 +438,14 @@ def admin(r, b):
         start_game(r, b["game"], b.get("pack"), b.get("n"))
     elif do == "queue" and b.get("game") in G: r["queue"].append(dict(id=b["game"], pack=b.get("pack"), n=b.get("n")))
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
+    elif do == "queueall":
+        for d in GAMES:
+            if d["id"] == "family" and not r["custom"].strip(): continue  # no family questions written yet
+            r["queue"].append(dict(id=d["id"], pack=None, n=None))
+    elif do == "move" and isinstance(b.get("i"), int):
+        i = b["i"]; j = i + (1 if (b.get("n") or 0) > 0 else -1); q = r["queue"]
+        if 0 <= i < len(q) and 0 <= j < len(q): q[i], q[j] = q[j], q[i]
+    elif do == "clearq": r["queue"] = []
     elif do == "next":
         # "seen" stops a double tap from skipping a step
         if b.get("seen") and g and b["seen"] != step(g): return {}
@@ -447,7 +461,7 @@ def admin(r, b):
         else:
             g["locked"].append(pid); g.update(phase="play", buzzed=None, ends=now() + g["left"], replay=g["replay"] + 1)
             lt = {r["players"][x]["team"] for x in g["locked"] if x in r["players"]} - {None}
-            if all(p["id"] in g["locked"] or p["team"] in lt for p in active(r)): reveal(r)
+            if all(p["id"] in g["locked"] or p["team"] in lt for p in active(r)): g["allin"] = True; reveal(r)
     elif do == "points" and P:
         n = max(-500, min(500, int(b.get("n", 0)))); P["score"] += n
         for t in r["teams"]:
@@ -470,7 +484,7 @@ def admin(r, b):
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if "custom" in b: r["custom"] = str(b["custom"])[:20000]
-        if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + 9000
+        if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + (reveal_ms(kind(g)) if g["phase"] == "reveal" else 9000)
         if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
     elif do == "zero":
         for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
@@ -490,7 +504,7 @@ def view(r, role, me, base):
     if not g: return s
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
     o = s["game"] = dict(id=g["id"], name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
-                         uid=f'{g["uid"]}-{g["i"]}', step=step(g), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
+                         uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
     if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); return s
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"
@@ -520,7 +534,7 @@ def view(r, role, me, base):
     if pid: o["right"] = pid in g["order"]; o["myGain"] = g["gain"].get(pid, 0)
     if rv or role == "admin": o["a"] = it["a"]; o["note"] = it.get("note"); o["wrong"] = g["wrong"][-14:]
     if rv:
-        o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"))
+        o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"), top=g.get("top", []))
         if k == "choice": o["picks"] = {p: x["o"] for p, x in g["ans"].items()}
         if k == "likely": o["tally"] = [g["tally"].get(x[0], 0) for x in it["people"]]
     return s
@@ -618,9 +632,13 @@ class H(BaseHTTPRequestHandler):
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "n", "rules", "min", "kind")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
         if a == "qr":
-            with CV: ok = q.get("room") in ROOMS
-            if not ok: raise Oops("No such room")
-            b = io.BytesIO(); segno.make(f'{self.base()}/j/{q["room"]}', error="m", micro=False).save(b, kind="svg", border=2, dark="#2a0a1f", light="#fff", xmldecl=False, svgns=True, omitsize=True)
+            if q.get("admin"):  # scan to sign in: carries the PIN, so only an admin may get it
+                self.pin_ok(q.get("pin")); url = f'{self.base()}/admin#pin={urllib.parse.quote(PIN)}'
+            else:
+                with CV: ok = q.get("room") in ROOMS
+                if not ok: raise Oops("No such room")
+                url = f'{self.base()}/j/{q["room"]}'
+            b = io.BytesIO(); segno.make(url, error="m", micro=False).save(b, kind="svg", border=2, dark="#2a0a1f", light="#fff", xmldecl=False, svgns=True, omitsize=True)
             return self.send(200, b.getvalue(), "image/svg+xml")
         if a in ("state", "live"):
             admin_role = q.get("role") == "admin"

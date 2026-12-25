@@ -113,7 +113,7 @@ function draw() {
 }
 setInterval(() => {
   const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola"; b.hidden = !on;
-  if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / g.dur)); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
+  if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur))); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
 }, 150);
 /* ---- drawing pad ---- */
 let ink = { c: "#2a0a1f", w: 9 };

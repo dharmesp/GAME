@@ -14,6 +14,16 @@ Piya Tu Ab To Aaja ; piya tu | Asha Bhosle | Caravan
 Aap Jaisa Koi | Nazia Hassan | Qurbani
 Pal Pal Dil Ke Paas | Kishore Kumar | Blackmail
 Mera Joota Hai Japani | Mukesh | Shree 420
+Chalte Chalte | Kishore Kumar | Chalte Chalte
+Yeh Shaam Mastani | Kishore Kumar | Kati Patang
+Ek Pyar Ka Nagma Hai | Lata Mangeshkar | Shor
+Tere Bina Zindagi Se | Lata Mangeshkar | Aandhi
+Kabhi Kabhi Mere Dil Mein ; kabhi kabhie | Mukesh | Kabhi Kabhie
+Gulabi Aankhen ; gulabi aankhen jo teri dekhi | Mohammed Rafi | The Train
+Aaj Kal Tere Mere Pyar Ke Charche | Mohammed Rafi | Brahmachari
+Kajra Mohabbat Wala | Asha Bhosle | Kismat
+Zindagi Ek Safar Hai Suhana ; zindagi ek safar | Kishore Kumar | Andaz
+O Mere Dil Ke Chain | Kishore Kumar | Mere Jeevan Saathi
 
 # Bollywood 90s & 2000s
 Tujhe Dekha To ; tujhe dekha to yeh jaana sanam | Kumar Sanu | Dilwale Dulhania Le Jayenge
@@ -34,6 +44,19 @@ Dard E Disco ; dard-e-disco | Sukhwinder | Om Shanti Om
 Jai Ho | A.R. Rahman | Slumdog Millionaire
 Maahi Ve | Sonu Nigam | Kal Ho Naa Ho
 Desi Girl | Shankar Mahadevan | Dostana
+Ek Ladki Ko Dekha ; ek ladki ko dekha to aisa laga | Kumar Sanu | 1942 A Love Story
+Pehla Nasha | Udit Narayan | Jo Jeeta Wohi Sikandar
+Tip Tip Barsa Pani | Alka Yagnik | Mohra
+Choli Ke Peeche ; choli ke peeche kya hai | Alka Yagnik | Khalnayak
+Mere Khwabon Mein ; mere khwabon mein jo aaye | Lata Mangeshkar | Dilwale Dulhania Le Jayenge
+Tujhe Yaad Na Meri Aayi | Udit Narayan | Kuch Kuch Hota Hai
+Suraj Hua Maddham | Sonu Nigam | Kabhi Khushi Kabhie Gham
+Mitwa | Shafqat Amanat Ali | Kabhi Alvida Naa Kehna
+Tum Se Hi | Mohit Chauhan | Jab We Met
+Sheila Ki Jawani | Sunidhi Chauhan | Tees Maar Khan
+Munni Badnaam Hui ; munni badnaam | Mamta Sharma | Dabangg
+Ainvayi Ainvayi | Sunidhi Chauhan | Band Baaja Baaraat
+Senorita ; senorita zindagi na milegi dobara | Farhan Akhtar | Zindagi Na Milegi Dobara
 
 # Bollywood New Hits
 Badtameez Dil | Benny Dayal | Yeh Jawaani Hai Deewani
@@ -54,6 +77,18 @@ Channa Mereya | Arijit Singh | Ae Dil Hai Mushkil
 Nagada Sang Dhol ; nagada | Shreya Ghoshal | Ram-Leela
 Malhari | Vishal Dadlani | Bajirao Mastani
 Cutiepie | Pardeep Singh | Ae Dil Hai Mushkil
+Kabira | Tochi Raina | Yeh Jawaani Hai Deewani
+Tera Ban Jaunga | Akhil Sachdeva | Kabir Singh
+Raataan Lambiyan | Jubin Nautiyal | Shershaah
+Gerua | Arijit Singh | Dilwale
+Zingaat | Ajay Atul | Dhadak
+Chikni Chameli | Shreya Ghoshal | Agneepath
+Abhi Mujh Mein Kahin | Sonu Nigam | Agneepath
+Tune Maari Entriyaan | Neeti Mohan | Gunday
+Kar Gayi Chull | Badshah | Kapoor & Sons
+Ae Dil Hai Mushkil | Arijit Singh | Ae Dil Hai Mushkil
+Kalank ; kalank nahi | Arijit Singh | Kalank
+Hawayein | Arijit Singh | Jab Harry Met Sejal
 
 # Garba & Gujarati
 Chogada ; chogada tara ; chogada tara chabila tara | Darshan Raval | Loveyatri
