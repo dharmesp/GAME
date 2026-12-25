@@ -66,6 +66,7 @@ input:focus{outline:none;border-color:var(--ok);background:#fff}
 .opts button.cut{opacity:.25}
 .opts button small{color:#9a6200!important}
 /* same layout as the TV: A B / C D, with the same gold letter circles, so what you see on the TV is where it is on your phone */
+.opts button small.film{display:block;font-size:.8em;font-weight:600;color:var(--dim)!important;margin-top:.1em}
 .opts.grid{grid-template-columns:1fr 1fr;gap:.6rem}
 .opts.grid button{padding:.65em .6em;font-size:1.05rem;line-height:1.2;min-height:4.6rem;border-radius:18px;gap:.5em;text-align:left}
 .opts button::before{border:0!important;border-radius:50%!important;background:linear-gradient(#ffd66b,#f3a51c);color:#3a1530!important;font-weight:800;box-shadow:0 2px 0 #c77f00}
@@ -120,7 +121,7 @@ async function join() {
 function gone(why) { if (why === "left") { token = null; store.set(TK, null); pick = null; return joinScreen() } $("#top").hidden = $("#react").hidden = true; M.innerHTML = `<div class="mid"><h1>${esc(why || "This room is closed.")}</h1><a href="/">Enter another code</a></div>` }
 /* ---- play ---- */
 const L = "ABCDEFGH", mid = (big, h, p = "") => `<div class="mid"><div class="huge pop">${big}</div><h1>${h}</h1>${p ? `<p class="dim">${p}</p>` : ""}</div>`;
-const optList = (o, mine, cut = [], own = [], nat = [], off = false) => `<div class="opts ${o.length <= 8 && o.every((x, i) => String(x.t ?? x).length + (nat[i] || "").length <= 28) ? "grid" : ""}">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${off || mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${esc(t)}${nat[i] ? `<br><small style="color:var(--gold)">${esc(nat[i])}</small>` : ""}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
+const optList = (o, mine, cut = [], own = [], nat = [], off = false) => `<div class="opts ${o.length <= 8 && o.every((x, i) => { const t = String(x.t ?? x), d = t.includes(" — "); return (d ? t.split(" — ")[0].length <= 34 : t.length + (nat[i] || "").length <= 28) }) ? "grid" : ""}">${o.map((x, i) => { const id = x.id ?? i, t = x.t ?? x; const [sa, sb] = String(t).split(" — "); return `<button data-o="${id}" data-l="${L[i] || i + 1}" class="${mine === id ? "sel" : ""} ${cut.includes(i) ? "cut" : ""}" ${off || mine != null || cut.includes(i) || own.includes(id) ? "disabled" : ""}>${sb ? `<span>${esc(sa)}<small class="film">🎬 ${esc(sb)}</small></span>` : esc(t)}${nat[i] ? `<br><small style="color:var(--gold)">${esc(nat[i])}</small>` : ""}${own.includes(id) ? " (yours)" : ""}</button>` }).join("")}</div>`;
 const qn = g => g.qn ? `<p class="qn">${esc(g.qn)}</p>` : "";
 const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="go big">${btn}</button></form>`;
 function screen(s) {

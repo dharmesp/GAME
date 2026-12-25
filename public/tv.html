@@ -1,5 +1,7 @@
 ﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil TV</title><link rel="stylesheet" href="/common.css">
 <style>
+/* the TV is for watching: nothing to select, copy, drag or right-click */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img,canvas,svg{-webkit-user-drag:none;user-drag:none}
 html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
 header{display:flex;align-items:center;gap:1.4rem;padding:1.2rem 2.4rem .8rem;font-size:1.9rem;height:9.4rem;white-space:nowrap;min-width:0}header>*{flex:none}header #hd>*{flex:none}
 header h2{font-size:2.9rem;color:var(--gold);text-wrap:nowrap;white-space:nowrap;flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.qno{background:#ffffff14;border:.2rem solid #ffffff22;border-radius:99px;padding:.2rem 1.1rem;font-weight:800;color:var(--ink)}.qno b{color:var(--gold)}.qn{font-size:3.4rem;line-height:1.25;color:var(--gold);margin-top:-.6rem;text-wrap:balance}.nat{display:block;font-size:.82em;color:var(--gold);opacity:.95;margin-top:.15rem}.opt.yes .nat{color:inherit}
@@ -77,6 +79,14 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 #mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
 
 .lobby{position:relative}
+.opt small.film{display:block;font-size:.68em;font-weight:600;opacity:.85;margin-top:.15em}
+.feed{width:30rem;min-height:20rem;display:flex;flex-direction:column;gap:.7rem;text-align:left}.feed h3{font-size:2rem;color:var(--gold);margin:0 0 .3rem}
+.fd{display:flex;align-items:center;gap:.9rem;background:#2b0f24;border:.2rem solid #ffffff22;border-radius:1.2rem;padding:.5rem .9rem}.fd.new{animation:fdin .45s cubic-bezier(.3,1.6,.5,1) both}
+.fd span{display:flex;flex-direction:column;min-width:0}.fd b{font-size:1.2rem;color:var(--dim)}.fd q{font-size:2rem;font-weight:800;overflow-wrap:anywhere}.fd em{font-style:normal;font-size:1.9rem;font-weight:800}
+.fd.ok{background:linear-gradient(90deg,#0f8f7e,#12b5a0);border-color:#7ff0de}.fd.close{border-color:var(--gold)}
+.fd:nth-child(n+7){opacity:.55}
+@keyframes fdin{from{transform:translateX(3rem) scale(.8);opacity:0}}
+body.lt .fd{background:#fff;border-color:var(--line)}body.lt .fd.ok{color:#fff}
 .gm .new{position:absolute;top:-.9rem;right:-.6rem;font-style:normal;font-weight:800;font-size:1.05rem;background:#ea2b72;color:#fff;padding:.2rem .6rem;border-radius:1rem;box-shadow:0 .3rem .8rem #0006;transform:rotate(8deg);animation:newb 1.6s ease-in-out infinite}
 @keyframes newb{50%{transform:rotate(8deg) scale(1.12)}}
 .gm{transition:transform .35s,border-color .35s,box-shadow .35s}.gm.on{border-color:var(--gold);box-shadow:0 0 2.4rem #ffb41f88;transform:translateY(-.5rem) scale(1.05)}
@@ -203,10 +213,11 @@ function bgTick() {
 }
 function clip(sec) { clearTimeout(auStop); au.volume = 1; try { au.currentTime = 0 } catch { } au.play().catch(() => { }); auStop = setTimeout(() => au.pause(), sec * 1000 + 150) }
 function music() {
-  const g = S && S.game; if (!g || !g.audio || !["play", "reveal", "buzzed"].includes(g.phase)) { au.pause(); auKey = ""; return }
+  const g = S && S.game; if (!g || !g.audio || !["read", "play", "reveal", "buzzed"].includes(g.phase)) { au.pause(); auKey = ""; return }
+  const ch = g.kind === "choice";   // pick-the-song: one long clip from the moment the question shows (options pop in over it)
   if (g.uid !== auUid) { auUid = g.uid; au.src = g.audio }
-  const k = [g.uid, g.phase === "reveal" ? "r" : g.phase, g.clip, g.replay].join(); if (k === auKey || !AC) return; auKey = k;
-  if (g.phase === "buzzed") au.pause(); else clip(g.phase === "reveal" ? 14 : [3, 6, 12, 28][g.clip]);
+  const k = [g.uid, g.phase === "reveal" ? "r" : ch ? "p" : g.phase, ch ? 0 : g.clip, g.replay].join(); if (k === auKey || !AC) return; auKey = k;
+  if (g.phase === "buzzed") au.pause(); else clip(g.phase === "reveal" ? 14 : ch ? 45 : [3, 6, 12, 28][g.clip]);
 }
 au.onplaying = au.onpause = () => $$(".eq").forEach(e => e.classList.toggle("on", !au.paused));
 /* ---- confetti ---- */
@@ -214,7 +225,9 @@ let bits = []; const cv = $("#cf"), cx = cv.getContext("2d");
 function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; const C = ["#ffb41f", "#ea2b72", "#12b5a0", "#fff3dc", "#ff7a1a"]; const idle = !bits.length; for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 5, r: 5 + Math.random() * 8, a: Math.random() * 6, c: C[i % 5] }); if (idle) requestAnimationFrame(rain) }
 function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
 /* ---- stage ---- */
-const NEWG = ["world"];   // games that wear a "NEW" ribbon on the TV home screen
+for (const ev of ["contextmenu", "selectstart", "dragstart", "copy", "cut"]) document.addEventListener(ev, e => e.preventDefault());   // view only
+const NEWG = ["world"];
+const songOpt = t => { const [a, b] = String(t).split(" — "); return b ? `${esc(a)}<small class="film">🎬 ${esc(b)}</small>` : esc(t) };   // song name, then its film underneath   // games that wear a "NEW" ribbon on the TV home screen
 const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
 const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
 const fast = top => top && top.length ? `<div class="fast"><h3>⏱ Fastest ${top.length}</h3>${top.map(([id, ms], i) => `<span style="animation-delay:${1 + i * .25}s">${i + 1}. ${F(id, "2.8rem")} ${starName(id)}<em>${(ms / 1000).toFixed(1)}s</em></span>`).join("")}</div>` : "";
@@ -234,11 +247,12 @@ function stage(s) {
   if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`);
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
+  const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
   if (g.kind === "choice") {
     const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0);   // options pop in one by one
-    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
+    const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${g.song ? songOpt(t) : esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
     const emo = g.id === "emoji", pic = g.img ? `<img class="qimg ${rv ? "sm" : ""}" src="${g.img}" alt="Picture for the question">` : "";
-    if (!rv) return `<div>${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
+    if (!rv) return `<div>${g.song ? eq : ""}${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
     return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" ? `<p class="fact"><b>🤓 Fun fact!</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0, shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : shown(i) ? "" : "hid"}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
@@ -246,10 +260,9 @@ function stage(s) {
     if (g.phase === "play") return `<div>${Q(g.q)}<p class="lead dim">${g.id === "bluff" ? "Write a fake answer on your phone" : "Write something funny on your phone"}</p></div>`;
     return `<div>${`<p class="q long">${esc(g.q)}</p>`}${opts(g.opts, (x, i) => `<div class="opt ${rv ? x.true || (g.id === "quip" && x.votes.length && x.votes.length === Math.max(...g.opts.map(y => y.votes.length))) ? "yes" : "nah" : ""}" style="${rv ? "opacity:1" : ""}"><i>${L[i] || i + 1}</i><span>${esc(x.t)}${rv ? `<br><small style="font-size:1.4rem">${x.true ? "The truth!" : "by " + x.by.map(starName).join(", ")}</small>` : ""}</span><span class="who">${rv ? x.votes.map(p => F(p, "3.4rem")).join("") : ""}</span></div>`)}</div>`;
   }
-  const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
   if (rv) return `<div class="rv"><section>${g.kind !== "perform" && !g.song && g.kind !== "buzz" ? `<p class="q long">${esc(g.q)}</p>` : ""}${g.ink ? `<canvas id="ink" width="1000" height="750" style="height:24rem"></canvas>` : ""}<p class="ans">${esc(g.a || g.q)}</p>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}${g.wrong.length ? `<div class="wrongs">${g.wrong.slice(-7).map(w => `<span class="w">${F(w.id, "2.6rem")}${esc(w.t)}</span>`).join("")}</div>` : ""}</section>${hero(g.first, "First to get it")}</div>`;
   if (g.phase === "buzzed") return `<div><div class="hero">${F(g.buzzed, "17rem")}</div><h1>${starName(g.buzzed)} buzzed!</h1>${g.song ? "" : Q(g.q)}</div>`;
-  if (g.kind === "perform") return g.ink ? `<div><canvas id="ink" width="1000" height="750"></canvas><p class="lead">Type your guess on your phone</p></div>` : `<div><div style="font-size:13rem;line-height:1">🎭</div><h1>Someone's phone just buzzed…</h1><p class="lead">Stand up and act! Everyone else, type your guess.</p></div>`;
+  if (g.kind === "perform") return g.ink ? `<div style="flex-direction:row;gap:3rem;align-items:flex-start"><section><canvas id="ink" width="1000" height="750"></canvas><p class="lead">Type your guess on your phone. Keep guessing!</p></section><div id="feed" class="feed"></div></div>` : `<div style="flex-direction:row;gap:4rem;align-items:center"><section><div style="font-size:13rem;line-height:1">🎭</div><h1>Someone's phone just buzzed…</h1><p class="lead">Stand up and act! Everyone else, type your guess. Keep guessing!</p></section><div id="feed" class="feed"></div></div>`;
   const hint = g.hint ? `<p class="lead" style="color:var(--gold)">Hint: ${esc(g.hint)}</p>` : "";
   if (g.song) return `<div>${eq}<h1>Name that song</h1>${hint}</div>`;
   if (g.id === "antakshari") return `<div><p class="lead">Buzz, then sing a song starting with</p><div class="code" style="font-size:22rem">${esc(g.q)}</div></div>`;
@@ -257,6 +270,12 @@ function stage(s) {
 }
 const $H = o => o.replace(/^<div class="[^"]*">/, "").replace(/<\/div>$/, "");
 /* Shrink tall screens so nothing is ever cut off, whatever the TV size. */
+let FEEDN = {};
+function feed(s) {   // live guesses for the drawing and acting games, newest on top, called out by star
+  const el = $("#feed"), g = s.game; if (!el || !g) return;
+  const f = (g.feed || []).slice().reverse(), key = g.uid + g.i, seen = FEEDN[key] ?? -1; FEEDN = { [key]: Math.max(seen, ...f.map(x => x.n)) };
+  zone(el, `<h3>💬 Guesses</h3>${f.length ? f.map(x => `<div class="fd ${x.s} ${x.n > seen ? "new" : ""}" data-n="${x.n}">${F(x.id, "3.4rem")}<span><b>${starName(x.id)}</b>${x.s === "ok" ? `<em>✅ got it!</em>` : x.s === "close" ? `<em>🔥 so close!</em>` : `<q>${esc(x.t)}</q>`}</span></div>`).join("") : `<p class="dim">Guesses will pop up here…</p>`}`);
+}
 function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return; c.style.transform = ""; const k = Math.min(1, (b.clientHeight - 14) / c.offsetHeight); if (k < 1) c.style.transform = `scale(${k})` }
 addEventListener("resize", fit); new ResizeObserver(fit).observe($("#stage")); document.fonts && document.fonts.addEventListener("loadingdone", fit);
 /* ---- star strip: elements persist, so they can animate ---- */
@@ -341,7 +360,7 @@ function draw(s) {
   zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">${g.say && g.say.length ? "🔊 Listen…" : "👀 Get ready…"}</span>` : ""}` : `<h2>Mehfil</h2>`);
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
-  if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); strip(s, fresh); fit();
+  if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); feed(s); strip(s, fresh); fit();
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
   if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { sfx.end(); confetti(320) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
   if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
@@ -366,22 +385,16 @@ function reader() {
 }
 let lastSec = 0, lastCd = 0;
 /* Autopilot: the answer shows for a few seconds, then a full-screen countdown to the next question. */
-function countdown() {
+function countdown() {   // small chips in the top bar: "everyone answered" and "next question in", never covering the screen
   const g = S && S.game, allin = g && g.allin && ["play", "vote"].includes(g.phase) && g.ends;
-  const left = g && g.ends && (allin || g.phase === "reveal") ? g.ends - serverNow() : Infinity, on = left <= (g && g.cd || 5000);
-  let e = $("#cd"), m = $("#nx");
-  if (!on || allin) { if (m) m.remove() } if (!on || !allin) { if (e) e.remove() }
-  if (!on) { lastCd = 0; return }
+  const left = g && g.ends && (allin || g.phase === "reveal") ? g.ends - serverNow() : Infinity, on = allin ? left > -500 : left <= (g && g.cd || 5000);
+  let m = $("#nx"); const old = $("#cd"); if (old) old.remove();
+  if (!on) { if (m) m.remove(); lastCd = 0; return }
   const n = Math.max(1, Math.ceil(left / 1000)), key = (allin ? "a" : "r") + n;
-  if (allin) {
-    if (key === lastCd && e) return; lastCd = key;
-    if (!e) { e = document.createElement("div"); e.id = "cd"; document.body.append(e) }
-    e.innerHTML = `<p>🙌 Everyone has answered!</p><b>${n}</b><span class="dim">The answer is coming…</span>`; sfx.tick(); return;
-  }
-  /* after an answer: a small chip in the top bar, next to the game name, so the answer and the winner stay in full view */
   if (!m) { const hd = $("#hd"), at = hd && (hd.querySelector(".qno") || hd.querySelector("h2")); if (!at) return; m = document.createElement("span"); m.id = "nx"; at.after(m); lastCd = 0 }
   if (key === lastCd) return; lastCd = key;
-  m.innerHTML = `${g.i + 1 >= g.n ? "🏆 Final scores in" : "⏭️ Next question in"} <b>${n}</b>`; m.classList.remove("tk"); void m.offsetWidth; m.classList.add("tk"); sfx.tick();
+  m.innerHTML = allin ? `🙌 Everyone answered! <b>${n}</b>` : `${g.i + 1 >= g.n ? "🏆 Final scores in" : "⏭️ Next question in"} <b>${n}</b>`;
+  m.classList.remove("tk"); void m.offsetWidth; m.classList.add("tk"); sfx.tick();
 }
 setInterval(countdown, 100);
 setInterval(() => {   // bring in each option at its moment, with a flash

@@ -115,7 +115,7 @@ try:
                         assert pl(t, "guess", s, text="qqqq")["msg"]; gr = pl(t, "guess", s, text=ad["a"]); assert gr.get("ok"), (gid, ad["a"], gr, s["game"]["uid"], ad["uid"])
                 now_s = st(); g2 = now_s["game"]
                 if g2["phase"] == "play" and g2["uid"] == g["uid"] and g2["kind"] in ("choice", "likely", "type", "perform"):
-                    assert g2["allin"] and g2["ends"] - now_s["now"] <= S.COUNTDOWN, (gid, "everyone answered: 5 second clock")
+                    assert g2["allin"] and g2["ends"] - now_s["now"] <= S.ALLIN_WAIT, (gid, "everyone answered: 2 second clock")
                 if st()["game"]["phase"] == "play" and st()["game"]["uid"] == g["uid"]: A("next")
             elif g["phase"] == "vote":
                 for j, t in enumerate(T):
@@ -181,5 +181,11 @@ try:
     me = call(f"/api/state?room={code}&token={j2['token']}")["me"]; assert me["name"] == "Zz-Renamed" and me["av"] == S.load_avatars()[7]["id"]
     assert "Zz-Renamed" not in json.dumps(call(f"/api/state?room={code}")), "real name stays off the TV"
     print("ok rename and star any time")
+    # every game starts from 0 points, unless the room adds them up across games
+    with S.CV:
+        rr = S.new_room("Fresh"); rr["players"]["p1"] = dict(id="p1", token="t1", name="A", av=S.load_avatars()[0]["id"], team=None, score=250, seen=S.now(), fifty=True)
+        S.start_game(rr, "kbc", None, 2); assert rr["players"]["p1"]["score"] == 0, "points reset at the start of a game"
+        rr["players"]["p1"]["score"] = 120; rr["fresh"] = False; S.start_game(rr, "kbc", None, 2); assert rr["players"]["p1"]["score"] == 120, "points kept when adding up"
+    print("ok points start from zero each game")
     print("ALL PASSED")
 finally: srv.terminate()
