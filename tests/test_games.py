@@ -10,7 +10,10 @@ def call(path, b=None):
     try: return json.load(urllib.request.urlopen(q, timeout=30))
     except urllib.error.HTTPError as e: return {"http": e.code, **json.load(e)}
 # answer matching
-def it(g, key): return next(i for v in S.load_packs(S.G[g]).values() for i in v if key in i["q"] or key == i["a"])
+MUH = {"Naach na": dict(q="Naach na", a="aangan tedha"), "Chor ni": dict(q="Chor ni", a="તણખલું (tankhlu)", alt=["tankhlu", "tinku"]),
+       "Gharda": dict(q="Gharda", a="ગાડાં વાળે (gada vale)", alt=["gaada vale"]), "Dali dali": dict(q="Dali dali", a="ઢાંકણીમાં (dhankni ma)", alt=["kuldi ma"]),
+       "Vave tevu": dict(q="Vave tevu", a="લણે (lane)", alt=["lano"])}
+def it(g, key): return MUH[key] if g == "muhavara" else next(i for v in S.load_packs(S.G[g]).values() for i in v if key in i["q"] or key == i["a"])
 for g, key, text, want in [("muhavara", "Naach na", "Aangan tedaa", 2), ("muhavara", "Naach na", "आंगन टेढ़ा", 2), ("muhavara", "Chor ni", "તણખલું", 2), ("muhavara", "Chor ni", "tankhalu", 2),
     ("muhavara", "Gharda", "gaada vaale", 2), ("muhavara", "Gharda", "bavaliye", 0), ("muhavara", "Dali dali", "ઢાંકણીમાં", 2), ("emoji", "3 Idiots", "three idiots", 2), ("song", "Tujhe Dekha To", "tujhe dekha toh", 2),
     ("song", "Chaiyya Chaiyya", "chaiya chaiya", 2), ("song", "Happy", "sad", 0), ("draw", "Samosa", "somosa", 2), ("draw", "Diya", "dog", 0), ("bluff", "octopus", "brains", 0), ("song", "Jai Ho", "jay ho", 2), ("muhavara", "Vave tevu", "લણે (lane)", 2), ("muhavara", "Vave tevu", "lane", 2), ("muhavara", "Vave tevu", "લણે", 2)]:
@@ -42,7 +45,6 @@ with S.CV:
     assert vg["phase"] == "read" and vg["say"] == [] and vg["steps"] == [3000, 4000, 5000, 6000] and vg["ends"] == vg["read0"] + 6900, vg.get("steps")
     assert S.view(vr, "tv", None, "")["game"]["steps"] and S.play(vr, vr["players"]["p1"], {"do": "pick", "o": 0, "uid": vg["uid"]}) is not None and not vg["ans"], "no answers until all options are shown"
     S.advance(vr); assert vg["phase"] == "play"
-    S.start_game(vr, "muhavara", None, 2); S.advance(vr); assert vr["game"]["phase"] == "play", "typed games start at once when voice is off"
     vr["voice"] = True
     for gid in ("kbc", "kahevat"):
         S.start_game(vr, gid, None, 3); S.advance(vr); vg = vr["game"]
@@ -50,8 +52,7 @@ with S.CV:
         v = S.view(vr, "tv", None, ""); assert v["game"]["say"] and "a" not in v["game"] and S.view(vr, "player", vr["players"]["p1"], "")["game"].get("say") is None
         assert S.play(vr, vr["players"]["p1"], {"do": "pick", "o": 0, "uid": v["game"]["uid"]}) == {} and not vg["ans"], "no answers while reading"
         S.advance(vr); assert vg["phase"] == "play" and vg["ends"] > S.now()
-    vr["buzz"] = True; S.start_game(vr, "muhavara", None, 2); S.advance(vr); assert vr["game"]["phase"] == "read", "buzzer mode questions are read too"
-    vr["buzz"] = False; S.start_game(vr, "emoji", None, 2); S.advance(vr); assert vr["game"]["phase"] == "read" and len(vr["game"]["say"]) in (1, 5), "emoji prompt is read (then the four films, once recorded)"
+    S.start_game(vr, "emoji", None, 2); S.advance(vr); assert vr["game"]["phase"] == "read" and len(vr["game"]["say"]) in (1, 5), "emoji prompt is read (then the four films, once recorded)"
 assert S.kind(vr["game"]) == "choice" and len(S.item(vr["game"])["opts"]) == 4 and S.item(vr["game"])["a"] in S.item(vr["game"])["opts"], "emoji shows four choices"
 S.SET.update(google_key="", tts=True); S.ROOMS.pop(vr["code"])
 print("ok voice and reading phase")
@@ -73,7 +74,6 @@ try:
         st = lambda t=None, adm=False: call(f"/api/state?room={code}" + (f"&token={t}" if t else "") + ("&role=admin&pin=123456" if adm else ""))
         pl = lambda t, do, s, **k: call("/api/play", {"room": code, "token": t, "do": do, "uid": s["game"]["uid"], **k})
         if gid in ("kbc", "emoji", "quip"): A("set", auto=False)  # everyone answered still moves on by itself
-        if gid == "family": A("set", custom="Who burnt it? | Papa | Mummy | Dada | Kaka\nWhere? | Surat")
         n = 2 if gid not in ("kahevat", "muhavara") else 4
         r = A("start", game=gid, n=n, pack="Gujarati Kahevat" if gid == "muhavara" else None); assert not r.get("error"), (gid, r)
         for _ in range(100):
@@ -193,5 +193,36 @@ try:
         S.start_game(rr, "kbc", None, 2); assert rr["players"]["p1"]["score"] == 0, "points reset at the start of a game"
         rr["players"]["p1"]["score"] = 120; rr["fresh"] = False; S.start_game(rr, "kbc", None, 2); assert rr["players"]["p1"]["score"] == 120, "points kept when adding up"
     print("ok points start from zero each game")
+    # Most Likely To: the admin can add people without a phone; they can be voted for, and players are never doubled
+    with S.CV:
+        lr = S.new_room("Likely"); S.admin(lr, {"do": "set", "xnames": "Dadi, Nana\n  dadi \nZz-A"})
+        assert lr["xnames"] == ["Dadi", "Nana", "Zz-A"], lr["xnames"]
+        for i, n in enumerate(["Zz-A", "Zz-B", "Zz-C"]): lr["players"][f"p{i}"] = dict(id=f"p{i}", token=f"t{i}", name=n, av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
+        S.start_game(lr, "likely", None, 1); S.advance(lr); S.advance(lr); lg = lr["game"]
+        names = [n for _, n in S.item(lg)["people"]]; assert sorted(names) == ["Dadi", "Nana", "Zz-A", "Zz-B", "Zz-C"], names
+        d = names.index("Dadi"); u = S.view(lr, "tv", None, "")["game"]["uid"]
+        for p in lr["players"].values(): S.play(lr, p, {"do": "pick", "o": d, "uid": u})
+        if lg["phase"] != "reveal": S.advance(lr)
+        v = S.view(lr, "tv", None, "")["game"]; assert v["tally"][d] == 3 and all(p["score"] > 0 for p in lr["players"].values()), v.get("tally")
+        S.ROOMS.pop(lr["code"])
+    print("ok most likely extra names")
+    # streaks and end-of-game awards: A always first and right, B always wrong; the awards name stars (ids), never real names
+    with S.CV:
+        ar = S.new_room("Awards")
+        for i, n in enumerate(["Zz-A", "Zz-B"]): ar["players"][f"p{i}"] = dict(id=f"p{i}", token=f"t{i}", name=n, av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
+        S.start_game(ar, "kbc", None, 4); S.advance(ar); ag = ar["game"]
+        for q in range(4):
+            if ag["phase"] == "read": S.advance(ar)
+            it = S.item(ag); u = S.view(ar, "tv", None, "")["game"]["uid"]; ok = it["opts"].index(it["a"])
+            S.play(ar, ar["players"]["p0"], {"do": "pick", "o": ok, "uid": u}); S.play(ar, ar["players"]["p1"], {"do": "pick", "o": (ok + 1) % 4, "uid": u})
+            if ag["phase"] != "reveal": S.advance(ar)
+            v = S.view(ar, "player", ar["players"]["p0"], "")["game"]
+            assert v["streak"].get("p0", 0) == (q + 1 if q else 0) and "p1" not in v["streak"], v["streak"]
+            S.advance(ar)
+        assert ag["phase"] == "end"; v = S.view(ar, "tv", None, "")["game"]; got = {w["t"]: w["id"] for w in v["awards"]}
+        assert got.get("Fastest Finger") == "p0" and got.get("Sharpshooter") == "p0" and got.get("On Fire") == "p0", v["awards"]
+        assert "Zz-A" not in json.dumps(v["awards"]), "awards carry stars, not names"
+        S.ROOMS.pop(ar["code"])
+    print("ok streaks and awards")
     print("ALL PASSED")
 finally: srv.terminate()

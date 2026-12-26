@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Mehfil</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mehfil"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/common.css">
 <style>
 html,body{height:100%;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 #top{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--bg2);position:sticky;top:0;z-index:5}
@@ -35,6 +35,14 @@ canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-a
 .prz{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.prz button{border:2px solid var(--teal)}
 .buzz{width:min(72vw,17rem);height:min(72vw,17rem);border-radius:50%;background:var(--rani);font:400 3.2rem var(--show);box-shadow:0 12px 0 #8d1040}.buzz:active{transform:translateY(9px);box-shadow:0 3px 0 #8d1040}
 .pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{from{transform:scale(.3)}}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.5rem}
+.res .rb{font-size:5.5rem;line-height:1;animation:pop .6s cubic-bezier(.2,1.8,.4,1)}.res .rn{font:400 4.2rem/1 var(--show);color:var(--teal)}.res.no .rn{font-size:2rem;font-family:inherit;font-weight:800;color:inherit}
+.res .rl{font-size:1.15rem;font-weight:800}.res .chips{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}.res .chips span{border-radius:99px;padding:.2rem .8rem;font-weight:800;font-size:.95rem;background:#0001;animation:pop .5s .5s both}
+.res .chips .stk{background:#ff6a00;color:#fff}.res .chips .u{background:#13a36a;color:#fff}.res .chips .d{background:#d9344b;color:#fff}.res .chips .rk{background:var(--gold,#ffb41f);color:#2a0a1f}
+.res.yes .rn{animation:glow 1.4s ease-in-out 2}@keyframes glow{50%{text-shadow:0 0 1.2rem currentColor}}
+.myaw{display:grid;gap:.4rem;width:100%}.myaw div{display:flex;align-items:center;gap:.7rem;border:2px solid var(--gold,#ffb41f);border-radius:14px;padding:.4rem .8rem;font-weight:800;animation:pop .5s both}.myaw i{font-style:normal;font-size:1.9rem}.myaw small{display:block;font-weight:600;opacity:.75}
+.home{display:flex;gap:.7rem;align-items:center;text-align:left;border:2px dashed var(--line);border-radius:16px;padding:.6rem .8rem;font-size:.95rem}.home img{width:2.8rem;height:2.8rem;border-radius:12px;flex:none}.home b{display:block}.home .x{margin-left:auto;background:none;border:0;font-size:1.2rem;padding:.3rem;color:inherit;opacity:.6;flex:none}.home>span{flex:1}.home .fs{font-size:.85rem;padding:.35rem .7rem;margin-top:.45rem}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}.burst i{position:absolute;top:-2rem;font-style:normal;font-size:1.6rem;animation:fall var(--t) var(--d) ease-in both}@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 /* ===== light, chunky phone theme: big tactile buttons with a 3D edge, a host who asks the question ===== */
 :root{--bg:#fff;--bg2:#f6f2f7;--line:#e7e0ea;--ink:#3b2637;--dim:#8d7a8a;--edge:#d9d0dd;--ok:#12b5a0;--okd:#0c8b7b;--okl:#e2f7f3}
 html{color-scheme:light}body{background:#fff;color:var(--ink)}
@@ -89,9 +97,53 @@ main:has(.banner){padding-bottom:0}.banner{flex:none;display:grid;gap:.15rem;mar
 .banner small{font-size:1rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.banner b{font-size:1.35rem}
 .banner.ok{background:var(--okl);color:#0b6f62;border-top:3px solid #9fe3d8}.banner.bad{background:#fff0f3;color:#b3164a;border-top:3px solid #f6b3c4}
 .mid h1{font-size:1.9rem}.huge{filter:drop-shadow(0 6px 0 #0001)}
+/* ===== dark themes for players (picked on the phone, kept on the phone) ===== */
+html[data-th=night]{--bg:#0f1424;--bg2:#1a2138;--line:#2c3656;--ink:#eef1ff;--dim:#9aa5c8}
+html[data-th=mehfil]{--bg:#1c0716;--bg2:#2e0f25;--line:#57223f;--ink:#fff3dc;--dim:#d3a9bd}
+html[data-th=forest]{--bg:#0b1a15;--bg2:#13291f;--line:#244636;--ink:#e9fff4;--dim:#9cc5b0}
+html[data-th=black]{--bg:#000;--bg2:#141414;--line:#2e2e2e;--ink:#f5f5f5;--dim:#a0a0a0}
+html.dk{color-scheme:dark}html.dk body{background:var(--bg)}
+html.dk button{background:var(--bg2);border-color:var(--line)}
+html.dk button:disabled{background:var(--bg);border-color:var(--line);color:var(--dim)}
+html.dk button.go{background:var(--ok);border-color:var(--okd);color:#fff}html.dk .stars button,html.dk #top button,html.dk #react button{background:none}html.dk .tk button{background:#fff3dc}html.dk .tk .m{background:var(--rani)}html.dk button.go:disabled{background:var(--bg2);border-color:var(--line);color:var(--dim)}
+html.dk button.no{background:#45101f;border-color:#86244a;color:#ff9fbb}
+html.dk input,html.dk select,html.dk textarea{background:var(--bg2);border-color:var(--line)}html.dk input:focus{background:var(--bg)}
+html.dk #top{background:var(--bg);border-bottom-color:var(--line)}
+html.dk #top b,html.dk .ptsp{background:#33260a!important;color:#ffcc4d!important;border-color:#7a5a12!important}html.dk #top button.ed{background:#33260a;border-color:#7a5a12}
+html.dk #bar{background:var(--bg2)}
+html.dk .q{background:var(--bg2);border-color:var(--line)}
+html.dk .qn{background:#2e2408;border-color:#6b5414;color:#ffd27a}
+html.dk .opts button{background:var(--bg2);border-color:var(--line)}
+html.dk .opts button.sel{background:#0c3a33;border-color:#1f8f7f;border-bottom-color:var(--ok);color:#8ff0df}html.dk .opts button.sel::before{background:#8ff0df}
+html.dk .opts button:disabled:not(.sel){color:var(--dim)}html.dk .opts button small{color:#ffcf66!important}
+html.dk .sticky,html.dk #react{background:var(--bg);border-top-color:var(--line)}
+html.dk .banner.ok{background:#0c3a33;color:#8ff0df;border-top-color:#1f8f7f}html.dk .banner.bad{background:#45101f;color:#ff9fbb;border-top-color:#86244a}
+html.dk .tools [data-c]{border-color:var(--bg)}html.dk #fb{color:var(--gold)}html.dk .huge{filter:none}
+html.dk .qimg{box-shadow:0 0 0 3px var(--line),0 4px 14px #0008}
+/* the colour picker */
+.ths{display:flex;gap:.5rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;padding:.15rem .1rem .35rem;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.ths::-webkit-scrollbar{display:none}.ths>*{flex:none;scroll-snap-align:start}.ths button{white-space:nowrap}.ths button{display:flex;align-items:center;gap:.4rem;padding:.35rem .7rem .35rem .4rem;font-size:.95rem;border-radius:99px}
+.ths button i{width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #0003;flex:none}.ths button.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+/* star carousel */
+.sc{height:100%;display:flex;flex-direction:column;gap:.5rem;min-height:0}
+.sc-g{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;flex:none;padding:.1rem .1rem .3rem}.sc-g::-webkit-scrollbar{display:none}
+.sc-g button{flex:none;padding:.3rem .9rem;border-radius:99px;font-size:.95rem;border-bottom-width:3px;white-space:nowrap}.sc-g button.on{background:var(--ok);border-color:var(--okd);color:#fff}
+.sc-t{flex:1;min-height:0;display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 19%;overscroll-behavior-x:contain}.sc-t::-webkit-scrollbar{display:none}
+.sc-c{flex:0 0 62%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;transform:scale(.72);opacity:.45;transition:transform .25s,opacity .25s;cursor:pointer}
+.sc-c.on{transform:none;opacity:1}.sc-c .face{box-shadow:0 8px 22px #0003}.sc-c.on .face{border-color:var(--rani)}
+.sc-c b{font-size:1.45rem;line-height:1.15}.sc-c small{font-size:.95rem;color:var(--dim);font-weight:700}
+.sc-c.sc-tk .face{filter:grayscale(1);opacity:.4}.sc-c.sc-tk small{color:#c4174f}.sc-c.me small{color:var(--ok)}
+.sc-n{flex:none;display:flex;align-items:center;justify-content:center;gap:1.2rem}.sc-n button{width:3rem;height:3rem;border-radius:50%;padding:0;font-size:1.8rem;line-height:1}.sc-n span{min-width:5rem;text-align:center;color:var(--dim);font-weight:700}
+#st,.starbox{overflow:hidden!important}
+#m .row{display:flex;gap:.6rem;flex-wrap:nowrap;align-items:stretch}#m .row input{flex:1;min-width:0}#m .row>button{width:auto;flex:none}#m .row>.big{flex:1}.pk1{margin:0}
+.ths.sm{align-items:center;gap:.45rem}.ths.sm button{padding:.2rem;border-radius:50%}.ths.sm button i{width:1.6rem;height:1.6rem}
+html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc-c.sc-tk small{color:#ff9fbb}
 </style></head><body>
 <div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
 <script src="/common.js"></script><script>
+const THEMES = [["light", "Light", "#ffffff"], ["night", "Midnight", "#1a2138"], ["mehfil", "Mehfil", "#2e0f25"], ["forest", "Forest", "#13291f"], ["black", "Black", "#000000"]];
+function setTheme(t) { if (!THEMES.some(x => x[0] === t)) t = "light"; store.set("pth", t); document.documentElement.dataset.th = t; document.documentElement.classList.toggle("dk", t !== "light"); const m = document.querySelector("meta[name=theme-color]"); m && (m.content = THEMES.find(x => x[0] === t)[2]) }
+setTheme(store.get("pth"));
+const themePick = small => `${small ? "" : `<p style="margin:.2rem 0 0"><b>🎨 Phone colours</b></p>`}<div class="ths ${small ? "sm" : ""}">${small ? `<b>🎨</b>` : ""}${THEMES.map(([k, n, c]) => `<button type="button" data-th="${k}" class="${(store.get("pth") || "light") === k ? "on" : ""}" aria-label="${n}" title="${n}"><i style="background:${c}"></i>${small ? "" : n}</button>`).join("")}</div>`;
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
 let ORD = { uid: "", seq: [] };   // Put in Order: the taps so far, on this phone only
 let prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
@@ -101,23 +153,49 @@ async function send(b) {
   try { const r = await api("/api/play", { room, token, uid: S && S.game && S.game.uid, ...b }); if (r.msg) { say(r.msg); navigator.vibrate && navigator.vibrate(60) } return r }
   catch (e) { say(e.status ? e.message : "No connection. Try again."); return { error: 1 } }
 }
-const starGrid = (s, mine) => ["Bollywood", "Hollywood"].concat([...new Set(META.avatars.map(a => a.group))].filter(g => !["Bollywood", "Hollywood"].includes(g))).map(g => {
-  const l = META.avatars.filter(a => a.group === g); if (!l.length) return ""; const taken = new Set(s.players.map(p => p.av));
-  return `<h2>${esc(g)}</h2><div class="stars">${l.map(a => `<button type="button" data-av="${a.id}" aria-pressed="${pick === a.id}" ${taken.has(a.id) && a.id !== mine ? "disabled" : ""}>${face(a.id, "4.2rem")}${esc(a.name)}</button>`).join("")}</div>`
-}).join("");
+/* ---- star picker: one big star at a time, swipe left/right; the neighbours peek in at the sides ---- */
+const starOrder = () => { const gs = ["Bollywood", "Hollywood"].concat([...new Set(META.avatars.map(a => a.group))].filter(g => !["Bollywood", "Hollywood"].includes(g))); return gs.flatMap(g => META.avatars.filter(a => a.group === g)) };
+function mountStars(box, s, mine, mode) {
+  const taken = new Set(s.players.map(p => p.av).filter(a => a !== mine));
+  if (!box._sc) {
+    const list = starOrder(), groups = [...new Set(list.map(a => a.group))];
+    box.innerHTML = `<div class="sc"><div class="sc-g">${groups.map(g => `<button type="button" data-scg="${esc(g)}">${esc(g)}</button>`).join("")}</div><div class="sc-t">${list.map((a, i) => `<div class="sc-c" data-sc="${i}" data-id="${a.id}">${face(a.id, "var(--fs)")}<b>${esc(a.name)}</b><small></small></div>`).join("")}</div><div class="sc-n"><button type="button" data-scnav="-1" aria-label="Previous star">‹</button><span></span><button type="button" data-scnav="1" aria-label="Next star">›</button></div></div>`;
+    const t = box.querySelector(".sc-t"); box._sc = { list, t, mode, cur: -1 };
+    let tm = 0; t.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => scSettle(box), 90); scLook(box) }, { passive: true });
+    new ResizeObserver(() => scSize(box)).observe(t);
+    scSize(box);
+    const start = Math.max(0, list.findIndex(a => a.id === (mine || pick))), first = start || Math.max(0, list.findIndex(a => !taken.has(a.id)));
+    requestAnimationFrame(() => { scGo(box, mine || pick ? start : first, false); scSettle(box) });
+  }
+  box._sc.taken = taken; box._sc.mine = mine;
+  box.querySelectorAll(".sc-c").forEach(c => { const id = c.dataset.id, tk = taken.has(id); c.classList.toggle("sc-tk", tk); c.classList.toggle("me", id === mine); c.querySelector("small").textContent = tk ? "🔒 Taken" : id === mine ? "✓ Your star" : box._sc.list[+c.dataset.sc].group });
+  scSettle(box);
+}
+function scSize(box) { const t = box._sc.t, h = t.clientHeight, w = t.clientWidth; t.style.setProperty("--fs", Math.max(90, Math.min(w * .62, h - 70)) + "px") }
+function scAt(box) { const t = box._sc.t, mid = t.scrollLeft + t.clientWidth / 2; let best = 0, d = 1e9; t.querySelectorAll(".sc-c").forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; best = i } }); return best }
+function scLook(box) { const i = scAt(box); box._sc.t.querySelectorAll(".sc-c").forEach((c, j) => c.classList.toggle("on", j === i)) }
+function scGo(box, i, smooth = true) { const t = box._sc.t, c = t.children[Math.max(0, Math.min(t.children.length - 1, i))]; if (c) t.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - t.clientWidth / 2, behavior: smooth ? "smooth" : "instant" }) }
+function scSettle(box) {
+  const sc = box._sc; if (!sc) return; const i = scAt(box), a = sc.list[i]; if (!a) return; sc.cur = i; scLook(box);
+  box.querySelector(".sc-n span").textContent = `${i + 1} / ${sc.list.length}`;
+  box.querySelectorAll("[data-scg]").forEach(b => { const on = b.dataset.scg === a.group; if (on && !b.classList.contains("on")) b.scrollIntoView({ inline: "center", block: "nearest" }); b.classList.toggle("on", on) });
+  const free = !sc.taken.has(a.id);
+  if (sc.mode === "join") { pick = free ? a.id : null; if (!free) say("That star is taken. Swipe for another!"); else if ($("#fb").textContent.includes("taken")) say("") }
+  const use = $("[data-x=scuse]"); if (use) { use.disabled = !free || a.id === sc.mine; use.textContent = a.id === sc.mine ? "✓ Your star" : free ? "⭐ Use this star" : "🔒 Taken" }
+}
 /* ---- join ---- */
 function joinScreen() {
   M._h = null; $("#top").hidden = $("#react").hidden = $("#bar").hidden = true;
-  M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Only shown at the end"></label><div id="tm"></div><p><b>Pick your secret star.</b> Nobody sees who you are until the game ends, so don't tell!</p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div>`;
+  M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Only shown at the end"></label>${themePick(true)}<div id="tm"></div><p class="pk1"><b>Swipe to pick your secret star.</b> <span class="dim">Don't tell anyone!</span></p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div>`;
   $("#nm").value = store.get("name") || "";
   stopFollow = follow(() => "room=" + encodeURIComponent(room), s => {
     S = s; $("#rn").textContent = s.room; if (pick && s.players.some(p => p.av === pick)) { pick = null; say("Someone just took that star! Pick another.") }
-    zone($("#st"), starGrid(s));
+    mountStars($("#st"), s, null, "join");
     zone($("#tm"), s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }, gone);
 }
 async function join() {
-  const name = $("#nm").value.trim(); if (!name) { say("Please type your name."); $("#nm").focus(); return } if (!pick) return say("Please pick a star.");
+  const name = $("#nm").value.trim(); if (!name) { say("Please type your name."); $("#nm").focus(); return } if (!pick) return say("Please pick a star."); goFull();
   $("#jn").disabled = true;
   try { const r = await api("/api/join", { room, name, av: pick, team }); store.set("name", name); token = r.token; store.set(TK, token); stopFollow(); say(""); start() }
   catch (e) { say(e.message); $("#jn") && ($("#jn").disabled = false) }
@@ -130,19 +208,20 @@ const qn = g => g.qn ? `<p class="qn">${esc(g.qn)}</p>` : "";
 const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="go big">${btn}</button></form>`;
 function screen(s) {
   const g = s.game, me = s.me;
-  if (prof) return `<h1>My profile</h1><form data-act="rename" class="row" style="flex-wrap:nowrap"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off" style="flex:1;min-width:0"><button class="go">Save name</button></form><p class="dim" style="margin:-.3rem 0 0">🤫 Your real name stays secret until the names are revealed.</p><p style="margin:.2rem 0 0"><b>Pick a new secret star</b> <span class="dim">(you keep your points)</span></p><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="prof0">Done</button>`;
+  if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick()}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
-    if (switching) return `<h1>Pick a new secret star</h1><div class="starbox">${starGrid(s, me.av)}</div><button class="big" data-x="sw0">Keep my star</button>`;
+    if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
-    return (g ? mid(r === 0 ? "🏆" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", "Names are out! Look at the TV.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon."))
+    const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
+    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
       + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Leave the room</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
   if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules));
   if (g.kind === "tambola") return tambola(s, g);
-  if (g.phase === "reveal") return (g.kind === "order" && g.myGain > 0 && !g.right ? mid("👍", `+${g.myGain}`, "Some in the right place. So close!") : g.myGain > 0 ? mid(g.first === me.id ? "👑" : "🎉", `+${g.myGain}`, g.first === me.id ? "You were first!" : "Nice one!") : mid("🙈", "No points this time", "The next one is yours.")) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
+  if (g.phase === "reveal") return result(s, g, me) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
   if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" || g.kind === "order" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
@@ -158,6 +237,35 @@ function screen(s) {
   if (g.right) return mid("🎉", `+${g.myGain}`, g.first === me.id ? "You were first! Keep quiet." : "You got it! Keep quiet.");
   return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
 }
+/* After each answer: big points, your place now (and how many places you moved), and your streak */
+function myPlace(s, g, me) {
+  const by = f => [...s.players].sort((a, b) => f(b) - f(a)).map(p => p.id), gn = p => (g.gain || {})[p.id] || 0;
+  return { now: by(p => p.score).indexOf(me.id), was: by(p => p.score - gn(p)).indexOf(me.id), n: s.players.length };
+}
+function result(s, g, me) {
+  const pts = g.myGain || 0, k = myPlace(s, g, me), mv = k.was - k.now, stk = (g.streak || {})[me.id] || 0;
+  const [big, line] = g.kind === "order" && pts > 0 && !g.right ? ["👍", "Some in the right place. So close!"] : pts > 0 ? g.first === me.id ? ["👑", "You were first!"] : ["🎉", ["Nice one!", "Shabash!", "Too good!", "Waah!"][g.i % 4]] : ["🙈", "The next one is yours."];
+  const chips = [k.n > 1 && k.now >= 0 ? `<span class="rk">${k.now === 0 ? "🏆 You're in the lead" : `You're #${k.now + 1} of ${k.n}`}</span>` : "", mv > 0 ? `<span class="u">▲ Up ${mv}</span>` : mv < 0 ? `<span class="d">▼ Down ${-mv}</span>` : "", stk >= 2 ? `<span class="stk">🔥 ${stk} in a row!</span>` : ""].join("");
+  return `<div class="res ${pts > 0 ? "yes" : "no"}"><div class="rb">${big}</div><div class="rn" data-count="${pts}">${pts > 0 ? "+" + pts : "No points this time"}</div><p class="rl">${line}</p>${chips ? `<div class="chips">${chips}</div>` : ""}</div>`;
+}
+function countUp() {   // the points climb up to the score, like a scoreboard
+  const el = $(".res .rn[data-count]", M), n = el ? +el.dataset.count : 0; if (!n || el._done) return; el._done = 1;
+  const t0 = performance.now(), T = 700; (function f(t) { const k = Math.min(1, (t - t0) / T); el.textContent = "+" + Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f) })(t0);
+}
+function burst(e = "🎉✨⭐🎊💛", n = 34) {
+  const b = document.createElement("div"); b.className = "burst"; const E = [...e.match(/\p{Extended_Pictographic}\uFE0F?/gu)];
+  b.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${Math.random() * 100}%;--x:${(Math.random() - .5) * 30}vw;--r:${Math.random() * 720 - 360}deg;--t:${1.6 + Math.random() * 1.4}s;--d:${Math.random() * .6}s">${E[i % E.length]}</i>`).join("");
+  document.body.append(b); setTimeout(() => b.remove(), 3800);
+}
+const buzzy = p => navigator.vibrate && navigator.vibrate(p);
+/* Home screen: open like an app. iPhone: Share, then Add to Home Screen. Android: menu ⋮, then Add to Home screen.
+   Over plain Wi-Fi (http) Android opens that in Chrome, so we also offer full screen (and go full screen on Join). */
+const apped = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const canFs = () => !!document.documentElement.requestFullscreen && !document.fullscreenElement;
+function goFull() { if (canFs() && !apped()) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => { }) }
+document.addEventListener("fullscreenchange", () => S && draw());
+const homeCard = () => apped() || store.get("home0") ? "" : `<div class="home"><img src="/icon-192.png" alt=""><span><b>📲 Add Mehfil to your home screen</b>${ios ? "Tap Share <b style='display:inline'>⬆️</b>, then “Add to Home Screen”." : "Tap the menu <b style='display:inline'>⋮</b>, then “Add to Home screen”."}${canFs() ? `<br><button class="fs" data-x="fs">⛶ Play in full screen</button>` : ""}</span><button class="x" data-x="home0" aria-label="Close">✕</button></div>`;
 function tambola(s, g) {
   const key = "tk:" + g.uid, m = new Set(JSON.parse(store.get(key) || "[]")), last = g.called[g.called.length - 1];
   return `<div style="display:flex;align-items:center;gap:1rem"><span class="huge" style="color:var(--gold);font-family:var(--show)">${last ?? "–"}</span><span class="dim">Before: ${g.called.slice(-5, -1).reverse().join(", ") || "nothing yet"}</span></div>
@@ -181,14 +289,19 @@ function fitM() {
 addEventListener("resize", () => requestAnimationFrame(fitM)); document.fonts && document.fonts.addEventListener("loadingdone", fitM);
 function draw() {
   const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
-  if (uid !== lastUid) { lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") navigator.vibrate && navigator.vibrate([200, 100, 200]) }
+  if (uid !== lastUid) {
+    const was = lastUid; lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") buzzy([200, 100, 200]);
+    if (was && g && g.phase === "reveal" && g.kind !== "tambola") { if (g.myGain > 0) { buzzy([30, 50, 30, 50, 90]); if (g.first === me.id) burst("👑✨⭐🎉") } else buzzy(160) }
+    if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
+  }
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><b>${me.score}</b>`);
   let html = screen(s);
-  if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
+  if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
   if (zone(M, html)) { const p2 = $("#pn"); if (keep && p2) { p2.value = keep[0]; if (keep[1]) p2.focus({ preventScroll: true }) } const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
+  const sb = $(".starbox", M); if (sb) mountStars(sb, s, me.av, "pick"); countUp();
   fitM();
 }
 setInterval(() => {
@@ -214,16 +327,22 @@ document.addEventListener("submit", async e => {
   if (f.dataset.act === "rename") { if (r.ok) { prof = false; say(`✅ Name changed to ${text}`); draw() } return }
   if (!r.error && i.isConnected) { i.value = ""; i.focus() }
 });
+document.addEventListener("click", e => { const c = e.target.closest(".sc-c"); if (!c) return; const box = c.closest("#st, .starbox"); if (box && box._sc && +c.dataset.sc !== box._sc.cur) scGo(box, +c.dataset.sc) });
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
+  if (b.dataset.scnav || d.scg) { const box = b.closest("#st, .starbox"), sc = box && box._sc; if (!sc) return; if (d.scg) scGo(box, sc.list.findIndex(a => a.group === d.scg)); else scGo(box, sc.cur + +d.scnav); return }
+  if (d.x === "scuse") { const box = $(".starbox"), sc = box && box._sc, a = sc && sc.list[sc.cur]; if (!a) return; const r = await send({ do: "star", av: a.id }); if (r.ok) { const was = prof; switching = prof = peek = false; draw(); say(was ? "⭐ New star picked! Tap 🤫 to peek at it." : "⭐ New star picked!") } return }
+  if (d.th) { setTheme(d.th); document.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x.dataset.th === d.th)); return }
   if (b.id === "jn") return join();
   if (d.av) { if (token) { const r = await send({ do: "star", av: d.av }); if (r.ok) { const was = prof; switching = prof = peek = false; draw(); if (was) say("⭐ New star picked! Tap 🤫 to peek at it.") } return } pick = d.av; say(""); $$("[data-av]").forEach(x => x.setAttribute("aria-pressed", x.dataset.av === pick)); return }
   if (d.team) { if (token) return send({ do: "team", team: d.team }); team = d.team; $$("[data-team]").forEach(x => x.classList.toggle("on", x.dataset.team === team)); return }
   if (d.e) return send({ do: "react", e: d.e.replace("\uFE0F", "") === "❤" ? "❤️" : d.e });
   if (d.ord != null) { const i = +d.ord, at = ORD.seq.indexOf(i); if (at >= 0) ORD.seq.splice(at); else ORD.seq.push(i); navigator.vibrate && navigator.vibrate(15); return draw() }
   if (d.x === "ord0") { ORD.seq = []; return draw() }
-  if (d.x === "ordgo") { if (ORD.seq.length !== S.game.opts.length) return; $$("[data-ord], [data-x=ordgo]").forEach(x => x.disabled = true); const r = await send({ do: "order", o: ORD.seq.slice() }); if (r.error) draw(); return }
-  if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
+  if (d.x === "fs") return goFull();
+  if (d.x === "home0") { store.set("home0", "1"); return draw() }
+  if (d.x === "ordgo") { if (ORD.seq.length !== S.game.opts.length) return; buzzy(25); $$("[data-ord], [data-x=ordgo]").forEach(x => x.disabled = true); const r = await send({ do: "order", o: ORD.seq.slice() }); if (r.error) draw(); return }
+  if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); buzzy(25); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
   if (d.n) { const k = "tk:" + S.game.uid, m = new Set(JSON.parse(store.get(k) || "[]")), n = +d.n; m.has(n) ? m.delete(n) : m.add(n); store.set(k, JSON.stringify([...m])); return draw() }
   if (d.p) return send({ do: "claim", prize: d.p });
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }

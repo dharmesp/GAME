@@ -1,107 +1,107 @@
 # Hindi Muhavare & Kahavatein
-# Format: first half | second half ; other accepted answers | meaning (shown as a hint) | finale: message (optional, always played last)
-Naach na jaane... | aangan tedha | Blaming the tools for your own lack of skill
-Ab pachtaye hot kya... | jab chidiya chug gayi khet | No use crying after it is too late
-Bandar kya jaane... | adrak ka swad | Some people cannot appreciate fine things
-Ulta chor... | kotwal ko daante | The guilty one scolds the innocent
-Doodh ka jala... | chaach bhi phoonk phoonk kar peeta hai ; chaach bhi phook ke pita hai | Once bitten, twice shy
-Ek anaar... | sau bimar | One thing, too many who want it
-Jiski lathi... | uski bhains | Might is right
-Ghar ki murgi... | dal barabar | We undervalue what we already have
-Oont ke muh mein... | jeera ; zeera | Far too little for the need
-Door ke dhol... | suhavane ; suhane | Things look better from afar
-Aam ke aam... | guthliyon ke daam | A double benefit
-Jaisi karni... | waisi bharni | You reap what you sow
-Andhon mein... | kana raja | Among the blind, the one-eyed man is king
-Bhains ke aage... | been bajana ; been bajao | Wasting effort on someone who won't get it
-Chor ki daadhi mein... | tinka | A guilty conscience gives itself away
-Khoda pahad... | nikli chuhiya ; nikla chuha | Huge effort, tiny result
-Adhjal gagri... | chhalkat jaye | Those who know little boast the most
-Dhobi ka kutta... | na ghar ka na ghat ka | Belonging nowhere
-Jo garajte hain... | woh baraste nahin | Barking dogs seldom bite
-Aasman se gira... | khajoor mein atka ; khajur pe atka | Out of the frying pan, into the fire
-Boond boond se... | sagar banta hai ; ghada bharta hai ; sagar bharta hai | Little drops make an ocean
-Saanp bhi mar jaye... | aur lathi bhi na toote | Solve it without any loss
-Mann changa to... | kathauti mein ganga | A pure heart needs no pilgrimage
-Nau so chuhe kha ke... | billi haj ko chali | A sinner suddenly acting holy
-Mulla ki daud... | masjid tak | Everyone's reach has a limit
-Haath kangan ko... | aarsi kya | Proof needs no further proof
-Jal mein rehkar... | magar se bair ; magarmach se bair | Don't fight those you must live with
-Ek teer se... | do nishane ; do shikar | Two birds with one stone
-Na rahega baans... | na bajegi bansuri | Remove the cause, end the problem
-Chaar din ki chandni... | phir andheri raat | Good times don't last
-Bagal mein chhora... | shehar mein dhindhora | Searching everywhere for what is right beside you
-Sau sunar ki... | ek lohar ki | One strong blow beats many small ones
-Chirag tale... | andhera | Darkness right beneath the lamp
-Muh mein Ram... | bagal mein chhuri | Sweet words, bad intentions
-Der aaye... | durust aaye | Better late than never
-Kar bhala... | to ho bhala ; so ho bhala | Do good and good will come
+# Format: first half | right ending | funny wrong | funny wrong | funny wrong | meaning | finale: message (optional, always played last)
+Naach na jaane... | aangan tedha | DJ ka volume kam | joote naye hain | Bhabhi ne dekh liya | Blaming the tools for your own lack of skill
+Ab pachtaye hot kya... | jab chidiya chug gayi khet | jab WiFi chala gaya | jab result aa gaya | jab mummy ne dekh liya | No use crying after it is too late
+Bandar kya jaane... | adrak ka swad | iPhone ka password | Netflix ka plot | GST ka hisaab | Some people cannot appreciate fine things
+Ulta chor... | kotwal ko daante | Swiggy pe order kare | selfie le ke bhaage | WhatsApp pe status daale | The guilty one scolds the innocent
+Doodh ka jala... | chaach bhi phoonk phoonk kar peeta hai | ab sirf Pepsi peeta hai | doodhwale ko block karta hai | chai bhi fridge mein rakhta hai | Once bitten, twice shy
+Ek anaar... | sau bimar | do Amazon delivery | teen WhatsApp group | paanch phone, ek charger | One thing, too many who want it
+Jiski lathi... | uski bhains | uska TV remote | uska WiFi password | uski Maruti | Might is right
+Ghar ki murgi... | dal barabar | Zomato se mehngi | Instagram pe famous | butter chicken ban gayi | We undervalue what we already have
+Oont ke muh mein... | jeera | chewing gum | paan masala | Cadbury Gems | Far too little for the need
+Door ke dhol... | suhavane | Bluetooth se jude | Amazon pe sale | padosi ke ghar baj rahe | Things look better from afar
+Aam ke aam... | guthliyon ke daam | Alphonso ka naam | juice free | chhilke pe cashback | A double benefit
+Jaisi karni... | waisi bharni | waisa Instagram | waisi EMI | waisa report card | You reap what you sow
+Andhon mein... | kana raja | chashmewala neta | Google Maps raja | torchwala king | Among the blind, the one-eyed man is king
+Bhains ke aage... | been bajana | Arijit ka gaana | PowerPoint dikhana | yoga sikhana | Wasting effort on someone who won't get it
+Chor ki daadhi mein... | tinka | Maggi | CCTV ki chip | Bluetooth earphone | A guilty conscience gives itself away
+Khoda pahad... | nikli chuhiya | nikla petrol | nikla WiFi router | nikla purana Nokia | Huge effort, tiny result
+Adhjal gagri... | chhalkat jaye | Insta pe post kare | Bisleri ban jaye | fridge mein jaye | Those who know little boast the most
+Dhobi ka kutta... | na ghar ka na ghat ka | na Amazon ka na Flipkart ka | sirf Sunday ka | istriwala ka | Belonging nowhere
+Jo garajte hain... | woh baraste nahin | woh WhatsApp pe hain | woh Fufaji hain | woh Alexa hain | Barking dogs seldom bite
+Aasman se gira... | khajoor mein atka | traffic mein atka | Ola mein baitha | WiFi ke paas gira | Out of the frying pan, into the fire
+Boond boond se... | sagar banta hai | paani ka bill aata hai | chhata kharab hota hai | geyser bharta hai | Little drops make an ocean
+Saanp bhi mar jaye... | aur lathi bhi na toote | aur video viral ho jaye | aur padosi bhi dekhe | aur insurance bhi mile | Solve it without any loss
+Mann changa to... | kathauti mein ganga | bucket mein swimming pool | basement mein network | tiffin mein biryani | A pure heart needs no pilgrimage
+Nau so chuhe kha ke... | billi haj ko chali | billi gym ko chali | billi diet pe chali | billi YouTube pe aayi | A sinner suddenly acting holy
+Mulla ki daud... | masjid tak | chai ki tapri tak | fridge tak | WiFi range tak | Everyone's reach has a limit
+Haath kangan ko... | aarsi kya | selfie kya | Aadhaar card kya | ring light kya | Proof needs no further proof
+Jal mein rehkar... | magar se bair | machhli se selfie | WiFi se pyaar | boat pe party | Don't fight those you must live with
+Ek teer se... | do nishane | teen WhatsApp group | do selfie | ek Zomato order | Two birds with one stone
+Na rahega baans... | na bajegi bansuri | na bajega DJ | na aayega bill | na chalegi reel | Remove the cause, end the problem
+Chaar din ki chandni... | phir andheri raat | phir Monday | phir EMI | phir light gayi | Good times don't last
+Bagal mein chhora... | shehar mein dhindhora | Google pe search | Facebook pe post | thane mein complaint | Searching everywhere for what is right beside you
+Sau sunar ki... | ek lohar ki | ek Amazon ki | ek mummy ki chappal | ek dadi ki daant | One strong blow beats many small ones
+Chirag tale... | andhera | charger | inverter | LED ki sale | Darkness right beneath the lamp
+Muh mein Ram... | bagal mein chhuri | haath mein mobile | jeb mein chocolate | pet mein samosa | Sweet words, bad intentions
+Der aaye... | durust aaye | traffic se aaye | Ola se aaye | shaadi khatam | Better late than never
+Kar bhala... | to ho bhala | to mile cashback | to mile likes | to bane reel | Do good and good will come
 
 # Gujarati Kahevat
-ચોરની દાઢીમાં... (Chor ni dadhi ma) | તણખલું (tankhlu) ; tankhlu ; tinku | There's a straw in the thief's beard: the guilty one gives himself away
-દૂધનો દાઝ્યો... (Doodh no dajhyo) | છાશ પણ ફૂંકીને પીએ (chhaash pan funki ne pie) ; chhash pan funki ne pive ; chhash funki ne pie | Overcautious after a bad experience
-હાથીના દાંત ચાવવાના જુદા... (Hathi na daant chavva na juda) | દેખાડવાના જુદા (dekhadva na juda) ; dekhadvana juda | For two-faced people
-મોરનાં ઈંડાં... (Mor na inda) | ચીતરવાં ન પડે (chitarva na pade) | A talented child of talented parents
-સાપ મરે ને... (Saap mare ne) | લાઠી ન ભાંગે (lathi na bhange) ; lakdi na bhange | A clever fix with no damage
-કાગનું બેસવું ને... (Kaag nu besvu ne) | ડાળનું પડવું (daal nu padvu) | The crow sat just as it fell: pure coincidence
-વાડ થઈને... (Vaad thai ne) | ચીભડાં ગળે (chibhda gale) | The protector turns out to be the thief
-ઝાઝા રસોઈયા... (Jhajha rasoiya) | રસોઈ બગાડે (rasoi bagade) | Too many bosses ruin the job
-રાજાને ગમે તે રાણી... (Raja ne game te rani) | છાણાં વીણતી આણી (chhana vinti aani) ; chhana vinti ani | Love ignores status
-પહેલો સગો... (Pahelo sago) | પાડોશી (padoshi) | Who reaches you first in an emergency?
-પારકી મા જ... (Parki maa j) | કાન વીંધે (kaan vindhe) | Outsiders teach the tough lessons
-ગામના મોઢે... (Gaam na modhe) | ગરણું ન બંધાય (garnu na bandhay) | You can't stop gossip
-અધૂરો ઘડો... (Adhuro ghado) | છલકાય ઘણો (chhalkay ghano) ; chhalkay | Those who know least talk most
-ન બોલવામાં... (Na bolva ma) | નવ ગુણ (nav gun) | Silence has many virtues
-લોભિયા હોય ત્યાં... (Lobhiya hoy tyan) | ધુતારા ભૂખે ન મરે (dhutara bhukhe na mare) | Greedy people keep cheats fed
-શેરને માથે... (Sher ne mathe) | સવાશેર (savasher) | There is always someone one better
-ગાજ્યા મેઘ... (Gajya megh) | વરસે નહીં (varse nahi) ; varse na | Big threats, no action
-દીવા તળે... (Diva tale) | અંધારું (andharu) | The teacher whose own child fails
-ડુંગરા દૂરથી... (Dungra door thi) | રળિયામણા (raliyamana) ; raliyamna | Things that only look perfect from afar
-જેવો દેશ... (Jevo desh) | તેવો વેશ (tevo vesh) | Adapt to wherever you are
-વાવે તેવું... (Vave tevu) | લણે (lane) ; lano | You reap what you sow
-કાંકરે કાંકરે... (Kankre kankre) | પાળ બંધાય (paal bandhay) | Small steady effort builds something big
-દુકાળમાં... (Dukal ma) | અધિક માસ (adhik maas) | Trouble piled on trouble
-બાર ગાઉએ... (Baar gaue) | બોલી બદલાય (boli badlay) | Surti, Kathiyawadi, Amdavadi: accents change every few miles
-Bole tena... | bor vechay | Speak up and you will make the sale
-Zaza haath... | raliyamna | Many hands make light work
-Pani pehla... | paal ; paal bandhvi | Prepare before trouble arrives
-Kagda badhe... | kala | People are the same everywhere
-Saap gaya ne... | lisota rahya | The times went, the old habits stayed
-Utavale aamba... | na pake | Good things take time
-Dhobi no kutro... | na ghar no na ghaat no | Belonging nowhere
-Ek haathe... | taali na pade | It takes two to quarrel
-Man hoy to... | maalve javay | Where there's a will, there's a way
-Khado khode te... | pade | Dig a pit for others and you fall in it
-Dharam karta... | dhaad padi | Doing good and getting trouble for it
-Jetla moh... | etli vaato ; tetli vaato | Everyone has their own version
-Sangharyo saap pan... | kaam aave ; kaam no | Keep things, even odd ones get used
-Naachvu nahi ne... | aangnu vanku | The Gujarati twin of "Naach na jaane, aangan tedha"
-ઘરડાં... (Gharda) | ગાડાં વાળે (gada vale) ; gaada vale | Experience rescues everyone | finale: 👏 Everybody clap for the elders!
+ચોરની દાઢીમાં... (Chor ni dadhi ma) | tankhlu | khamni no tukdo | sev-mamra | Bluetooth headphone | There's a straw in the thief's beard: the guilty one gives himself away
+દૂધનો દાઝ્યો... (Doodh no dajhyo) | chhaash pan funki ne pie | ice cream pan garam kare | doodhvala ne block kare | chai fridge ma muke | Overcautious after a bad experience
+હાથીના દાંત ચાવવાના જુદા... (Hathi na daant chavva na juda) | dekhadva na juda | brush karva na juda | selfie na juda | EMI na juda | For two-faced people
+મોરનાં ઈંડાં... (Mor na inda) | chitarva na pade | Amazon thi mangavva pade | WhatsApp par mokalva pade | fridge ma rakhva pade | A talented child of talented parents
+સાપ મરે ને... (Saap mare ne) | lathi na bhange | video viral thay | padoshi jove | police na aave | A clever fix with no damage
+કાગનું બેસવું ને... (Kaag nu besvu ne) | daal nu padvu | WiFi nu javu | light nu javu | mehmaan nu aavvu | The crow sat just as it fell: pure coincidence
+વાડ થઈને... (Vaad thai ne) | chibhda gale | WiFi chore | selfie le | garba rame | The protector turns out to be the thief
+ઝાઝા રસોઈયા... (Jhajha rasoiya) | rasoi bagade | Zomato mangave | dhokla fulave | Instagram par muke | Too many bosses ruin the job
+રાજાને ગમે તે રાણી... (Raja ne game te rani) | chhana vinti aani | Amazon thi aani | Shaadi.com thi aani | Navratri ma madi | Love ignores status
+પહેલો સગો... (Pahelo sago) | padoshi | Swiggy valo | WiFi valo | Amazon delivery boy | Who reaches you first in an emergency?
+પારકી મા જ... (Parki maa j) | kaan vindhe | tiffin bhare | phone chhine | homework kare | Outsiders teach the tough lessons
+ગામના મોઢે... (Gaam na modhe) | garnu na bandhay | mask na bandhay | taalu na lagay | mute na thay | You can't stop gossip
+અધૂરો ઘડો... (Adhuro ghado) | chhalkay ghano | Instagram par jay | fridge ma jay | OLX par vechay | Those who know least talk most
+ન બોલવામાં... (Na bolva ma) | nav gun | WiFi free | das rupiya bache | mummy khush | Silence has many virtues
+લોભિયા હોય ત્યાં... (Lobhiya hoy tyan) | dhutara bhukhe na mare | sale lage | Amazon offer aave | coupon kaam kare | Greedy people keep cheats fed
+શેરને માથે... (Sher ne mathe) | savasher | topi | Nagpuri santra | Diwali no hisaab | There is always someone one better
+ગાજ્યા મેઘ... (Gajya megh) | varse nahi | WhatsApp par aave | chhatri bhule | light jay | Big threats, no action
+દીવા તળે... (Diva tale) | andharu | charger | mobile | Diwali bonus | The teacher whose own child fails
+ડુંગરા દૂરથી... (Dungra door thi) | raliyamana | WiFi vagarna | Google Maps par sara | selfie ma saras | Things that only look perfect from afar
+જેવો દેશ... (Jevo desh) | tevo vesh | tevo WiFi | tevu thepla | tevi Navratri | Adapt to wherever you are
+વાવે તેવું... (Vave tevu) | lane | Instagram par muke | Zomato thi mangave | Amazon par veche | You reap what you sow
+કાંકરે કાંકરે... (Kankre kankre) | paal bandhay | Instagram reel bane | road kharab thay | joota fate | Small steady effort builds something big
+દુકાળમાં... (Dukal ma) | adhik maas | Netflix free | Diwali sale | WiFi down | Trouble piled on trouble
+બાર ગાઉએ... (Baar gaue) | boli badlay | petrol no bhaav badlay | dhokla no swad badlay | WiFi password badlay | Surti, Kathiyawadi, Amdavadi: accents change every few miles
+Bole tena... | bor vechay | bill bharay | mic band thay | Insta followers vadhe | Speak up and you will make the sale
+Jhajha haath... | raliyamna | kharab | mehndi vadhe | phone chhute | Many hands make light work
+Pani pehla... | paal | Bisleri | geyser | paani puri | Prepare before trouble arrives
+Kagda badhe... | kala | Instagram par | Amdavadi | chhat par | People are the same everywhere
+Saap gaya ne... | lisota rahya | video rahya | WhatsApp forward rahya | chappal rahya | The times went, the old habits stayed
+Utavale aamba... | na pake | Amazon thi aave | ras bane | Hafus bane | Good things take time
+Dhobi no kutro... | na ghar no na ghaat no | istri karto | WhatsApp par active | Sunday no | Belonging nowhere
+Ek haathe... | taali na pade | selfie na pade | rotli na vanay | garba na ramay | It takes two to quarrel
+Man hoy to... | maalve javay | Goa javay | gym javay | Canada javay | Where there's a will, there's a way
+Khado khode te... | pade | JCB bolave | Instagram par muke | paani bhare | Dig a pit for others and you fall in it
+Dharam karta... | dhaad padi | prasad malyo | WiFi gayu | selfie padi | Doing good and getting trouble for it
+Jetla moh... | etli vaato | etla dosa | etla WhatsApp group | etla charger | Everyone has their own version
+Sangharyo saap pan... | kaam aave | Instagram par chale | OLX par vechay | jhagdo kare | Keep things, even odd ones get used
+Naachvu nahi ne... | aangnu vanku | DJ dhimo | joota nava | garba band | The Gujarati twin of "Naach na jaane, aangan tedha"
+ઘરડાં... (Gharda) | gada vale | WhatsApp forward kare | TV nu remote rakhe | chai ma biscuit bole | Experience rescues everyone | finale: 👏 Everybody clap for the elders!
 
 # Gujarati Kahevat: Tough
-સુથારનું મન... (Suthar nu man) | બાવળિયે (bavaliye) ; baval ma | Everyone thinks about their own interest
-વખાણેલી ખીચડી... (Vakhaneli khichdi) | દાંતે વળગે (dante valge) ; dadhe valge | Overhyped things disappoint
-લાલો લાભ વિના... (Lalo labh vina) | ન લોટે (na lote) | Never moves without profit
-દળી દળીને... (Dali dali ne) | ઢાંકણીમાં (dhankni ma) ; kuldi ma | Big effort, tiny result
-છાશ લેવા જવું ને... (Chhaash leva javu ne) | દોણી સંતાડવી (doni santadvi) | Say what you came for!
-કૂવામાં હોય તો... (Kuva ma hoy to) | હવાડામાં આવે (havada ma aave) | Children show what the parents have
-બાંધી મુઠ્ઠી... (Bandhi muththi) | લાખની (lakh ni) | Keep your secrets
-દશેરાના દિવસે... (Dashera na divase) | ઘોડું ન દોડે (ghodu na dode) ; ghodu na dodyu | It fails on the one day it matters
-કુંભાર કરતાં... (Kumbhar karta) | ગધેડાં ડાહ્યાં (gadheda dahya) | The helpers are wiser than the master
-તેલ જુઓ... (Tel juo) | તેલની ધાર જુઓ (tel ni dhaar juo) ; dhaar juo | Wait and see
-ઊજળું એટલું દૂધ નહીં... (Ujlu etlu doodh nahi) | પીળું એટલું સોનું નહીં (pilu etlu sonu nahi) | All that glitters is not gold
-ફરે તે ચરે... (Fare te chare) | બાંધ્યો ભૂખે મરે (bandhyo bhukhe mare) | Get out there or go hungry
+સુથારનું મન... (Suthar nu man) | bavaliye | sofa par | furniture showroom ma | YouTube par | Everyone thinks about their own interest
+વખાણેલી ખીચડી... (Vakhaneli khichdi) | dante valge | Zomato par jay | MasterChef ma jay | tiffin ma bache | Overhyped things disappoint
+લાલો લાભ વિના... (Lalo labh vina) | na lote | WhatsApp na kare | chai na pive | Diwali na ujve | Never moves without profit
+દળી દળીને... (Dali dali ne) | dhankni ma | Amazon par | mixer ma | Instagram par | Big effort, tiny result
+છાશ લેવા જવું ને... (Chhaash leva javu ne) | doni santadvi | WhatsApp karvo | Bisleri lavvi | selfie levi | Say what you came for!
+કૂવામાં હોય તો... (Kuva ma hoy to) | havada ma aave | Bisleri ma aave | WhatsApp par aave | geyser ma aave | Children show what the parents have
+બાંધી મુઠ્ઠી... (Bandhi muththi) | lakh ni | Paytm ni | ladoo ni | chocolate ni | Keep your secrets
+દશેરાના દિવસે... (Dashera na divase) | ghodu na dode | fafda khuti jay | WiFi jay | garba band thay | It fails on the one day it matters
+કુંભાર કરતાં... (Kumbhar karta) | gadheda dahya | Ola sasti | WhatsApp group dahyu | maati sasti | The helpers are wiser than the master
+તેલ જુઓ... (Tel juo) | tel ni dhaar juo | ghee juo | petrol no bhaav juo | farsan juo | Wait and see
+ઊજળું એટલું દૂધ નહીં... (Ujlu etlu doodh nahi) | pilu etlu sonu nahi | laal etla tameta nahi | gol etla ladoo nahi | lilu etli chutney nahi | All that glitters is not gold
+ફરે તે ચરે... (Fare te chare) | bandhyo bhukhe mare | Swiggy mangave | Uber bolave | gym jay | Get out there or go hungry
 
 # English Proverbs
-Actions speak... | louder than words | What you do matters more than what you say
-Don't count your chickens... | before they hatch ; before they are hatched | Don't rely on it until it happens
-The early bird... | catches the worm ; gets the worm | Start early, win
-Too many cooks... | spoil the broth | Too many helpers ruin the job
-When the cat's away... | the mice will play | No supervision, more mischief
-A bird in the hand... | is worth two in the bush | Hold on to what you have
-Where there's smoke... | there's fire | Rumours often have a cause
-You can lead a horse to water... | but you can't make it drink | You can't force people
-Curiosity... | killed the cat | Careful what you poke at
-Birds of a feather... | flock together | Similar people stick together
-Rome wasn't... | built in a day | Big things take time
-The grass is always greener... | on the other side | Other people's lives look better
+Actions speak... | louder than words | louder than aunties | in Hinglish | only after chai | What you do matters more than what you say
+Don't count your chickens... | before they hatch | in front of vegetarians | on a calculator | at a wedding buffet | Don't rely on it until it happens
+The early bird... | catches the worm | gets the bathroom first | sleeps by 9 pm | misses the party | Start early, win
+Too many cooks... | spoil the broth | order from Zomato | fight over the masala | finish the ghee | Too many helpers ruin the job
+When the cat's away... | the mice will play | the dog eats its food | the kids open Netflix | the milk is finally safe | No supervision, more mischief
+A bird in the hand... | is worth two in the bush | makes texting hard | needs a cage | posts on WhatsApp | Hold on to what you have
+Where there's smoke... | there's fire | there's Mummy's tadka | there's Diwali | there's a burnt toast | Rumours often have a cause
+You can lead a horse to water... | but you can't make it drink | but it wants a Pepsi | but it will take a selfie | but it will ask for parking | You can't force people
+Curiosity... | killed the cat | opened the fridge | read the WhatsApp | broke the remote | Careful what you poke at
+Birds of a feather... | flock together | buy the same kurta | share one WiFi | dance at the same garba | Similar people stick together
+Rome wasn't... | built in a day | on Google Maps | cheaper than Goa | built by Sharma ji | Big things take time
+The grass is always greener... | on the other side | after the monsoon | in Sharma ji's garden | on Instagram | Other people's lives look better

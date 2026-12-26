@@ -28,7 +28,6 @@ h1{font-size:6rem}.q{font-size:4.4rem;font-weight:700;line-height:1.22;text-wrap
 .wifi img{width:11rem;height:11rem;border-radius:1rem;background:#fff;flex:none}.wifi p{font-size:1.7rem;line-height:1.25;color:var(--dim)}.wifi p+p{margin-top:.5rem}.wifi p.wl{font-size:1.6rem;color:var(--ink);font-weight:700;white-space:nowrap}
 .wifi b{color:var(--gold);font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;font-size:2.5rem}
 .brand{font:400 2.2rem/1 var(--show);color:var(--gold);opacity:.8}.gh{font-size:1.9rem;color:var(--gold);letter-spacing:.06em;margin:0}
-.gms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.9rem;width:100%}
 .gm{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;background:linear-gradient(180deg,#3d1030,#220719);border:.22rem solid #ffb41f33;border-radius:1.4rem;padding:.7rem .5rem .8rem;
  animation:gin .6s calc(var(--i) * 70ms) cubic-bezier(.2,1.6,.4,1) backwards}
 .gm i{font-style:normal;font-size:3.6rem;line-height:1.1;display:block;animation:bob 2.8s calc(var(--i) * -.37s) ease-in-out infinite;filter:drop-shadow(0 .4rem .6rem #0008)}
@@ -78,7 +77,17 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 .board{display:grid;grid-template-columns:repeat(15,1fr);gap:.4rem}.board i{font-style:normal;font-size:1.7rem;font-weight:700;width:3.3rem;height:2.9rem;display:grid;place-items:center;border-radius:.5rem;background:var(--bg2);color:#9a6d84}.board .on{background:var(--gold);color:#2a0a1f}.board .last{background:var(--rani);color:#fff;transform:scale(1.25)}
 .ball{width:15rem;height:15rem;border-radius:50%;background:var(--ink);color:var(--rani);border:1rem solid var(--rani);font:400 8rem var(--show);display:grid;place-items:center;animation:pop .5s}
 .pod{display:flex;align-items:flex-end;gap:2.4rem;justify-content:center}.pod>div{display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:2rem;font-weight:700;width:21rem;animation:rise .9s cubic-bezier(.2,1.3,.4,1) both}.pod>div>u{text-decoration:none;width:100%;border-radius:1.2rem 1.2rem 0 0;background:var(--rani);font:400 4.5rem var(--show);display:grid;place-items:center}
-@keyframes rise{from{transform:translateY(50vh)}}.nm{font:400 3.4rem/1.05 var(--show);color:var(--gold);animation:pop .7s 1.6s cubic-bezier(.2,1.8,.4,1) both;overflow-wrap:anywhere}
+@keyframes rise{from{transform:translateY(50vh);opacity:0}}
+.pod>div>u{position:relative;overflow:hidden}.pod>div>u::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff6 50%,transparent 65%);transform:translateX(-120%);animation:shine 1.2s var(--sd,0s) ease-out both}@keyframes shine{to{transform:translateX(120%)}}
+.pod>div>u{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1;gap:.3rem}.pod .pl{font:400 2.2rem/1 var(--show);color:var(--gold)}.pod .w1 .pl{color:#7a0f45}.pod .w1 .face{box-shadow:0 0 0 .6rem var(--gold),0 0 5rem var(--gold)}.pod .crn{font-size:5rem;line-height:.6;animation:pop .7s var(--cd,0s) cubic-bezier(.2,1.8,.4,1) both}
+.drum{font-size:2.2rem;font-weight:800;color:var(--gold);letter-spacing:.06em;animation:drm .25s infinite alternate,dgone .3s var(--dg) forwards}@keyframes drm{to{transform:scale(1.06)}}@keyframes dgone{to{opacity:0;height:0;margin:0}}
+.awd{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;margin-top:.6rem}.awd>div{display:grid;grid-template-columns:auto auto;align-items:center;gap:.1rem 1rem;text-align:left;background:linear-gradient(160deg,#3a1030,#24081d);border:.2rem solid var(--gold);border-radius:1.4rem;padding:.7rem 1.4rem .7rem .9rem;animation:awin .7s cubic-bezier(.2,1.5,.4,1) both}
+.awd i{grid-row:span 3;font-style:normal;font-size:4rem;line-height:1}.awd b{font-size:1.9rem;color:var(--gold)}.awd span{display:flex;align-items:center;gap:.5rem;font-size:1.6rem;font-weight:700}.awd small{font-size:1.3rem;opacity:.8}
+@keyframes awin{from{opacity:0;transform:translateY(3rem) rotateX(70deg)}}
+body.lt .awd>div{background:#fff;color:var(--ink)}
+.p .mv{position:absolute;top:-.4rem;left:-.3rem;font-size:1.2rem;font-weight:900;border-radius:99px;padding:.05rem .45rem;color:#fff;animation:mvin 4.5s both;z-index:2}.p .mv.u{background:#13a36a}.p .mv.d{background:#d9344b}@keyframes mvin{0%{transform:scale(0)}10%{transform:scale(1.2)}16%,85%{transform:scale(1);opacity:1}100%{opacity:0}}
+.p .stk{position:absolute;bottom:1.5rem;right:-.3rem;font-size:1.25rem;font-weight:900;background:#ff6a00;color:#fff;border-radius:99px;padding:0 .4rem;box-shadow:0 0 1rem #ff6a00;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}.p .stk:empty{display:none}
+#ldr{position:fixed;left:50%;bottom:11rem;transform:translateX(-50%);z-index:25;font-size:2.6rem;font-weight:900;background:var(--gold);color:#2a0a1f;border-radius:99px;padding:.4rem 1.6rem .4rem .5rem;display:flex;align-items:center;gap:.8rem;box-shadow:0 .8rem 3rem #000a;animation:ldr 3.6s both}@keyframes ldr{0%{transform:translate(-50%,6rem) scale(.5);opacity:0}12%{transform:translate(-50%,0) scale(1.08);opacity:1}18%,85%{transform:translate(-50%,0) scale(1);opacity:1}100%{opacity:0}}.nm{font:400 3.4rem/1.05 var(--show);color:var(--gold);animation:pop .7s 1.6s cubic-bezier(.2,1.8,.4,1) both;overflow-wrap:anywhere}
 .rest{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;font-size:1.7rem}.rest span.r{display:flex;align-items:center;gap:.6rem}
 .eq{display:flex;gap:1rem;height:13rem;align-items:center}.eq i{width:1.7rem;height:22%;border-radius:1rem;background:var(--gold)}.eq.on i{animation:eq .7s infinite alternate ease-in-out}@keyframes eq{to{height:100%}}
 .fly{position:fixed;bottom:9rem;font-size:5rem;animation:fly 3.2s ease-out both;pointer-events:none;z-index:20;display:flex;align-items:center}@keyframes fly{60%{opacity:1}to{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
@@ -87,6 +96,19 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 #mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
 
 .lobby{position:relative}
+.lobby{display:grid!important;grid-template:"join spot" minmax(0,1fr) "rib rib" auto/auto minmax(0,1fr);gap:1.4rem 2.6rem!important;height:100%;max-width:none!important;text-align:left!important;align-items:stretch!important}
+.lobby.solo{grid-template:"join" 1fr/auto;justify-content:center}
+.ljoin{grid-area:join;display:flex;flex-direction:column;justify-content:center;gap:1.1rem;min-height:0}.ljoin .ltop{justify-content:flex-start;gap:2rem}.ljoin .jq{width:15rem;height:15rem}.ljoin .code{font-size:5.4rem}.ljoin .ltop section{gap:.3rem}.ljoin .ltop h1{font-size:3.8rem;max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lurl{font-size:1.55rem!important;max-width:38rem;text-wrap:balance}.ljoin .wifi{margin:0;align-self:flex-start;padding:.8rem 1.4rem .8rem .8rem}.ljoin .wifi img{width:9rem;height:9rem}.ljoin .wifi p{font-size:1.45rem}.ljoin .wifi p+p{margin-top:.2rem}.ljoin .wifi b{font-size:2.1rem}
+.pkspot{grid-area:spot;position:relative;margin:4.4rem 0 0;display:grid;place-items:center;min-width:0;min-height:0}
+.pk-next{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}.pk-next span{font-size:1.9rem;font-weight:800;color:var(--dim)}
+.pk-next i{font-style:normal;font-size:9rem;line-height:1;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 .6rem 1rem #0008)}.pk-next b{font:400 3.6rem/1.1 var(--show);color:var(--gold)}
+.rib{grid-area:rib;display:flex;align-items:center;gap:1.2rem;min-width:0}.rib .gh{flex:none;white-space:nowrap}
+.rib-w{flex:1;overflow:hidden;padding:.9rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rib-t{display:flex;width:max-content;animation:ribs var(--dur) linear infinite}.rib-t>div{display:flex;gap:1rem;padding-right:1rem}@keyframes ribs{to{transform:translateX(-50%)}}
+.rib .gm{flex-direction:row;gap:.7rem;padding:.45rem 1.3rem .45rem .7rem;border-radius:99px;animation:none;white-space:nowrap}.rib .gm i{font-size:2.6rem;animation:none}.rib .gm b{font-size:1.65rem}
+.rib .gm .new{position:static;transform:none;font-size:1rem;animation:none}.rib .gm.on{transform:scale(1.08)}
+body.lb #stage{padding:1.4rem 2.6rem}
 .opt small.film{display:block;font-size:.68em;font-weight:600;opacity:.85;margin-top:.15em}
 .feed{width:30rem;min-height:20rem;display:flex;flex-direction:column;gap:.7rem;text-align:left}.feed h3{font-size:2rem;color:var(--gold);margin:0 0 .3rem}
 .fd{display:flex;align-items:center;gap:.9rem;background:#2b0f24;border:.2rem solid #ffffff22;border-radius:1.2rem;padding:.5rem .9rem}
@@ -101,7 +123,7 @@ body.lt .fd{background:#fff;border-color:var(--line)}body.lt .fd.ok{color:#fff}
 .gm .new{position:absolute;top:-.9rem;right:-.6rem;font-style:normal;font-weight:800;font-size:1.05rem;background:#ea2b72;color:#fff;padding:.2rem .6rem;border-radius:1rem;box-shadow:0 .3rem .8rem #0006;transform:rotate(8deg);animation:newb 1.6s ease-in-out infinite}
 @keyframes newb{50%{transform:rotate(8deg) scale(1.12)}}
 .gm{transition:transform .35s,border-color .35s,box-shadow .35s}.gm.on{border-color:var(--gold);box-shadow:0 0 2.4rem #ffb41f88;transform:translateY(-.5rem) scale(1.05)}
-.peek{position:absolute;z-index:6;width:64rem;height:26rem;display:flex;flex-direction:column;gap:.8rem;padding:1.1rem 1.8rem 1.3rem;text-align:left;
+.peek{position:absolute;left:50%;top:50%;translate:-50% -50%;width:50rem;height:32rem;display:flex;flex-direction:column;gap:.8rem;padding:1.1rem 1.8rem 1.3rem;text-align:left;
  background:radial-gradient(ellipse at 50% 0,#5a1a45,#22071a 75%);border:.4rem solid var(--gold);border-radius:2rem;box-shadow:0 2rem 5rem #000c,0 0 4rem #ffb41f44;overflow:hidden}
 .pk-h{display:flex;align-items:center;gap:.9rem;font-size:1.9rem;font-weight:800}.pk-h i{font-style:normal;font-size:2.6rem}.pk-h b{color:var(--gold);font:400 2.3rem/1 var(--show)}
 .pk-h span{margin-left:auto;background:#ffffff18;border-radius:99px;padding:.15rem 1rem;font-size:1.25rem;color:var(--dim);font-weight:700}
@@ -197,7 +219,9 @@ const F = (id, size) => { const p = P(id); return face(p.av, size, col(p)) }, st
 /* ---- sound ---- */
 let AC = null; const au = new Audio(); au.preload = "auto"; let auStop = 0, auKey = "", auUid = "";
 function tone(f, at = 0, len = .18, type = "triangle", vol = .22) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len) }
-const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)) };
+const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)),
+  drum: s => { for (let t = 0, i = 0; t < s; i++) { tone(95 + Math.random() * 40, t, .07, "triangle", .18 + .2 * t / s); t += Math.max(.05, .16 - .11 * t / s) } },
+  ding: () => [1319, 1760].forEach((f, i) => tone(f, i * .08, .5, "sine", .18)), up: () => [660, 880].forEach((f, i) => tone(f, i * .07, .15, "sine", .14)) };
 $("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm() };
 /* ---- soft background music, made right here (no files): a tanpura-like drone, warm chords and a few bells.
    It stays on all night except in games whose questions are songs, and the admin can switch it off. */
@@ -238,7 +262,6 @@ function confetti(n = 160) { cv.width = innerWidth; cv.height = innerHeight; con
 function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.a += .12; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * Math.abs(Math.cos(b.a))); cx.restore() } if (bits.length) requestAnimationFrame(rain) }
 /* ---- stage ---- */
 for (const ev of ["contextmenu", "selectstart", "dragstart", "copy", "cut"]) document.addEventListener(ev, e => e.preventDefault());   // view only
-const NEWG = ["order", "world"];
 const songOpt = t => { const [a, b] = String(t).split(" — "); return b ? `${esc(a)}<small class="film">🎬 ${esc(b)}</small>` : esc(t) };   // song name, then its film underneath   // games that wear a "NEW" ribbon on the TV home screen
 const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
 const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
@@ -247,19 +270,32 @@ const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class=
 // nobody got it: a sad face under a little rain cloud, crying, with a sad line (same face for the whole reveal)
 const SADF = ["😢", "😭", "🥺", "😞", "😿"], SADT = ["Nobody got it!", "Oh no… nobody got it!", "So close, yet so far…", "Not a single one!", "Better luck next time!"];
 const sad = () => { const k = (S.game.i || 0) % 5; return `<div class="hero sad"><div class="cloud">🌧️</div><div class="sf">${SADF[k]}<i></i><i></i><i></i></div><span>${SADT[k]}</span><span class="dim">Aww 💔</span></div>`; };
-function podium(list, title) {
-  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]];
-  const h = ["13rem", "9rem", "6.5rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1><div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]); return `<div style="animation-delay:${(2 - i) * .35}s">${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};${i ? "" : "background:var(--gold);color:#2a0a1f"}">${x[1]}</u></div>` }).join("")}</div>
-  ${list.length > 3 ? `<div class="rest">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${starName(x[0])} · ${x[1]}</span>`).join("")}</div>` : ""}</div>`;
+const POD = n => { const at = n >= 3 ? [5.2, 2.6, .8] : n === 2 ? [3.6, 1] : [2.4]; return { at, end: at[0], rest: at[0] + 1.4 } };
+function podium(list, title, aw = []) {
+  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]], T = POD(top.length);
+  const h = ["13rem", "10rem", "8rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1>${top.length > 1 ? `<p class="drum" style="--dg:${T.end}s">🥁 And the winner is…</p>` : ""}<div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]), d = T.at[i]; return `<div class="w${i + 1}" style="animation-delay:${d}s">${i ? "" : `<span class="crn" style="--cd:${d + .6}s">👑</span>`}${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm" style="animation-delay:${d + 1}s">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};--sd:${d + .7}s;${i ? "" : "background:var(--gold);color:#2a0a1f"}"><span class="pl">${["1st", "2nd", "3rd"][i]}</span>${x[1]}</u></div>` }).join("")}</div>
+  ${list.length > 3 ? `<div class="rest" style="animation:fin .6s ${T.rest}s both">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${starName(x[0])} · ${x[1]}</span>`).join("")}</div>` : ""}
+  ${aw.length ? `<div class="awd">${aw.map((w, j) => `<div style="animation-delay:${T.rest + .8 + j * .9}s"><i>${w.icon}</i><b>${esc(w.t)}</b><span>${F(w.id, "2.6rem")} ${P(w.id).name ? esc(P(w.id).name) : starName(w.id)}</span><small>${esc(w.d)}</small></div>`).join("")}</div>` : ""}</div>`;
+}
+let podT = [];
+function podiumSounds(n, aw) {   // drumroll under the podium, the fanfare and confetti for the winner, a ding for each award
+  podT.forEach(clearTimeout); podT = []; const T = POD(Math.min(3, n));
+  if (n > 1) sfx.drum(T.end); podT.push(setTimeout(() => { sfx.end(); confetti(320) }, T.end * 1000));
+  (aw || []).forEach((w, j) => podT.push(setTimeout(sfx.ding, (T.rest + .8 + j * .9) * 1000)));
 }
 function stage(s) {
   const g = s.game;
   if (s.finale) return podium(rankOf(s).map(p => [p.id, p.score]), "Grand Finale");
-  if (!g) return `<div class="lobby"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">Scan with your phone camera to join</p><p class="code">${esc(s.code)}</p><p class="lead dim">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p></section>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${(s.games || []).length ? `<h3 class="gh">✨ Tonight's games</h3><div class="gms" style="--n:${s.games.length};grid-template-columns:repeat(${Math.ceil(s.games.length / 2)},minmax(0,1fr))">${s.games.map((x, i) => `<div class="gm" style="--i:${i}">${NEWG.includes(x.id) ? `<em class="new">✨ NEW</em>` : ""}<i>${x.icon}</i><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></div>`).join("")}</div>` : ""}</div>`;
+  if (!g) {
+    // join details on the left, a fixed sneak-peek window on the right, tonight's games scrolling past in a ribbon below
+    const gs = s.games || [], rep = gs.length ? Math.ceil(12 / gs.length) : 0, run = Array.from({ length: rep }, () => gs.map((x, i) => [x, i])).flat();
+    const chips = run.map(([x, i]) => `<div class="gm" data-i="${i}"><i>${x.icon}</i><b>${esc(x.name)}</b></div>`).join("");
+    return `<div class="lobby${gs.length ? "" : " solo"}"><div class="ljoin"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">📱 Scan to join</p><p class="code">${esc(s.code)}</p></section></div><p class="lead dim lurl">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${gs.length ? `<div class="pkspot"></div><div class="rib"><div class="rib-w"><div class="rib-t" style="--dur:${run.length * 3.2}s"><div>${chips}</div><div aria-hidden="true">${chips}</div></div></div></div>` : ""}</div>`;
+  }
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
   if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
-  if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`);
+  if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`, g.awards);
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
   const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
@@ -268,7 +304,7 @@ function stage(s) {
     const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${g.song ? songOpt(t) : esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
     const emo = g.id === "emoji", pic = g.img ? `<img class="qimg ${rv ? "sm" : ""}" src="${g.img}" alt="Picture for the question">` : "";
     if (!rv) return `<div>${g.song ? eq : ""}${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
-    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" ? `<p class="fact"><b>🤓 Fun fact!</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" || g.id === "muhavara" ? `<p class="fact"><b>${g.id === "world" ? "🤓 Fun fact!" : "💡 What it means"}</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "order") {   // play: the four, shuffled, popping in like options; reveal: the right order, 1 2 3 4, one by one
     if (!rv) { const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}<p class="lead dim" style="margin-top:-.6rem">🔢 Tap them in the right order on your phone</p>${opts(g.opts, (t, i) => `<div class="opt ${shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}</span></div>`)}</div>` }
@@ -307,10 +343,14 @@ function strip(s, fresh) {
   const old = {}; for (const id in els) old[id] = els[id].offsetLeft;
   for (const id in els) if (!s.players.some(p => p.id === id)) { els[id].remove(); delete els[id] }
   const rv = g && g.phase === "reveal", done = new Set(g && g.done || []), ord = new Set(rv ? g.order : []);
-  rankOf(s).forEach((p, i) => {
-    let e = els[p.id]; if (!e) { e = els[p.id] = document.createElement("div"); e.innerHTML = `<div class="f"></div><span class="sc"></span><span class="tick">✓</span>`; box.append(e); if (prev) sfx.lock() }
+  const was = rv && g.gain ? [...s.players].sort((a, b) => (b.score - (g.gain[b.id] || 0)) - (a.score - (g.gain[a.id] || 0))).map(p => p.id) : null, now = rankOf(s);
+  if (fresh && was && now.length > 1 && now[0].id !== was[0] && now[0].score > now[1].score) { const d = document.createElement("div"); d.id = "ldr"; d.innerHTML = `${F(now[0].id, "4rem")} 👑 New leader: ${starName(now[0].id)}!`; $("#ldr")?.remove(); document.body.append(d); setTimeout(() => d.remove(), 3700); setTimeout(sfx.up, 900) }
+  now.forEach((p, i) => {
+    let e = els[p.id]; if (!e) { e = els[p.id] = document.createElement("div"); e.innerHTML = `<div class="f"></div><span class="sc"></span><span class="tick">✓</span><span class="stk"></span>`; box.append(e); if (prev) sfx.lock() }
     zone($(".f", e), face(p.av, size + "rem", (teamOf(s, p) || {}).color)); const c = $(".sc", e); if (c.textContent !== String(p.score)) c.textContent = p.score;
     e.className = `p ${p.on ? "" : "off"} ${!rv && done.has(p.id) ? "done" : ""} ${ord.has(p.id) ? "right" : ""} ${rv && g.first === p.id ? "first" : ""} ${g && g.phase === "play" && g.ink && g.actor === p.id ? "act" : ""}`; e.style.order = i;
+    const sk = $(".stk", e), sv = rv && g.streak && g.streak[p.id] ? "🔥" + g.streak[p.id] : ""; if (sk.textContent !== sv) sk.textContent = sv;
+    if (fresh && was) { const m = was.indexOf(p.id) - i; if (m) { const b = document.createElement("span"); b.className = "mv " + (m > 0 ? "u" : "d"); b.textContent = (m > 0 ? "▲" : "▼") + Math.abs(m); e.append(b); setTimeout(() => b.remove(), 4600) } }
     if (fresh && rv && g.gain[p.id]) { const b = document.createElement("span"); b.className = "gain"; b.textContent = "+" + g.gain[p.id]; e.append(b); setTimeout(() => b.remove(), 2700) }
   });
   for (const id in els) if (old[id] != null) { const d = old[id] - els[id].offsetLeft; if (Math.abs(d) > 2) { const e = els[id]; e.style.transition = "none"; e.style.transform = `translateX(${d}px)`; e.offsetWidth; e.style.transition = ""; e.style.transform = "" } }
@@ -323,7 +363,7 @@ const DEMO = {
   kbc: { k: "choice", q: "How many colours are there in a rainbow?", o: ["5", "6", "7", "9"], a: 2, pts: 50, how: "📱 Pick the answer on your phone · each question is worth more · faster = more points" },
   kahevat: { k: "type", q: "Ek ane ek ___ (a sample, not a real one!)", a: "agiyaar", how: "📱 Type the missing words on your phone · Gujarati or English letters both work" },
   song: { k: "choice", pre: "eq", q: "Name the song you hear!", o: ["Chandni Ki Raat", "Dil Ka Radio", "Baarish Ka Gaana", "Sapno Ka Safar"], a: 1, pts: 150, how: "🎧 Listen to the clip · pick the song on your phone · first right answer wins most" },
-  muhavara: { k: "buzz", q: "Chai ke saath ___", a: "biscuit zaroori!", how: "🔴 Hit BUZZ on your phone first · then say the ending out loud" },
+  muhavara: { k: "choice", q: "Naach na jaane…", o: ["DJ ka volume kam", "aangan tedha", "joote naye hain", "Bhabhi ne dekh liya"], a: 1, pts: 120, how: "🗣️ Pick the real ending on your phone · don't fall for the funny ones! · the meaning comes after" },
   situation: { k: "choice", q: "Bhai studied the whole syllabus the night before the exam. Which fits?", o: ["Saying A", "Saying B", "Saying C", "Saying D"], a: 3, pts: 150, how: "📱 Read the situation · pick the saying that fits best" },
   emoji: { k: "choice", pre: "🐘👑🌴🎶", q: "Which film is this?", o: ["Jungle Ka Raja", "Haathi Ki Shaadi", "Van Ki Rani", "Raja Babu Returns"], a: 0, pts: 120, how: "🧐 Decode the emojis · pick the film on your phone" },
   puran: { k: "choice", q: "Which animal is Lord Ganesh's vahan (ride)?", o: ["Peacock", "Mouse", "Swan", "Bull"], a: 1, pts: 120, how: "📿 Questions on Mahabharat, Ramayan, Shiv Puran and our culture · pick on your phone" },
@@ -337,8 +377,7 @@ const DEMO = {
   draw: { k: "draw", how: "🎨 One player draws on their phone · everyone else types their guess" },
   charades: { k: "act", how: "🎭 Act out a film, an animal, a job or a cartoon, no talking · everyone else guesses" },
   antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
-  tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
-  family: { k: "choice", q: "Who in the family makes the best chai?", o: ["Mummy", "Papa", "Dadi", "Kaka"], a: 0, pts: 100, how: "🏡 Questions about our own family · pick the answer on your phone" },
+  tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" }
 };
 function pkBody(d) {
   const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
@@ -353,24 +392,29 @@ function pkBody(d) {
   if (d.k === "tambola") { const t = [[7, "", 23, "", 41, "", 62, "", 85], ["", 14, "", 35, "", 58, "", 77, ""], [3, "", 29, "", 46, "", 69, 80, ""]], dab = { 23: 1.1, 58: 2.2, 7: 3.3 }; return `<p class="pk-q">Housie night! Who fills a line first? 🎉</p><div class="pk-tb" style="--d:.6s"><div class="balls">${[23, 58, 7].map((n, i) => `<b style="--d:${.8 + i * 1.1}s">${n}</b>`).join("")}</div><div class="tk">${t.flat().map(n => `<i class="${dab[n] ? "dab" : ""}" style="--d:${(dab[n] || 0) + .3}s">${n}</i>`).join("")}</div></div>${P("🎉 Early Five wins a prize!", 4.2)}`; }
   return "";
 }
-const PK = { i: -1, el: null, at: 0 }, PEEK_OPEN = 8000, PEEK_GAP = 5000;   // each peek stays open 8 s, then 5 s with none before the next
-function pkGeom(L, card, el) { const W = el.offsetWidth, H = el.offsetHeight, g = L.querySelector(".gms"); const left = (L.clientWidth - W) / 2, top = g.offsetTop + (g.offsetHeight - H) / 2; el.style.left = left + "px"; el.style.top = top + "px"; const dx = card.offsetLeft + card.offsetWidth / 2 - (left + W / 2), dy = card.offsetTop + card.offsetHeight / 2 - (top + H / 2); return `translate(${dx}px,${dy}px) scale(${card.offsetWidth / W},${card.offsetHeight / H})` }
-function peekClose() { const el = PK.el; PK.el = null; if (!el) return; el._card && el._card.classList.remove("on"); if (!el.isConnected) return; const L = el.parentNode; el.animate([{ transform: "none", opacity: 1 }, { transform: pkGeom(L, el._card, el), opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).onfinish = () => el.remove() }
-function peekOpen(i) {
-  const L = $(".lobby"), cards = L ? [...L.querySelectorAll(".gm")] : [], card = cards[i], x = S && S.games && S.games[i]; if (!card || !x) return;
-  const d = DEMO[x.id]; if (!d) return;
-  const el = document.createElement("div"); el.className = "peek"; el._card = card;
-  el.innerHTML = `<div class="pk-h"><i>${x.icon}</i><b>${esc(x.name)}</b><span>👀 Sneak peek · sample round</span></div><div class="pk-b">${pkBody(d)}</div><div class="pk-how">${esc(d.how || "")}</div>`;
-  L.appendChild(el); card.classList.add("on"); PK.el = el;
-  el.animate([{ transform: pkGeom(L, card, el), opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.2,1.25,.4,1)" });
+const PK = { i: -1, el: null, at: 0 }, PEEK_OPEN = 8000, PEEK_GAP = 5000;   // each peek plays 8 s, then 5 s of "up next" before the next one
+function pkSpot() { return $(".lobby .pkspot") }
+function pkScale(el) { const sp = el.parentNode; if (!sp) return; el.style.scale = Math.min(sp.clientWidth / el.offsetWidth, sp.clientHeight / el.offsetHeight, 1.5) }
+function pkMark(i) { const L = $(".lobby"); L && L.querySelectorAll(".rib .gm").forEach(c => c.classList.toggle("on", +c.dataset.i === i)) }
+function pkCard(sp, html) { const el = document.createElement("div"); el.className = "peek"; el.innerHTML = html; sp.replaceChildren(el); pkScale(el); el.animate([{ transform: "translateY(2rem) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 550, easing: "cubic-bezier(.2,1.25,.4,1)" }); return el }
+function peekIdle(i) {   // between peeks the window says what comes next, so it is never an empty hole
+  const sp = pkSpot(), x = S && S.games && S.games[i]; if (!sp || !x) return;
+  PK.el = pkCard(sp, `<div class="pk-next"><span>${PK.i < 0 ? "👀 Sneak peeks of tonight's games" : "⏭️ Up next"}</span><i>${x.icon}</i><b>${esc(x.name)}</b></div>`); PK.el._idle = 1; pkMark(-1);
 }
+function peekOpen(i) {
+  const sp = pkSpot(), x = S && S.games && S.games[i]; if (!sp || !x) return;
+  const d = DEMO[x.id]; if (!d) return;
+  PK.el = pkCard(sp, `<div class="pk-h"><i>${x.icon}</i><b>${esc(x.name)}</b><span>👀 Sneak peek</span></div><div class="pk-b">${pkBody(d)}</div><div class="pk-how">${esc(d.how || "")}</div>`); pkMark(i);
+}
+addEventListener("resize", () => PK.el && PK.el.isConnected && pkScale(PK.el));
 setInterval(() => {
-  const L = $(".lobby"), n = L ? L.querySelectorAll(".gm").length : 0;
-  if (!n) { PK.el = null; PK.i = -1; PK.at = 0; return }
-  if (PK.el && !PK.el.isConnected) PK.el = null;   // the lobby was redrawn
-  const t = Date.now(); if (!PK.at) { PK.at = t - PEEK_GAP + 2000; return }   // the first one opens 2 s after the lobby shows
-  if (PK.el) { if (t - PK.at >= PEEK_OPEN) { peekClose(); PK.at = t } return }
-  if (t - PK.at >= PEEK_GAP) { PK.i = (PK.i + 1) % n; peekOpen(PK.i); PK.at = t }
+  const n = S && !S.game && !S.finale && S.games ? S.games.length : 0;
+  if (!n || !pkSpot()) { PK.el = null; PK.i = -1; PK.at = 0; return }
+  const nx = (PK.i + 1) % n;
+  if (PK.el && !PK.el.isConnected) { PK.el = null; PK.at = 0 }   // the lobby was redrawn
+  const t = Date.now(); if (!PK.at) { PK.at = t; peekIdle(nx); return }
+  if (PK.el && PK.el._idle) { if (t - PK.at >= (PK.i < 0 ? 2000 : PEEK_GAP)) { PK.i = nx; PK.at = t; peekOpen(PK.i) } return }
+  if (t - PK.at >= PEEK_OPEN) { PK.at = t; peekIdle(nx) }
 }, 500);
 function look() {
   let mine = null; try { mine = JSON.parse(store.get("tvlook")) } catch { } const admin = S && S.look || "dark", l = mine && mine.admin === admin ? mine.l : admin;
@@ -379,14 +423,14 @@ function look() {
 $("#look").onclick = () => { const admin = S && S.look || "dark", now = document.body.classList.contains("lt") ? "light" : "dark"; store.set("tvlook", JSON.stringify({ admin, l: now === "light" ? "dark" : "light" })); look(); fit() };
 let lastCall = 0, lastShout = 0;
 function draw(s) {
-  S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look();
+  S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look(); if (fresh) { podT.forEach(clearTimeout); podT = [] }
   document.body.classList.toggle("lb", st === "lobby");
   zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">${g.say && g.say.length ? "🔊 Listen…" : "👀 Get ready…"}</span>` : ""}` : `<h2>Mehfil</h2>`);
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
   if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); feed(s); strip(s, fresh); fit();
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
-  if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { sfx.end(); confetti(320) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
+  if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { podiumSounds(s.finale ? s.players.length : (g.rank || []).length, s.finale ? [] : g.awards) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
   if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
   prev = st; music(); bgm(); reader();
 }

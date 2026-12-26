@@ -33,8 +33,8 @@ GAMES = [
       rules="Pick the real ending of the Gujarati kahevat. Three of the four are nonsense. Speed counts."),
  dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, pick the song & film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Pick the right song and its film on your phone. The faster you pick, the more you get."),
- dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Buzz in and complete the muhavara", kind="type", file="muhavara", secs=40, n=10,
-      rules="Type the second half. The meaning appears as a hint halfway through, and points drop."),
+ dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
+      rules="The first half shows up. Pick the real ending on your phone, and don't fall for the funny ones! The meaning comes after every answer."),
  dict(id="situation", pts=150, icon="🎯", name="Which Kahevat Fits?", tag="Pick the kahevat that fits", kind="choice", file="situation", secs=30, n=8,
       rules="Read the situation and pick the kahevat an elder would say."),
  dict(id="emoji", pts=120, icon="🤯", name="Emoji Cinema", tag="Decode the emojis, pick the film", kind="type", mcq=True, file="emoji", secs=30, n=10,
@@ -63,8 +63,6 @@ GAMES = [
       rules="A letter appears. Buzz first, then sing a song that starts with it. The admin judges."),
  dict(id="tambola", icon="🎱", name="Tambola", tag="Housie, numbers called aloud", kind="tambola", file=None, secs=7, n=1,
       rules="Your ticket is on your phone. Tap numbers as they are called and claim your prizes before anyone else."),
- dict(id="family", pts=100, icon="🏡", name="Our Family Quiz", tag="Questions about our own family", kind="choice", file=None, secs=25, n=20,
-      rules="Questions about us, written by us."),
 ]
 G = {g["id"]: g for g in GAMES}
 TEAM_COLORS = ["#ff8a00", "#1fb6a6", "#e83f6f", "#8c6cff", "#4aa8ff", "#a4c639", "#ffd23f", "#ff6f91"]
@@ -344,7 +342,7 @@ def save_vc():
     with VLOCK: data = json.dumps(VC, ensure_ascii=False)
     tmp = _vc_f.with_suffix(".tmp"); tmp.write_text(data, "utf8"); tmp.replace(_vc_f)
 
-READ_GAMES = {"puran", "whoami", "world", "kbc", "kahevat", "situation", "dialogue", "muhavara", "likely", "bluff", "quip", "family", "emoji", "antakshari"}
+READ_GAMES = {"puran", "whoami", "world", "kbc", "kahevat", "situation", "dialogue", "muhavara", "likely", "bluff", "quip", "emoji", "antakshari"}
 EMOJI_SAY = "Which film is this? Decode the emojis!"
 LANG = dict(gu=("gu-IN", "gu-t-i0-und"), hi=("hi-IN", "hi-t-i0-und"), en=("en-IN", None))
 GU_RE, HI_RE = re.compile(r"[\u0A80-\u0AFF]"), re.compile(r"[\u0900-\u097F]")
@@ -360,7 +358,7 @@ def lang_hint(gid, pack):
     if re.search(r"gujarat|kahevat|garba", p): return "gu"
     if re.search(r"english|hollywood|christmas", p): return "en"
     if re.search(r"hindi|bollywood|filmy|muhavar", p): return "hi"
-    return {"kahevat": "gu", "situation": "gu", "dialogue": "hi", "muhavara": "hi", "family": "gu"}.get(gid, "en")
+    return {"kahevat": "gu", "situation": "gu", "dialogue": "hi", "muhavara": "hi"}.get(gid, "en")
 
 def lang_of(text, hint):
     if GU_RE.search(text): return "gu"
@@ -508,11 +506,6 @@ def all_tasks():
         for pack, items in load_packs(d).items():
             for it in items: out += [(t, d["id"], pack) for t in item_texts(d["id"], it)]
     out += [(t, "antakshari", "") for c in ANTAKSHARI for t in item_texts("antakshari", dict(q=c))]
-    with CV:
-        for r in ROOMS.values():
-            for l in r["custom"].splitlines():
-                it = parse_line(l, "choice" if l.count("|") >= 2 else "qa") if "|" in l and not l.startswith("#") else None
-                if it: out += [(t, "family", "") for t in item_texts("family", {**it, "kind": it.get("kind", "type")})]
     return out
 
 def start_job(tasks, numbers=False, full=False):
@@ -569,6 +562,7 @@ def secs(r, s): return int(s * 1000 * r["pace"])
 
 ANTAKSHARI = "A B CH D DH G H J K KH L M N P R S T Y".split()
 def start_game(r, gid, pack, n):
+    if gid not in G: raise Oops("That game is no longer available.")
     d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
     g = dict(id=gid, uid=secrets.token_hex(4), kind=d["kind"], pack=pack or "Mix", i=-1, phase="intro", ends=None, items=[], n=n, game_score={})
     if r.get("fresh", True):   # every game starts everyone from 0 (the last game's final scores were already shown)
@@ -577,12 +571,6 @@ def start_game(r, gid, pack, n):
     r["game"] = g; packs = load_packs(d)
     pool = packs.get(pack) or [x for v in packs.values() for x in v]
     if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
-    if gid == "family":
-        pool = []
-        for l in r["custom"].splitlines():
-            it = parse_line(l, "choice" if l.count("|") >= 2 else "qa") if "|" in l and not l.startswith("#") else None
-            if it: it.setdefault("kind", "type"); it["key"] = it["q"]; pool.append(it)
-        if not pool: r["game"] = None; raise Oops("Add your family questions first.")
     if gid == "antakshari": pool = [dict(q=c, a="", key=c) for c in ANTAKSHARI]
     if gid == "tambola":
         nums = list(range(1, 91)); random.shuffle(nums)
@@ -630,7 +618,11 @@ def start_item(r):
     if k == "order":
         it["opts"] = list(it["seq"])
         while it["opts"] == it["seq"]: random.shuffle(it["opts"])
-    if k == "likely": names = [[p["id"], p["name"]] for p in r["players"].values()]; random.shuffle(names); it["people"] = names
+    if k == "likely":   # everyone playing, plus the names the admin added for people in the room without a phone
+        names = [[p["id"], p["name"]] for p in r["players"].values()]; have = {n.casefold() for _, n in names}
+        for j, n in enumerate(r.get("xnames", [])):
+            if n.casefold() not in have: have.add(n.casefold()); names.append([f"x{j}", n])
+        random.shuffle(names); it["people"] = names
     if k == "perform":
         on = [p for p in g["actors"] if p in r["players"] and online(r["players"][p])] or [p for p in g["actors"] if p in r["players"]]
         late = [p["id"] for p in active(r) if p["id"] not in g["actors"]]; g["actors"] += late; on += late
@@ -677,9 +669,6 @@ def left_info(r):
     for d in GAMES:
         if d["id"] in ("antakshari", "tambola"): continue
         used = set(r["used"].get(d["id"], []))
-        if d["id"] == "family":
-            keys = [it["q"] for l in r["custom"].splitlines() if "|" in l and not l.startswith("#") for it in [parse_line(l, "choice" if l.count("|") >= 2 else "qa")] if it]
-            out["family"] = dict(total=len(keys), left=len([k for k in keys if k not in used]), packs={}); continue
         packs = packs_cached(d)
         per = {k: [x for x in v if not x.get("finale")] for k, v in packs.items()}
         allk = {x["key"] for v in per.values() for x in v}
@@ -758,7 +747,43 @@ def reveal(r):
     elif k in ("type", "perform"): g["top"] = [[p, g["times"][p]] for p in g["order"][:5] if p in g.get("times", {})]
     if k == "perform" and g["order"]: award(r, g["actor"], min(P, r5(P * (.3 + .3 * len(g["order"])))))
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
+    tally_stats(r, g, k)
     g["phase"] = "reveal"; g["ends"] = now() + reveal_ms(k) if r["auto"] or g.get("allin") else None; touch(r)
+
+def tally_stats(r, g, k):
+    """Per-game numbers for the streak badges and the end-of-game awards."""
+    st = g.setdefault("st", {}); one = lambda pid: st.setdefault(pid, dict(r=0, f=0, s=0, b=0, v=0, l=0, a=0, t=[]))
+    if k == "write":
+        for o in g.get("opts", []):
+            for a in ([] if o.get("true") else o["by"]): one(a)["l" if g["id"] == "quip" else "v"] += len(o["votes"])
+    if k == "perform" and g.get("actor") in r["players"]: one(g["actor"])["a"] += len(g["order"])
+    if k in ("choice", "order", "type", "perform", "buzz") and g.get("first") in r["players"]: one(g["first"])["f"] += 1
+    if k in ("choice", "order", "type", "perform"):
+        for pid, ms in (g.get("top") or []): one(pid)["t"].append(ms)
+    if k in ("choice", "order", "type", "perform", "buzz", "likely") or g["id"] == "bluff":
+        for pid in set(eligible(r, g)) | set(g["ans"]) | set(g["order"]):
+            if pid not in r["players"] or (k == "perform" and pid == g.get("actor")): continue
+            x = one(pid)
+            if pid in g["order"]: x["r"] += 1; x["s"] += 1; x["b"] = max(x["b"], x["s"])
+            else: x["s"] = 0
+    g["streak"] = {p: x["s"] for p, x in st.items() if x["s"] >= 2}
+
+AWARDS = [   # icon, title, caption, stat, the least that counts
+    ("⚡", "Fastest Finger", "First to get it right {n} times", "f", 2),
+    ("🎯", "Sharpshooter", "{n} right answers", "r", 3),
+    ("🔥", "On Fire", "{n} right in a row", "b", 3),
+    ("🎭", "Bluff Master", "Fooled {n} people", "v", 2),
+    ("😂", "Crowd Favourite", "{n} votes for the funniest", "l", 2),
+    ("🌟", "Star Performer", "{n} people guessed their act", "a", 2),
+]
+def awards(r, g):
+    st = {p: x for p, x in g.get("st", {}).items() if p in r["players"]}; out = []; won = set()
+    for icon, t, cap, key, least in AWARDS:
+        best = max((x[key] for x in st.values()), default=0)
+        if best < least: continue
+        who = sorted((p for p, x in st.items() if x[key] == best), key=lambda p: (p in won, sum(st[p]["t"]) / len(st[p]["t"]) if st[p]["t"] else 9e9))   # a tie goes to someone without an award yet, then the quicker
+        out.append(dict(icon=icon, t=t, d=cap.format(n=best), id=who[0])); won.add(who[0])
+    return out[:5]
 
 def start_vote(r):
     g = r["game"]; it = item(g); opts = []
@@ -772,7 +797,8 @@ def start_vote(r):
     g.update(phase="vote", t0=now(), dur=secs(r, 20 + 4 * len(opts))); g["ends"] = now() + g["dur"]; touch(r)
 
 def end_game(r):
-    g = r["game"]; g.update(phase="end", ends=now() + 20000 if r["auto"] and r["queue"] else None); touch(r)
+    g = r["game"]; g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
+    g.update(phase="end", ends=now() + (30000 if g["awards"] else 22000) if r["auto"] and r["queue"] else None); touch(r)
 
 def advance(r):
     g = r["game"]
@@ -910,7 +936,6 @@ def admin(r, b):
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
     elif do == "queueall":
         for d in GAMES:
-            if d["id"] == "family" and not r["custom"].strip(): continue  # no family questions written yet
             r["queue"].append(dict(id=d["id"], pack=None, n=None))
     elif do == "move" and isinstance(b.get("i"), int):
         i = b["i"]; j = i + (1 if (b.get("n") or 0) > 0 else -1); q = r["queue"]
@@ -956,6 +981,11 @@ def admin(r, b):
         ps = list(r["players"].values()); random.shuffle(ps)
         for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
     elif do == "set":
+        if isinstance(b.get("xnames"), str):   # Most Likely To: extra people to vote for (one per line or comma)
+            xs = {}
+            for n in b["xnames"].replace(",", "\n").splitlines():
+                if n.strip(): xs.setdefault(n.strip()[:20].casefold(), n.strip()[:20])
+            r["xnames"] = list(xs.values())[:30]
         for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale"):
             if k in b: r[k] = bool(b[k])
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
@@ -963,11 +993,6 @@ def admin(r, b):
         if b.get("look") in ("dark", "light"): r["look"] = b["look"]
         if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
-        if "custom" in b:
-            r["custom"] = str(b["custom"])[:20000]
-            if SET["tts"] and gkey():
-                fam = [parse_line(l, "choice" if l.count("|") >= 2 else "qa") if "|" in l and not l.startswith("#") else None for l in r["custom"].splitlines()]
-                start_job([(t, "family", "") for it in fam if it for t in item_texts("family", {**it, "kind": it.get("kind", "type")})])
         if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + (reveal_ms(kind(g)) if g["phase"] == "reveal" else 9000)
         if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
     elif do == "zero":
@@ -985,7 +1010,7 @@ def view(r, role, me, base):
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     if role == "admin":
         s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
-        s["custom"] = r["custom"]; s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
+        s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
     if role == "tv" and not g: s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in GAMES]
@@ -995,7 +1020,7 @@ def view(r, role, me, base):
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
     o = s["game"] = dict(id=g["id"], name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
                          uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), pts=g.get("pts"), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
-    if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); return s
+    if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"
     actor = k == "perform" and pid == g["actor"]
@@ -1035,7 +1060,7 @@ def view(r, role, me, base):
     if pid: o["right"] = pid in g["order"]; o["myGain"] = g["gain"].get(pid, 0)
     if rv or role == "admin": o["a"] = it["a"]; o["note"] = it.get("note"); o["wrong"] = g["wrong"][-14:]
     if rv:
-        o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"), top=g.get("top", []))
+        o.update(gain=g["gain"], first=g["first"], order=g["order"], finale=it.get("finale"), top=g.get("top", []), streak=g.get("streak", {}))
         if k == "choice": o["picks"] = {p: x["o"] for p, x in g["ans"].items()}
         if k == "order": o["seq"] = it["seq"]; o["places"] = g.get("places", {})
         if k == "likely": o["tally"] = [g["tally"].get(x[0], 0) for x in it["people"]]
@@ -1231,7 +1256,7 @@ if __name__ == "__main__":
         try:
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
                 if now() - r["v"] < 14 * 86400000:
-                    r["v"] = now(); ROOMS[c] = r
+                    r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
