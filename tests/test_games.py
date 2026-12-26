@@ -3,7 +3,7 @@ import json, os, random, subprocess, sys, tempfile, time, urllib.error, urllib.r
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R)); PORT = 8765; B = f"http://127.0.0.1:{PORT}"
-os.environ["DATA_DIR"] = tempfile.mkdtemp()
+os.environ["DATA_DIR"] = tempfile.mkdtemp(); os.environ["NO_WARM"] = "1"
 import server as S
 def call(path, b=None):
     q = urllib.request.Request(B + path, json.dumps(b).encode() if b is not None else None, {"Content-Type": "application/json"})
@@ -177,6 +177,9 @@ try:
     j = call("/api/join", {"room": code, "name": "Zz-Back", "av": av}); assert j["token"] != tok, "the star is free again"
     assert next(p for p in call(f"/api/state?room={code}&role=admin&pin=123456")["players"] if p["id"] == j["id"])["score"] == 0
     print("ok rejoin and leave")
+    o = call("/api/open"); rm = next(x for x in o["rooms"] if x["code"] == code)
+    assert rm["stars"] and all(set(s) == {"av", "on"} for s in rm["stars"]) and "Zz-Back" not in json.dumps(o), "room list: stars only, no names"
+    print("ok home page room list")
     # name and star can change at any time, even mid-game; the new real name never reaches the TV
     j2 = call("/api/join", {"room": code, "name": "Zz-Two", "av": S.load_avatars()[6]["id"]})
     call("/api/admin", {"pin": "123456", "room": code, "do": "start", "game": "world", "n": 2}); call("/api/admin", {"pin": "123456", "room": code, "do": "next"})
@@ -224,5 +227,64 @@ try:
         assert "Zz-A" not in json.dumps(v["awards"]), "awards carry stars, not names"
         S.ROOMS.pop(ar["code"])
     print("ok streaks and awards")
+    # a ready-made night adds several games at once; unknown games are skipped
+    with S.CV:
+        qr = S.new_room("Preset"); S.admin(qr, {"do": "queuemany", "games": [{"id": "kbc", "n": 6}, {"id": "nope"}, {"id": "emoji", "n": 99}, {"id": "tambola", "n": 1}]})
+        assert [q["id"] for q in qr["queue"]] == ["kbc", "emoji", "tambola"] and qr["queue"][0]["n"] == 6 and qr["queue"][1]["n"] <= 30, qr["queue"]
+        S.ROOMS.pop(qr["code"])
+    print("ok ready-made nights")
+    # song dedications: several per player, first come first served, no song twice, only between games, played one after another
+    real_audio = S.ded_audio
+    S.ded_audio = lambda it: ("yt", "vid" + it["k"])   # no internet in tests
+    songs = S.ded_songs(); assert len(songs) >= 150 and len({x["pack"] for x in songs}) >= 5, len(songs)
+    with S.CV:
+        dr = S.new_room("Dedicate"); ps = []
+        for i in range(3): ps.append(dict(id=f"d{i}", token=f"dt{i}", name=f"Zz-D{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)); dr["players"][f"d{i}"] = ps[-1]
+    D = lambda i, k, to="Mummy": S.dedicate({"room": dr["code"], "token": f"dt{i}", "song": songs[k]["k"], "to": to})
+    def no(f, why):
+        try: f(); raise AssertionError("should refuse: " + why)
+        except S.Oops: pass
+    assert D(0, 0)["ok"] and D(0, 1, "Dadi")["ok"] and D(0, 2, "Nana")["ok"] and D(1, 3, "  Papa  ")["ok"]
+    assert [(d["pid"], d["to"]) for d in dr["ded"]] == [("d0", "Mummy"), ("d0", "Dadi"), ("d0", "Nana"), ("d1", "Papa")], "first come, first served"
+    no(lambda: D(2, 0), "the same song twice")
+    no(lambda: S.dedicate({"room": dr["code"], "token": "dt2", "song": songs[4]["k"], "to": " "}), "no name")
+    D(0, 5); D(0, 6); no(lambda: D(0, 7), "at most 5 waiting per player")
+    v = S.view(dr, "player", ps[2], ""); assert "src" not in json.dumps(v["ded"]) and "Zz-D" not in json.dumps(v["ded"]), "phones see stars, never names or links"
+    assert S.view(dr, "tv", None, "")["ded"]["q"][0]["src"].startswith("vid")
+    with S.CV: S.ded_tick(dr)
+    n = dr["dnow"]; assert n["pid"] == "d0" and n["ends"] - n["t0"] == S.DED_CAP, "a full song runs until the TV says it ended"
+    S.ded_report({"room": dr["code"], "k": n["k"], "t0": n["t0"], "dur": 245.5, "at": 10}); assert n["ends"] == n["p0"] + 247000 and n["real"] and abs(S.now() - 10000 - n["p0"]) < 1000
+    S.ded_report({"room": dr["code"], "k": "nope", "t0": n["t0"], "done": 1}); assert dr["dnow"] is n, "a stale TV report is ignored"
+    S.ded_report({"room": dr["code"], "k": n["k"], "t0": n["t0"], "done": 1}); assert dr["dnow"] is None
+    with S.CV: S.ded_tick(dr)
+    assert dr["dnow"]["to"] == "Dadi"
+    with S.CV: S.start_game(dr, "kbc", None, 3); S.ded_tick(dr)
+    assert dr["dnow"] is None, "a game stops the song"
+    no(lambda: D(2, 8), "not during a game")
+    with S.CV: dr["game"] = None
+    k0 = dr["ded"][0]["k"]; assert S.dedicate({"room": dr["code"], "token": "dt0", "do": "remove", "song": k0})["ok"] and all(d["k"] != k0 for d in dr["ded"])
+    with S.CV: S.admin(dr, {"do": "set", "ded_on": False})
+    no(lambda: D(2, 9), "switched off")
+    S.ROOMS.pop(dr["code"])
+    print("ok song dedications")
+    # any song from a YouTube search: family-safe music only, results cached, only a searched video can be dedicated
+    calls = []
+    def fake(params):
+        calls.append(params)
+        return [{"id": {"videoId": "abc123"}, "snippet": {"title": "Kesariya &amp; Love | Brahmastra | Arijit", "channelTitle": "Sony Music - Topic", "liveBroadcastContent": "none"}},
+                {"id": {"videoId": "kar1"}, "snippet": {"title": "Kesariya Karaoke", "channelTitle": "X", "liveBroadcastContent": "none"}}]
+    S.yt_call = fake; S.ded_audio = real_audio
+    with S.CV:
+        yr = S.new_room("YT"); yr["players"]["y0"] = dict(id="y0", token="yt0", name="Zz-Y", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+    res = S.yt_search({"room": yr["code"], "token": "yt0", "q": "kesariya"})["items"]
+    assert [x["k"] for x in res] == ["yabc123"] and res[0]["a"] == "Kesariya & Love" and res[0]["film"] == "Sony Music", res
+    assert calls[0]["safeSearch"] == "strict" and calls[0]["videoCategoryId"] == "10"
+    S.yt_search({"room": yr["code"], "token": "yt0", "q": "Kesariya "}); assert len(calls) == 1, "same words are not searched twice"
+    try: S.dedicate({"room": yr["code"], "token": "yt0", "song": "yNOTSEARCHED", "to": "Ma"}); raise AssertionError("only searched videos")
+    except S.Oops: pass
+    S.dedicate({"room": yr["code"], "token": "yt0", "song": "yabc123", "to": "Ma"})
+    assert yr["ded"][0]["kind"] == "yt" and yr["ded"][0]["src"] == "abc123" and yr["ded"][0]["a"] == "Kesariya & Love"
+    S.ROOMS.pop(yr["code"])
+    print("ok youtube search")
     print("ALL PASSED")
 finally: srv.terminate()

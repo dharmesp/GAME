@@ -1,0 +1,214 @@
+# Format: song ; other names | singer (used to find the recording) | film
+# Players dedicate these to someone in the lobby. Add your own lines; drop mp3s in songs/ to add more.
+
+# 💕 Bollywood Golden Romance
+Lag Ja Gale | Lata Mangeshkar | Woh Kaun Thi
+Pyar Hua Iqrar Hua | Lata Mangeshkar | Shree 420
+Chaudhvin Ka Chand | Mohammed Rafi | Chaudhvin Ka Chand
+Abhi Na Jao Chhod Kar | Mohammed Rafi | Hum Dono
+Tere Mere Sapne | Mohammed Rafi | Guide
+Aaj Phir Jeene Ki Tamanna Hai | Lata Mangeshkar | Guide
+Pyar Kiya To Darna Kya | Lata Mangeshkar | Mughal-e-Azam
+Yeh Raat Bhigi Bhigi | Manna Dey | Chori Chori
+Ajeeb Dastan Hai Yeh | Lata Mangeshkar | Dil Apna Aur Preet Parai
+Teri Pyari Pyari Surat Ko | Mohammed Rafi | Sasural
+Baharon Phool Barsao | Mohammed Rafi | Suraj
+Chalte Chalte | Lata Mangeshkar | Pakeezah
+Mere Sapno Ki Rani | Kishore Kumar | Aradhana
+Roop Tera Mastana | Kishore Kumar | Aradhana
+Kora Kagaz Tha Yeh Man Mera | Kishore Kumar | Aradhana
+Pal Pal Dil Ke Paas | Kishore Kumar | Blackmail
+O Mere Dil Ke Chain | Kishore Kumar | Mere Jeevan Saathi
+Tere Bina Zindagi Se | Lata Mangeshkar | Aandhi
+Tum Aa Gaye Ho Noor Aa Gaya | Kishore Kumar | Aandhi
+Kabhi Kabhi Mere Dil Mein | Mukesh | Kabhie Kabhie
+Tere Chehre Se Nazar Nahin Hatti | Kishore Kumar | Kabhie Kabhie
+Gulabi Aankhen | Mohammed Rafi | The Train
+Ek Ajnabee Haseena Se | Kishore Kumar | Ajnabee
+Hum Tum Ek Kamre Mein Band Ho | Kishore Kumar | Bobby
+Main Shayar To Nahin | Shailendra Singh | Bobby
+Ek Pyar Ka Nagma Hai | Lata Mangeshkar | Shor
+Dil Kya Kare | Kishore Kumar | Julie
+Pyar Diwana Hota Hai | Kishore Kumar | Kati Patang
+Yeh Shaam Mastani | Kishore Kumar | Kati Patang
+Chura Liya Hai Tumne | Asha Bhosle | Yaadon Ki Baaraat
+Kya Yahi Pyar Hai | Kishore Kumar | Rocky
+Yeh Kahan Aa Gaye Hum | Lata Mangeshkar | Silsila
+Dekha Ek Khwab | Kishore Kumar | Silsila
+Tere Mere Beech Mein | S. P. Balasubrahmanyam | Ek Duuje Ke Liye
+Hum Bane Tum Bane | S. P. Balasubrahmanyam | Ek Duuje Ke Liye
+Hothon Se Chhu Lo Tum | Jagjit Singh | Prem Geet
+Tumko Dekha To Ye Khayal Aaya | Jagjit Singh | Saath Saath
+Ae Mere Humsafar | Udit Narayan | Qayamat Se Qayamat Tak
+Dil Deewana | S. P. Balasubrahmanyam | Maine Pyar Kiya
+Aate Jaate Hanste Gaate | S. P. Balasubrahmanyam | Maine Pyar Kiya
+
+# 🌹 90s Romance
+Tujhe Dekha To | Kumar Sanu | Dilwale Dulhania Le Jayenge
+Mere Khwabon Mein | Lata Mangeshkar | Dilwale Dulhania Le Jayenge
+Kuch Kuch Hota Hai | Udit Narayan | Kuch Kuch Hota Hai
+Ladki Badi Anjani Hai | Kumar Sanu | Kuch Kuch Hota Hai
+Pehla Nasha | Udit Narayan | Jo Jeeta Wohi Sikandar
+Ek Ladki Ko Dekha | Kumar Sanu | 1942: A Love Story
+Kuch Na Kaho | Kumar Sanu | 1942: A Love Story
+Jaadu Teri Nazar | Udit Narayan | Darr
+Tu Mere Saamne | Udit Narayan | Darr
+Dil To Pagal Hai | Lata Mangeshkar | Dil To Pagal Hai
+Bholi Si Surat | Lata Mangeshkar | Dil To Pagal Hai
+Chaand Chhupa Badal Mein | Udit Narayan | Hum Dil De Chuke Sanam
+Aankhon Ki Gustakhiyan | Kavita Krishnamurthy | Hum Dil De Chuke Sanam
+Taal Se Taal | Alka Yagnik | Taal
+Ishq Bina | Anuradha Sriram | Taal
+Kehna Hi Kya | K. S. Chithra | Bombay
+Tu Hi Re | Hariharan | Bombay
+Dil Se Re | A.R. Rahman | Dil Se
+Ae Ajnabi | Udit Narayan | Dil Se
+Jab Koi Baat Bigad Jaye | Kumar Sanu | Jurm
+Bahut Pyar Karte Hain | Anuradha Paudwal | Saajan
+Mera Dil Bhi Kitna Pagal Hai | Kumar Sanu | Saajan
+Tu Shayar Hai | Alka Yagnik | Saajan
+Dekha Hai Pehli Baar | S. P. Balasubrahmanyam | Saajan
+Nazar Ke Saamne | Kumar Sanu | Aashiqui
+Dheere Dheere Se | Kumar Sanu | Aashiqui
+Ab Tere Bin | Kumar Sanu | Aashiqui
+Mujhe Neend Na Aaye | Udit Narayan | Dil
+Dil Hai Ke Manta Nahin | Kumar Sanu | Dil Hai Ke Manta Nahin
+Ghoonghat Ki Aad Se | Kumar Sanu | Hum Hain Rahi Pyar Ke
+Do Dil Mil Rahe Hain | Kumar Sanu | Pardes
+Yeh Dil Deewana | Sonu Nigam | Pardes
+Meri Mehbooba | Kumar Sanu | Pardes
+Ek Din Aap Yun Humko Mil Jayenge | Kumar Sanu | Yes Boss
+Chaand Taare | Abhijeet | Yes Boss
+Main Koi Aisa Geet Gaoon | Abhijeet | Yes Boss
+Jo Haal Dil Ka | Kumar Sanu | Sarfarosh
+Dil Ne Yeh Kaha Hai Dil Se | Udit Narayan | Dhadkan
+Kaho Naa Pyaar Hai | Udit Narayan | Kaho Naa Pyaar Hai
+Hum Ko Hamise Chura Lo | Lata Mangeshkar | Mohabbatein
+Aankhein Khuli | Lata Mangeshkar | Mohabbatein
+Raja Ko Rani Se Pyar Ho Gaya | Udit Narayan | Akele Hum Akele Tum
+
+# 💞 2000s Romance
+Suraj Hua Maddham | Sonu Nigam | Kabhi Khushi Kabhie Gham
+Kal Ho Naa Ho | Sonu Nigam | Kal Ho Naa Ho
+Maahi Ve | Udit Narayan | Kal Ho Naa Ho
+Tumse Milke Dil Ka Jo Haal | Sonu Nigam | Main Hoon Na
+Main Yahaan Hoon | Udit Narayan | Veer-Zaara
+Tere Liye | Lata Mangeshkar | Veer-Zaara
+Do Pal | Lata Mangeshkar | Veer-Zaara
+Tum Se Hi | Mohit Chauhan | Jab We Met
+Tujh Mein Rab Dikhta Hai | Roop Kumar Rathod | Rab Ne Bana Di Jodi
+Haule Haule | Sukhwinder Singh | Rab Ne Bana Di Jodi
+Tumhi Dekho Na | Sonu Nigam | Kabhi Alvida Naa Kehna
+Mitwa | Shafqat Amanat Ali | Kabhi Alvida Naa Kehna
+Kabhi Neem Neem | Madhushree | Yuva
+Tere Bina | A.R. Rahman | Guru
+Jaane Kyon | Vishal Dadlani | Dostana
+Kya Mujhe Pyar Hai | KK | Woh Lamhe
+Tu Hi Meri Shab Hai | KK | Gangster
+Ya Ali | Zubeen Garg | Gangster
+Pehli Nazar Mein | Atif Aslam | Race
+Tera Hone Laga Hoon | Atif Aslam | Ajab Prem Ki Ghazab Kahani
+Tu Jaane Na | Atif Aslam | Ajab Prem Ki Ghazab Kahani
+Kabhi Kabhi Aditi | Rashid Ali | Jaane Tu Ya Jaane Na
+Tum Mile | Neeraj Shridhar | Tum Mile
+Ajab Si | KK | Om Shanti Om
+Main Agar Kahoon | Sonu Nigam | Om Shanti Om
+Aankhon Mein Teri | KK | Om Shanti Om
+Sajda | Rahat Fateh Ali Khan | My Name Is Khan
+Tere Naina | Shafqat Amanat Ali | My Name Is Khan
+Teri Ore | Rahat Fateh Ali Khan | Singh Is Kinng
+Zara Zara | Bombay Jayashri | Rehnaa Hai Terre Dil Mein
+Sach Keh Raha Hai Deewana | KK | Rehnaa Hai Terre Dil Mein
+Jaane Kyun | Udit Narayan | Dil Chahta Hai
+Woh Ladki Hai Kahan | Shaan | Dil Chahta Hai
+Kaise Mujhe | Benny Dayal | Ghajini
+Guzarish | Javed Ali | Ghajini
+Behka | Karthik | Ghajini
+Saathiya | Sonu Nigam | Saathiya
+O Humdum Suniyo Re | KK | Saathiya
+Iktara | Kavita Seth | Wake Up Sid
+Bahara | Shreya Ghoshal | I Hate Luv Storys
+Tum Jo Aaye | Rahat Fateh Ali Khan | Once Upon a Time in Mumbaai
+Pee Loon | Mohit Chauhan | Once Upon a Time in Mumbaai
+
+# ❤️ New Love Songs
+Tum Hi Ho | Arijit Singh | Aashiqui 2
+Sun Raha Hai | Ankit Tiwari | Aashiqui 2
+Chahun Main Ya Naa | Arijit Singh | Aashiqui 2
+Raabta | Arijit Singh | Agent Vinod
+Gerua | Arijit Singh | Dilwale
+Janam Janam | Arijit Singh | Dilwale
+Kesariya | Arijit Singh | Brahmastra
+Raataan Lambiyan | Jubin Nautiyal | Shershaah
+Ranjha | B Praak | Shershaah
+Tera Ban Jaunga | Akhil Sachdeva | Kabir Singh
+Kaise Hua | Vishal Mishra | Kabir Singh
+Pehla Pyaar | Armaan Malik | Kabir Singh
+Tujhe Kitna Chahne Lage | Arijit Singh | Kabir Singh
+Hawayein | Arijit Singh | Jab Harry Met Sejal
+Chaleya | Arijit Singh | Jawan
+Tum Kya Mile | Arijit Singh | Rocky Aur Rani Kii Prem Kahaani
+Ve Kamleya | Arijit Singh | Rocky Aur Rani Kii Prem Kahaani
+Apna Bana Le | Arijit Singh | Bhediya
+Tere Vaaste | Varun Jain | Zara Hatke Zara Bachke
+Satranga | Arijit Singh | Animal
+Pehle Bhi Main | Vishal Mishra | Animal
+O Maahi | Arijit Singh | Dunki
+Khoobsurat | Vishal Mishra | Stree 2
+Galliyan | Ankit Tiwari | Ek Villain
+Hasi | Ami Mishra | Hamari Adhuri Kahani
+Agar Tum Saath Ho | Arijit Singh | Tamasha
+Muskurane | Arijit Singh | CityLights
+Samjhawan | Arijit Singh | Humpty Sharma Ki Dulhania
+Humsafar | Akhil Sachdeva | Badrinath Ki Dulhania
+Dil Diyan Gallan | Atif Aslam | Tiger Zinda Hai
+Saibo | Shreya Ghoshal | Shor in the City
+Phir Bhi Tumko Chaahunga | Arijit Singh | Half Girlfriend
+Baarish | Ash King | Half Girlfriend
+Enna Sona | Arijit Singh | OK Jaanu
+Bol Do Na Zara | Armaan Malik | Azhar
+Mere Rashke Qamar | Rahat Fateh Ali Khan | Baadshaho
+Dekhte Dekhte | Atif Aslam | Batti Gul Meter Chalu
+Shayad | Arijit Singh | Love Aaj Kal
+Phir Kabhi | Arijit Singh | M.S. Dhoni: The Untold Story
+Kaun Tujhe | Palak Muchhal | M.S. Dhoni: The Untold Story
+Jab Tak | Armaan Malik | M.S. Dhoni: The Untold Story
+Zaalima | Arijit Singh | Raees
+Tu Jo Mila | KK | Bajrangi Bhaijaan
+Nashe Si Chadh Gayi | Arijit Singh | Befikre
+Dil Meri Na Sune | Atif Aslam | Genius
+Tera Fitoor | Arijit Singh | Genius
+Ishq Sufiyana | Kamal Khan | The Dirty Picture
+Saware | Arijit Singh | Phantom
+Ve Maahi | Arijit Singh | Kesari
+Pal | Arijit Singh | Jalebi
+Ik Vaari Aa | Arijit Singh | Raabta
+Jeene Laga Hoon | Atif Aslam | Ramaiya Vastavaiya
+Tum Ho | Mohit Chauhan | Rockstar
+Heeriye | Jasleen Royal | Heeriye
+Tum Se | Raghav Chaitanya | Teri Baaton Mein Aisa Uljha Jiya
+Akhiyaan Gulaab | Mitraz | Teri Baaton Mein Aisa Uljha Jiya
+O Sajni Re | Arijit Singh | Laapataa Ladies
+Kahani Suno | Kaifi Khalil | Kahani Suno 2.0
+Pasoori | Ali Sethi | Coke Studio
+Lut Gaye | Jubin Nautiyal | Lut Gaye
+
+# 🪔 Gujarati Prem Geet
+Vhalam Aavo Ne ; valam aavo ne | Jigardan Gadhavi | Love Ni Bhavai
+Mor Bani Thanghat Kare | Aditi Paul | Goliyon Ki Rasleela Ram-Leela
+Lahu Munh Lag Gaya | Shail Hada | Goliyon Ki Rasleela Ram-Leela
+Udi Udi Jaye | Sukhwinder Singh | Raees
+Chogada | Darshan Raval | Loveyatri
+Dholida | Neha Kakkar | Loveyatri
+Nagada Sang Dhol | Shreya Ghoshal | Goliyon Ki Rasleela Ram-Leela
+Dholi Taro Dhol Baaje | Kavita Krishnamurthy | Hum Dil De Chuke Sanam
+Nimbooda | Kavita Krishnamurthy | Hum Dil De Chuke Sanam
+Moti Veraana | Amit Trivedi | Songs of Faith
+Khalasi | Aditya Gadhvi | Coke Studio Bharat
+Sanedo | Maniraj Barot | Gujarati folk
+Pankhida | Falguni Pathak | Garba classic
+Maine Payal Hai Chhankai | Falguni Pathak | Indipop, 1999
+Shubhaarambh | Shruti Pathak | Kai Po Che
+Odhni | Neha Kakkar | Made In China
+Radha Kaise Na Jale | Asha Bhosle | Lagaan
+Kamariya | Darshan Raval | Mitron

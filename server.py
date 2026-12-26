@@ -2,7 +2,7 @@
    python server.py            then open the admin page it prints.
 Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
 import difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
-import urllib.parse, urllib.request, webbrowser
+import html, urllib.error, urllib.parse, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -279,6 +279,7 @@ def judge(guess, it):
 _cache_f = DATA / "songs_cache.json"
 try: SONG_CACHE = json.loads(_cache_f.read_text("utf8"))
 except Exception: SONG_CACHE = {}
+ITUNES = {"err": 0}   # when Apple last refused or failed; lookups back off for a while after that
 def find_preview(it):
     k = it["a"] + "|" + it.get("artist", ""); hit = SONG_CACHE.get(k)
     if hit and time.time() - hit[1] < 5 * 86400: return hit[0]
@@ -286,7 +287,7 @@ def find_preview(it):
     for country in ("IN", "US"):
         q = urllib.parse.urlencode(dict(term=f'{it["a"]} {it.get("artist","")}', entity="song", country=country, limit=12))
         try: res = json.load(urllib.request.urlopen(urllib.request.Request("https://itunes.apple.com/search?" + q, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))["results"]
-        except Exception: continue
+        except Exception: ITUNES["err"] = time.time(); continue
         for t in res:
             name = t.get("trackName", ""); low = name.lower()
             if not t.get("previewUrl") or re.search(r"karaoke|instrumental|remix|lofi|lo-fi|cover|tribute|unplugged|reprise|slowed|mashup|ringtone", low + t.get("collectionName", "").lower()): continue
@@ -306,6 +307,209 @@ def song_choices(got, pool):
         for src in ([y for y in pool if y.get("pack") == it.get("pack")], pool):
             others = list({song_label(y).casefold(): song_label(y) for y in src if song_label(y).casefold() != it["label"].casefold()}.values())
             if len(others) >= 3: it.update(kind="choice", q="🎵 Name that song!", a=it["label"], wrong=random.sample(others, 3)); break
+
+# ---------------------------------------------------------------- song dedications (in the lobby, between games)
+DMISS = {}   # song key -> when Apple had no recording of it
+def ded_songs():
+    """The dedication library (content/dedicate.txt) plus the admin's own mp3s in songs/."""
+    out, cur = [], "Songs"
+    for line in (CONTENT / "dedicate.txt").read_text("utf-8-sig").splitlines():
+        line = line.strip()
+        if not line: continue
+        if line.startswith("#"):
+            if not line.startswith("# Format"): cur = line[1:].strip()
+            continue
+        f = [x.strip() for x in line.split("|")]; names = [x.strip() for x in f[0].split(";") if x.strip()]
+        if not names: continue
+        it = dict(a=names[0], alt=names[1:], artist=f[1] if len(f) > 1 else "", film=f[2] if len(f) > 2 else "", pack=cur)
+        it["k"] = hashlib.sha1((it["a"] + "|" + it["artist"]).encode()).hexdigest()[:10]; out.append(it)
+    for f in sorted(SONGS.iterdir()) if SONGS.is_dir() else []:
+        if f.suffix.lower() in AUDIO:
+            n = f.stem.split(" - ")
+            out.append(dict(a=n[0].strip(), alt=[], artist=" - ".join(n[1:]).strip(), film="", pack="My songs folder", file=f.name, k="f" + hashlib.sha1(f.name.encode()).hexdigest()[:9]))
+    return out
+def ded_ok(it): m = DMISS.get(it["k"]); return bool(it.get("file")) or not m or time.time() - m > 6 * 3600
+DED_MAX = 5          # songs one player may have waiting at once
+DED_CAP = 8 * 60000  # a full song never runs longer than this, even if no TV says it ended
+_yt_f = DATA / "youtube_cache.json"
+try: YT = json.loads(_yt_f.read_text("utf8"))
+except Exception: YT = {}
+YTS = {"off": 0, "why": "", "wait": 0}
+def yt_reset():
+    """Seconds until Google's daily YouTube limit starts again (midnight in California, 08:00 UTC), plus a minute."""
+    t = time.time(); return int((8 * 3600 - t) % 86400) + 60
+def yt_live(): return bool(gkey()) and time.time() - YTS["off"] >= YTS["wait"]
+def ded_full(x): return bool(x.get("file")) or bool(YT.get(x["k"]))   # plays the whole song: own mp3, or its YouTube video is already found   # when YouTube search last said no (not switched on, or out of quota)
+def yt_find(it):
+    """A full song: the best embeddable YouTube video for it, through the YouTube Data API on the admin's Google key."""
+    k = it["k"]
+    if k in YT: return YT[k] or None
+    if not gkey() or time.time() - YTS["off"] < YTS["wait"]: return None
+    q = urllib.parse.urlencode(dict(part="snippet", q=f'{it["a"]} {it.get("film", "")} {it.get("artist", "")} song', type="video", maxResults=5, videoEmbeddable="true", key=gkey()))
+    yt_day()["n"] += 1
+    try: res = json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
+    except urllib.error.HTTPError as e:
+        try: msg = json.load(e)["error"]["message"]
+        except Exception: msg = str(e.code)
+        q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120); return None
+    except Exception: return None
+    bad = re.compile(r"karaoke|instrumental|cover|lofi|lo-fi|slowed|reverb|8d|remix|mashup|reaction|status|ringtone|whatsapp", re.I)
+    pick = next((x for x in res if not bad.search(x["snippet"]["title"])), res[0] if res else None)
+    YT[k] = pick["id"]["videoId"] if pick else ""
+    try: _yt_f.write_text(json.dumps(dict(YT)), "utf8")
+    except Exception: pass
+    return YT[k] or None
+YTV = {}   # videos phones were offered in a search: id -> title, channel (a phone can only dedicate one of these)
+YTQ = {}   # recent searches, so the same words don't spend the key's daily searches twice
+YTU = {"day": "", "n": 0}   # searches spent today (Google's day starts at midnight, California time)
+def yt_day():
+    d = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 8 * 3600))
+    if YTU["day"] != d: YTU.update(day=d, n=0)
+    return YTU
+def yt_call(params):
+    """One YouTube search. Raises Oops with a friendly message when Google says no."""
+    if not gkey(): raise Oops("YouTube search isn't set up. Pick a song from the list!")
+    if time.time() - YTS["off"] < YTS["wait"]:
+        raise Oops("YouTube search is resting until tomorrow. Pick a song from the list!" if YTS["why"] == "quota" else "YouTube search isn't working right now. Pick a song from the list!")
+    q = urllib.parse.urlencode(dict(part="snippet", type="video", videoEmbeddable="true", key=gkey(), **params))
+    yt_day()["n"] += 1
+    try: return json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
+    except urllib.error.HTTPError as e:
+        try: msg = json.load(e)["error"]["message"]
+        except Exception: msg = str(e.code)
+        q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120)
+        raise Oops("YouTube search is resting until tomorrow. Pick a song from the list!" if q_ else "YouTube search isn't working right now. Pick a song from the list!")
+    except Exception: raise Oops("Couldn't reach YouTube. Try again.")
+def yt_clean(t):
+    t = html.unescape(str(t or "")); t = re.split(r"\s+[|｜]\s+", t)[0]
+    return re.sub(r"\s+", " ", t).strip()[:70]
+YT_LAST = {}
+def yt_search(b):
+    """A player searches YouTube for any song: family-safe music videos only, a few results."""
+    words = re.sub(r"\s+", " ", str(b.get("q", ""))).strip()[:60]
+    if len(words) < 2: raise Oops("Type a song name to search.")
+    with CV:
+        r, p = ded_who(b.get("room"), b.get("token"))
+        if not r.get("ded_on", True): raise Oops("Song dedications are switched off.")
+        if r["game"] and r["game"]["phase"] != "end": raise Oops("Wait for this game to finish!")
+        key = words.lower(); hit = YTQ.get(key)
+        if not hit and time.time() - YT_LAST.get(p["id"], 0) < 6: raise Oops("One moment… try again in a few seconds.")
+        if not hit: YT_LAST[p["id"]] = time.time()
+    if not hit:
+        items = yt_call(dict(q=words + " song", maxResults=8, safeSearch="strict", videoCategoryId="10"))
+        bad = re.compile(r"karaoke|instrumental|lofi|lo-fi|slowed|reverb|8d audio|reaction|ringtone|whatsapp status|#shorts", re.I)
+        hit = []
+        for x in items:
+            vid, sn = x["id"].get("videoId"), x["snippet"]
+            if not vid or bad.search(sn.get("title", "")) or sn.get("liveBroadcastContent", "none") != "none": continue
+            hit.append(dict(k="y" + vid, a=yt_clean(sn["title"]), film=yt_clean(sn.get("channelTitle", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"))
+        hit = hit[:6]; YTQ[key] = hit
+        if len(YTQ) > 300: YTQ.pop(next(iter(YTQ)))
+    for x in hit: YTV[x["k"]] = x
+    return {"items": hit}
+def ded_audio(it):
+    """(kind, source): the whole song (own mp3, or YouTube), or (None, None)."""
+    if it.get("file"): return "file", "/dsong/" + urllib.parse.quote(it["file"])
+    if it["k"].startswith("y"): return "yt", it["k"][1:]   # picked from a YouTube search: that very video
+    v = yt_find(it)
+    return ("yt", v) if v else (None, None)   # whole songs only: no 30-second previews for dedications
+def ded_who(code, tok):
+    r = ROOMS.get(str(code or "").upper())
+    if not r: raise Oops("This room is closed.")
+    p = next((p for p in r["players"].values() if tok and p["token"] == tok), None)
+    if not p: raise Oops("Please join again.")
+    return r, p
+def ded_check(r, p, it):
+    if not r.get("ded_on", True): raise Oops("Song dedications are switched off in this room.")
+    if r["game"] and r["game"]["phase"] != "end": raise Oops("A game is on! Dedicate a song once it ends.")
+    dn = r.get("dnow")
+    if (dn and dn["k"] == it["k"]) or any(d["k"] == it["k"] for d in r.get("ded", [])): raise Oops("That song is already in the queue. Choose another!")
+    if sum(d["pid"] == p["id"] for d in r.get("ded", [])) >= DED_MAX: raise Oops(f"You already have {DED_MAX} songs waiting. Send more once one has played!")
+def dedicate(b):
+    """Players may send several songs (up to DED_MAX waiting). First come, first served: songs play in the order they were sent."""
+    if b.get("do") == "remove":
+        with CV:
+            r, p = ded_who(b.get("room"), b.get("token")); r["ded"] = [d for d in r.get("ded", []) if not (d["pid"] == p["id"] and d["k"] == b.get("song"))]; touch(r)
+        return {"ok": 1, "msg": "Removed from the queue."}
+    to = re.sub(r"\s+", " ", str(b.get("to", ""))).strip()[:24]
+    sk = str(b.get("song", ""))
+    it = YTV.get(sk) if sk.startswith("y") else next((x for x in ded_songs() if x["k"] == sk), None)
+    if not it: raise Oops("Pick a song first.")
+    if not to: raise Oops("Who is this song for? Type a name.")
+    with CV: r, p = ded_who(b.get("room"), b.get("token")); ded_check(r, p, it)
+    kind_, src = ded_audio(it)   # may take a few seconds: never while holding the lock
+    if not src: raise Oops("Sorry, that song can't play in full right now. Please pick another one from the list!")
+    if kind_ == "clip": raise Oops("That song can't play in full right now. Please pick another one from the list!")   # dedications are always the whole song, never a 30-second clip
+    with CV:
+        r, p = ded_who(b.get("room"), b.get("token")); ded_check(r, p, it)
+        q = r.setdefault("ded", []); e = dict(k=it["k"], a=it["a"], film=it.get("film") or it.get("artist", ""), to=to, pid=p["id"], kind=kind_, src=src)
+        q.append(e); i = len(q) - 1
+        touch(r)
+        return {"ok": 1, "msg": "💌 Sent! " + ("It plays next." if i == 0 and not r.get("dnow") else f"It's #{i + 1 + bool(r.get('dnow'))} in the queue.")}
+def ded_tick(r):
+    """Play the queue only between games; a game starting stops the song."""
+    g, dn = r["game"], r.get("dnow")
+    if g and g["phase"] != "end":
+        if dn: r["dnow"] = None; touch(r)
+        return
+    if dn:
+        if now() >= dn["ends"]: r["dnow"] = None; touch(r)
+        return
+    if not r.get("ded") or not r.get("ded_on", True): return
+    if g and (now() - g.get("t_end", 0) < 12000 or g.get("ends")): return   # let the podium have its moment; no song if the next game is about to start
+    e = r["ded"].pop(0); e.setdefault("kind", "clip"); e.setdefault("src", e.get("audio"))
+    if e["kind"] == "clip": touch(r); return   # an old 30-second clip left in a saved queue: skip it, whole songs only
+    e["t0"] = now() + 2500; e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r)
+def ded_report(b):
+    """The TV says how long the song really is, or that it has ended (or could not play)."""
+    with CV:
+        r = ROOMS.get(str(b.get("room", "")).upper()); dn = r and r.get("dnow")
+        if not dn or dn["k"] != b.get("k") or dn["t0"] != b.get("t0"): return {}
+        if b.get("done"): r["dnow"] = None; touch(r)
+        elif isinstance(b.get("dur"), (int, float)) and 20 < b["dur"] < 900 and not dn.get("real"):
+            at = b.get("at") if isinstance(b.get("at"), (int, float)) else 0
+            at = min(max(0, at), b["dur"])   # how far into the song the TV was when it really started playing
+            dn["real"] = True; dn["p0"] = now() - int(at * 1000); dn["ends"] = dn["p0"] + int(b["dur"] * 1000) + 1500; touch(r)
+    return {}
+def ded_view(r, role):
+    def pub(d):
+        o = {k: d[k] for k in ("k", "a", "film", "to", "pid")}
+        if "t0" in d: o.update(t0=d["t0"], p0=d.get("p0", d["t0"]), ends=d["ends"], real=d.get("real", d.get("kind", "clip") == "clip"))
+        if role == "tv": o.update(kind=d.get("kind", "clip"), src=d.get("src", d.get("audio")))
+        return o
+    o = dict(on=r.get("ded_on", True), now=pub(r["dnow"]) if r.get("dnow") else None, q=[pub(d) for d in r.get("ded", [])], max=DED_MAX)
+    if role == "admin":
+        try: L = [x for x in ded_songs() if not x["k"] in YT or YT[x["k"]] or x.get("file")]; o["ready"] = [sum(map(ded_full, L)), len(L)]
+        except Exception: pass
+    if role == "admin": o["full"] = "own" if not gkey() else YTS["why"] if time.time() - YTS["off"] < max(YTS["wait"], 600) else "yt"
+    return o
+def warm_songs():
+    """Quietly find previews ahead of time, a few seconds apart, backing off when Apple says no."""
+    time.sleep(20)
+    while True:
+        try:
+            todo = [x for v in load_packs(G["song"]).values() for x in v if not x.get("file") and (x["a"] + "|" + x.get("artist", "")) not in SONG_CACHE]
+        except Exception: todo = []
+        for i, x in enumerate(todo[:60]):
+            if time.time() - ITUNES["err"] < 900: break
+            find_preview(x)
+            time.sleep(4)
+        try: _cache_f.write_text(json.dumps(SONG_CACHE), "utf8")
+        except OSError: pass
+        time.sleep(60 if todo and time.time() - ITUNES["err"] >= 900 else 900)
+
+def warm_yt():
+    """Find every dedication song's YouTube video ahead of time, one every few seconds.
+    A free key allows about 100 searches a day: when it runs out, wait and carry on after the reset."""
+    time.sleep(15)
+    while True:
+        try: todo = [x for x in ded_songs() if not x.get("file") and x["k"] not in YT]
+        except Exception: todo = []
+        if not todo: time.sleep(3600); continue
+        if not gkey() or time.time() - YTS["off"] < YTS["wait"]:
+            time.sleep(3600 if YTS["why"] == "quota" else 300); continue
+        if yt_day()["n"] >= 85: time.sleep(1800); continue   # keep the last few of today's searches for players' own YouTube searches
+        yt_find(todo[0]); time.sleep(3 if todo[0]["k"] in YT else 120)
 
 def load_songs(r, g, cand, pool=()):
     def one(it):
@@ -798,7 +1002,7 @@ def start_vote(r):
 
 def end_game(r):
     g = r["game"]; g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
-    g.update(phase="end", ends=now() + (30000 if g["awards"] else 22000) if r["auto"] and r["queue"] else None); touch(r)
+    g.update(phase="end", t_end=now(), ends=now() + (30000 if g["awards"] else 22000) if r["auto"] and r["queue"] else None); touch(r)
 
 def advance(r):
     g = r["game"]
@@ -933,6 +1137,12 @@ def admin(r, b):
     elif do == "queue" and b.get("game") in G:
         n = b.get("n") if isinstance(b.get("n"), (int, float)) else G[b["game"]]["n"]
         r["queue"].append(dict(id=b["game"], pack=b.get("pack"), n=max(1, min(int(n), max_rounds(r, b["game"], b.get("pack"))))))
+    elif do == "queuemany" and isinstance(b.get("games"), list):   # a ready-made night: several games at once; ones with nothing left are skipped
+        L = left_info(r)
+        for x in b["games"][:12]:
+            if not isinstance(x, dict) or x.get("id") not in G or (x["id"] in L and L[x["id"]]["left"] == 0): continue
+            n = x.get("n") if isinstance(x.get("n"), (int, float)) else G[x["id"]]["n"]
+            r["queue"].append(dict(id=x["id"], pack=None, n=max(1, min(int(n), max_rounds(r, x["id"], None)))))
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
     elif do == "queueall":
         for d in GAMES:
@@ -980,12 +1190,18 @@ def admin(r, b):
     elif do == "shuffle" and r["teams"]:
         ps = list(r["players"].values()); random.shuffle(ps)
         for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
+    elif do == "dskip": r["dnow"] = None
+    elif do == "ddel": r["ded"] = [d for j, d in enumerate(r.get("ded", [])) if j != b.get("i")]
+    elif do == "dclear": r["ded"] = []; r["dnow"] = None
     elif do == "set":
         if isinstance(b.get("xnames"), str):   # Most Likely To: extra people to vote for (one per line or comma)
             xs = {}
             for n in b["xnames"].replace(",", "\n").splitlines():
                 if n.strip(): xs.setdefault(n.strip()[:20].casefold(), n.strip()[:20])
             r["xnames"] = list(xs.values())[:30]
+        if "ded_on" in b:
+            r["ded_on"] = bool(b["ded_on"])
+            if not r["ded_on"]: r["dnow"] = None
         for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale"):
             if k in b: r[k] = bool(b[k])
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
@@ -1012,6 +1228,7 @@ def view(r, role, me, base):
         s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
+    s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
     if role == "tv" and not g: s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in GAMES]
     if role == "tv" and SET["wifi_ssid"]: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
@@ -1075,6 +1292,8 @@ def ticker():
                 on = tuple(p["id"] for p in active(r))
                 if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
                 g = r["game"]
+                try: ded_tick(r)
+                except Exception as e: print("dedication:", repr(e)); r["dnow"] = None
                 if not g: continue
                 try:
                     if g["phase"] == "play" and g.get("ends"):
@@ -1164,6 +1383,9 @@ class H(BaseHTTPRequestHandler):
             if parts[0] == "music" and len(parts) == 3 and parts[1] in THEMES:
                 d = (MUSIC / parts[1]).resolve(); f = (d / parts[2]).resolve()
                 return self.file(f, "max-age=3600") if f.parent == d and f.is_file() else self.send(404, {"error": "not found"})
+            if parts[0] == "dsong" and len(parts) == 2:
+                f = (SONGS / parts[1]).resolve()
+                return self.file(f, "max-age=3600") if f.parent == SONGS.resolve() and f.is_file() and f.suffix.lower() in AUDIO else self.send(404, {"error": "not found"})
             if parts[0] == "media" and len(parts) == 4:
                 with CV: r = ROOMS.get(parts[1]); g = r and r["game"]; f = g and g["uid"] == parts[2] and parts[3].isdigit() and int(parts[3]) < len(g["items"]) and g["items"][int(parts[3])].get("file")
                 return self.file(SONGS / f, "no-store") if f else self.send(404, {"error": "not found"})
@@ -1172,6 +1394,18 @@ class H(BaseHTTPRequestHandler):
             return self.send(404, {"error": "not found"})
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
+        if a == "dsongs":
+            packs = {}
+            for x in ded_songs():
+                # offer only songs that will play in full: own mp3s, songs already found on YouTube, or ones YouTube can still look up today
+                ok = ded_full(x) or (yt_live() and x["k"] not in YT)
+                if ok: packs.setdefault(x["pack"], []).append(dict(k=x["k"], a=x["a"], film=x["film"] or x["artist"]))
+            return self.send(200, {"packs": [dict(name=k, songs=v) for k, v in packs.items()]})
+        if a == "open":   # the home page's room list: stars only, never real names
+            with CV: rooms = [dict(code=r["code"], name=r["name"], game=r["game"] and r["game"]["phase"] != "end" and G[r["game"]["id"]]["name"],
+                                  stars=[dict(av=p["av"], on=online(p)) for p in sorted(r["players"].values(), key=lambda p: not online(p))])
+                              for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]
+            return self.send(200, {"rooms": rooms})
         if a == "qr":
             if q.get("wifi"):
                 if not SET["wifi_ssid"]: raise Oops("No Wi-Fi set")
@@ -1212,6 +1446,9 @@ class H(BaseHTTPRequestHandler):
         if a in ("/api/rooms", "/api/create", "/api/admin", "/api/content", "/api/voice"): self.pin_ok(b.get("pin"))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
+        if a == "/api/dedicate": return self.send(200, dedicate(b))
+        if a == "/api/dedtv": return self.send(200, ded_report(b))
+        if a == "/api/ytsearch": return self.send(200, yt_search(b))
         cookie = None
         with CV:
             if a == "/api/create": out = {"code": new_room(str(b.get("name", "")).strip())["code"]}
@@ -1261,6 +1498,9 @@ if __name__ == "__main__":
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
     srv = Server(("0.0.0.0", PORT), H); threading.Thread(target=ticker, daemon=True).start()
+    if not os.environ.get("NO_WARM"):
+        threading.Thread(target=warm_songs, daemon=True).start()
+        threading.Thread(target=warm_yt, daemon=True).start()
     print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
     if not os.environ.get("NO_BROWSER"): webbrowser.open(f"http://localhost:{PORT}/admin#pin={PIN}")
     try: srv.serve_forever()

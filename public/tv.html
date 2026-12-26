@@ -92,7 +92,7 @@ body.lt .awd>div{background:#fff;color:var(--ink)}
 .eq{display:flex;gap:1rem;height:13rem;align-items:center}.eq i{width:1.7rem;height:22%;border-radius:1rem;background:var(--gold)}.eq.on i{animation:eq .7s infinite alternate ease-in-out}@keyframes eq{to{height:100%}}
 .fly{position:fixed;bottom:9rem;font-size:5rem;animation:fly 3.2s ease-out both;pointer-events:none;z-index:20;display:flex;align-items:center}@keyframes fly{60%{opacity:1}to{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
-#snd{position:fixed;left:2rem;bottom:2rem;z-index:30;font-size:1.8rem;box-shadow:0 .6rem 2rem #000a}
+#snd{position:fixed;left:2rem;bottom:2rem;z-index:30;font-size:1.8rem;box-shadow:0 .6rem 2rem #000a}#snd.need{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:3rem;padding:1.6rem 3rem;z-index:60;animation:sndp 1s infinite alternate}@keyframes sndp{to{box-shadow:0 0 0 1rem #ff5fa255,0 0 4rem #ff5fa2}}
 #mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
 
 .lobby{position:relative}
@@ -209,9 +209,32 @@ body.lt .pk-in{border:.2rem solid var(--line)}
 body.lt .pk-how{background:var(--bg2);border-top-color:var(--line)}
 #look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover{opacity:1}
 body.lt #look{background:#fff;border-color:var(--line)}
+/* song dedications: the lobby's right side, and a small banner on other screens */
+.dedp{grid-area:spot;margin:.4rem 0 0;display:flex;flex-direction:column;gap:.8rem;min-width:0;min-height:0;overflow:hidden;text-align:left}
+.dedp h3{font:400 2.6rem/1 var(--show);color:var(--gold);margin:0}
+.dnow{position:relative;background:linear-gradient(135deg,#ff4f8b33,#ffb34733);border:3px solid #ff6f9f;border-radius:24px;padding:1rem 1.5rem 1.2rem;display:grid;gap:.2rem;box-shadow:0 0 3rem #ff4f8b44;animation:dglow 2.4s ease-in-out infinite alternate}
+@keyframes dglow{to{box-shadow:0 0 4.5rem #ff4f8b88}}
+.dnow.dnext{animation:none;box-shadow:none;border-style:dashed;opacity:.8}
+.dlbl{display:flex;align-items:center;gap:1rem;font-size:1.6rem;font-weight:800;color:#ffb3cb}
+.deq{display:inline-flex;gap:.3rem;height:1.8rem;align-items:flex-end}.deq i{width:.45rem;height:30%;background:#ff8fb3;border-radius:1rem;animation:eq .6s infinite alternate ease-in-out}.deq i:nth-child(2){animation-delay:.2s}.deq i:nth-child(3){animation-delay:.4s}.deq i:nth-child(4){animation-delay:.1s}
+.dsong{font:400 3rem/1.05 var(--show);margin:.2rem 0 0;color:#fff}.dfilm{font-size:1.5rem;color:var(--dim);margin:0}
+.dto{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .7rem;font-size:2rem;margin:.3rem 0 0}.dto b{color:#ff8fb3;font-size:2.4rem}.dto .dfrom{margin:0 0 0 .6rem}
+.dfrom{display:flex;align-items:center;gap:.8rem;font-size:1.4rem;color:var(--dim);margin:.2rem 0 0}
+.dbar{height:.5rem;border-radius:1rem;background:#fff2;overflow:hidden;margin-top:.6rem}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#ff6f9f,#ffc857);transform-origin:left;animation:dbar linear forwards}@keyframes dbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dq{width:100%;border-collapse:separate;border-spacing:0 .35rem;font-size:1.4rem}
+.dq th{text-align:left;color:var(--dim);font-size:1.1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:0 .8rem}
+.dq td{background:#ffffff10;padding:.3rem .8rem;vertical-align:middle}.dq td:first-child{border-radius:14px 0 0 14px}.dq td:last-child{border-radius:0 14px 14px 0;width:1%}
+.dq td b{font-size:1.6rem}.dq td small{color:var(--dim);font-size:1.1rem;margin-left:.6rem}.dq .ds{max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq .dn{font-weight:800;color:var(--gold);width:1%;text-align:center}.dq .dt{color:#ff8fb3;font-weight:700;white-space:nowrap}
+.dhint{margin:0;font-size:1.4rem;color:var(--dim)}.dhint b{color:#ff8fb3}
+#dban{position:fixed;left:1.5rem;bottom:1.5rem;z-index:30;display:flex;align-items:center;gap:1rem;padding:.7rem 1.4rem;border-radius:99px;background:#2a0a1fee;border:2px solid #ff6f9f;font-size:1.4rem;max-width:45vw;box-shadow:0 .5rem 2rem #0008}
+#dban b{color:#ff8fb3}#dban[hidden]{display:none}
+#ytw{position:fixed;z-index:25;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 .6rem 2rem #000a}#ytw[hidden]{display:none}#ytw.corner{z-index:31;border:2px solid #ff6f9f}#ytw iframe{width:100%;height:100%;border:0;pointer-events:none}
+.dnow.v{grid-template-columns:17rem minmax(0,1fr);column-gap:1.4rem;align-items:center}.dfrom{white-space:nowrap}.dnow.v .dto{font-size:1.7rem}.dnow.v .dto b{font-size:2rem}.dnow.v .dfrom{font-size:1.15rem;margin:0}.dinfo{overflow:hidden}.dvid{aspect-ratio:16/9;width:100%;border-radius:16px;background:#000}.dinfo{display:grid;gap:.2rem;min-width:0}.dnow.v .dsong{font-size:2.6rem}
+html.light .dsong{color:inherit}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
-<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="snd" class="go">🔊 Turn on sound and full screen</button>
+<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
 <script src="/common.js"></script><script src="/music.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
 const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
@@ -222,10 +245,10 @@ function tone(f, at = 0, len = .18, type = "triangle", vol = .22) { if (!AC) ret
 const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)),
   drum: s => { for (let t = 0, i = 0; t < s; i++) { tone(95 + Math.random() * 40, t, .07, "triangle", .18 + .2 * t / s); t += Math.max(.05, .16 - .11 * t / s) } },
   ding: () => [1319, 1760].forEach((f, i) => tone(f, i * .08, .5, "sine", .18)), up: () => [660, 880].forEach((f, i) => tone(f, i * .07, .15, "sine", .14)) };
-$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm() };
+$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm(); dedAudio() };
 /* ---- soft background music, made right here (no files): a tanpura-like drone, warm chords and a few bells.
    It stays on all night except in games whose questions are songs, and the admin can switch it off. */
-function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false && !(g && (g.id === "song" || g.song || g.audio) && g.phase !== "end")) }
+function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false && !(S.ded && S.ded.on && S.ded.now) && !(g && (g.id === "song" || g.song || g.audio) && g.phase !== "end")) }
 const BGA = new Audio(); BGA.preload = "auto";   // the admin's own tracks for the theme, when there are any
 BGA.onended = () => { if (!BG.lk) return; BG.li = (BG.li + 1) % BG.list.length; BGA.src = BG.list[BG.li]; BGA.play().catch(() => { }) };
 function bgm() {
@@ -283,6 +306,66 @@ function podiumSounds(n, aw) {   // drumroll under the podium, the fanfare and c
   if (n > 1) sfx.drum(T.end); podT.push(setTimeout(() => { sfx.end(); confetti(320) }, T.end * 1000));
   (aw || []).forEach((w, j) => podT.push(setTimeout(sfx.ding, (T.rest + .8 + j * .9) * 1000)));
 }
+/* ---- song dedications: shown in the lobby, played between games ----
+   Full songs come from YouTube's own player (or the admin's mp3s); Apple's 30-second clip is the fallback. */
+function dedPanel(s) {
+  const d = s.ded, n = d.now, q = d.q, eq = `<span class="deq"><i></i><i></i><i></i><i></i></span>`;
+  const bar = n && n.real ? `<div class="dbar"><i style="animation-duration:${(n.ends - (n.p0 || n.t0)) / 1000}s;animation-delay:${-Math.round(Math.max(0, serverNow() - (n.p0 || n.t0)) / 1000)}s"></i></div>` : "";
+  const top = n ? `<div class="dnow${n.kind === "yt" ? " v" : ""}">${n.kind === "yt" ? `<div class="dvid"></div>` : ""}<div class="dinfo"><div class="dlbl">🎶 Now playing ${eq}</div><p class="dsong">${esc(n.a)}</p>${n.film ? `<p class="dfilm">🎬 ${esc(n.film)}</p>` : ""}<div class="dto"><span>for <b>${esc(n.to)}</b> 💕</span><span class="dfrom">with love from ${F(n.pid, "2.6rem")} ${starName(n.pid)}</span></div>${bar}</div></div>`
+    : `<div class="dnow dnext"><div class="dlbl">💌 The next song starts soon…</div></div>`;
+  const shown = n && n.kind === "yt" ? 3 : 5;
+  const rows = q.slice(0, shown).map((x, i) => `<tr><td class="dn">${i + 1}</td><td class="ds"><b>${esc(x.a)}</b>${x.film ? `<small>${esc(x.film)}</small>` : ""}</td><td class="dt">💕 ${esc(x.to)}</td><td>${F(x.pid, "2.3rem")}</td></tr>`).join("");
+  return `<div class="dedp"><h3>💌 Song dedications</h3>${top}${q.length ? `<table class="dq"><thead><tr><th>#</th><th>Up next</th><th>For</th><th>From</th></tr></thead><tbody>${rows}</tbody></table>${q.length > shown ? `<p class="dhint">+${q.length - shown} more in the queue</p>` : ""}` : ""}<p class="dhint">📱 Dedicate songs to someone from your phone: <b>tap 💌</b></p></div>`;
+}
+const DA = new Audio(); DA.preload = "auto"; let daKey = "", daT = 0, dedN = -1, DCUR = null, YTP = null, ytReady = null;
+const dvol = () => Math.min(1, Math.max(.15, ((S && S.vol) ?? 70) / 70));
+function dedSay(n, b) { if (n) api("/api/dedtv", { room, k: n.k, t0: n.t0, ...b }).catch(() => { }) }
+DA.onloadedmetadata = () => DCUR && DCUR.kind === "file" && isFinite(DA.duration) && dedSay(DCUR, { dur: DA.duration, at: 0 });
+DA.onended = DA.onerror = () => { if (DCUR && DCUR.kind !== "yt" && DA.src) dedSay(DCUR, { done: 1 }) };
+function ytApi() { return ytReady || (ytReady = new Promise(res => { window.onYouTubeIframeAPIReady = res; const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; t.onerror = () => { ytReady = null; DCUR && dedSay(DCUR, { done: 1 }) }; document.head.append(t) })) }
+function ytEvt(e) {
+  if (!DCUR || DCUR.kind !== "yt") return;
+  if (e.data === YT.PlayerState.PLAYING) { const d = YTP.getDuration(); if (d > 20) dedSay(DCUR, { dur: d, at: YTP.getCurrentTime ? YTP.getCurrentTime() : (YTP._from || 0) }) }
+  if (e.data === YT.PlayerState.ENDED) dedSay(DCUR, { done: 1 });
+}
+async function ytPlay(n) {
+  await ytApi(); if (DCUR !== n) return;
+  const from = n.real ? Math.floor(Math.max(0, (serverNow() - (n.p0 || n.t0)) / 1000)) : 0, vol = Math.round(dvol() * 100);
+  $("#ytw").hidden = false; ytPlace();
+  if (!YTP) YTP = new YT.Player("ytp", { width: "100%", height: "100%", videoId: n.src, playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, start: from },
+    events: { onReady: e => { e.target.setVolume(vol); e.target.playVideo() }, onStateChange: ytEvt, onError: () => DCUR && dedSay(DCUR, { done: 1 }) } });
+  else if (YTP.loadVideoById) { YTP.loadVideoById({ videoId: n.src, startSeconds: from }); YTP.setVolume(vol) }
+  YTP._from = from;
+}
+function ytPlace() {
+  const w = $("#ytw"); if (!w || w.hidden) return;
+  const ph = $(".dvid");
+  if (ph) { const r = ph.getBoundingClientRect(); Object.assign(w.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", right: "", bottom: "" }); w.className = "in" }
+  else { Object.assign(w.style, { left: "", top: "", right: "1.5rem", bottom: "1.5rem", width: "24rem", height: "13.5rem" }); w.className = "corner" }
+}
+setInterval(ytPlace, 400); addEventListener("resize", ytPlace);
+function dedAudio() {
+  const want = !AC && S && S.ded && S.ded.on && S.ded.now, sb = $("#snd");   // a song is "playing" but this TV has no sound yet: ask loudly
+  if (sb && !sb.hidden) { sb.classList.toggle("need", !!want); const t = want ? "🔊 Tap to hear the song" : "🔊 Turn on sound and full screen"; if (sb.textContent !== t) sb.textContent = t }
+  const n = S && S.ded && S.ded.on ? S.ded.now : null, k = n && AC ? n.k + "|" + n.t0 : "";
+  if (k === daKey) { if (n && DCUR) Object.assign(DCUR, n); return }
+  daKey = k; clearTimeout(daT); DA.pause(); DA.removeAttribute("src"); DCUR = n ? { ...n } : null;
+  if (!n || n.kind !== "yt") { if (YTP && YTP.stopVideo) YTP.stopVideo(); $("#ytw").hidden = true }
+  if (!k) return;
+  const cur = DCUR;
+  daT = setTimeout(() => {
+    if (cur.kind === "yt") return ytPlay(cur);
+    DA.src = cur.src; DA.volume = dvol();
+    const off = cur.real ? (serverNow() - (cur.p0 || cur.t0)) / 1000 : 0;   // the TV was opened half-way through: join in at the right spot (a song nobody heard yet starts from the top)
+    if (off > 1.5) DA.addEventListener("loadedmetadata", () => { try { DA.currentTime = off } catch { } }, { once: true });
+    DA.play().catch(() => { });
+  }, Math.max(0, cur.t0 - serverNow()));
+}
+function dedBanner(s, lobby) {
+  const n = s.ded && s.ded.on && s.ded.now, b = $("#dban");
+  b.hidden = !n || lobby; if (n) zone(b, `🎶 <span>${esc(n.a)} · for <b>${esc(n.to)}</b></span>`);
+  const c = s.ded ? s.ded.q.length + (s.ded.now ? 1 : 0) : 0; if (dedN >= 0 && c > dedN && AC) sfx.ding(); dedN = c;
+}
 function stage(s) {
   const g = s.game;
   if (s.finale) return podium(rankOf(s).map(p => [p.id, p.score]), "Grand Finale");
@@ -290,7 +373,8 @@ function stage(s) {
     // join details on the left, a fixed sneak-peek window on the right, tonight's games scrolling past in a ribbon below
     const gs = s.games || [], rep = gs.length ? Math.ceil(12 / gs.length) : 0, run = Array.from({ length: rep }, () => gs.map((x, i) => [x, i])).flat();
     const chips = run.map(([x, i]) => `<div class="gm" data-i="${i}"><i>${x.icon}</i><b>${esc(x.name)}</b></div>`).join("");
-    return `<div class="lobby${gs.length ? "" : " solo"}"><div class="ljoin"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">📱 Scan to join</p><p class="code">${esc(s.code)}</p></section></div><p class="lead dim lurl">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!</p>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${gs.length ? `<div class="pkspot"></div><div class="rib"><div class="rib-w"><div class="rib-t" style="--dur:${run.length * 3.2}s"><div>${chips}</div><div aria-hidden="true">${chips}</div></div></div></div>` : ""}</div>`;
+    const dd = s.ded && s.ded.on && (s.ded.now || s.ded.q.length);
+    return `<div class="lobby${gs.length || dd ? "" : " solo"}"><div class="ljoin"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">📱 Scan to join</p><p class="code">${esc(s.code)}</p></section></div><p class="lead dim lurl">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!${s.ded && s.ded.on ? " · 💌 Dedicate a song!" : ""}</p>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${dd ? dedPanel(s) : ""}${gs.length && !dd ? `<div class="pkspot"></div><div class="rib"><div class="rib-w"><div class="rib-t" style="--dur:${run.length * 3.2}s"><div>${chips}</div><div aria-hidden="true">${chips}</div></div></div></div>` : ""}</div>`;
   }
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
@@ -304,7 +388,7 @@ function stage(s) {
     const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${g.song ? songOpt(t) : esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
     const emo = g.id === "emoji", pic = g.img ? `<img class="qimg ${rv ? "sm" : ""}" src="${g.img}" alt="Picture for the question">` : "";
     if (!rv) return `<div>${g.song ? eq : ""}${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
-    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" || g.id === "muhavara" ? `<p class="fact"><b>${g.id === "world" ? "🤓 Fun fact!" : "💡 What it means"}</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" || g.id === "kbc" || g.id === "muhavara" ? `<p class="fact"><b>${g.id !== "muhavara" ? "🤓 Fun fact!" : "💡 What it means"}</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "order") {   // play: the four, shuffled, popping in like options; reveal: the right order, 1 2 3 4, one by one
     if (!rv) { const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}<p class="lead dim" style="margin-top:-.6rem">🔢 Tap them in the right order on your phone</p>${opts(g.opts, (t, i) => `<div class="opt ${shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}</span></div>`)}</div>` }
@@ -432,7 +516,7 @@ function draw(s) {
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
   if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { podiumSounds(s.finale ? s.players.length : (g.rank || []).length, s.finale ? [] : g.awards) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
   if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
-  prev = st; music(); bgm(); reader();
+  dedBanner(s, st === "lobby"); prev = st; music(); bgm(); reader(); dedAudio();
 }
 /* Reading phase: question, then each option, each lit up while it is read. Answers open when it ends. */
 let readKey = "", readT = [], readAu = null;

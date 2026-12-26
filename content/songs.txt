@@ -1,5 +1,31 @@
 # Bollywood Golden Era
 # Format: song ; other accepted names | singer (used to find the right recording) | film
+Kya Hua Tera Wada | Mohammed Rafi | Hum Kisise Kum Naheen
+Badan Pe Sitare ; badan pe sitare lapete hue | Mohammed Rafi | Prince
+Chaudhvin Ka Chand ; chaudhvin ka chand ho | Mohammed Rafi | Chaudhvin Ka Chand
+Aaja Aaja Main Hoon Pyar Tera ; aaja aaja | Mohammed Rafi | Teesri Manzil
+O Haseena Zulfonwali ; o haseena zulfon wali | Mohammed Rafi | Teesri Manzil
+Abhi Na Jao Chhod Kar | Mohammed Rafi | Hum Dono
+Mere Samne Wali Khidki Mein ; mere samne wali khidki | Kishore Kumar | Padosan
+Ek Chatur Naar | Kishore Kumar | Padosan
+Zindagi Ke Safar Mein | Kishore Kumar | Aap Ki Kasam
+Jai Jai Shiv Shankar ; jai jai shivshankar | Kishore Kumar | Aap Ki Kasam
+Chingari Koi Bhadke | Kishore Kumar | Amar Prem
+Ek Ajnabee Haseena Se ; ek ajnabi haseena se | Kishore Kumar | Ajnabee
+Hum Tum Ek Kamre Mein Band Ho | Kishore Kumar | Bobby
+Gata Rahe Mera Dil | Kishore Kumar | Guide
+Neele Neele Ambar Par | Kishore Kumar | Kalaakaar
+Jaane Jaan Dhoondta Phir Raha ; jaane jaan dhoondta | Kishore Kumar | Jawani Diwani
+Mehbooba Mehbooba | R.D. Burman | Sholay
+Aaj Phir Jeene Ki Tamanna Hai | Lata Mangeshkar | Guide
+Pyar Kiya To Darna Kya | Lata Mangeshkar | Mughal-e-Azam
+Inhi Logon Ne | Lata Mangeshkar | Pakeezah
+Dafliwale Dafli Baja ; dafliwale | Lata Mangeshkar | Sargam
+Yeh Mera Dil ; yeh mera dil pyar ka diwana | Asha Bhosle | Don
+Hawa Hawai | Kavita Krishnamurthy | Mr India
+I Am a Disco Dancer ; disco dancer | Vijay Benedict | Disco Dancer
+Jimmy Jimmy Aaja ; jimmy jimmy | Parvati Khan | Disco Dancer
+Tamma Tamma Loge ; tamma tamma | Bappi Lahiri | Thanedaar
 Mere Sapno Ki Rani | Kishore Kumar | Aradhana
 Yeh Dosti ; yeh dosti hum nahi todenge | Kishore Kumar | Sholay
 Lag Ja Gale ; lag ja gale ke phir | Lata Mangeshkar | Woh Kaun Thi
@@ -57,6 +83,46 @@ Sheila Ki Jawani | Sunidhi Chauhan | Tees Maar Khan
 Munni Badnaam Hui ; munni badnaam | Mamta Sharma | Dabangg
 Ainvayi Ainvayi | Sunidhi Chauhan | Band Baaja Baaraat
 Senorita ; senorita zindagi na milegi dobara | Farhan Akhtar | Zindagi Na Milegi Dobara
+Pardesi Pardesi | Udit Narayan | Raja Hindustani
+Tu Cheez Badi Hai Mast Mast ; tu cheez badi hai mast | Udit Narayan | Mohra
+Ruk Ja O Dil Deewane | Udit Narayan | Dilwale Dulhania Le Jayenge
+Koi Mil Gaya | Udit Narayan | Kuch Kuch Hota Hai
+Ladki Badi Anjani Hai | Kumar Sanu | Kuch Kuch Hota Hai
+Saajan Ji Ghar Aaye | Alka Yagnik | Kuch Kuch Hota Hai
+Kaho Naa Pyaar Hai ; kaho na pyar hai | Udit Narayan | Kaho Naa Pyaar Hai
+Ek Pal Ka Jeena | Lucky Ali | Kaho Naa Pyaar Hai
+Dil Ne Yeh Kaha Hai Dil Se | Udit Narayan | Dhadkan
+Tere Naam | Udit Narayan | Tere Naam
+Lal Dupatta | Udit Narayan | Mujhse Shaadi Karogi
+Aankh Maare ; aankh mare | Kumar Sanu | Tere Mere Sapne
+Dhak Dhak Karne Laga | Anuradha Paudwal | Beta
+Le Gayi ; le gayi le gayi | Asha Bhosle | Dil To Pagal Hai
+Jiya Jale | Lata Mangeshkar | Dil Se
+Dola Re Dola | Kavita Krishnamurthy | Devdas
+O O Jaane Jaana ; o o jane jana | Kamaal Khan | Pyaar Kiya To Darna Kya
+Dil Chahta Hai | Shankar Mahadevan | Dil Chahta Hai
+Tumse Milke Dil Ka Jo Haal | Sonu Nigam | Main Hoon Na
+Kuch To Hua Hai | Shaan | Kal Ho Naa Ho
+It's the Time to Disco ; its the time to disco | Shaan | Kal Ho Naa Ho
+Chand Sifarish | Shaan | Fanaa
+Mere Haath Mein | Sonu Nigam | Fanaa
+Tumhi Dekho Na | Sonu Nigam | Kabhi Alvida Naa Kehna
+Dus Bahane | KK | Dus
+Aankhon Mein Teri | KK | Om Shanti Om
+Beedi ; beedi jalaile | Sukhwinder Singh | Omkara
+Chak De India ; chak de | Sukhwinder Singh | Chak De India
+Haule Haule | Sukhwinder Singh | Rab Ne Bana Di Jodi
+Bhool Bhulaiyaa ; hare ram hare ram | Neeraj Shridhar | Bhool Bhulaiyaa
+Nagada Nagada | Sonu Nigam | Jab We Met
+Yeh Ishq Hai | Shreya Ghoshal | Jab We Met
+Masakali | Mohit Chauhan | Delhi-6
+Zoobi Doobi | Sonu Nigam | 3 Idiots
+All Izz Well ; aal izz well | Sonu Nigam | 3 Idiots
+Rock On | Farhan Akhtar | Rock On!!
+Jashn-e-Bahara ; jashn e bahara | Javed Ali | Jodhaa Akbar
+Kabhi Kabhi Aditi | Rashid Ali | Jaane Tu Ya Jaane Na
+Aashiq Banaya Aapne | Himesh Reshammiya | Aashiq Banaya Aapne
+Pee Loon | Mohit Chauhan | Once Upon a Time in Mumbaai
 
 # Bollywood New Hits
 Badtameez Dil | Benny Dayal | Yeh Jawaani Hai Deewani
@@ -89,6 +155,29 @@ Kar Gayi Chull | Badshah | Kapoor & Sons
 Ae Dil Hai Mushkil | Arijit Singh | Ae Dil Hai Mushkil
 Kalank ; kalank nahi | Arijit Singh | Kalank
 Hawayein | Arijit Singh | Jab Harry Met Sejal
+Kun Faya Kun | A.R. Rahman | Rockstar
+Chammak Challo | Akon | Ra.One
+Ve Kamleya | Arijit Singh | Rocky Aur Rani Kii Prem Kahaani
+What Jhumka | Arijit Singh | Rocky Aur Rani Kii Prem Kahaani
+Zinda Banda | Anirudh Ravichander | Jawan
+Besharam Rang | Shilpa Rao | Pathaan
+Srivalli | Javed Ali | Pushpa
+Satranga | Arijit Singh | Animal
+Arjan Vailly ; arjan vailly ne | Bhupinder Babbal | Animal
+O Maahi | Arijit Singh | Dunki
+Lutt Putt Gaya | Arijit Singh | Dunki
+Tauba Tauba | Karan Aujla | Bad Newz
+Aaj Ki Raat | Madhubanti Bagchi | Stree 2
+Teri Mitti | B Praak | Kesari
+Kar Har Maidaan Fateh | Sukhwinder Singh | Sanju
+Dilliwaali Girlfriend ; dilli wali girlfriend | Arijit Singh | Yeh Jawaani Hai Deewani
+Ilahi | Arijit Singh | Yeh Jawaani Hai Deewani
+Manma Emotion Jaage | Amit Mishra | Dilwale
+Sweetheart | Dev Negi | Kedarnath
+Kamli | Sunidhi Chauhan | Dhoom 3
+Malang | Siddharth Mahadevan | Dhoom 3
+Sooraj Dooba Hain | Arijit Singh | Roy
+Pasoori | Ali Sethi | Coke Studio
 
 # Garba & Gujarati
 Chogada ; chogada tara ; chogada tara chabila tara | Darshan Raval | Loveyatri
@@ -103,6 +192,10 @@ Pankhida ; pankhida o pankhida ; pankhida tu udi jaje | Falguni Pathak | Garba c
 Maine Payal Hai Chhankai ; maine payal | Falguni Pathak | Indipop, 1999
 Khalasi ; gotilo | Aditya Gadhvi | Coke Studio Bharat
 Vagyo Re Dhol | Bhoomi Trivedi | Hellaro
+Udi Udi Jaye | Sukhwinder Singh | Raees
+Mor Bani Thanghat Kare | Aditi Paul | Goliyon Ki Rasleela Ram-Leela
+Nimbooda | Kavita Krishnamurthy | Hum Dil De Chuke Sanam
+Moti Veraana ; moti verana | Amit Trivedi | Songs of Faith
 
 # Christmas & Holidays
 All I Want for Christmas Is You ; all i want for christmas | Mariah Carey | Holiday hit
@@ -116,6 +209,16 @@ Santa Tell Me | Ariana Grande | Holiday hit
 It's Beginning to Look a Lot Like Christmas | Michael Bublé | Holiday hit
 Santa Claus Is Coming to Town ; santa claus is comin to town | Jackson 5 | Holiday hit
 A Holly Jolly Christmas ; holly jolly christmas | Burl Ives | Holiday hit
+Rudolph the Red-Nosed Reindeer ; rudolph | Gene Autry | Holiday hit
+Here Comes Santa Claus | Gene Autry | Holiday hit
+Silent Night | Bing Crosby | Holiday hit
+Underneath the Tree | Kelly Clarkson | Holiday hit
+Mistletoe | Justin Bieber | Holiday hit
+Happy Xmas (War Is Over) ; happy xmas ; war is over | John Lennon | Holiday hit
+Wonderful Christmastime | Paul McCartney | Holiday hit
+Sleigh Ride | The Ronettes | Holiday hit
+Santa Baby | Eartha Kitt | Holiday hit
+Christmas Tree Farm | Taylor Swift | Holiday hit
 
 # English Party Hits
 Happy | Pharrell Williams | Despicable Me 2
@@ -136,3 +239,127 @@ Thriller | Michael Jackson | 1982
 Blinding Lights | The Weeknd | 2019
 Can't Stop the Feeling | Justin Timberlake | Trolls
 Dynamite | BTS | 2020
+Bohemian Rhapsody | Queen | 1975
+Don't Stop Me Now ; dont stop me now | Queen | 1978
+Sweet Caroline | Neil Diamond | 1969
+I Gotta Feeling | The Black Eyed Peas | 2009
+Macarena | Los del Rio | 1995
+Mamma Mia | ABBA | 1975
+Y.M.C.A. ; ymca | Village People | 1978
+Livin' on a Prayer ; living on a prayer | Bon Jovi | 1986
+Shut Up and Dance | Walk the Moon | 2014
+Counting Stars | OneRepublic | 2013
+Rolling in the Deep | Adele | 2010
+Single Ladies ; single ladies put a ring on it | Beyoncé | 2008
+Baby | Justin Bieber | 2010
+Levitating | Dua Lipa | 2020
+Bad Guy | Billie Eilish | 2019
+Hips Don't Lie ; hips dont lie | Shakira | 2006
+Believer | Imagine Dragons | 2017
+Perfect | Ed Sheeran | 2017
+Wake Me Up | Avicii | 2013
+Roar | Katy Perry | 2013
+Cheap Thrills | Sia | 2016
+Hotel California | Eagles | 1977
+I Will Survive | Gloria Gaynor | 1978
+September | Earth, Wind & Fire | 1978
+Flowers | Miley Cyrus | 2023
+As It Was | Harry Styles | 2022
+Old Town Road | Lil Nas X | 2019
+Butter | BTS | 2021
+
+# Bollywood Party & Wedding
+Mehndi Hai Rachne Wali | Alka Yagnik | Zubeidaa
+Mujhse Shaadi Karogi | Sonu Nigam | Mujhse Shaadi Karogi
+Abhi Toh Party Shuru Hui Hai ; abhi to party shuru hui hai | Badshah | Khoobsurat
+Nachde Ne Saare | Jasleen Royal | Baar Baar Dekho
+Morni Banke | Guru Randhawa | Badhaai Ho
+Navrai Majhi | Sunidhi Chauhan | English Vinglish
+Banno | Brijesh Shandilya | Tanu Weds Manu Returns
+Saturday Saturday | Badshah | Humpty Sharma Ki Dulhania
+Tareefan | Badshah | Veere Di Wedding
+Ude Dil Befikre | Benny Dayal | Befikre
+Laila Main Laila | Pawni Pandey | Raees
+Swag Se Swagat | Vishal Dadlani | Tiger Zinda Hai
+Aankh Marey | Neha Kakkar | Simmba
+Hookah Bar | Himesh Reshammiya | Khiladi 786
+Dilbar ; dilbar dilbar | Neha Kakkar | Satyameva Jayate
+Garmi | Badshah | Street Dancer 3D
+Proper Patola | Badshah | Namaste England
+Sauda Khara Khara | Diljit Dosanjh | Good Newwz
+Bom Diggy Diggy | Zack Knight | Sonu Ke Titu Ki Sweety
+Ghagra | Rekha Bhardwaj | Yeh Jawaani Hai Deewani
+
+# Bollywood Love Songs
+Tera Hone Laga Hoon | Atif Aslam | Ajab Prem Ki Ghazab Kahani
+Pehli Nazar Mein | Atif Aslam | Race
+Tujh Mein Rab Dikhta Hai | Roop Kumar Rathod | Rab Ne Bana Di Jodi
+Sajda | Rahat Fateh Ali Khan | My Name Is Khan
+Kya Mujhe Pyar Hai | KK | Woh Lamhe
+Tu Hi Meri Shab Hai | KK | Gangster
+Tum Kya Mile | Arijit Singh | Rocky Aur Rani Kii Prem Kahaani
+Apna Bana Le | Arijit Singh | Bhediya
+Tere Vaaste | Varun Jain | Zara Hatke Zara Bachke
+Pehle Bhi Main | Vishal Mishra | Animal
+Janam Janam | Arijit Singh | Dilwale
+Galliyan | Ankit Tiwari | Ek Villain
+Khoobsurat | Vishal Mishra | Stree 2
+Tera Yaar Hoon Main | Arijit Singh | Sonu Ke Titu Ki Sweety
+Pal ; pal ek pal | Arijit Singh | Jalebi
+Hasi | Ami Mishra | Hamari Adhuri Kahani
+Raabta | Arijit Singh | Agent Vinod
+Agar Tum Saath Ho | Arijit Singh | Tamasha
+
+# Punjabi Hits
+Lamberghini | The Doorbeen | Punjabi hit
+Laung Laachi | Mannat Noor | Laung Laachi
+High Rated Gabru | Guru Randhawa | Punjabi hit
+Lahore | Guru Randhawa | Punjabi hit
+Suit Suit | Guru Randhawa | Hindi Medium
+Ishare Tere | Guru Randhawa | Punjabi hit
+Brown Munde | AP Dhillon | Punjabi hit
+Excuses | AP Dhillon | Punjabi hit
+Naah | Harrdy Sandhu | Punjabi hit
+Kya Baat Ay | Harrdy Sandhu | Punjabi hit
+Mundian To Bach Ke ; mundian to bach ke rahi | Panjabi MC | Punjabi hit
+Tunak Tunak Tun | Daler Mehndi | Punjabi hit
+Bolo Ta Ra Ra | Daler Mehndi | Punjabi hit
+Patiala Peg | Diljit Dosanjh | Punjabi hit
+Do You Know | Diljit Dosanjh | Punjabi hit
+Lover | Diljit Dosanjh | Punjabi hit
+G.O.A.T. ; goat | Diljit Dosanjh | Punjabi hit
+Softly | Karan Aujla | Punjabi hit
+
+# Festivals & Devotional
+Deva Shree Ganesha ; deva shri ganesha | Ajay Gogavale | Agneepath
+Morya Re | Shankar Mahadevan | Don
+Gajanana | Sukhwinder Singh | Bajirao Mastani
+Mere Ghar Ram Aaye Hain | Jubin Nautiyal | Devotional
+Ram Siya Ram | Sachet Tandon | Adipurush
+Namo Namo | Amit Trivedi | Kedarnath
+Arziyan | Javed Ali | Delhi-6
+Khwaja Mere Khwaja | A.R. Rahman | Jodhaa Akbar
+O Palanhaare | Lata Mangeshkar | Lagaan
+Hanuman Chalisa | Hariharan | Devotional
+Bolo Har Har Har | Mithoon | Shivaay
+Rang Barse | Amitabh Bachchan | Silsila
+Holi Khele Raghuveera | Amitabh Bachchan | Baghban
+Do Me a Favour Let's Play Holi ; lets play holi | Anu Malik | Waqt
+Ghoomar | Shreya Ghoshal | Padmaavat
+Achyutam Keshavam | Vikram Hazra | Devotional
+
+# Kids & Disney
+Baby Shark | Pinkfong | Kids
+How Far I'll Go ; how far ill go | Auli'i Cravalho | Moana
+You're Welcome ; youre welcome | Dwayne Johnson | Moana
+We Don't Talk About Bruno ; we dont talk about bruno | Carolina Gaitán | Encanto
+Surface Pressure | Jessica Darrow | Encanto
+Into the Unknown | Idina Menzel | Frozen 2
+Do You Want to Build a Snowman | Kristen Bell | Frozen
+Try Everything | Shakira | Zootopia
+You've Got a Friend in Me ; youve got a friend in me | Randy Newman | Toy Story
+Under the Sea | Samuel E. Wright | The Little Mermaid
+Circle of Life | Elton John | The Lion King
+Hakuna Matata | Nathan Lane | The Lion King
+Speechless | Naomi Scott | Aladdin
+Lakdi Ki Kathi | Gurpreet Kaur | Masoom

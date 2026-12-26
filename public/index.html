@@ -1,7 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-main{min-height:100dvh;display:grid;align-content:center;gap:1rem;padding:1.5rem;width:min(30rem,100%);margin:auto}
+main{min-height:100dvh;display:grid;align-content:center;gap:1rem;padding:1.5rem;width:min(32rem,100%);margin:auto}
 h1{font-size:4rem;color:var(--gold);text-align:center;line-height:1}.sub{text-align:center;color:var(--dim);margin-top:-.4rem}
+h2{font-size:1rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:.4rem 0 -.3rem}
 .code{font-size:2rem;text-align:center;letter-spacing:.3em;text-transform:uppercase;width:100%}
 .pick{display:grid;gap:.75rem}
 .pick a,.pick button{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.9rem 1rem;border-radius:18px;background:var(--bg2);border:2px solid var(--line);color:var(--ink);text-decoration:none;font:inherit}
@@ -9,28 +11,76 @@ h1{font-size:4rem;color:var(--gold);text-align:center;line-height:1}.sub{text-al
 .pick .i{font-size:2.2rem;text-align:center}.pick b{display:block;font-size:1.25rem}.pick small{color:var(--dim)}.pick .ar{font-size:1.4rem;color:var(--gold)}
 .pick .go{background:var(--gold);border-color:var(--gold);color:#2a0a1f}.pick .go small{color:#5a2a10}.pick .go .ar{color:#2a0a1f}
 #err{color:var(--red);font-weight:700;text-align:center;min-height:1.3em;margin:0}
+/* room cards */
+#rooms{display:grid;gap:.8rem}
+.rm{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:1rem;display:grid;gap:.7rem}
+.rm.last{border-color:var(--gold)}
+.rm .top{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.rm .top b{font-size:1.35rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm .cd{font-weight:800;letter-spacing:.2em;color:var(--gold);font-size:1.1rem}
+.rm .st{color:var(--dim);font-size:.95rem}.rm .st .live{color:#4ade80;font-weight:700}
+.rm .fs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;min-height:2.4rem}
+.rm .fs .face{--s:2.3rem}.rm .fs .off{opacity:.35;filter:grayscale(1)}
+.rm .fs .none{color:var(--dim);font-style:italic}
+.rm .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:.6rem}
+.rm .bt a{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.85rem .6rem;border-radius:14px;font-weight:800;font-size:1.1rem;text-decoration:none;border:2px solid var(--line);color:var(--ink);background:transparent}
+.rm .bt a.j{background:var(--gold);border-color:var(--gold);color:#2a0a1f}
+.empty{text-align:center;color:var(--dim);padding:1rem;border:2px dashed var(--line);border-radius:18px}
+details.typ summary{cursor:pointer;color:var(--dim);text-align:center;padding:.5rem;list-style:none}
+details.typ summary::-webkit-details-marker{display:none}
+details.typ[open] summary{margin-bottom:.6rem}
 </style></head>
 <body><main>
   <h1>Mehfil</h1><p class="sub">Family game night</p>
-  <form id="f" class="pick">
-    <input id="c" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code (the four letters on the TV)">
-    <p id="err" role="alert"></p>
-    <button class="go" data-to="j"><span class="i">📱</span><span><b>Player</b><small>Join the game on this phone</small></span><span class="ar">›</span></button>
-    <button type="button" data-to="tv"><span class="i">📺</span><span><b>TV</b><small>Show the game on this screen</small></span><span class="ar">›</span></button>
-  </form>
+  <h2 id="rh" hidden>Tap your room</h2>
+  <div id="rooms" aria-live="polite"></div>
+  <details class="typ" id="typ">
+    <summary>⌨️ Have a code? Type it</summary>
+    <form id="f" class="pick">
+      <input id="c" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code (the four letters on the TV)">
+      <p id="err" role="alert"></p>
+      <button class="go" data-to="j"><span class="i">📱</span><span><b>Player</b><small>Join the game on this phone</small></span><span class="ar">›</span></button>
+      <button type="button" data-to="tv"><span class="i">📺</span><span><b>TV</b><small>Show the game on this screen</small></span><span class="ar">›</span></button>
+    </form>
+  </details>
   <div class="pick"><a href="/admin"><span class="i">🛠️</span><span><b>Admin</b><small>Make rooms and run the games (PIN needed)</small></span><span class="ar">›</span></a></div>
 </main>
+<script src="/common.js"></script>
 <script>
-const $ = s => document.querySelector(s), c = $("#c"), err = $("#err");
-try { c.value = new URLSearchParams(location.search).get("code") || localStorage.getItem("lastroom") || "" } catch { }
+const c = $("#c"), err = $("#err"), last = store.get("lastroom") || "";
+try { c.value = new URLSearchParams(location.search).get("code") || last } catch { }
 c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z]/g, ""); err.textContent = "" };
 async function go(to) {
   const code = c.value.trim().toUpperCase();
   if (code.length !== 4) { err.textContent = "Type the four letters shown on the TV (the admin can see them too)."; c.focus(); return }
   try { const r = await fetch(`/api/state?room=${code}&role=tv&v=`); if (r.status === 404 || r.status === 400) { err.textContent = `No room called ${code}. Check the letters.`; c.focus(); return } } catch { }
-  try { localStorage.setItem("lastroom", code) } catch { }
+  store.set("lastroom", code);
   location.href = `/${to}/${encodeURIComponent(code)}`;
 }
 $("#f").onsubmit = e => { e.preventDefault(); go((e.submitter && e.submitter.dataset.to) || "j") };
 $("[data-to=tv]").onclick = () => go("tv");
+
+/* Rooms list: tap to join, no typing. Shows stars only, never real names. */
+function card(r) {
+  const on = r.stars.filter(s => s.on).length, away = r.stars.length - on;
+  const st = r.game ? `<span class="live">● Playing ${esc(r.game)}</span>` : "Waiting to start";
+  const ppl = r.stars.length ? `${on} here${away ? ` · ${away} away` : ""}` : "No one yet";
+  const fs = r.stars.length ? r.stars.slice(0, 18).map(s => face(s.av, "", "", s.on ? "" : "off")).join("") + (r.stars.length > 18 ? `<span class="none">+${r.stars.length - 18}</span>` : "")
+    : `<span class="none">Be the first to join!</span>`;
+  const code = encodeURIComponent(r.code);
+  return `<div class="rm${r.code === last ? " last" : ""}"><div class="top"><b>${esc(r.name || "Game room")}</b><span class="cd">${esc(r.code)}</span></div>
+    <div class="st">${st} · ${ppl}</div><div class="fs">${fs}</div>
+    <div class="bt"><a class="j" href="/j/${code}" data-code="${esc(r.code)}">📱 Join</a><a href="/tv/${code}" data-code="${esc(r.code)}">📺 TV</a></div></div>`;
+}
+let seen = false;
+async function rooms() {
+  try {
+    const { rooms } = await api("/api/open");
+    $("#rh").hidden = !rooms.length;
+    zone($("#rooms"), rooms.length ? rooms.map(card).join("") : `<div class="empty">No rooms yet. Ask the admin to make one, or type a code below.</div>`);
+    if (!seen) { seen = true; $("#typ").open = !rooms.length }
+  } catch { }
+}
+$("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) store.set("lastroom", a.dataset.code) };
+(async () => { await loadMeta(); rooms(); setInterval(() => document.hidden || rooms(), 3000) })();
 </script></body></html>
