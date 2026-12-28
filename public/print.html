@@ -74,7 +74,7 @@ function fitPage() {   // shrink everything a little until it fits on one sheet
 }
 (async () => {
   if (!room) { $("#in").innerHTML = `<p id="msg">Open this guide from the admin page (📄 Download summary).</p>`; return }
-  if (HOST ? !hkey : !pin) return HOST ? $("#in").innerHTML = `<p id="msg">Log in on your <a href="/host">host page</a> first, then tap 📄 Download summary.</p>` : askPin();
+  if (HOST ? !hkey : !pin) return HOST ? $("#in").innerHTML = `<p id="msg">Log in on your <a href="/login/host">host page</a> first, then tap 📄 Download summary.</p>` : askPin();
   try {
     await loadMeta();
     const s = await api(`/api/state?room=${room}&role=admin&${HOST ? "host=" + encodeURIComponent(hkey) : "pin=" + encodeURIComponent(pin)}&v=`), tv = await api(`/api/state?room=${room}&role=tv&v=`);

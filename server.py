@@ -1194,9 +1194,68 @@ def new_code():
 def exp_ok(x, past=False):
     if isinstance(x, bool) or not isinstance(x, (int, float)) or not (0 if past else now()) < x < now() + 3 * 365 * 86400000: raise Oops("Choose an expiry date and time in the future.")
     return int(x)
+# ---- game night requests: anyone can send the form at /request; only the owner's PIN can read them (/api/requests)
+_req_f = DATA / "requests.json"
+try: REQS = json.loads(_req_f.read_text("utf8"))
+except (OSError, ValueError): REQS = []
+REQ_LOCK, REQ_ONE, REQ_ALL = threading.Lock(), Tries(5, 3600), Tries(200, 86400)   # per visitor an hour, and for everybody together a day
+REQ_STATUS = ("new", "contacted", "booked", "closed")
+def req_save(L):
+    """Written in full before it replaces the old file, and only then used: a full disk can't lose what is there."""
+    global REQS
+    t = _req_f.with_suffix(".tmp")
+    try: t.write_text(json.dumps(L, ensure_ascii=False), "utf8"); os.replace(t, _req_f)
+    except OSError: raise Oops("That could not be saved. Please try again in a moment.")
+    REQS = L
+def mail_ok(x): return len(x) <= 120 and bool(re.fullmatch(r"[^\s@<>\"']+@[^\s@<>\"']+\.[^\s@<>\"']+", x))
+def new_request(b, who):
+    line = lambda x, n: " ".join(x.split())[:n] if isinstance(x, str) else ""
+    def num(k, lo, hi, what):
+        x = b.get(k)
+        if x in (None, ""): return None
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or not lo <= x <= hi: raise Oops(f"Please check the {what}.")
+        return x
+    if b.get("website"): return {"ok": 1}   # a box people never see: only spam robots fill it in
+    if REQ_ONE.full(who): raise Oops("You have sent several requests already. Please wait an hour, we will be in touch.")
+    if REQ_ALL.full("all") or len(REQS) >= 2000: raise Oops("We can't take more requests right now. Please try again tomorrow.")
+    q = dict(name=line(b.get("name"), 80), email=line(b.get("email"), 200).lower(), phone=line(b.get("phone"), 30), event=line(b.get("event"), 80))
+    if not q["name"]: raise Oops("Please type your name.")
+    if not q["email"] and not q["phone"]: raise Oops("Please give an email address or a phone number, so we can reach you.")
+    if q["email"] and not mail_ok(q["email"]): raise Oops("Please check the email address.")
+    if q["phone"] and not (re.fullmatch(r"\+?[0-9 ().-]+", q["phone"]) and 7 <= len(re.sub(r"\D", "", q["phone"])) <= 15): raise Oops("Please check the phone number.")
+    q["date"], q["time"] = line(b.get("date"), 10), line(b.get("time"), 5)
+    if q["date"]:
+        try: d = time.mktime(time.strptime(q["date"], "%Y-%m-%d"))
+        except (ValueError, OverflowError): raise Oops("Please check the date.")
+        if not -2 * 86400 < d - time.time() < 3 * 366 * 86400: raise Oops("Please choose a date in the future.")
+    if q["time"] and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", q["time"]): raise Oops("Please check the start time.")
+    q["hours"], q["adults"], q["kids"] = num("hours", .5, 24, "hours"), num("adults", 0, 5000, "number of adults"), num("kids", 0, 5000, "number of kids")
+    games = {}
+    for x in b["games"][:len(GAMES)] if isinstance(b.get("games"), list) else []:
+        g = G.get(x.get("id")) if isinstance(x, dict) and isinstance(x.get("id"), str) else None
+        if not g or g["id"] in games: continue
+        n = x.get("n"); one = g["kind"] in ("tambola", "snakes"); own = x.get("packs") if isinstance(x.get("packs"), list) else []
+        games[g["id"]] = dict(id=g["id"], name=g["name"], packs=[k for k in load_packs(g) if k in own], idea=line(x.get("idea"), 120),
+                              n=int(n) if not one and not isinstance(n, bool) and isinstance(n, (int, float)) and 1 <= n <= 30 else None)
+    q["games"] = list(games.values()); q["notes"] = b["notes"].strip()[:2000] if isinstance(b.get("notes"), str) else ""
+    q.update(id=secrets.token_hex(6), at=now(), status="new", note="")
+    with REQ_LOCK: req_save([q] + REQS)
+    REQ_ONE.miss(who); REQ_ALL.miss("all"); return {"ok": 1}
+def requests_api(b):
+    do = b.get("do")
+    with REQ_LOCK:
+        if do:
+            q = next((x for x in REQS if x["id"] == b.get("id")), None)
+            if not q: raise Oops("That request is gone.")
+            if do == "status" and b.get("status") in REQ_STATUS: new = {**q, "status": b["status"]}
+            elif do == "note" and isinstance(b.get("note"), str): new = {**q, "note": b["note"].strip()[:2000]}
+            elif do == "del": new = None
+            else: raise Oops("Unknown request")
+            req_save([y for y in (new if x is q else x for x in REQS) if y])
+        return {"requests": REQS}
 def new_customer(b):
     email = str(b.get("email") or "").strip().lower()
-    if len(email) > 120 or not re.fullmatch(r"[^\s@<>\"']+@[^\s@<>\"']+\.[^\s@<>\"']+", email): raise Oops("Please type the customer's email address.")
+    if not mail_ok(email): raise Oops("Please type the customer's email address.")
     exp = exp_ok(b.get("exp")); r = new_room(str(b.get("name") or "").strip())
     r["cust"] = dict(email=email, code=new_code(), exp=exp, key=secrets.token_urlsafe(24))
     r.update(ded_on=True, ded_std=True, music="bollywood")   # the customer can't change settings, so start from ones that suit any event
@@ -1908,7 +1967,7 @@ def lan_ip():
     except OSError: return "127.0.0.1"
     finally: s.close()
 LAN = lan_ip()
-PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "host": "admin.html", "cast": "cast.html"}
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "request": "catalog.html", "login": "login.html", "host": "admin.html", "cast": "cast.html"}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -2045,7 +2104,9 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a == "/api/request": return self.send(200, new_request(b, self.who()))
+        if a == "/api/requests": return self.send(200, requests_api(b))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
         if a == "/api/ai": return self.send(200, ai_api(b))

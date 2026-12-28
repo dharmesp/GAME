@@ -546,6 +546,20 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
+    # game night requests: anyone can send one, only the owner's PIN reads them, and what comes in is checked
+    R0 = {"name": " Asha  Shah ", "email": "Asha@Example.com", "phone": "+1 555 123 4567", "event": "Shah Wedding", "date": time.strftime("%Y-%m-%d", time.localtime(time.time() + 9e5)), "time": "18:30", "hours": 1.5, "adults": 20, "kids": 5, "notes": "<b>hi</b>\nline 2",
+          "games": [{"id": "kbc", "packs": [list(S.load_packs(S.G["kbc"]))[0], "made up"], "n": 12, "idea": "Space"}, {"id": "kbc"}, {"id": "nope"}, {"id": "snakes", "n": 9}, 7, {"id": "song", "n": float("nan")}], "status": "booked", "note": "x"}
+    for k, v in (("name", " "), ("email", "nope"), ("email", "a b@c.de"), ("phone", "javascript:1"), ("phone", "12"), ("date", "2020-01-01"), ("date", "soon"), ("time", "25:00"), ("hours", 99), ("kids", -1), ("adults", "5"), ("hours", True)): assert "lease" in call("/api/request", {**R0, k: v}).get("error", ""), (k, v)
+    assert "reach you" in call("/api/request", {**R0, "email": "", "phone": ""})["error"] and call("/api/request", {**R0, "website": "spam"}) == {"ok": 1} and call("/api/requests", PINB)["requests"] == [], "nothing bad is kept"
+    assert call("/api/request", R0) == {"ok": 1} and call("/api/request", {"name": "Only Phone", "phone": "(555) 123-4567", "games": "x"}) == {"ok": 1}; L = call("/api/requests", PINB)["requests"]; q = L[1]
+    assert L[0]["name"] == "Only Phone" and L[0]["games"] == [] and q["name"] == "Asha Shah" and q["email"] == "asha@example.com" and q["status"] == "new" and q["note"] == "", "the sender can't set the owner's fields"
+    assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("song", 0, None, "")], q["games"]
+    RA = lambda **k: call("/api/requests", {**PINB, "id": q["id"], **k}); assert RA(do="status", status="contacted")["requests"][1]["status"] == "contacted" and "error" in RA(do="status", status="zz") and RA(do="note", note=" called ")["requests"][1]["note"] == "called"
+    assert len(json.loads((Path(os.environ["DATA_DIR"]) / "requests.json").read_text("utf8"))) == 2 and len(RA(do="del")["requests"]) == 1 and "gone" in RA(do="note", note="x")["error"], "kept on disk; deleting removes it"
+    for _ in range(4): x = call("/api/request", R0)
+    assert "several requests" in x["error"] and len(call("/api/requests", PINB)["requests"]) == 4, "five an hour from one visitor"
+    assert "PIN" in call("/api/requests", {"host": hk})["error"] and "Asha" not in json.dumps([call("/api/meta"), call("/api/open")]), "customers and visitors can't read them"
+    print("ok game night requests")
     # the admin PIN can be changed on the admin page; changing the ADMIN_PIN setting itself takes over again (the way back in)
     old_env, old_pin = os.environ.pop("ADMIN_PIN", None), S.PIN
     for bad in ("12345", "abcdefgh", "1234567890123"):

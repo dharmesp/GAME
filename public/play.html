@@ -177,7 +177,7 @@ const themePick = small => `${small ? "" : `<p style="margin:.2rem 0 0"><b>🎨 
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
 let ORD = { uid: "", seq: [] };   // Put in Order: the taps so far, on this phone only
 let prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
-if (!room) location.href = "/";
+if (!room) location.href = "/login/player";
 const M = $("#m"), say = t => { $("#fb").textContent = t || ""; requestAnimationFrame(fitM) };
 async function send(b) {
   try { const r = await api("/api/play", { room, token, uid: S && S.game && S.game.uid, ...b }); if (r.msg) { say(r.msg); navigator.vibrate && navigator.vibrate(60) } return r }
@@ -520,7 +520,7 @@ document.addEventListener("click", async e => {
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
   if (d.x === "prof") { prof = !prof; switching = false; draw(); return } if (d.x === "prof0") { prof = false; draw(); return }
   if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
-  if (d.x === "leave") { if (!confirm("Log out of this room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); store.set(TK, null); location.href = "/" } return }   // back to the first page: room code, TV, host
+  if (d.x === "leave") { if (!confirm("Log out of this room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); store.set(TK, null); location.href = "/login/player" } return }   // back to the first page: room code, TV, host
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
 });
 async function resume() {   // the same phone opening the room again goes straight back in, with its score

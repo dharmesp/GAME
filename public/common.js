@@ -20,6 +20,11 @@ function gameGroups() {   // [title, games] for the home page and the catalogue;
   const seen = GAME_GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);
   return [...GAME_GROUPS, ["✨ More games", more]].map(([t, ids]) => [t, ids.map(id => META.games.find(g => g.id === id)).filter(Boolean)]).filter(x => x[1].length);
 }
+async function goRoom(to, code) {   // open a room's page ("j" to play, "tv", "cast") if there is such a room; gives back what is wrong otherwise
+  code = code.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) return "Type the four letters shown on the TV.";
+  try { const r = await fetch(`/api/state?room=${code}&role=tv&v=`); if (r.status === 429) return "Too many wrong codes. Please wait a minute."; if (r.status === 404 || r.status === 400) return `No room called ${code}. Check the letters.` } catch { return "No connection. Please try again." }
+  store.set("lastroom", code); location.href = `/${to}/${code}`;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function net(bad) { let n = $("#net"); if (!n) { n = document.createElement("div"); n.id = "net"; n.textContent = "Reconnecting…"; document.body.append(n) } n.hidden = !bad }
 const avOf = id => AV[id] || { name: "Mystery star", emoji: "⭐" };
