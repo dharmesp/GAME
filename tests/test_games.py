@@ -258,15 +258,39 @@ try:
     S.ded_report({"room": dr["code"], "k": n["k"], "t0": n["t0"], "done": 1}); assert dr["dnow"] is None
     with S.CV: S.ded_tick(dr)
     assert dr["dnow"]["to"] == "Dadi"
+    n = dr["dnow"]; n["t0"] = n["p0"] = S.now() - 60000; n["ends"] = n["p0"] + 200000; n["real"] = True   # the TV is a minute into a 200 s song
     with S.CV: S.start_game(dr, "kbc", None, 3); S.ded_tick(dr)
-    assert dr["dnow"] is None, "a game stops the song"
+    assert dr["dnow"] is None and dr["dhold"]["to"] == "Dadi" and abs(dr["dhold"]["pos"] - 60000) < 1000, "a game pauses the song"
+    assert S.view(dr, "admin", None, "")["ded"]["hold"]["a"] == n["a"]
     no(lambda: D(2, 8), "not during a game")
+    with S.CV: dr["game"]["phase"] = "end"; dr["game"]["t_end"] = S.now(); dr["game"]["ends"] = None; S.ded_tick(dr)
+    assert dr["dnow"] is None and dr.get("dhold"), "the podium has its moment first"
+    with S.CV: dr["game"]["t_end"] = S.now() - 13000; S.ded_tick(dr)
+    m = dr["dnow"]; assert m["to"] == "Dadi" and m["real"] and abs((m["t0"] - m["p0"]) - 60000) < 1000 and m["ends"] - m["p0"] == 200000 and not dr.get("dhold"), "then it carries on from where it stopped"
+    with S.CV: S.start_game(dr, "kbc", None, 3); S.ded_tick(dr); S.admin(dr, {"do": "dskip"})
+    assert not dr.get("dhold"), "skip during a game drops the paused song"
     with S.CV: dr["game"] = None
     k0 = dr["ded"][0]["k"]; assert S.dedicate({"room": dr["code"], "token": "dt0", "do": "remove", "song": k0})["ok"] and all(d["k"] != k0 for d in dr["ded"])
     with S.CV: S.admin(dr, {"do": "set", "ded_on": False})
     no(lambda: D(2, 9), "switched off")
     S.ROOMS.pop(dr["code"])
     print("ok song dedications")
+    # Guess the Song: players name the film; the four options are films, never song titles
+    sg = next(x for x in S.GAMES if x["id"] == "song"); pool = [dict(y) for v in S.load_packs(sg).values() for y in v]
+    for _ in range(20):
+        got = [dict(x) for x in random.sample(pool, 12)]; S.song_choices(got, pool)
+        titles = {y["a"].casefold() for y in pool}
+        for x in got:
+            if S.song_film(x):
+                opts = [x["a"]] + x["wrong"]
+                assert x["a"] == S.song_film(x) and "film" in x["q"], x
+                assert len({o.casefold() for o in opts}) == 4, ("no film twice", opts)
+                assert all(o.casefold() not in titles or o.casefold() in {S.song_film(y).casefold() for y in pool} for o in opts), ("films only", opts)
+                assert x["note"].startswith("🎵 "), "the song's name shows at the reveal"
+            else: assert " — " in x["a"] or x["a"] in [y["a"] for y in pool], ("no film: the song itself", x)
+    carol = next(y for y in pool if y["pack"].startswith("Christmas")); assert not S.song_film(carol)
+    assert not S.song_film({"film": "Punjabi hit"}) and not S.song_film({"film": "1978"}) and S.song_film({"film": "Padosan"}) == "Padosan"
+    print("ok guess the song: film options")
     # any song from a YouTube search: family-safe music only, results cached, only a searched video can be dedicated
     calls = []
     def fake(params):
@@ -286,5 +310,84 @@ try:
     assert yr["ded"][0]["kind"] == "yt" and yr["ded"][0]["src"] == "abc123" and yr["ded"][0]["a"] == "Kesariya & Love"
     S.ROOMS.pop(yr["code"])
     print("ok youtube search")
+    # a pasted YouTube link: checked with YouTube's public preview (no key, no daily limit)
+    import io, urllib.error
+    seen = []
+    def fake_open(rq, timeout=0):
+        u = rq.full_url if hasattr(rq, "full_url") else rq; seen.append(u)
+        if "NoEmbed" in u: raise urllib.error.HTTPError(u, 401, "no", {}, None)
+        return io.BytesIO(json.dumps({"title": "Kesariya - Full Song | Brahmastra", "author_name": "Sony Music India"}).encode())
+    real_open = S.urllib.request.urlopen; S.urllib.request.urlopen = fake_open
+    try:
+        with S.CV:
+            lr = S.new_room("YL"); lr["players"]["l0"] = dict(id="l0", token="lt0", name="Zz-L", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+        it = S.yt_link({"room": lr["code"], "token": "lt0", "url": "https://youtu.be/BddP6PYo2gs?si=abc"})["item"]
+        assert it["k"] == "yBddP6PYo2gs" and it["a"] == "Kesariya - Full Song" and it["film"] == "Sony Music India", it
+        assert S.yt_link({"room": lr["code"], "token": "lt0", "url": "https://www.youtube.com/watch?v=BddP6PYo2gs&t=5"})["item"]["k"] == "yBddP6PYo2gs" and len(seen) == 1, "same video is not checked twice"
+        S.YT_LAST.clear()
+        for bad in ("hello there", "https://example.com/watch?v=BddP6PYo2gs"):
+            try: S.yt_link({"room": lr["code"], "token": "lt0", "url": bad}); raise AssertionError("not a youtube link: " + bad)
+            except S.Oops: pass
+        try: S.yt_link({"room": lr["code"], "token": "lt0", "url": "https://youtube.com/shorts/NoEmbed1234"}); raise AssertionError("embedding off")
+        except S.Oops as e: assert "outside YouTube" in str(e)
+        S.ded_audio = real_audio
+        S.dedicate({"room": lr["code"], "token": "lt0", "song": "yBddP6PYo2gs", "to": "Ma"}); assert lr["ded"][0]["src"] == "BddP6PYo2gs"
+        saved = json.loads((S.DATA / "youtube_players.json").read_text("utf8"))
+        assert saved[0] == {"k": "yBddP6PYo2gs", "a": "Kesariya - Full Song", "film": "Sony Music India"}, "a dedicated link is kept for next time"
+        S.YTV.clear(); S.YTV.update({x["k"]: x for x in S.YTKEEP}); assert "yBddP6PYo2gs" in S.YTV, "saved links can be dedicated after a restart"
+    finally: S.urllib.request.urlopen = real_open
+    S.ROOMS.pop(lr["code"])
+    print("ok youtube links")
+    # the admin's playlist between games: plays by itself, players' dedications go first
+    lib = S.ded_songs()[:3]
+    for i, x in enumerate(lib): S.YT[x["k"]] = f"pl{i}"
+    with S.CV:
+        pr = S.new_room("PL"); pr["players"]["q0"] = dict(id="q0", token="pt0", name="Zz-P", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+        opts = dict(S.ded_view(pr, "admin")["plo"]); assert opts[S.PL_ALL] >= 3 and opts[lib[0]["pack"]] >= 1, opts
+        S.admin(pr, {"do": "plist", "id": lib[0]["pack"]}); assert pr["pl"]["name"] == lib[0]["pack"]
+        S.ded_tick(pr); n = pr["dnow"]; assert n and n["pl"] and n["pid"] is None and n["kind"] == "yt", n
+        v = S.view(pr, "tv", None, ""); assert v["ded"]["now"]["pl"] == 1 and v["ded"]["plist"] == lib[0]["pack"]
+    S.ded_audio = lambda it: ("yt", "dedvid")
+    S.dedicate({"room": pr["code"], "token": "pt0", "song": lib[1]["k"], "to": "Ma"})
+    S.dedicate({"room": pr["code"], "token": "pt0", "song": n["k"], "to": "Pa"})   # the playlist's own song can still be dedicated
+    with S.CV:
+        S.ded_tick(pr); assert pr["dnow"] is n, "the playlist song finishes first"
+        n["ends"] = S.now() - 1; S.ded_tick(pr); S.ded_tick(pr); assert pr["dnow"]["pid"] == "q0" and pr["dnow"]["to"] == "Ma", "a dedication plays next"
+        pr["dnow"]["ends"] = S.now() - 1; S.ded_tick(pr); S.ded_tick(pr); assert pr["dnow"]["to"] == "Pa"
+        pr["dnow"]["ends"] = S.now() - 1; S.ded_tick(pr); S.ded_tick(pr); assert pr["dnow"].get("pl"), "then the playlist carries on"
+        S.admin(pr, {"do": "plist", "id": ""}); assert pr["pl"] is None and pr["dnow"] is None, "stopping the playlist stops its song"
+        try: S.admin(pr, {"do": "plist", "id": "Nope"}); raise AssertionError("empty playlist")
+        except S.Oops: pass
+    S.ded_audio = real_audio
+    for x in lib: S.YT.pop(x["k"], None)
+    S.ROOMS.pop(pr["code"])
+    print("ok playlist")
+    # a label blocks its video outside YouTube (error 150): the TV moves on to another upload of the same song at once
+    with S.CV:
+        br = S.new_room("Blocked"); br["players"]["b0"] = dict(id="b0", token="bt0", name="Zz-B", av=S.load_avatars()[0]["id"], team=None, score=0, seen=S.now(), fifty=True)
+        k = songs[3]["k"]; S.YT[k] = "v1"; S.YTALT[k] = ["v2", "v3"]
+        br["ded"] = [dict(k=k, a="Test song", film="", to="Ma", pid="b0", kind="yt", src="v1")]; S.ded_tick(br); n = br["dnow"]
+    S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], "done": 1, "err": "150"}); assert br["dnow"] is n, "waits for other TVs"
+    n["fail"]["at"] = 0
+    with S.CV: S.ded_tick(br)
+    assert br["dnow"] is None and br["ded"][0]["src"] == "v2" and br["ded"][0]["tries"] == 1 and "v1" not in S.YTBAD and S.YT[k] == "v1", br["ded"]
+    with S.CV: S.YTFAIL["v1"] = 1; S.ded_retry(br, n)   # the same video fails a second time: now it is remembered as blocked
+    assert "v1" in S.YTBAD and S.YT[k] == "v2", (S.YT[k], S.YTBAD)
+    br["ded"] = br["ded"][:1]
+    with S.CV: S.ded_tick(br); n = br["dnow"]
+    S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], "done": 1})   # just ended: no retry
+    assert br["ded"] == [] and S.YT[k] == "v2", br["ded"]
+    with S.CV: S.YT[k] = "w1"; S.YTALT[k] = ["w2"]; br["ded"] = [dict(k=k, a="Test song", film="", to="Ma", pid="b0", kind="yt", src="w1")]; S.ded_tick(br); n = br["dnow"]
+    S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], "done": 1, "err": "150", "ip": 1})   # a TV opened by number: try the next upload, remember nothing
+    n["fail"]["at"] = 0
+    with S.CV: S.ded_tick(br)
+    assert br["ded"][0]["src"] == "w2" and "w1" not in S.YTBAD and S.YT[k] == "w1", br["ded"]
+    with S.CV: br["ded"] = [dict(k=k, a="Test song", film="", to="Ma", pid="b0", kind="yt", src="w3")]; S.ded_tick(br); n = br["dnow"]
+    S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], "dur": 200}); S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], "done": 1, "err": "150", "ip": 1})
+    n.get("fail", {})["at"] = 0
+    with S.CV: S.ded_tick(br)
+    assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
+    S.ROOMS.pop(br["code"])
+    print("ok blocked videos")
     print("ALL PASSED")
 finally: srv.terminate()

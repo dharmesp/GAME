@@ -31,10 +31,12 @@ GAMES = [
       rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
  dict(id="kahevat", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the Gujarati kahevat", kind="choice", file="kahevat_mcq", secs=22, n=12,
       rules="Pick the real ending of the Gujarati kahevat. Three of the four are nonsense. Speed counts."),
- dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, pick the song & film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
-      rules="A song clip plays. Pick the right song and its film on your phone. The faster you pick, the more you get."),
+ dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
+      rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
  dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
       rules="The first half shows up. Pick the real ending on your phone, and don't fall for the funny ones! The meaning comes after every answer."),
+ dict(id="proverb", pts=120, icon="📚", name="Finish the Proverb", tag="English proverbs: pick the real ending", kind="choice", file="proverb", secs=25, n=10,
+      rules="The first half of an English proverb shows up. Pick the real ending on your phone, and don't fall for the silly ones! After each answer you learn what it means."),
  dict(id="situation", pts=150, icon="🎯", name="Which Kahevat Fits?", tag="Pick the kahevat that fits", kind="choice", file="situation", secs=30, n=8,
       rules="Read the situation and pick the kahevat an elder would say."),
  dict(id="emoji", pts=120, icon="🤯", name="Emoji Cinema", tag="Decode the emojis, pick the film", kind="type", mcq=True, file="emoji", secs=30, n=10,
@@ -300,9 +302,22 @@ def song_label(x):
     film = x.get("film", ""); tag = film if film and not re.fullmatch(r"\d{4}|holiday hit", film, re.I) else (x.get("artist") or x.get("note", ""))
     return f'{x["a"]} — {tag}' if tag else x["a"]
 
+NOTFILM = re.compile(r"\d{4}|.*\bhits?|devotional|kids|.*\bfolk|.*\bclassic|traditional|single|album", re.I)
+def song_film(x):
+    """The song's film, or "" when the line names no real film (a year, "Punjabi hit", "Devotional"…)."""
+    f = (x.get("film") or "").strip(); return "" if not f or NOTFILM.fullmatch(f) else f
 def song_choices(got, pool):
-    """Four options per song: the right song + film, and three other real song + film pairs from the same category."""
+    """Four options per song. Songs from a film: four film names (players name the film, the song title is not shown).
+    Songs with no film (carols, English hits): the song and its singer, as before. Wrong options come from the same category first."""
     for it in got:
+        film = song_film(it)
+        if film:
+            for src in ([y for y in pool if y.get("pack") == it.get("pack")], pool):
+                others = list({song_film(y).casefold(): song_film(y) for y in src if song_film(y) and song_film(y).casefold() != film.casefold()}.values())
+                if len(others) >= 3:
+                    it.update(kind="choice", q="🎬 Which film is this song from?", a=film, label=film, wrong=random.sample(others, 3), note=" • ".join(x for x in ("🎵 " + it["a"], it.get("artist", "")) if x.strip("🎵 ")))
+                    break
+            if it.get("kind") == "choice": continue
         it["label"] = song_label(it)
         for src in ([y for y in pool if y.get("pack") == it.get("pack")], pool):
             others = list({song_label(y).casefold(): song_label(y) for y in src if song_label(y).casefold() != it["label"].casefold()}.values())
@@ -340,12 +355,28 @@ def yt_reset():
     t = time.time(); return int((8 * 3600 - t) % 86400) + 60
 def yt_live(): return bool(gkey()) and time.time() - YTS["off"] >= YTS["wait"]
 def ded_full(x): return bool(x.get("file")) or bool(YT.get(x["k"]))   # plays the whole song: own mp3, or its YouTube video is already found   # when YouTube search last said no (not switched on, or out of quota)
-def yt_find(it):
-    """A full song: the best embeddable YouTube video for it, through the YouTube Data API on the admin's Google key."""
+_yta_f, _ytb_f = DATA / "youtube_alts.json", DATA / "youtube_blocked.json"
+try: YTALT = json.loads(_yta_f.read_text("utf8"))   # song -> other uploads to try if its video won't play
+except Exception: YTALT = {}
+try: YTBAD = set(json.loads(_ytb_f.read_text("utf8")))   # videos whose owner blocks playing them on other sites (YouTube error 150)
+except Exception: YTBAD = set()
+def yt_save():
+    for f, v in ((_yt_f, dict(YT)), (_yta_f, dict(YTALT)), (_ytb_f, sorted(YTBAD))):
+        try: f.write_text(json.dumps(v), "utf8")
+        except Exception: pass
+def yt_next(k):
+    """The song's next upload to try, after its video turned out to be blocked."""
+    alts = [v for v in YTALT.get(k, []) if v not in YTBAD]
+    YT[k] = alts[0] if alts else ""; YTALT[k] = alts[1:]
+    if not alts: YT.pop(k, None)   # nothing left: search again next time (YouTube may have other uploads)
+    yt_save(); return alts[0] if alts else None
+def yt_find(it, fresh=False):
+    """A full song: the best embeddable YouTube video for it, through the YouTube Data API on the admin's Google key.
+    The other good results are kept, to try in turn if a label blocks its video from playing outside YouTube."""
     k = it["k"]
-    if k in YT: return YT[k] or None
+    if k in YT and not fresh: return YT[k] or None
     if not gkey() or time.time() - YTS["off"] < YTS["wait"]: return None
-    q = urllib.parse.urlencode(dict(part="snippet", q=f'{it["a"]} {it.get("film", "")} {it.get("artist", "")} song', type="video", maxResults=5, videoEmbeddable="true", key=gkey()))
+    q = urllib.parse.urlencode(dict(part="snippet", q=f'{it["a"]} {it.get("film", "")} {it.get("artist", "")} song', type="video", maxResults=10, videoEmbeddable="true", key=gkey()))
     yt_day()["n"] += 1
     try: res = json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
     except urllib.error.HTTPError as e:
@@ -354,12 +385,26 @@ def yt_find(it):
         q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120); return None
     except Exception: return None
     bad = re.compile(r"karaoke|instrumental|cover|lofi|lo-fi|slowed|reverb|8d|remix|mashup|reaction|status|ringtone|whatsapp", re.I)
-    pick = next((x for x in res if not bad.search(x["snippet"]["title"])), res[0] if res else None)
-    YT[k] = pick["id"]["videoId"] if pick else ""
-    try: _yt_f.write_text(json.dumps(dict(YT)), "utf8")
-    except Exception: pass
+    ids = [x["id"].get("videoId") for x in res if not bad.search(x["snippet"]["title"])] + [x["id"].get("videoId") for x in res if bad.search(x["snippet"]["title"])][:1]
+    ids = [v for v in dict.fromkeys(ids) if v and v not in YTBAD]
+    YT[k] = ids[0] if ids else ""; YTALT[k] = ids[1:8]
+    yt_save()
     return YT[k] or None
-YTV = {}   # videos phones were offered in a search: id -> title, channel (a phone can only dedicate one of these)
+_ytk_f = DATA / "youtube_players.json"
+try: YTKEEP = [x for x in json.loads(_ytk_f.read_text("utf8")) if str(x.get("k", "")).startswith("y")]   # YouTube songs players dedicated (pasted links and searches), newest first
+except Exception: YTKEEP = []
+def yt_keep(it):
+    """Remember a YouTube song a player dedicated, so it shows in everyone's list from now on."""
+    global YTKEEP
+    new = it["k"] not in {x["k"] for x in YTKEEP}
+    YTKEEP = [dict(k=it["k"], a=it["a"], film=it.get("film", ""))] + [x for x in YTKEEP if x["k"] != it["k"]][:299]
+    if new:   # every phone, in every room, gets the new song in its list straight away
+        YTKV[0] += 1
+        for r in ROOMS.values(): touch(r)
+    try: _ytk_f.write_text(json.dumps(YTKEEP, ensure_ascii=False), "utf8")
+    except Exception: pass
+YTKV = [len(YTKEEP)]   # changes whenever a song is added, so phones fetch the list again
+YTV = {x["k"]: x for x in YTKEEP}   # videos phones may dedicate: ones offered in a search or pasted, plus saved ones
 YTQ = {}   # recent searches, so the same words don't spend the key's daily searches twice
 YTU = {"day": "", "n": 0}   # searches spent today (Google's day starts at midnight, California time)
 def yt_day():
@@ -370,7 +415,7 @@ def yt_call(params):
     """One YouTube search. Raises Oops with a friendly message when Google says no."""
     if not gkey(): raise Oops("YouTube search isn't set up. Pick a song from the list!")
     if time.time() - YTS["off"] < YTS["wait"]:
-        raise Oops("YouTube search is resting until tomorrow. Pick a song from the list!" if YTS["why"] == "quota" else "YouTube search isn't working right now. Pick a song from the list!")
+        raise Oops("YouTube search is resting until midnight. Paste a YouTube link instead: YouTube app → Share → Copy link." if YTS["why"] == "quota" else "YouTube search isn't working right now. Pick a song from the list!")
     q = urllib.parse.urlencode(dict(part="snippet", type="video", videoEmbeddable="true", key=gkey(), **params))
     yt_day()["n"] += 1
     try: return json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
@@ -378,7 +423,7 @@ def yt_call(params):
         try: msg = json.load(e)["error"]["message"]
         except Exception: msg = str(e.code)
         q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120)
-        raise Oops("YouTube search is resting until tomorrow. Pick a song from the list!" if q_ else "YouTube search isn't working right now. Pick a song from the list!")
+        raise Oops("YouTube search is resting until midnight. Paste a YouTube link instead: YouTube app → Share → Copy link." if q_ else "YouTube search isn't working right now. Pick a song from the list!")
     except Exception: raise Oops("Couldn't reach YouTube. Try again.")
 def yt_clean(t):
     t = html.unescape(str(t or "")); t = re.split(r"\s+[|｜]\s+", t)[0]
@@ -401,12 +446,38 @@ def yt_search(b):
         hit = []
         for x in items:
             vid, sn = x["id"].get("videoId"), x["snippet"]
-            if not vid or bad.search(sn.get("title", "")) or sn.get("liveBroadcastContent", "none") != "none": continue
+            if not vid or vid in YTBAD or bad.search(sn.get("title", "")) or sn.get("liveBroadcastContent", "none") != "none": continue
             hit.append(dict(k="y" + vid, a=yt_clean(sn["title"]), film=yt_clean(sn.get("channelTitle", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"))
         hit = hit[:6]; YTQ[key] = hit
         if len(YTQ) > 300: YTQ.pop(next(iter(YTQ)))
     for x in hit: YTV[x["k"]] = x
     return {"items": hit}
+YT_ID = re.compile(r"(?:youtu\.be/|[?&]v=|/shorts/|/embed/|/live/|/v/)([A-Za-z0-9_-]{11})")
+def yt_link(b):
+    """A player pastes a YouTube link (YouTube app → Share → Copy link). Checked with YouTube's public link preview (oEmbed):
+    no key and no daily limit, and it refuses videos whose owner doesn't allow playing them on other sites."""
+    t = str(b.get("url", "")).strip()[:300]
+    m = YT_ID.search(t) or re.fullmatch(r"([A-Za-z0-9_-]{11})", t)
+    if not m or (not re.fullmatch(r"[A-Za-z0-9_-]{11}", t) and "youtu" not in t.lower()): raise Oops("That isn't a YouTube link. In the YouTube app tap Share → Copy link, then paste it here.")
+    vid = m.group(1)
+    with CV:
+        r, p = ded_who(b.get("room"), b.get("token"))
+        if not r.get("ded_on", True): raise Oops("Song dedications are switched off.")
+        hit = YTQ.get("link:" + vid)
+        if not hit and time.time() - YT_LAST.get(p["id"], 0) < 2: raise Oops("One moment… try again in a few seconds.")
+        if not hit: YT_LAST[p["id"]] = time.time()
+    if vid in YTBAD: raise Oops("That video won't play on the TV. Try another upload of the song.")
+    if not hit:
+        u = "https://www.youtube.com/oembed?" + urllib.parse.urlencode(dict(format="json", url="https://www.youtube.com/watch?v=" + vid))
+        try: j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))
+        except urllib.error.HTTPError as e:
+            raise Oops("That video's owner doesn't let it play outside YouTube. Try another upload of the song." if e.code in (401, 403) else "That video wasn't found. Check the link.")
+        except Exception: raise Oops("Couldn't reach YouTube. Try again.")
+        hit = dict(k="y" + vid, a=yt_clean(j.get("title")) or "YouTube video", film=yt_clean(j.get("author_name", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg")
+        YTQ["link:" + vid] = hit
+        if len(YTQ) > 300: YTQ.pop(next(iter(YTQ)))
+    YTV[hit["k"]] = hit
+    return {"item": hit}
 def ded_audio(it):
     """(kind, source): the whole song (own mp3, or YouTube), or (None, None)."""
     if it.get("file"): return "file", "/dsong/" + urllib.parse.quote(it["file"])
@@ -419,11 +490,15 @@ def ded_who(code, tok):
     p = next((p for p in r["players"].values() if tok and p["token"] == tok), None)
     if not p: raise Oops("Please join again.")
     return r, p
+def dlog(r, msg):
+    """One line in the server window about song dedications, so a song that didn't play can be explained."""
+    try: print(time.strftime("%H:%M:%S"), "💌", r["code"] if r else "-", msg, flush=True)
+    except Exception: pass
 def ded_check(r, p, it):
     if not r.get("ded_on", True): raise Oops("Song dedications are switched off in this room.")
     if r["game"] and r["game"]["phase"] != "end": raise Oops("A game is on! Dedicate a song once it ends.")
-    dn = r.get("dnow")
-    if (dn and dn["k"] == it["k"]) or any(d["k"] == it["k"] for d in r.get("ded", [])): raise Oops("That song is already in the queue. Choose another!")
+    dn = r.get("dnow") or r.get("dhold")
+    if (dn and dn["k"] == it["k"] and not dn.get("pl")) or any(d["k"] == it["k"] for d in r.get("ded", [])): raise Oops("That song is already in the queue. Choose another!")
     if sum(d["pid"] == p["id"] for d in r.get("ded", [])) >= DED_MAX: raise Oops(f"You already have {DED_MAX} songs waiting. Send more once one has played!")
 def dedicate(b):
     """Players may send several songs (up to DED_MAX waiting). First come, first served: songs play in the order they were sent."""
@@ -436,51 +511,147 @@ def dedicate(b):
     it = YTV.get(sk) if sk.startswith("y") else next((x for x in ded_songs() if x["k"] == sk), None)
     if not it: raise Oops("Pick a song first.")
     if not to: raise Oops("Who is this song for? Type a name.")
-    with CV: r, p = ded_who(b.get("room"), b.get("token")); ded_check(r, p, it)
-    kind_, src = ded_audio(it)   # may take a few seconds: never while holding the lock
+    with CV:
+        r, p = ded_who(b.get("room"), b.get("token"))
+        try: ded_check(r, p, it)
+        except Oops as e: dlog(r, f'refused "{it["a"]}": {e}'); raise
+    kind_, src = ded_audio(it)
+    if not src or kind_ == "clip": dlog(r, f'refused "{it["a"]}": no full song found (YouTube: {YTS["why"] or "ok"})')   # may take a few seconds: never while holding the lock
     if not src: raise Oops("Sorry, that song can't play in full right now. Please pick another one from the list!")
     if kind_ == "clip": raise Oops("That song can't play in full right now. Please pick another one from the list!")   # dedications are always the whole song, never a 30-second clip
     with CV:
         r, p = ded_who(b.get("room"), b.get("token")); ded_check(r, p, it)
         q = r.setdefault("ded", []); e = dict(k=it["k"], a=it["a"], film=it.get("film") or it.get("artist", ""), to=to, pid=p["id"], kind=kind_, src=src)
-        q.append(e); i = len(q) - 1
+        q.append(e); i = len(q) - 1; dlog(r, f'queued "{e["a"]}" ({kind_} {src})')
+        if it["k"].startswith("y"): yt_keep(it)
         touch(r)
         return {"ok": 1, "msg": "💌 Sent! " + ("It plays next." if i == 0 and not r.get("dnow") else f"It's #{i + 1 + bool(r.get('dnow'))} in the queue.")}
 def ded_tick(r):
-    """Play the queue only between games; a game starting stops the song."""
+    """Play the queue only between games. A game starting pauses the song; once the game is over it carries on from where it stopped."""
     g, dn = r["game"], r.get("dnow")
     if g and g["phase"] != "end":
-        if dn: r["dnow"] = None; touch(r)
+        if dn:
+            h = {k: v for k, v in dn.items() if k not in ("t0", "ends", "p0", "fail", "real")}
+            if dn.get("real") and now() > dn["p0"]: h.update(pos=now() - dn["p0"], dur=dn["ends"] - dn["p0"])   # how far the TV got, and how long the song is
+            if not h.get("pos") or h["pos"] < h["dur"] - 8000: r["dhold"] = h; dlog(r, f'paused "{dn["a"]}" for the game')
+            r["dnow"] = None; touch(r)
         return
     if dn:
+        f = dn.get("fail")
+        if f and not dn.get("real") and now() >= f["at"]:   # no TV could play it: try another upload of the song
+            r["dnow"] = None; touch(r)
+            if f["err"] in ("100", "101", "150") and dn.get("kind") == "yt": ded_retry(r, dn, by_ip=f["ip"])
+            return
         if now() >= dn["ends"]: r["dnow"] = None; touch(r)
         return
-    if not r.get("ded") or not r.get("ded_on", True): return
+    if not r.get("ded_on", True) or not (r.get("ded") or r.get("pl") or r.get("dhold")): return
     if g and (now() - g.get("t_end", 0) < 12000 or g.get("ends")): return   # let the podium have its moment; no song if the next game is about to start
-    e = r["ded"].pop(0); e.setdefault("kind", "clip"); e.setdefault("src", e.get("audio"))
+    if r.get("dhold"):   # the song a game paused comes back first, from where it stopped
+        e = r.pop("dhold"); pos, dur = e.pop("pos", 0), e.pop("dur", 0)
+        if pos:
+            e.update(t0=now() + 2500, real=True); e["p0"] = e["t0"] - pos; e["ends"] = e["p0"] + dur; r["dnow"] = e; touch(r)
+            dlog(r, f'resumed "{e["a"]}" at {pos // 1000}s'); return
+    elif r.get("ded"): e = r["ded"].pop(0)   # players' dedications always come before the admin's playlist
+    else:
+        e = pl_next(r)
+        if not e: return
+    e.setdefault("kind", "clip"); e.setdefault("src", e.get("audio"))
     if e["kind"] == "clip": touch(r); return   # an old 30-second clip left in a saved queue: skip it, whole songs only
-    e["t0"] = now() + 2500; e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r)
+    e["t0"] = now() + 2500; e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r); dlog(r, f'now playing "{e["a"]}"')
+PL_ALL, PL_MINE = "🔀 Mix of everything", "▶️ Added by players"
+def pl_songs():
+    """Songs a playlist can use: only ones that play in full without a YouTube search (saved videos and own mp3s)."""
+    out = [dict(k=x["k"], a=x["a"], film=x["film"] or x["artist"], pack=x["pack"], file=x.get("file")) for x in ded_songs() if ded_full(x)]
+    return out + [dict(k=x["k"], a=x["a"], film=x["film"], pack=PL_MINE) for x in YTKEEP if x["k"][1:] not in YTBAD]
+def pl_options():
+    c = {}
+    for x in pl_songs(): c[x["pack"]] = c.get(x["pack"], 0) + 1
+    return [[PL_ALL, sum(c.values())]] + [[k, n] for k, n in c.items()] if c else []
+PLMAP = {"t": 0, "by": {}}
+def pl_upcoming(r, n=12):
+    """The playlist's next few songs, for the TV's "Up next" list (after players' dedications)."""
+    pl = r.get("pl")
+    if not pl or not pl["keys"]: return []
+    if time.time() - PLMAP["t"] > 30: PLMAP.update(t=time.time(), by={x["k"]: x for x in pl_songs()})
+    out, by, L = [], PLMAP["by"], len(pl["keys"])
+    for j in range(min(L, n * 2)):
+        x = by.get(pl["keys"][(pl["i"] + j) % L])
+        if x and (not r.get("dnow") or r["dnow"]["k"] != x["k"]) and all(o["k"] != x["k"] for o in out): out.append(dict(k=x["k"], a=x["a"], film=x["film"]))
+        if len(out) >= n: break
+    return out
+def pl_next(r):
+    """The playlist's next song, going round again at the end."""
+    pl = r["pl"]; by = {x["k"]: x for x in pl_songs()}
+    for _ in range(len(pl["keys"])):
+        k = pl["keys"][pl["i"] % len(pl["keys"])]; pl["i"] += 1; x = by.get(k)
+        if not x: continue
+        src = ("file", "/dsong/" + urllib.parse.quote(x["file"])) if x.get("file") else ("yt", k[1:]) if k.startswith("y") else ("yt", YT.get(k))
+        if not src[1] or src[1] in YTBAD: continue
+        return dict(k=k, a=x["a"], film=x["film"], to="", pid=None, kind=src[0], src=src[1], pl=1)
+    return None
+YTFAIL = {}   # video -> times a TV opened by name could not play it; twice means its owner really blocks it
+def ded_retry(r, dn, by_ip=False):
+    """Its video would not play (blocked outside YouTube, or gone): try another upload of the same song, straight away, at the front of the queue.
+    A video is only remembered as blocked after failing twice on a TV opened by name: a TV opened by a bare number address
+    is refused by many labels whatever the video, and one odd failure should not drop a good song."""
+    if dn.get("pl"): dlog(r, f'playlist: skipped "{dn["a"]}", it would not play'); return   # a playlist just moves on to its next song
+    k, src = dn["k"], dn["src"]; tries = dn.get("tries", 0) + 1; seen = dn.get("seen", []) + [src]
+    def again(v):
+        e = {x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail")}; e.update(src=v, tries=tries, seen=seen)
+        r.setdefault("ded", []).insert(0, e); touch(r); dlog(r, f'trying another upload of "{e["a"]}" ({v})')
+    if not by_ip:
+        YTFAIL[src] = YTFAIL.get(src, 0) + 1
+        if YTFAIL[src] >= 2 and src not in YTBAD:
+            YTBAD.add(src)
+            if YT.get(k) == src: yt_next(k)
+            else: yt_save()
+    if k.startswith("y") or tries > 8: dlog(r, f'gave up on "{dn["a"]}"'); return
+    nxt = next((v for v in [YT.get(k)] + YTALT.get(k, []) if v and v not in seen and v not in YTBAD), None)
+    if nxt: return again(nxt)
+    if by_ip: dlog(r, f'gave up on "{dn["a"]}": this TV is opened by a number address, which many labels block. Open the TV by the computer\'s name.'); return
+    it = next((x for x in ded_songs() if x["k"] == k), None)
+    if not it: return
+    def look():   # every saved upload failed: one fresh search (outside the lock: it takes a moment)
+        old = YT.get(k); v = yt_find(it, fresh=True)
+        if old and not YT.get(k): YT[k] = old   # the search found nothing (or the daily limit is used up): keep the song as it was
+        with CV:
+            if v and v not in seen and ROOMS.get(r["code"]) is r: again(v)
+            else: dlog(r, f'gave up on "{dn["a"]}" for now: no other upload played')
+    threading.Thread(target=look, daemon=True).start()
 def ded_report(b):
     """The TV says how long the song really is, or that it has ended (or could not play)."""
     with CV:
         r = ROOMS.get(str(b.get("room", "")).upper()); dn = r and r.get("dnow")
         if not dn or dn["k"] != b.get("k") or dn["t0"] != b.get("t0"): return {}
-        if b.get("done"): r["dnow"] = None; touch(r)
+        if b.get("done"):
+            err = str(b.get("err") or "")
+            dlog(r, f'TV ({b.get("_from", "?")}) says "{dn["a"]}" ' + (f'could not play (YouTube error {err})' if err else "ended"))
+            if not err: r["dnow"] = None; touch(r)
+            elif dn.get("real"): dlog(r, "another TV is playing it, so it carries on")
+            elif not dn.get("fail"):   # wait a moment: another TV (opened by name) may still play it
+                dn["fail"] = dict(at=now() + 5000, err=err, ip=bool(b.get("ip")))
         elif isinstance(b.get("dur"), (int, float)) and 20 < b["dur"] < 900 and not dn.get("real"):
             at = b.get("at") if isinstance(b.get("at"), (int, float)) else 0
             at = min(max(0, at), b["dur"])   # how far into the song the TV was when it really started playing
-            dn["real"] = True; dn["p0"] = now() - int(at * 1000); dn["ends"] = dn["p0"] + int(b["dur"] * 1000) + 1500; touch(r)
+            dlog(r, f'TV ({b.get("_from", "?")}) is playing "{dn["a"]}" ({int(b["dur"])} s)'); dn["real"] = True; dn["p0"] = now() - int(at * 1000); dn["ends"] = dn["p0"] + int(b["dur"] * 1000) + 1500; touch(r)
     return {}
 def ded_view(r, role):
     def pub(d):
         o = {k: d[k] for k in ("k", "a", "film", "to", "pid")}
+        if d.get("pl"): o["pl"] = 1
         if "t0" in d: o.update(t0=d["t0"], p0=d.get("p0", d["t0"]), ends=d["ends"], real=d.get("real", d.get("kind", "clip") == "clip"))
         if role == "tv": o.update(kind=d.get("kind", "clip"), src=d.get("src", d.get("audio")))
         return o
-    o = dict(on=r.get("ded_on", True), now=pub(r["dnow"]) if r.get("dnow") else None, q=[pub(d) for d in r.get("ded", [])], max=DED_MAX)
+    o = dict(kv=YTKV[0], hold=pub(r["dhold"]) if r.get("dhold") else None, plist=(r.get("pl") or {}).get("name"), on=r.get("ded_on", True), now=pub(r["dnow"]) if r.get("dnow") else None, q=[pub(d) for d in r.get("ded", [])], max=DED_MAX)
     if role == "admin":
         try: L = [x for x in ded_songs() if not x["k"] in YT or YT[x["k"]] or x.get("file")]; o["ready"] = [sum(map(ded_full, L)), len(L)]
         except Exception: pass
+    if role == "tv":
+        try: o["pnext"] = pl_upcoming(r)
+        except Exception: o["pnext"] = []
+    if role == "admin":
+        try: o["plo"] = pl_options()
+        except Exception: o["plo"] = []
     if role == "admin": o["full"] = "own" if not gkey() else YTS["why"] if time.time() - YTS["off"] < max(YTS["wait"], 600) else "yt"
     return o
 def warm_songs():
@@ -508,7 +679,7 @@ def warm_yt():
         if not todo: time.sleep(3600); continue
         if not gkey() or time.time() - YTS["off"] < YTS["wait"]:
             time.sleep(3600 if YTS["why"] == "quota" else 300); continue
-        if yt_day()["n"] >= 85: time.sleep(1800); continue   # keep the last few of today's searches for players' own YouTube searches
+        if yt_day()["n"] >= 20: time.sleep(1800); continue   # most songs are found already: keep the day's searches for players' own YouTube searches
         yt_find(todo[0]); time.sleep(3 if todo[0]["k"] in YT else 120)
 
 def load_songs(r, g, cand, pool=()):
@@ -546,7 +717,7 @@ def save_vc():
     with VLOCK: data = json.dumps(VC, ensure_ascii=False)
     tmp = _vc_f.with_suffix(".tmp"); tmp.write_text(data, "utf8"); tmp.replace(_vc_f)
 
-READ_GAMES = {"puran", "whoami", "world", "kbc", "kahevat", "situation", "dialogue", "muhavara", "likely", "bluff", "quip", "emoji", "antakshari"}
+READ_GAMES = {"puran", "whoami", "world", "kbc", "kahevat", "situation", "dialogue", "muhavara", "proverb", "likely", "bluff", "quip", "emoji", "antakshari"}
 EMOJI_SAY = "Which film is this? Decode the emojis!"
 LANG = dict(gu=("gu-IN", "gu-t-i0-und"), hi=("hi-IN", "hi-t-i0-und"), en=("en-IN", None))
 GU_RE, HI_RE = re.compile(r"[\u0A80-\u0AFF]"), re.compile(r"[\u0900-\u097F]")
@@ -1190,9 +1361,21 @@ def admin(r, b):
     elif do == "shuffle" and r["teams"]:
         ps = list(r["players"].values()); random.shuffle(ps)
         for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
-    elif do == "dskip": r["dnow"] = None
+    elif do == "dskip":
+        if r.get("dnow"): r["dnow"] = None
+        else: r.pop("dhold", None)   # skipping during a game: the paused song won't come back
+    elif do == "plist":   # the admin's playlist between games: players' dedications still play first
+        name = str(b.get("id") or "")
+        if not name:
+            r["pl"] = None
+            if (r.get("dnow") or {}).get("pl"): r["dnow"] = None
+            if (r.get("dhold") or {}).get("pl"): r.pop("dhold", None)
+        else:
+            keys = [x["k"] for x in pl_songs() if name == PL_ALL or x["pack"] == name]
+            if not keys: raise Oops("No songs in that playlist can play yet.")
+            random.shuffle(keys); r["pl"] = dict(name=name, keys=keys, i=0)
     elif do == "ddel": r["ded"] = [d for j, d in enumerate(r.get("ded", [])) if j != b.get("i")]
-    elif do == "dclear": r["ded"] = []; r["dnow"] = None
+    elif do == "dclear": r["ded"] = []; r["dnow"] = None; r.pop("dhold", None)
     elif do == "set":
         if isinstance(b.get("xnames"), str):   # Most Likely To: extra people to vote for (one per line or comma)
             xs = {}
@@ -1400,7 +1583,11 @@ class H(BaseHTTPRequestHandler):
                 # offer only songs that will play in full: own mp3s, songs already found on YouTube, or ones YouTube can still look up today
                 ok = ded_full(x) or (yt_live() and x["k"] not in YT)
                 if ok: packs.setdefault(x["pack"], []).append(dict(k=x["k"], a=x["a"], film=x["film"] or x["artist"]))
-            return self.send(200, {"packs": [dict(name=k, songs=v) for k, v in packs.items()]})
+            mine = [dict(k=x["k"], a=x["a"], film=x["film"]) for x in YTKEEP if x["k"][1:] not in YTBAD]
+            return self.send(200, {"packs": ([dict(name="▶️ Added by players", songs=mine)] if mine else []) + [dict(name=k, songs=v) for k, v in packs.items()]})
+        if a == "host":   # this computer's network name: YouTube lets labels' songs play on a page opened by name, not by a bare number address
+            n = re.sub(r"[^a-z0-9-]", "", socket.gethostname().lower())
+            return self.send(200, {"name": n + ".local" if n else ""})
         if a == "open":   # the home page's room list: stars only, never real names
             with CV: rooms = [dict(code=r["code"], name=r["name"], game=r["game"] and r["game"]["phase"] != "end" and G[r["game"]["id"]]["name"],
                                   stars=[dict(av=p["av"], on=online(p)) for p in sorted(r["players"].values(), key=lambda p: not online(p))])
@@ -1447,8 +1634,9 @@ class H(BaseHTTPRequestHandler):
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
         if a == "/api/dedicate": return self.send(200, dedicate(b))
-        if a == "/api/dedtv": return self.send(200, ded_report(b))
+        if a == "/api/dedtv": b["_from"] = self.ip(); return self.send(200, ded_report(b))
         if a == "/api/ytsearch": return self.send(200, yt_search(b))
+        if a == "/api/ytlink": return self.send(200, yt_link(b))
         cookie = None
         with CV:
             if a == "/api/create": out = {"code": new_room(str(b.get("name", "")).strip())["code"]}
@@ -1486,6 +1674,8 @@ class H(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     daemon_threads = True; request_queue_size = 64; allow_reuse_address = os.name != "nt"
     def handle_error(self, *a): pass
+    def server_bind(self):   # skip the full network-name lookup Python does here: on some networks it takes 5 seconds
+        import socketserver; socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = "localhost", self.server_address[1]
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf8", errors="replace")

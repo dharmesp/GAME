@@ -142,19 +142,28 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 .ded{display:grid;gap:.35rem;padding:.9rem 1rem;border-radius:18px;border:2px solid #ff7aa5;background:#ff5c9314}.ded b{font-size:1.15rem}.ded span{color:var(--dim)}.ded.on{animation:dpulse 1.6s ease-in-out infinite alternate}@keyframes dpulse{to{box-shadow:0 0 1.4rem #ff5c9366}}
 .drow{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)}.drow span{flex:1;display:grid;min-width:0}.drow b{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drow small{color:var(--dim)}.drow.on b{color:#ff7aa5}.drow button{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;flex:none}
 .ded .ded-go{margin-top:.3rem}.ded:not(:has(.drow)){padding:0;border:0;background:none}
-#dp{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#dp[hidden]{display:none}
-.dpb{display:flex;flex-direction:column;gap:.7rem;height:100%;padding:max(.8rem,env(safe-area-inset-top)) 1rem max(.8rem,env(safe-area-inset-bottom));max-width:40rem;width:100%;margin:auto}
-.dph{display:flex;align-items:center;justify-content:space-between}.dph b{font-size:1.35rem}.dph button{width:2.8rem;height:2.8rem;border-radius:50%;padding:0;font-size:1.2rem}
 #dq,#dto{width:100%;font-size:1.05rem}
-.dchips{display:flex;gap:.45rem;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:.1rem}.dchips::-webkit-scrollbar{display:none}
-.dchips button{flex:none;padding:.45rem .85rem;border-radius:99px;font-size:.92rem;white-space:nowrap}.dchips button.on{background:var(--gold);color:#2a0a1f;border-color:var(--gold)}
+#m:has(#dbox){overflow-y:auto}#dslot{display:contents}
+#dbox{flex:none;height:min(26rem,62vh);display:flex;flex-direction:column;gap:.55rem;min-height:17rem;padding:.8rem .8rem .6rem;border-radius:18px;border:2px solid #ff7aa5;background:#ff5c9310}#dbox .dbh{font-size:1.15rem}
 .dlist{flex:1;overflow-y:auto;display:grid;align-content:start;gap:.45rem;min-height:0;overscroll-behavior:contain}
+.dfull{margin:0;text-align:center}
+#dsh{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#dsh[hidden]{display:none}@keyframes dshf{from{opacity:0}}
+.dshb{width:100%;max-width:34rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1.1rem 1.1rem max(1.1rem,env(safe-area-inset-bottom));display:grid;gap:.6rem;box-shadow:0 -1rem 3rem #0008;animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}@keyframes dshu{from{transform:translateY(100%)}}
+.dshb .dsong{margin:0;display:grid;font-size:1.25rem}.dshb .dsong small{color:var(--dim);font-size:.9rem}.dshb label{font-weight:700}.dshb .row{display:flex;gap:.6rem}.dshb .row button{flex:1}.dshb .row .go{flex:2}
+#dmsg{margin:0;color:var(--red);font-weight:700;min-height:1.2em;font-size:.95rem}
 .dlist button{display:grid;text-align:left;gap:.1rem;padding:.65rem .9rem;border-radius:14px;font-size:1.05rem}.dlist button small{color:var(--dim);font-size:.85rem;font-weight:400}
 .dlist button.yt{grid-template-columns:6.4rem 1fr;grid-template-rows:auto auto;column-gap:.7rem;align-items:center;padding:.45rem .6rem}.dlist button.yt img{grid-row:span 2;width:6.4rem;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0003}.dlist .ytgo{background:#ff000018;border-color:#ff4d4d;font-weight:800;text-align:center;display:block}.dlist h4{margin:.6rem 0 .1rem;font-size:.95rem;color:var(--dim)}
 .dlist button.sel{border-color:#ff5c93;background:#ff5c9322;box-shadow:inset 0 0 0 1px #ff5c93}.dlist button.sel span::before{content:"💌 "}
 .dlist button:disabled{opacity:.45}
-.dpf{display:grid;gap:.5rem;flex:none;border-top:2px solid var(--line);padding-top:.7rem}#dmsg{margin:0;color:var(--red);font-weight:700;min-height:1.2em;font-size:.95rem}
-body.dpo{overflow:hidden}
+#dc{flex:none;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.1rem}#dc::-webkit-scrollbar{display:none}#dc:empty{display:none}
+#dc button{flex:none;padding:.4rem .85rem;border-radius:99px;font-size:.9rem;white-space:nowrap;min-height:0}#dc button.on{background:#ff5c93;border-color:#ff5c93;color:#fff;font-weight:800}
+.ppod{display:grid;gap:.6rem;padding:.8rem .7rem;border-radius:18px;background:linear-gradient(160deg,#ffc85722,#ff5c9314);border:2px solid #ffc85766;flex:none}.ppod .pph{margin:0;text-align:center;font-weight:800;font-size:1.1rem}
+.pp3{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:.45rem}.pp3>div{display:flex;flex-direction:column;align-items:center;gap:.2rem;text-align:center;min-width:0;animation:pprise .7s cubic-bezier(.2,1.3,.4,1) both}.ppod.live .pp3>div{animation:none}
+.pp3 span,.pprest .w span{font-size:.8rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}.pp3 .nm,.pprest .nm{font-size:.9rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.ppod em{font-style:normal;color:#ff5c93;font-weight:800;font-size:.75rem;display:block;line-height:1}
+.pp3 u{text-decoration:none;width:100%;border-radius:12px 12px 4px 4px;background:#ffffff1c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;line-height:1.1;margin-top:.2rem}.pp3 u small{font-size:.75rem;opacity:.8}
+.pp3 .w1 u{height:4.6rem;background:var(--gold);color:#2a0a1f}.pp3 .w2 u{height:3.4rem}.pp3 .w3 u{height:2.6rem}.pp3 .crn{font-style:normal;font-size:1.6rem;line-height:1;margin-bottom:-.2rem;animation:ppcrn 1.6s ease-in-out infinite alternate}.pp3 .me u{box-shadow:0 0 0 3px #ff5c93}
+.pprest{display:grid;gap:.3rem}.pprest>div{display:grid;grid-template-columns:1.4rem 2rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:12px;background:#ffffff10}.pprest .n{font-weight:800;color:var(--dim);text-align:center}.pprest>div.me{background:#ff5c9326;box-shadow:inset 0 0 0 2px #ff5c93}.pprest .w{min-width:0}.pprest p{margin:0;text-align:center;font-size:.85rem}
+@keyframes pprise{from{opacity:0;transform:translateY(1.5rem) scale(.9)}}@keyframes ppcrn{to{transform:translateY(-.2rem) rotate(8deg)}}
 </style></head><body>
 <div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
 <script src="/common.js"></script><script>
@@ -227,34 +236,67 @@ const entry = (ph, btn, act) => `<form data-act="${act}"><input id="tx" maxlengt
 /* ---- song dedications: pick a song, type who it is for; one in the queue per player ---- */
 function dedCard(s) {
   const d = s.ded; if (!d || !d.on) return "";
-  const me = s.me.id, playing = d.now && d.now.pid === me ? d.now : null, at = n => n + 1 + (d.now ? 1 : 0);
+  const me = s.me.id, playing = d.now && d.now.pid === me ? d.now : null, held = d.hold && d.hold.pid === me ? d.hold : null, at = n => n + 1 + (d.now || d.hold ? 1 : 0);
   const mine = d.q.map((x, i) => [x, i]).filter(([x]) => x.pid === me);
   const list = (playing ? `<div class="drow on"><span><b>🎶 ${esc(playing.a)}</b><small>for ${esc(playing.to)} · playing on the TV now!</small></span></div>` : "")
-    + mine.map(([x, i]) => `<div class="drow"><span><b>💌 ${esc(x.a)}</b><small>for ${esc(x.to)} · ${i === 0 && !d.now ? "plays next" : `#${at(i)} in the queue`}</small></span><button data-x="dedrm" data-k="${x.k}" aria-label="Remove ${esc(x.a)}">✕</button></div>`).join("");
+    + (held ? `<div class="drow on"><span><b>⏸ ${esc(held.a)}</b><small>for ${esc(held.to)} · paused for the game, carries on after it</small></span></div>` : "")
+    + mine.map(([x, i]) => `<div class="drow"><span><b>💌 ${esc(x.a)}</b><small>for ${esc(x.to)} · ${i === 0 && !d.now && !d.hold ? "plays next" : `#${at(i)} in the queue`}</small></span><button data-x="dedrm" data-k="${x.k}" aria-label="Remove ${esc(x.a)}">✕</button></div>`).join("");
   const full = mine.length >= (d.max || 5);
-  return `<div class="ded${playing ? " on" : ""}">${list ? `<b>Your songs</b>${list}` : ""}<button class="big ded-go" data-x="ded" ${full ? "disabled" : ""}>${full ? "✋ Wait for one to play" : list ? "💌 Dedicate another song" : "💌 Dedicate a song to someone"}</button></div>`;
+  return (list ? `<div class="ded${playing ? " on" : ""}"><b>Your songs</b>${list}</div>` : "")
+    + (full ? `<p class="dim dfull">✋ You have ${d.max || 5} songs waiting. Send more once one has played.</p>` : `<div id="dslot"></div>`);
 }
-let DS = null, dcat = "", dsel = null, YTR = null;   // YTR: the last YouTube search {q, items}
-async function openDed() {
-  let o = $("#dp"); if (!o) { o = document.createElement("div"); o.id = "dp"; document.body.append(o) }
-  dsel = null; const last = store.get("dto") || "";
-  o.innerHTML = `<div class="dpb"><div class="dph"><b>💌 Dedicate a song</b><button data-x="ded0" aria-label="Close">✕</button></div><input id="dq" type="search" placeholder="🔍 Search a song, film or YouTube" autocomplete="off" aria-label="Search songs"><div class="dchips" id="dc"></div><div class="dlist" id="dl"><p class="dim">Loading songs…</p></div><div class="dpf"><p id="dmsg" role="alert"></p><input id="dto" maxlength="24" placeholder="Who is it for? Type their name" autocomplete="off" enterkeyhint="send" value="${esc(last)}" aria-label="Who is the song for?"><button class="go big" data-x="dsend">💌 Send to the TV</button></div></div>`;
-  o.hidden = false; document.body.classList.add("dpo");
-  $("#dq").oninput = dlist; $("#dq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const y = $("[data-x=dyts]"); y && y.click() } }; $("#dto").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("[data-x=dsend]").click() } };
-  if (!DS) { try { DS = (await api("/api/dsongs")).packs } catch { DS = null; $("#dl").innerHTML = `<p class="dim">Couldn't load the songs. Close and try again.</p>`; return } }
-  dlist(); const sel = $("#dl .sel"); sel && sel.scrollIntoView({ block: "center" });
+/* The song list lives in one box that is kept between redraws (so typing a search is never interrupted).
+   Tap a song: a small sheet asks who it is for, then one button sends it. */
+let DS = null, YTR = null, DBOX = null, dpick = null, DCAT = "";   // DCAT: the category chip picked ("" = all)   // YTR: the last YouTube search {q, items}
+function dbox() {
+  if (!DBOX) {
+    DBOX = document.createElement("div"); DBOX.id = "dbox";
+    DBOX.innerHTML = `<b class="dbh">💌 Dedicate a song</b><input id="dq" type="search" placeholder="🔍 Search a song, or paste a YouTube link" autocomplete="off" aria-label="Search songs"><div id="dc" role="group" aria-label="Song types"></div><div class="dlist" id="dl"><p class="dim">Loading songs…</p></div>`;
+    const q = DBOX.querySelector("#dq"); q.oninput = dlist;
+    q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); q.blur(); const y = DBOX.querySelector("[data-x=dyts]"); y && y.click() } };
+  }
+  const kv = S && S.ded ? S.ded.kv : 0;   // someone added a YouTube song: everyone's list gets it
+  if (DS && DBOX._kv !== kv && !DBOX._ld) { DBOX._ld = 1; api("/api/dsongs").then(r => { DS = r.packs; DBOX._ld = 0; DBOX._kv = kv; dlist() }).catch(() => { DBOX._ld = 0 }) }
+  if (!DS && !DBOX._ld) { DBOX._ld = 1; DBOX._kv = kv; api("/api/dsongs").then(r => { DS = r.packs; DBOX._ld = 0; dlist() }).catch(() => { DBOX._ld = 0; zone(DBOX.querySelector("#dl"), `<p class="dim">Couldn't load the songs. Try again in a moment.</p>`) }) }
+  return DBOX;
 }
-function closeDed() { const o = $("#dp"); if (o) { o.hidden = true; o.innerHTML = "" } document.body.classList.remove("dpo") }
+function mountDed() {
+  const slot = $("#dslot"); if (!slot) return;
+  const b = dbox(); if (b.parentNode === slot) return dlist();
+  const q = b.querySelector("#dq"), had = document.activeElement === q, top = b.querySelector("#dl").scrollTop;
+  slot.append(b); b.querySelector("#dl").scrollTop = top; if (had) q.focus({ preventScroll: true });
+  dlist();
+}
+function dsong0(k) { return (DS || []).flatMap(p => p.songs).find(x => x.k === k) }
+function dsong(k) { return (DS || []).flatMap(p => p.songs).concat(YTR ? YTR.items : []).find(x => x.k === k) }
+function dsheet(x) {
+  let o = $("#dsh"); if (!o) { o = document.createElement("div"); o.id = "dsh"; document.body.append(o); o.addEventListener("click", e => { if (e.target === o) dsheet0() }) }
+  dpick = x;
+  o.innerHTML = `<div class="dshb" role="dialog" aria-modal="true" aria-label="Dedicate ${esc(x.a)}"><p class="dsong"><b>💌 ${esc(x.a)}</b>${x.film ? `<small>${x.k[0] === "y" ? "▶️" : "🎬"} ${esc(x.film)}</small>` : ""}</p><label for="dto">Who is it for?</label><input id="dto" maxlength="24" placeholder="Type their name" autocomplete="off" enterkeyhint="send" value="${esc(store.get("dto") || "")}"><p id="dmsg" role="alert"></p><div class="row"><button data-x="dsh0">Cancel</button><button class="go" data-x="dsend">💌 Send to the TV</button></div></div>`;
+  o.hidden = false; const i = $("#dto"); i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("[data-x=dsend]").click() } }; i.focus(); i.select();
+}
+function dsheet0() { const o = $("#dsh"); if (o) { o.hidden = true; o.innerHTML = "" } dpick = null }
 function dlist() {
-  if (!DS || !$("#dl")) return;
-  const q = ($("#dq").value || "").trim().toLowerCase(), d = S.ded, taken = new Set(d.q.map(x => x.k).concat(d.now ? [d.now.k] : []));
-  zone($("#dc"), [["", "All"], ...DS.map(p => [p.name, p.name])].map(([v, l]) => `<button data-dcat="${esc(v)}" class="${dcat === v ? "on" : ""}">${esc(l)}</button>`).join(""));
-  const list = DS.filter(p => !dcat || p.name === dcat).flatMap(p => p.songs).filter(x => !q || (x.a + " " + x.film).toLowerCase().includes(q));
-  const row = x => `<button data-dk="${x.k}" class="${dsel === x.k ? "sel" : ""}" ${taken.has(x.k) ? "disabled" : ""}><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : x.film ? "🎬 " + esc(x.film) : ""}</small></button>`;
-  const yrow = x => `<button data-dk="${x.k}" class="yt ${dsel === x.k ? "sel" : ""}" ${taken.has(x.k) ? "disabled" : ""}><img src="${esc(x.img)}" alt="" loading="lazy"><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : "▶️ " + esc(x.film)}</small></button>`;
-  const yq = ($("#dq").value || "").trim(), mine = YTR && YTR.q === yq.toLowerCase();
+  const box = DBOX, dl = box && box.querySelector("#dl"); if (!DS || !dl || !S.ded) return;
+  const yq = (box.querySelector("#dq").value || "").trim(), q = yq.toLowerCase(), d = S.ded, taken = new Set(d.q.map(x => x.k).concat(d.now ? [d.now.k] : []));
+  const dc = box.querySelector("#dc"), cat = q ? "" : DCAT, sl = dc.scrollLeft;   // typing searches every song
+  if (cat && !DS.some(p => p.name === cat)) DCAT = "";
+  zone(dc, [["", "All"]].concat(DS.map(p => [p.name, p.name])).map(([v, t]) => `<button data-dc="${esc(v)}" class="${v === (q ? "" : DCAT) ? "on" : ""}" aria-pressed="${v === (q ? "" : DCAT)}">${esc(t)}</button>`).join("")); dc.scrollLeft = sl;
+  const list = DS.flatMap(p => p.songs.map(x => ({ ...x, pk: p.name }))).filter(x => (!DCAT || q || x.pk === DCAT) && (!q || (x.a + " " + x.film).toLowerCase().includes(q)));
+  const row = x => `<button data-dk="${x.k}" ${taken.has(x.k) ? "disabled" : ""}><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : x.film ? (x.k[0] === "y" ? "▶️ " : "🎬 ") + esc(x.film) : ""}</small></button>`;
+  const yrow = x => `<button data-dk="${x.k}" class="yt" ${taken.has(x.k) ? "disabled" : ""}><img src="${esc(x.img)}" alt="" loading="lazy"><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : "▶️ " + esc(x.film)}</small></button>`;
+  if (/youtu\.?be|^[\w-]{11}$/i.test(yq) && /[\w-]{11}/.test(yq)) return zone(dl, `<button class="ytgo go" data-x="dytl">📋 Use this YouTube link</button><p class="dim">The song's name shows next, then you choose who it's for.</p>`);
+  const mine = YTR && YTR.q === q;
   const yt = yq.length >= 2 ? (mine ? `<h4>▶️ From YouTube</h4>${YTR.items.length ? YTR.items.map(yrow).join("") : `<p class="dim">Nothing found on YouTube. Try other words.</p>`}` : `<button class="ytgo" data-x="dyts">▶️ Search YouTube for “${esc(yq)}”</button>`) : "";
-  zone($("#dl"), (list.length ? list.map(row).join("") : q ? `<p class="dim">Not in our list.</p>` : `<p class="dim">No songs match.</p>`) + yt);
+  const heads = !q && !DCAT && DS.length > 1;   // "All": a small heading at the start of each category
+  zone(dl, (list.length ? list.map((x, i) => (heads && (!i || list[i - 1].pk !== x.pk) ? `<h4>${esc(x.pk)}</h4>` : "") + row(x)).join("") : q ? `<p class="dim">Not in our list.</p>` : `<p class="dim">No songs right now.</p>`) + yt + (q ? "" : `<p class="dim">💡 Any song from YouTube: in the YouTube app tap Share → Copy link, then paste it in the search box.</p>`));
+}
+const PODT = {};   // when this phone first showed each game's winners: the podium rises once, not on every redraw
+function pPodium(s, list, title, live) {   // the TV's winners, small, on the phone: 2nd · 1st · 3rd, then everyone else
+  const me = s.me, P = id => s.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (s.teams.find(t => t.id === p.team) || {}).color;
+  const who = id => { const p = P(id); return `${p.name ? `<b class="nm">${esc(p.name)}</b>` : ""}<span>${esc(avOf(p.av).name)}</span>${id === me.id ? "<em>⭐ you</em>" : ""}` };
+  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]];
+  return `<div class="ppod${live ? " live" : ""}"><p class="pph">${title}</p><div class="pp3">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x); return `<div class="w${i + 1}${x[0] === me.id ? " me" : ""}" style="animation-delay:${[.5, .1, .8][i]}s">${i ? "" : `<i class="crn">👑</i>`}${face(P(x[0]).av, i ? "3rem" : "4rem", col(P(x[0])))}${who(x[0])}<u><small>${["1st", "2nd", "3rd"][i]}</small>${x[1]}</u></div>` }).join("")}</div>${list.length > 3 ? `<div class="pprest">${list.slice(3, 12).map((x, i) => `<div class="${x[0] === me.id ? "me" : ""}"><span class="n">${i + 4}</span>${face(P(x[0]).av, "2rem", col(P(x[0])))}<span class="w">${who(x[0])}</span><b>${x[1]}</b></div>`).join("")}${list.length > 12 ? `<p class="dim">+${list.length - 12} more</p>` : ""}</div>` : ""}</div>`;
 }
 function screen(s) {
   const g = s.game, me = s.me;
@@ -264,7 +306,7 @@ function screen(s) {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
-    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
+    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard() + (s.players.filter(p => p.score > 0).length > 1 ? pPodium(s, s.players.filter(p => p.score > 0).sort((a, b) => b.score - a.score).map(p => [p.id, p.score]), "🏆 Scores so far", 1) : ""))
       + dedCard(s) + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Leave the room</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
@@ -328,7 +370,7 @@ function start() {
 }
 function fitM() {
   const el = M; el.style.transform = el.style.width = el.style.height = "";
-  if (el.querySelector("#st, .starbox")) return;                 // the star picker scrolls inside itself instead
+  if (el.querySelector("#st, .starbox, #dslot")) return;   // the star picker and the song list scroll inside themselves instead                 // the star picker scrolls inside itself instead
   const space = el.clientHeight; let need = el.scrollHeight, k = 1;
   for (let i = 0; i < 3 && need > space + 1; i++) {
     k = Math.max(.55, Math.min(k, space / need));
@@ -347,12 +389,12 @@ function draw() {
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><b>${me.score}</b>`);
-  if ($("#dp") && !$("#dp").hidden) { if ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on)) closeDed(); else dlist() }
+  if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
   let html = screen(s);
   if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
   if (zone(M, html)) { const p2 = $("#pn"); if (keep && p2) { p2.value = keep[0]; if (keep[1]) p2.focus({ preventScroll: true }) } const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
-  const sb = $(".starbox", M); if (sb) mountStars(sb, s, me.av, "pick"); countUp();
+  const sb = $(".starbox", M); if (sb) mountStars(sb, s, me.av, "pick"); countUp(); mountDed();
   fitM();
 }
 setInterval(() => {
@@ -381,24 +423,29 @@ document.addEventListener("submit", async e => {
 document.addEventListener("click", e => { const c = e.target.closest(".sc-c"); if (!c) return; const box = c.closest("#st, .starbox"); if (box && box._sc && +c.dataset.sc !== box._sc.cur) scGo(box, +c.dataset.sc) });
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.x === "ded") return openDed();
-  if (d.x === "ded0") return closeDed();
-  if (d.dcat != null) { dcat = d.dcat; return dlist() }
-  if (d.dk) { dsel = d.dk; $("#dl")._h = null; document.querySelectorAll("#dl [data-dk]").forEach(x => x.classList.toggle("sel", x.dataset.dk === dsel)); $("#dmsg").textContent = ""; return }
+  if (d.dk) { const x = dsong(d.dk); if (x) dsheet(x); return }
+  if (d.dc !== undefined && b.closest("#dc")) { DCAT = d.dc; DBOX.querySelector("#dq").value = ""; dlist(); DBOX.querySelector("#dl").scrollTop = 0; const c = DBOX.querySelector("#dc"), on = c.querySelector(".on"); if (on) c.scrollTo({ left: on.offsetLeft - c.offsetLeft - 40, behavior: "smooth" }); return }
+  if (d.x === "dsh0") return dsheet0();
   if (d.x === "dyts") {
-    const q = ($("#dq").value || "").trim(); if (q.length < 2) return;
-    b.disabled = true; b.textContent = "🔎 Searching YouTube…"; $("#dmsg").textContent = "";
-    try { const r = await api("/api/ytsearch", { room, token, q }); YTR = { q: q.toLowerCase(), items: r.items }; dlist(); const h = $("#dl h4"); h && h.scrollIntoView({ block: "start", behavior: "smooth" }) }
-    catch (e) { $("#dmsg").textContent = e.status ? e.message : "No connection. Try again."; if (b.isConnected) { b.disabled = false; b.textContent = `▶️ Search YouTube for “${q}”` } }
+    const q = (DBOX.querySelector("#dq").value || "").trim(); if (q.length < 2) return;
+    b.disabled = true; b.textContent = "🔎 Searching YouTube…";
+    try { const r = await api("/api/ytsearch", { room, token, q }); YTR = { q: q.toLowerCase(), items: r.items }; dlist(); const h = DBOX.querySelector("h4"); h && h.scrollIntoView({ block: "start", behavior: "smooth" }) }
+    catch (e) { say(e.status ? e.message : "No connection. Try again."); if (b.isConnected) { b.disabled = false; b.textContent = `▶️ Search YouTube for “${q}”` } }
+    return;
+  }
+  if (d.x === "dytl") {
+    const url = (DBOX.querySelector("#dq").value || "").trim();
+    b.disabled = true; b.textContent = "🔎 Checking the link…";
+    try { const r = await api("/api/ytlink", { room, token, url }); YTR = { q: "", items: [r.item] }; DBOX.querySelector("#dq").value = ""; dlist(); dsheet(r.item) }
+    catch (e) { say(e.status ? e.message : "No connection. Try again."); if (b.isConnected) { b.disabled = false; b.textContent = "📋 Use this YouTube link" } }
     return;
   }
   if (d.x === "dsend") {
-    const to = $("#dto").value.trim(), m = $("#dmsg");
-    if (!dsel) { m.textContent = "Pick a song from the list first."; return }
+    const to = $("#dto").value.trim(), m = $("#dmsg"); if (!dpick) return;
     if (!to) { m.textContent = "Type who the song is for."; $("#dto").focus(); return }
-    b.disabled = true; b.textContent = "🎧 Finding the song…";
-    try { const r = await api("/api/dedicate", { room, token, song: dsel, to }); store.set("dto", to); closeDed(); say(r.msg); buzzy([30, 40, 30]); burst("💌💕🎶❤️") }
-    catch (e) { m.textContent = e.status ? e.message : "No connection. Try again."; if (e.message && e.message.includes("couldn't find")) { const x = $(`#dl [data-dk="${dsel}"]`); x && (x.disabled = true) } }
+    b.disabled = true; b.textContent = "🎧 Sending…";
+    try { const r = await api("/api/dedicate", { room, token, song: dpick.k, to }); store.set("dto", to); if (dpick.k[0] === "y" && DS && !dsong0(dpick.k)) { let pk = DS.find(p => p.name === "▶️ Added by players"); if (!pk) DS.unshift(pk = { name: "▶️ Added by players", songs: [] }); pk.songs.unshift({ k: dpick.k, a: dpick.a, film: dpick.film }) } dsheet0(); say(r.msg); buzzy([30, 40, 30]); burst("💌💕🎶❤️") }
+    catch (e) { m.textContent = e.status ? e.message : "No connection. Try again." }
     finally { if (b.isConnected) { b.disabled = false; b.textContent = "💌 Send to the TV" } }
     return;
   }

@@ -230,7 +230,14 @@ body.lt #look{background:#fff;border-color:var(--line)}
 #dban{position:fixed;left:1.5rem;bottom:1.5rem;z-index:30;display:flex;align-items:center;gap:1rem;padding:.7rem 1.4rem;border-radius:99px;background:#2a0a1fee;border:2px solid #ff6f9f;font-size:1.4rem;max-width:45vw;box-shadow:0 .5rem 2rem #0008}
 #dban b{color:#ff8fb3}#dban[hidden]{display:none}
 #ytw{position:fixed;z-index:25;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 .6rem 2rem #000a}#ytw[hidden]{display:none}#ytw.corner{z-index:31;border:2px solid #ff6f9f}#ytw iframe{width:100%;height:100%;border:0;pointer-events:none}
-.dnow.v{grid-template-columns:17rem minmax(0,1fr);column-gap:1.4rem;align-items:center}.dfrom{white-space:nowrap}.dnow.v .dto{font-size:1.7rem}.dnow.v .dto b{font-size:2rem}.dnow.v .dfrom{font-size:1.15rem;margin:0}.dinfo{overflow:hidden}.dvid{aspect-ratio:16/9;width:100%;border-radius:16px;background:#000}.dinfo{display:grid;gap:.2rem;min-width:0}.dnow.v .dsong{font-size:2.6rem}
+.dnow.v{grid-template-columns:19rem minmax(0,1fr);column-gap:1.2rem;align-items:stretch;padding:.8rem 1rem}.dfrom{white-space:nowrap}.dinfo{overflow:hidden}.dvid{aspect-ratio:16/9;width:100%;border-radius:14px;background:#000}.dinfo{display:grid;gap:.2rem;min-width:0}
+.dnow.v .dinfo{align-content:space-between;gap:.15rem}.dnow.v .dlbl{font-size:1rem;gap:.6rem}.dnow.v .dlbl .deq{transform:scale(.7);transform-origin:left}.dnow.v .dsong{font-size:1.75rem;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dnow.v .dfilm{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnow.v .dto{font-size:1.1rem!important;margin:0;gap:.2rem .5rem}.dnow.v .dto b{font-size:1.25rem}.dnow.v .dfrom{font-size:.95rem;margin:0;gap:.4rem}.dnow.v .dbar{margin-top:.3rem;height:.35rem}
+.dqh{display:flex;justify-content:space-between;color:var(--dim);font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:0 .6rem;margin-bottom:-.4rem}
+.dqw{flex:1;min-height:5rem;overflow:hidden;padding-top:.3rem;-webkit-mask-image:linear-gradient(transparent,#000 .8rem,#000 calc(100% - 1.6rem),transparent);mask-image:linear-gradient(transparent,#000 .8rem,#000 calc(100% - 1.6rem),transparent)}
+.dql{display:grid;gap:.35rem}.dql.roll{animation:dqroll linear infinite}@keyframes dqroll{to{transform:translateY(calc(-50% - .175rem))}}
+.dr{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto 2.2rem;align-items:center;gap:.7rem;background:#ffffff10;border-radius:14px;padding:.35rem .7rem;font-size:1.3rem}.dr .dn{font-weight:800;color:var(--gold);text-align:center}
+.dr .ds{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dr .ds b{font-size:1.4rem}.dr .ds small{color:var(--dim);font-size:1rem;margin-left:.6rem}.dr .dt{color:#ff8fb3;font-weight:700;white-space:nowrap}.dr.p{background:#ffffff08}.dr.p .dt{color:var(--dim);font-weight:600}.dr.p .dn{color:var(--dim)}
 html.light .dsong{color:inherit}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
@@ -245,7 +252,7 @@ function tone(f, at = 0, len = .18, type = "triangle", vol = .22) { if (!AC) ret
 const sfx = { lock: () => tone(740, 0, .1), tick: () => tone(1100, 0, .05, "square", .07), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .35)), none: () => [330, 262, 196].forEach((f, i) => tone(f, i * .18, .3)), buzz: () => tone(140, 0, .5, "sawtooth", .3), start: () => [392, 523, 659].forEach((f, i) => tone(f, i * .09, .2)), end: () => [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => tone(f, i * .16, .4)),
   drum: s => { for (let t = 0, i = 0; t < s; i++) { tone(95 + Math.random() * 40, t, .07, "triangle", .18 + .2 * t / s); t += Math.max(.05, .16 - .11 * t / s) } },
   ding: () => [1319, 1760].forEach((f, i) => tone(f, i * .08, .5, "sine", .18)), up: () => [660, 880].forEach((f, i) => tone(f, i * .07, .15, "sine", .14)) };
-$("#snd").onclick = () => { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm(); dedAudio() };
+$("#snd").onclick = () => { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); $("#snd").hidden = true; unmuteDed(); const f = document.documentElement; f.requestFullscreen && f.requestFullscreen().catch(() => { }); auKey = ""; music(); bgm(); dedAudio() };
 /* ---- soft background music, made right here (no files): a tanpura-like drone, warm chords and a few bells.
    It stays on all night except in games whose questions are songs, and the admin can switch it off. */
 function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false && !(S.ded && S.ded.on && S.ded.now) && !(g && (g.id === "song" || g.song || g.audio) && g.phase !== "end")) }
@@ -311,30 +318,51 @@ function podiumSounds(n, aw) {   // drumroll under the podium, the fanfare and c
 function dedPanel(s) {
   const d = s.ded, n = d.now, q = d.q, eq = `<span class="deq"><i></i><i></i><i></i><i></i></span>`;
   const bar = n && n.real ? `<div class="dbar"><i style="animation-duration:${(n.ends - (n.p0 || n.t0)) / 1000}s;animation-delay:${-Math.round(Math.max(0, serverNow() - (n.p0 || n.t0)) / 1000)}s"></i></div>` : "";
-  const top = n ? `<div class="dnow${n.kind === "yt" ? " v" : ""}">${n.kind === "yt" ? `<div class="dvid"></div>` : ""}<div class="dinfo"><div class="dlbl">🎶 Now playing ${eq}</div><p class="dsong">${esc(n.a)}</p>${n.film ? `<p class="dfilm">🎬 ${esc(n.film)}</p>` : ""}<div class="dto"><span>for <b>${esc(n.to)}</b> 💕</span><span class="dfrom">with love from ${F(n.pid, "2.6rem")} ${starName(n.pid)}</span></div>${bar}</div></div>`
+  const top = n ? `<div class="dnow${n.kind === "yt" ? " v" : ""}">${n.kind === "yt" ? `<div class="dvid"></div>` : ""}<div class="dinfo"><div class="dlbl">🎶 Now playing ${eq}</div><p class="dsong">${esc(n.a)}</p>${n.film ? `<p class="dfilm">🎬 ${esc(n.film)}</p>` : ""}${n.pl ? `<div class="dto" style="font-size:1.05rem"><span>🎶 ${esc(d.plist || "Playlist")}</span><span class="dfrom">💌 Dedicate one on your phone: it plays next!</span></div>` : `<div class="dto"><span>for <b>${esc(n.to)}</b> 💕</span><span class="dfrom">with love from ${F(n.pid, n.kind === "yt" ? "1.7rem" : "2.6rem")} ${starName(n.pid)}</span></div>`}${bar}</div></div>`
     : `<div class="dnow dnext"><div class="dlbl">💌 The next song starts soon…</div></div>`;
-  const shown = n && n.kind === "yt" ? 3 : 5;
-  const rows = q.slice(0, shown).map((x, i) => `<tr><td class="dn">${i + 1}</td><td class="ds"><b>${esc(x.a)}</b>${x.film ? `<small>${esc(x.film)}</small>` : ""}</td><td class="dt">💕 ${esc(x.to)}</td><td>${F(x.pid, "2.3rem")}</td></tr>`).join("");
-  return `<div class="dedp"><h3>💌 Song dedications</h3>${top}${q.length ? `<table class="dq"><thead><tr><th>#</th><th>Up next</th><th>For</th><th>From</th></tr></thead><tbody>${rows}</tbody></table>${q.length > shown ? `<p class="dhint">+${q.length - shown} more in the queue</p>` : ""}` : ""}<p class="dhint">📱 Dedicate songs to someone from your phone: <b>tap 💌</b></p></div>`;
+  const up = q.concat((d.pnext || []).map(x => ({ ...x, pl: 1 })));   // players' songs first, then what the playlist plays after them
+  const rows = up.map((x, i) => `<div class="dr${x.pl ? " p" : ""}"><span class="dn">${i + 1}</span><span class="ds"><b>${esc(x.a)}</b>${x.film ? `<small>${esc(x.film)}</small>` : ""}</span>${x.pl ? `<span class="dt">🎶 Playlist</span><span></span>` : `<span class="dt">💕 ${esc(x.to)}</span><span>${F(x.pid, "2rem")}</span>`}</div>`).join("");
+  return `<div class="dedp"><h3>💌 Song dedications</h3>${top}${up.length ? `<div class="dqh"><span>Up next</span><span>${q.length ? `${q.length} dedicated` : ""}</span></div><div class="dqw"><div class="dql">${rows}</div></div>` : ""}<p class="dhint">📱 Dedicate songs to someone from your phone: <b>tap 💌</b></p></div>`;
 }
 const DA = new Audio(); DA.preload = "auto"; let daKey = "", daT = 0, dedN = -1, DCUR = null, YTP = null, ytReady = null;
 const dvol = () => Math.min(1, Math.max(.15, ((S && S.vol) ?? 70) / 70));
-function dedSay(n, b) { if (n) api("/api/dedtv", { room, k: n.k, t0: n.t0, ...b }).catch(() => { }) }
+function dedSay(n, b) { if (n) api("/api/dedtv", { room, k: n.k, t0: n.t0, ip: /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) ? 1 : 0, ...b }).catch(() => { }) }
 DA.onloadedmetadata = () => DCUR && DCUR.kind === "file" && isFinite(DA.duration) && dedSay(DCUR, { dur: DA.duration, at: 0 });
 DA.onended = DA.onerror = () => { if (DCUR && DCUR.kind !== "yt" && DA.src) dedSay(DCUR, { done: 1 }) };
+/* Opened by a bare number address (192.168.x.x)? Many record labels block their YouTube videos there (error 150),
+   but not on a page opened by the computer's name. Switch to the name if this TV can reach it. */
+(async () => {
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) || sessionStorage.getItem("hostTried")) return;
+  sessionStorage.setItem("hostTried", "1");
+  try {
+    const r = await (await fetch("/api/host")).json(); if (!r.name) return;
+    const url = `${location.protocol}//${r.name}${location.port ? ":" + location.port : ""}`, c = new AbortController(); setTimeout(() => c.abort(), 3000);
+    await fetch(url + "/api/host", { mode: "no-cors", signal: c.signal });   // only reachable names get this far
+    location.replace(url + location.pathname + location.search + location.hash);
+  } catch { }
+})();
 function ytApi() { return ytReady || (ytReady = new Promise(res => { window.onYouTubeIframeAPIReady = res; const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; t.onerror = () => { ytReady = null; DCUR && dedSay(DCUR, { done: 1 }) }; document.head.append(t) })) }
 function ytEvt(e) {
   if (!DCUR || DCUR.kind !== "yt") return;
   if (e.data === YT.PlayerState.PLAYING) { const d = YTP.getDuration(); if (d > 20) dedSay(DCUR, { dur: d, at: YTP.getCurrentTime ? YTP.getCurrentTime() : (YTP._from || 0) }) }
   if (e.data === YT.PlayerState.ENDED) dedSay(DCUR, { done: 1 });
 }
+let YTM = false;   // the song had to start muted (no tap on this TV yet)
+function unmuteDed() { if (YTM && YTP && YTP.unMute) { YTP.unMute(); YTP.setVolume(Math.round(dvol() * 100)); YTP.playVideo(); const n = DCUR; setTimeout(() => { if (DCUR === n && YTP.getPlayerState() === YT.PlayerState.PAUSED) { YTP.mute(); YTM = true; YTP.playVideo(); dedAudio() } }, 1200) } YTM = false; DA.muted = false; if (DCUR && DA.src && DA.paused) DA.play().catch(() => { }) }
+function ytKick(n) {   // browsers block sound until someone taps the page: then play muted, so the song still runs, and ask for a tap
+  setTimeout(() => {
+    if (DCUR !== n || !YTP || !YTP.getPlayerState) return;
+    const st = YTP.getPlayerState();
+    if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) { YTP.mute(); YTM = true; YTP.playVideo(); dedAudio() }
+  }, 2500);
+}
 async function ytPlay(n) {
   await ytApi(); if (DCUR !== n) return;
   const from = n.real ? Math.floor(Math.max(0, (serverNow() - (n.p0 || n.t0)) / 1000)) : 0, vol = Math.round(dvol() * 100);
   $("#ytw").hidden = false; ytPlace();
   if (!YTP) YTP = new YT.Player("ytp", { width: "100%", height: "100%", videoId: n.src, playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, start: from },
-    events: { onReady: e => { e.target.setVolume(vol); e.target.playVideo() }, onStateChange: ytEvt, onError: () => DCUR && dedSay(DCUR, { done: 1 }) } });
-  else if (YTP.loadVideoById) { YTP.loadVideoById({ videoId: n.src, startSeconds: from }); YTP.setVolume(vol) }
+    events: { onReady: e => { e.target.setVolume(vol); if (YTM) e.target.mute(); e.target.playVideo(); ytKick(n) }, onStateChange: ytEvt, onError: e => DCUR && dedSay(DCUR, { done: 1, err: String(e.data) }) } });
+  else if (YTP.loadVideoById) { YTP.loadVideoById({ videoId: n.src, startSeconds: from }); YTP.setVolume(vol); ytKick(n) }
   YTP._from = from;
 }
 function ytPlace() {
@@ -343,11 +371,19 @@ function ytPlace() {
   if (ph) { const r = ph.getBoundingClientRect(); Object.assign(w.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", right: "", bottom: "" }); w.className = "in" }
   else { Object.assign(w.style, { left: "", top: "", right: "1.5rem", bottom: "1.5rem", width: "24rem", height: "13.5rem" }); w.className = "corner" }
 }
-setInterval(ytPlace, 400); addEventListener("resize", ytPlace);
+const DQ0 = Date.now();
+function dqRun() {   // "Up next" longer than its space: scroll it upward, round and round, without jumping when the screen redraws
+  const w = $(".dqw"), l = w && w.firstElementChild; if (!l || l._run) return;
+  l._run = 1; if (l.scrollHeight <= w.clientHeight + 4) return;
+  const n = l.children.length; l.innerHTML += l.innerHTML; l.classList.add("roll");
+  const dur = n * 3.2; l.style.animationDuration = dur + "s"; l.style.animationDelay = -(((Date.now() - DQ0) / 1000) % dur) + "s";
+}
+setInterval(() => { ytPlace(); dqRun() }, 400); addEventListener("resize", ytPlace);
 function dedAudio() {
-  const want = !AC && S && S.ded && S.ded.on && S.ded.now, sb = $("#snd");   // a song is "playing" but this TV has no sound yet: ask loudly
-  if (sb && !sb.hidden) { sb.classList.toggle("need", !!want); const t = want ? "🔊 Tap to hear the song" : "🔊 Turn on sound and full screen"; if (sb.textContent !== t) sb.textContent = t }
-  const n = S && S.ded && S.ded.on ? S.ded.now : null, k = n && AC ? n.k + "|" + n.t0 : "";
+  const want = (!AC || YTM) && S && S.ded && S.ded.on && S.ded.now, sb = $("#snd");   // a song is "playing" but this TV has no sound yet: ask loudly
+  if (sb && want) sb.hidden = false;
+  if (sb && !sb.hidden) { sb.classList.toggle("need", !!want); const t = want ? "🔊 Tap for sound" : "🔊 Turn on sound and full screen"; if (sb.textContent !== t) sb.textContent = t }
+  const n = S && S.ded && S.ded.on ? S.ded.now : null, k = n ? n.k + "|" + n.t0 : "";
   if (k === daKey) { if (n && DCUR) Object.assign(DCUR, n); return }
   daKey = k; clearTimeout(daT); DA.pause(); DA.removeAttribute("src"); DCUR = n ? { ...n } : null;
   if (!n || n.kind !== "yt") { if (YTP && YTP.stopVideo) YTP.stopVideo(); $("#ytw").hidden = true }
@@ -358,13 +394,13 @@ function dedAudio() {
     DA.src = cur.src; DA.volume = dvol();
     const off = cur.real ? (serverNow() - (cur.p0 || cur.t0)) / 1000 : 0;   // the TV was opened half-way through: join in at the right spot (a song nobody heard yet starts from the top)
     if (off > 1.5) DA.addEventListener("loadedmetadata", () => { try { DA.currentTime = off } catch { } }, { once: true });
-    DA.play().catch(() => { });
+    DA.muted = !AC; DA.play().catch(() => { DA.muted = true; DA.play().catch(() => { }) });
   }, Math.max(0, cur.t0 - serverNow()));
 }
 function dedBanner(s, lobby) {
   const n = s.ded && s.ded.on && s.ded.now, b = $("#dban");
-  b.hidden = !n || lobby; if (n) zone(b, `🎶 <span>${esc(n.a)} · for <b>${esc(n.to)}</b></span>`);
-  const c = s.ded ? s.ded.q.length + (s.ded.now ? 1 : 0) : 0; if (dedN >= 0 && c > dedN && AC) sfx.ding(); dedN = c;
+  b.hidden = !n || lobby; if (n) zone(b, n.pl ? `🎶 <span>${esc(n.a)}</span>` : `🎶 <span>${esc(n.a)} · for <b>${esc(n.to)}</b></span>`);
+  const c = s.ded ? s.ded.q.length + (s.ded.now && !s.ded.now.pl ? 1 : 0) : 0; if (dedN >= 0 && c > dedN && AC) sfx.ding(); dedN = c;
 }
 function stage(s) {
   const g = s.game;
@@ -446,7 +482,8 @@ const PKF = ["🤩", "😎", "🥳", "😄"];
 const DEMO = {
   kbc: { k: "choice", q: "How many colours are there in a rainbow?", o: ["5", "6", "7", "9"], a: 2, pts: 50, how: "📱 Pick the answer on your phone · each question is worth more · faster = more points" },
   kahevat: { k: "type", q: "Ek ane ek ___ (a sample, not a real one!)", a: "agiyaar", how: "📱 Type the missing words on your phone · Gujarati or English letters both work" },
-  song: { k: "choice", pre: "eq", q: "Name the song you hear!", o: ["Chandni Ki Raat", "Dil Ka Radio", "Baarish Ka Gaana", "Sapno Ka Safar"], a: 1, pts: 150, how: "🎧 Listen to the clip · pick the song on your phone · first right answer wins most" },
+  song: { k: "choice", pre: "eq", q: "🎬 Which film is this song from?", o: ["Chandni Ki Raat", "Dil Ka Radio", "Baarish Ka Mausam", "Sapno Ka Safar"], a: 1, pts: 150, how: "🎧 Listen to the clip · pick its film on your phone · first right answer wins most" },
+  proverb: { k: "choice", q: "Practice makes…", o: ["you hungry", "perfect", "the teacher sleepy", "a pizza"], a: 1, pts: 120, how: "📚 Pick the real ending on your phone · skip the silly ones · learn what it means after" },
   muhavara: { k: "choice", q: "Naach na jaane…", o: ["DJ ka volume kam", "aangan tedha", "joote naye hain", "Bhabhi ne dekh liya"], a: 1, pts: 120, how: "🗣️ Pick the real ending on your phone · don't fall for the funny ones! · the meaning comes after" },
   situation: { k: "choice", q: "Bhai studied the whole syllabus the night before the exam. Which fits?", o: ["Saying A", "Saying B", "Saying C", "Saying D"], a: 3, pts: 150, how: "📱 Read the situation · pick the saying that fits best" },
   emoji: { k: "choice", pre: "🐘👑🌴🎶", q: "Which film is this?", o: ["Jungle Ka Raja", "Haathi Ki Shaadi", "Van Ki Rani", "Raja Babu Returns"], a: 0, pts: 120, how: "🧐 Decode the emojis · pick the film on your phone" },
