@@ -546,6 +546,10 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
+    # stars are made-up characters; only the epics have pictures, each with its credit
+    av = S.load_avatars(); cr_ = (S.PUBLIC / "avatars" / "CREDITS.txt").read_text("utf-8"); assert len(av) >= 80 and len({a["id"] for a in av}) == len(av) and len({a["emoji"] for a in av if not a["pic"]}) == sum(not a["pic"] for a in av), "every star looks different"
+    assert all(a["pic"] is None or a["group"].startswith("Ramayan") and a["name"] + ": " in cr_ for a in av) and len([a for a in av if a["pic"]]) == len(list((S.PUBLIC / "avatars").glob("*.jpg")))
+    old = dict(players={"a": dict(av="tom-hanks"), "b": dict(av=av[0]["id"]), "c": dict(av="kajol")}); S.fix_stars(old); got = [p["av"] for p in old["players"].values()]; assert got[1] == av[0]["id"] and len(set(got)) == 3 and set(got) <= {a["id"] for a in av}, "saved rooms get new stars"
     # play again: new questions, everyone from 0; used-up questions only come back after a yes
     with S.CV:
         ar = S.new_room("Again"); ar["fresh"] = False; D = list(S.load_packs(S.G["dialogue"])); small = D[3]; m = len(S.load_packs(S.G["dialogue"])[small])

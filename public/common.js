@@ -36,7 +36,8 @@ function net(bad) { let n = $("#net"); if (!n) { n = document.createElement("div
 const avOf = id => AV[id] || { name: "Mystery star", emoji: "⭐" };
 function face(av, size, color, cls = "") {
   const a = avOf(av);
-  return `<span class="face ${cls}" style="${size ? `--s:${size};` : ""}${color ? `--tc:${esc(color)}` : ""}">${a.pic ? `<img src="${esc(a.pic)}" alt="${esc(a.name)}">` : esc(a.emoji)}</span>`;
+  const hue = a.pic ? 0 : [...a.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);   // each drawn character has its own colour
+  return `<span class="face ${a.pic ? "" : "em"} ${cls}" style="${a.pic ? "" : `--h:${hue};`}${size ? `--s:${size};` : ""}${color ? `--tc:${esc(color)}` : ""}">${a.pic ? `<img src="${esc(a.pic)}" alt="${esc(a.name)}">` : esc(a.emoji)}</span>`;
 }
 /* Only touch the page when something changed, so typing is never interrupted. */
 function zone(el, html) { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true }

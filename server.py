@@ -31,7 +31,7 @@ def reveal_ms(k): return (14000 if k == "write" else 5000) + COUNTDOWN
 
 # ---------------------------------------------------------------- games
 GAMES = [
- dict(id="kbc", icon="💰", name="Kaun Banega Champion", tag="Climb the quiz ladder to the top", kind="choice", file="kbc", secs=20, n=10, ladder=True,
+ dict(id="kbc", icon="💰", name="Quiz Ka Maharaja", tag="Climb the quiz ladder to the top", kind="choice", file="kbc", secs=20, n=10, ladder=True,
       rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
  dict(id="kahevat", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the kahevat, Gujarati and English", kind="choice", file="kahevat_mcq", secs=22, n=12,
       rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
@@ -397,6 +397,12 @@ def load_avatars():
         pic = next((f"/avatars/{s}{e}" for e in (".jpg", ".png", ".webp") if (PUBLIC / "avatars" / (s + e)).exists()), None)
         out.append(dict(id=s, name=f[0], emoji=f[1] if len(f) > 1 else "⭐", group=grp, pic=pic))
     return out
+
+def fix_stars(r):
+    """A saved room may hold stars that are no longer offered: those players get a free one."""
+    ids = [x["id"] for x in load_avatars()]; ps = list(r.get("players", {}).values()); free = [i for i in ids if i not in {p["av"] for p in ps}]; random.shuffle(free)
+    for p in ps:
+        if p["av"] not in ids and free: p["av"] = free.pop()
 
 # ---------------------------------------------------------------- forgiving answer matching
 _DEV = dict(zip("कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ", "k kh g gh n ch chh j jh n t th d dh n t th d dh n p f b bh m y r l v sh sh s h l".split()))
@@ -1501,7 +1507,7 @@ def max_points(g):
     """What the best answer to this question can score: its own 'points:', else by game and difficulty."""
     it, d = item(g), G[g["id"]]
     if it.get("pts"): return it["pts"]
-    if d.get("ladder"): return min(500, 50 * (g["i"] + 1))  # KBC: each question harder (and worth more) than the last
+    if d.get("ladder"): return min(500, 50 * (g["i"] + 1))  # each question harder (and worth more) than the last
     base = d.get("pts", 100)
     if re.search(r"tough|hard|difficult", it.get("pack", ""), re.I): base *= 1.5
     return r5(base)
@@ -2027,7 +2033,7 @@ def lan_ip():
     except OSError: return "127.0.0.1"
     finally: s.close()
 LAN = lan_ip()
-PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "request": "catalog.html", "login": "login.html", "host": "admin.html", "cast": "cast.html"}
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "request": "catalog.html", "login": "login.html", "legal": "legal.html", "host": "admin.html", "cast": "cast.html"}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -2228,7 +2234,7 @@ if __name__ == "__main__":
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
                 if r.get("cust") or now() - r["v"] < 14 * 86400000:   # customer rooms stay until the owner deletes them
                     if r.get("cust") and not r.get("ded_std"): r["ded_on"] = r["ded_std"] = True   # song dedications are now standard in customer rooms (the owner can still switch them off)
-                    r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
+                    fix_stars(r); r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)

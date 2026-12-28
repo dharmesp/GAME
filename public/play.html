@@ -184,7 +184,7 @@ async function send(b) {
   catch (e) { say(e.status ? e.message : "No connection. Try again."); return { error: 1 } }
 }
 /* ---- star picker: one big star at a time, swipe left/right; the neighbours peek in at the sides ---- */
-const starOrder = () => { const gs = ["Bollywood", "Hollywood"].concat([...new Set(META.avatars.map(a => a.group))].filter(g => !["Bollywood", "Hollywood"].includes(g))); return gs.flatMap(g => META.avatars.filter(a => a.group === g)) };
+const starOrder = () => META.avatars;
 function mountStars(box, s, mine, mode) {
   const taken = new Set(s.players.map(p => p.av).filter(a => a !== mine));
   if (!box._sc) {
@@ -292,7 +292,7 @@ function dlist() {
   const mine = YTR && YTR.q === q;
   const yt = yq.length >= 2 ? (mine ? `<h4>▶️ From YouTube</h4>${YTR.items.length ? YTR.items.map(yrow).join("") : `<p class="dim">Nothing found on YouTube. Try other words.</p>`}` : `<button class="ytgo" data-x="dyts">▶️ Search YouTube for “${esc(yq)}”</button>`) : "";
   const heads = !q && !DCAT && DS.length > 1;   // "All": a small heading at the start of each category
-  zone(dl, (list.length ? list.map((x, i) => (heads && (!i || list[i - 1].pk !== x.pk) ? `<h4>${esc(x.pk)}</h4>` : "") + row(x)).join("") : q ? `<p class="dim">Not in our list.</p>` : `<p class="dim">No songs right now.</p>`) + yt + (q ? "" : `<p class="dim">💡 Any song from YouTube: in the YouTube app tap Share → Copy link, then paste it in the search box.</p>`));
+  zone(dl, (list.length ? list.map((x, i) => (heads && (!i || list[i - 1].pk !== x.pk) ? `<h4>${esc(x.pk)}</h4>` : "") + row(x)).join("") : q ? `<p class="dim">Not in our list.</p>` : `<p class="dim">No songs right now.</p>`) + yt + (q ? "" : `<p class="dim">💡 Any song from YouTube: in the YouTube app tap Share → Copy link, then paste it in the search box.</p>`) + `<p class="dim" style="font-size:.8rem">YouTube songs: <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube's terms</a> apply. <a href="/legal" target="_blank">Privacy</a></p>`);
 }
 const PODT = {};   // when this phone first showed each game's winners: the podium rises once, not on every redraw
 function pPodium(s, list, title, live) {   // the TV's winners, small, on the phone: 2nd · 1st · 3rd, then everyone else

@@ -1,65 +1,71 @@
-# Bollywood
-# Format: name | emoji shown when there is no photo | Wikipedia page (if different; - for emoji only)
-Shah Rukh Khan | 🌹
-Amitabh Bachchan | 🎤
-Salman Khan | 💪
-Aamir Khan | 🎓
-Rajinikanth | 🕶️
-Hrithik Roshan | 🕺
-Akshay Kumar | 🥋
-Ranveer Singh | 🎩
-Ranbir Kapoor | 🎸
-Ajay Devgn | 🏍️
-Govinda | 🎭 | Govinda (actor)
-Anil Kapoor | 😎
-Kamal Haasan | 🎬
-Ram Charan | 🐎
-N. T. Rama Rao Jr. | 🐯
-Paresh Rawal | 🤓
-Madhuri Dixit | 💃
-Sridevi | 👑
-Rekha | 💄
-Hema Malini | 🪷
-Kajol | ❤️
-Aishwarya Rai Bachchan | 💎 | Aishwarya Rai
-Deepika Padukone | ✨
-Priyanka Chopra | 🌟
-Alia Bhatt | 🌸
-Kareena Kapoor | 💅
-Juhi Chawla | 🌼
-Katrina Kaif | 🔥
-Vidya Balan | 🥻
-Kangana Ranaut | 👸
+# Filmy Heroes
+# Format: name | emoji | - (emoji only) or the Wikipedia page of an old painting. Made-up characters only: never a real actor's name or photo.
+Romeo Rickshawala | 🛺 | -
+Slow-Motion Singh | 🕶️ | -
+Hero Number Zero | 🦸 | -
+Disco Dadaji | 🕺 | -
+Inspector Idli | 👮 | -
+Dramebaaz Dev | 🎭 | -
+Jumping Jignesh | 🤸 | -
+Biceps Bhai | 💪 | -
+Tiger Tingu | 🐯 | -
+Cowboy Chaman | 🤠 | -
+Professor Paneer | 🤓 | -
+Muchhad Mastana | 🥸 | -
+Banjo Bankelal | 🪕 | -
+Rocket Ramesh | 🚀 | -
+Captain Kachori | ⚓ | -
 
-# Hollywood
-Tom Cruise | 🛩️
-Dwayne Johnson | 🪨
-Robert Downey Jr. | 🤖
-Leonardo DiCaprio | 🚢
-Will Smith | 👽
-Johnny Depp | 🏴‍☠️
-Brad Pitt | 🏎️
-Keanu Reeves | 💊
-Arnold Schwarzenegger | 🦾
-Jackie Chan | 🐉
-Tom Hanks | 🏃
-Tom Holland | 🕷️ | Tom Holland (actor)
-Chris Hemsworth | 🔨
-Morgan Freeman | 🎙️
-Harrison Ford | 🤠
-Ryan Reynolds | ⚔️
-Emma Watson | 📚
-Scarlett Johansson | 🕸️
-Angelina Jolie | 🗡️
-Julia Roberts | 😄
-Jennifer Lawrence | 🏹
-Meryl Streep | 🏆
-Gal Gadot | 🛡️
-Zendaya | 🌙
-Anne Hathaway | 🐈‍⬛
-Sandra Bullock | 🚌
-Margot Robbie | 🎀
-Michelle Yeoh | 🥢
+# Filmy Heroines
+Chandni Chowmein | 🍜 | -
+Glycerine Devi | 😭 | -
+Thumka Queen | 💃 | -
+Selfie Sundari | 🤳 | -
+Rani Rasmalai | 👸 | -
+Bijli Baby | 💡 | -
+Twinkle Tikki | ✨ | -
+Masala Mohini | 🌶️ | -
+Lipstick Lata | 💄 | -
+Chashma Chameli | 👓 | -
+Suitcase Sangeeta | 🧳 | -
+Jhumka Jaan | 💎 | -
+Hungama Hema | 🔥 | -
+Gulabo Golgappa | 🌹 | -
+Popcorn Pari | 🍿 | -
+
+# Villains and Sidekicks
+Don Dhokla | 🎩 | -
+Vada Pav Villain | 🦹 | -
+Shaitan Samosa | 😈 | -
+Haha Haribhai | 😂 | -
+Thepla Thakur | 🧔 | -
+Chupke Chor | 🥷 | -
+Lassi Lootera | 🏴‍☠️ | -
+Suspense Saxena | 🕵️ | -
+Sleepy Sidekick | 😴 | -
+Bhola Bhoot | 👻 | -
+Kung Fu Kaka | 🥋 | -
+Robot Rajubhai | 🤖 | -
+Alien Ashok | 👽 | -
+Judge Jalebi | 🔔 | -
+
+# Full Family Drama
+Bluetooth Bua | 🎧 | -
+Fussy Fufaji | 😤 | -
+Chai Pe Chacha | ☕ | -
+Gossip Masi | 🗣️ | -
+Forward Uncle | 📱 | -
+Baraat Bunty | 🎺 | -
+DJ Dadi | 🎛️ | -
+Cricket Kaka | 🏏 | -
+Overacting Omi | 🎬 | -
+Nagin Nancy | 🐍 | -
+Mango Mami | 🥭 | -
+Naughty Nani | 👵 | -
+Achaar Aunty | 🥒 | -
+Patang Pinky | 🪁 | -
+Late Latif | ⏰ | -
+Laddu Lala | 🍩 | -
 
 # Ramayan & Mahabharat
 Arjuna | 🏹
@@ -71,7 +77,7 @@ Draupadi | 🔥
 Kunti | 🙏 | -
 Gandhari | 🙈 | Gandhari (Mahabharata)
 Dronacharya | 🎯 | -
-Abhimanyu | 🌀
+Abhimanyu | 🌀 | -
 Eklavya | 👍 | -
 Duryodhana | 👑
 Shakuni | 🎲 | -

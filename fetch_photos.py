@@ -1,4 +1,4 @@
-"""Downloads freely licensed actor photos (Wikimedia Commons) into public/avatars.
+"""Downloads freely licensed paintings and statues of the epic characters (Wikimedia Commons) into public/avatars.
 Run once:  python fetch_photos.py      Credits are written to public/avatars/CREDITS.txt"""
 import json, re, time, urllib.parse, urllib.request
 from pathlib import Path
@@ -33,5 +33,5 @@ def main():
             credits.append(f"{name}: {val('Artist') or 'unknown'}, {val('LicenseShortName')}, {info['descriptionurl']}"); print("ok  ", name)
         except Exception as e: print("miss", name, "-", e)
         time.sleep(4)
-    (OUT / "CREDITS.txt").write_text("Actor photos and epic artworks from Wikimedia Commons (cropped on screen).\n\n" + "\n".join(credits), "utf8")
+    (OUT / "CREDITS.txt").write_text("Pictures of the epic characters, from Wikimedia Commons (cropped on screen).\n\n" + "\n".join(credits), "utf8")
 if __name__ == "__main__": main()

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil: privacy and credits</title>
+<link rel="stylesheet" href="/common.css"><link rel="icon" href="/icon-192.png">
+<style>body{margin:0;font-size:1.1rem;line-height:1.55}main{width:min(46rem,100% - 2.5rem);margin:auto;padding:2rem 0 4rem}h1,h2{font-family:var(--show);font-weight:400;color:var(--gold);line-height:1.1}h2{margin:2.2rem 0 .5rem}p,ul{margin:.5rem 0}li{margin:.35rem 0;overflow-wrap:anywhere}a{color:var(--gold)}#cr{font-size:.95rem}</style></head><body><main>
+<p><a href="/">← Mehfil</a></p><h1>Privacy and credits</h1>
+<h2>What we keep</h2><ul>
+<li><b>Players:</b> the name you type, the star you pick, your answers and your score. They stay with the room until its organiser removes them or the room is deleted. Your star's real name is shown to the others when the names come out at the end, or in games that vote for people by name.</li>
+<li><b>Song dedications:</b> the song, who it is for and your star, shown on the TV. YouTube songs that people dedicate are added to the song list, without anyone's name.</li>
+<li><b>Game night requests:</b> the details you fill in on the form, so that we can contact you. Only the owner of Mehfil sees them.</li>
+<li><b>Hosts:</b> the email address the room was made for.</li>
+<li><b>On your device:</b> a small cookie and saved settings that remember your phone, room and colours. There are no advertising cookies and no tracking.</li></ul>
+<p>We don't sell your details. To have something removed, ask the person who runs your game night.</p>
+<h2>Services we use</h2><ul>
+<li><b>YouTube:</b> searching for and playing dedicated songs uses YouTube API Services. By using them you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. The words you search for go to YouTube, and its player on the TV may store cookies there. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+<li><b>Apple:</b> the short clips in Guess the Song are previews, courtesy of Apple Music, played from Apple's servers.</li>
+<li><b>Google voice:</b> questions and answer choices may be sent to Google to be read aloud or shown in Gujarati or Hindi script.</li></ul>
+<h2>Names and trademarks</h2>
+<p>Films, songs, shows, people and brands are mentioned only as quiz questions and answers. They belong to their owners. Mehfil is not connected with, or approved by, any of them. The funny star characters are made up; any likeness to a real person is a coincidence.</p>
+<p>Something here that belongs to you? Tell the person who runs your game night and we will look at it and take it out if needed.</p>
+<h2>Picture and software credits</h2><p>Pictures of the epic characters come from Wikimedia Commons and are cropped on screen:</p><ul id="cr"></ul>
+<p>Flags: Flagpedia (flagcdn.com). Fonts: Baloo and Rozha One, under the SIL Open Font License. QR codes: Segno, under the BSD licence.</p>
+</main><script src="/common.js"></script><script>
+fetch("/avatars/CREDITS.txt").then(r => r.text()).then(t => $("#cr").innerHTML = t.split("\n").filter(l => l.includes("https://")).map(l => { const i = l.lastIndexOf(", https://"), lic = l.slice(0, i), cc = /CC (BY(?:-SA)?) (\d\.\d)/.exec(lic); return `<li>${esc(lic)} · <a href="${esc(l.slice(i + 2).trim())}">source</a>${cc ? ` · <a href="https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/">licence</a>` : ""}</li>` }).join(""));
+</script></body></html>

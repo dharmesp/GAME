@@ -8,7 +8,7 @@
 ## Play
 1. Double-click `start.bat`. The admin page opens by itself.
 2. Create a room, click **Open TV** (or type the TV link into the TV's browser), then click **Turn on sound**.
-3. Everyone scans the QR code, types their name and picks a secret star.
+3. Everyone scans the QR code, types their name and picks a secret star (a funny made-up character).
 4. The admin starts games or builds a line-up. On the admin computer, Space also moves the game on.
 
 **Snakes and Ladders:** everyone rolls at once by shaking their phone (or tapping the button). On an iPhone, tap "Allow shaking" once. Shaking needs the hosted https site; on home Wi-Fi, tap to roll.
@@ -22,7 +22,7 @@ Everything in `content/` is plain text: open it, add lines, save. New questions 
 - `kahevat_mcq.txt` kahevat with funny options, `kbc.txt` quiz ladder, `muhavara.txt`, `songs.txt`, `emoji.txt`, ...
 - Lines starting with `#` begin a new pack.
 - Real song intros: put mp3s named `Song - Film.mp3` in `songs/`. They show up as the "My songs folder" pack.
-- Stars: edit `avatars.txt`; add a photo as `public/avatars/first-last.jpg`. Photo credits: `public/avatars/CREDITS.txt`.
+- Stars: edit `avatars.txt` (name | emoji). Made-up characters only, no real actors. Epic pictures' credits: `public/avatars/CREDITS.txt`.
 
 ## Voice and Gujarati script (optional, Google)
 With a Google API key, the TV reads every question aloud (Gujarati questions in a Gujarati voice, English ones in an Indian English voice), then reads the options one by one, and only then opens the answers. Gujarati and Hindi typed in English letters is also shown in its own script (`Diva tale andharu` → દીવા તળે અંધારું), and Tambola numbers are called in Gujarati.
