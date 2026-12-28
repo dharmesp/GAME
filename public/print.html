@@ -52,7 +52,7 @@ const WHAT = {   // what players do, in a few plain words
   likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!", snakes: "Or tap the button. Climb the ladders, dodge the snakes, and be first to land on 100." };
 function page(s, tv, all) {
   const G = id => META.games.find(g => g.id === id) || {};
-  const list = all ? [] : s.queue, menu = all ? (s.exp ? custGames() : META.games).map(g => ({ id: g.id })) : list;   // the line-up, or the full catalogue when asked for
+  const list = all ? [] : s.queue, menu = all ? (s.clips ? META.games : custGames()).map(g => ({ id: g.id })) : list;   // the line-up, or the full catalogue when asked for
   const cats = x => { const ks = Object.keys(G(x.id).packs || {}); if (x.pack) return x.pack; const own = HINDI(x.id) ? ks.filter(k => k.startsWith("Bollywood")) : ks; return own.length > 1 ? own.slice(0, 4).join(", ") + (own.length > 4 ? ` +${own.length - 4} more` : "") : "" };
   const total = list.reduce((t, x) => t + secs(s, x), 0);
   const steps = [];
@@ -79,7 +79,7 @@ function fitPage() {   // shrink everything a little until it fits on one sheet
     const s = await api(`/api/state?room=${room}&role=admin&${HOST ? "host=" + encodeURIComponent(hkey) : "pin=" + encodeURIComponent(pin)}&v=`), tv = await api(`/api/state?room=${room}&role=tv&v=`);
     const show = async all => {
       const none = !all && !s.queue.length;
-      $("#pick").innerHTML = [[0, `🎮 Line-up (${s.queue.length})`], [1, `📚 All games (${(s.exp ? custGames() : META.games).length})`]].map(([k, t]) => `<button data-all="${k}" aria-pressed="${!!k === all}">${t}</button>`).join("");
+      $("#pick").innerHTML = [[0, `🎮 Line-up (${s.queue.length})`], [1, `📚 All games (${(s.clips ? META.games : custGames()).length})`]].map(([k, t]) => `<button data-all="${k}" aria-pressed="${!!k === all}">${t}</button>`).join("");
       $("#dl").hidden = none;
       document.title = `${s.room} - ${all ? "all games" : "game line-up"}`;   // the PDF's file name
       if (none) return $("#in").innerHTML = `<p id="msg"><b>No games in the line-up yet.</b><br><br>Add games on your room page, then open the summary again. It lists only the games you picked.<br><br>To see everything there is, tap 📚 All games above.</p>`;

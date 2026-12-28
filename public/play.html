@@ -318,6 +318,7 @@ function screen(s) {
   if (g.kind === "tambola") return tambola(s, g);
   if (g.kind === "snakes") return snakes(s, g);
   if (g.phase === "reveal") return result(s, g, me) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
+  if (g.amActor && (g.phase === "read" || g.phase === "play")) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
   if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" || g.kind === "order" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
@@ -329,9 +330,8 @@ function screen(s) {
   }
   if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
   if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
-  if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
   if (g.right) return mid("🎉", `+${g.myGain}`, g.first === me.id ? "You were first! Keep quiet." : "You got it! Keep quiet.");
-  return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : g.id === "hum" ? g.ask === "film" ? "🎬 Which film is this song from?" : "🎶 Which song are they humming?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
+  return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : g.id === "hum" ? "🎶 Which song are they humming?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
 }
 /* After each answer: big points, your place now (and how many places you moved), and your streak */
 function myPlace(s, g, me) {
@@ -430,7 +430,7 @@ addEventListener("resize", () => requestAnimationFrame(fitM)); document.fonts &&
 function draw() {
   const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
   if (uid !== lastUid) {
-    const was = lastUid; lastUid = uid; say(""); if (g && g.amActor && g.phase === "play") buzzy([200, 100, 200]);
+    const was = lastUid; lastUid = uid; say(""); if (g && g.amActor && (g.phase === "read" || g.phase === "play")) buzzy([200, 100, 200]);
     if (was && g && g.phase === "reveal" && g.kind !== "tambola") { if (g.myGain > 0) { buzzy([30, 50, 30, 50, 90]); if (g.first === me.id) burst("👑✨⭐🎉") } else buzzy(160) }
     if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
   }

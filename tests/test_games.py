@@ -160,13 +160,15 @@ try:
                 A("next")
             elif g["phase"] == "play" and gid != "tambola":
                 for v in (tv, st(T[0])): assert "a" not in v["game"] and "note" not in v["game"], "answer leaked"
-                if gid in ("draw", "charades", "hum"): assert "q" not in g
+                if gid in ("draw", "charades"): assert "q" not in g
+                if gid == "hum": assert len(g["opts"]) == 4 and "sub" not in g and "Which film" in g["q"]
                 if gid == "song": assert "audio" in g and "audio" not in st(T[0])["game"]
                 for j, t in enumerate(T):
                     s = st(t); q = s["game"]
                     if q["phase"] != "play": break
                     k = q["kind"]
-                    if k == "choice":
+                    if k == "choice" and q.get("amActor"): assert pl(t, "pick", s, o=0) == {} and "mine" in q and st(t)["game"]["mine"] is None, "the hummer can't answer"
+                    elif k == "choice":
                         if j == 3 and q["ladder"] and s["me"]["fifty"]: pl(t, "fifty", s); c = st(t)["game"]["cut"]; assert len(c) == 2 and q["opts"].index(ad["a"]) not in c
                         pl(t, "pick", s, o=q["opts"].index(ad["a"]) if j != 1 else random.randrange(4))
                     elif k == "likely": pl(t, "pick", s, o=0 if j < 3 else 1)
@@ -556,14 +558,19 @@ try:
         hr["queue"] = [dict(id="song", pack=None, n=3)]; hr["played"] = [dict(id="song", pack=None, n=3)]; S.cust_line(hr); assert hr["queue"][0]["id"] == hr["played"][0]["id"] == "hum", "saved rooms are changed too"
         hr["queue"] = []; assert "song" not in [x["id"] for x in S.view(hr, "tv", None, "")["games"]]
         S.admin(hr, {"do": "start", "game": "song", "n": 2}); hg = hr["game"]; assert hg["id"] == "hum" and len(hg["items"]) == 2 and all(x["pack"].startswith("Bollywood") for x in hg["items"]); S.advance(hr)
-        A_ = hr["players"][hg["actor"]]; O_ = next(p for p in hr["players"].values() if p is not A_); see = lambda p: S.view(hr, "player", p, "")["game"]; first = see(A_)
-        it0 = hg["items"][0]; assert first["q"] == it0["key"] == it0["song"][0] and it0["a"] in first["sub"] and see(O_)["ask"] == "film" and all(first["q"] not in json.dumps(v, ensure_ascii=False) and not v.get("sub") for v in (see(O_), S.view(hr, "tv", None, "")["game"])), "only the hummer sees the song"
+        A_ = hr["players"][hg["actor"]]; O_ = [p for p in hr["players"].values() if p is not A_]; see = lambda p: S.view(hr, "player", p, "")["game"]; first = see(A_); it0 = hg["items"][0]
+        assert first["amActor"] and first["q"] == it0["key"] and it0["a"] in first["sub"] and it0["key"] in it0["note"] and len(set(it0["opts"])) == 4 and it0["a"] in it0["opts"], "the hummer sees the song and its film"
+        for v in (see(O_[0]), S.view(hr, "tv", None, "")["game"]): assert "Which film" in v["q"] and not v.get("sub") and "a" not in v and "note" not in v and it0["key"] not in [v["q"]], "only the hummer sees the song"
         assert all("audio" not in S.view(hr, x, None, "")["game"] for x in ("tv", "admin"))
         play = lambda p, do, **k: S.play(hr, p, {"do": do, "uid": f'{hg["uid"]}-{hg["i"]}', **k})
-        assert play(O_, "swap") == {} and see(A_)["q"] == first["q"], "only the hummer may swap"
-        assert play(A_, "swap") == {"ok": 1} and see(A_)["q"] != first["q"] and play(A_, "swap") == {"ok": 1} and "No more" in play(A_, "swap")["msg"], "two swaps a turn"
-        assert play(A_, "guess", text=hg["items"][0]["a"]) == {} and (hg["items"][0]["a"] == hg["items"][0]["key"] or "Now name the film" in play(O_, "guess", text=hg["items"][0]["key"])["msg"] and hg["feed"][-1]["t"] == "") and play(O_, "guess", text=hg["items"][0]["a"]) == {"ok": 1}
-        hs_ = [x for v in S.load_packs(S.G["hum"]).values() for x in v]; assert len(hs_) == sum(map(len, S.load_packs(S.G["song"]).values())) and all(x["a"] == (S.song_film(x) or x["q"]) for x in hs_); jb = next(x for x in hs_ if x["key"] == "Jingle Bell Rock"); assert jb["a"] == "Jingle Bell Rock" and "song" not in jb
+        assert play(O_[0], "swap") == {} and see(A_)["q"] == first["q"], "only the hummer may swap"
+        assert play(A_, "swap") == {"ok": 1} and see(A_)["q"] != first["q"] and hg["phase"] == "play" and len(set(see(O_[0])["opts"])) == 4 and play(A_, "swap") == {"ok": 1} and "No more" in play(A_, "swap")["msg"], "two swaps a turn"
+        it1 = hg["items"][0]; ri = it1["opts"].index(it1["a"]); play(A_, "pick", o=ri); assert A_["id"] not in hg["ans"]; play(O_[0], "pick", o=ri); assert "already answered" in play(A_, "swap")["msg"]
+        play(O_[1], "pick", o=(ri + 1) % 4); assert hg["allin"], "everyone but the hummer has answered"; S.reveal(hr); assert hg["gain"][O_[0]["id"]] == 120 and hg["gain"][A_["id"]] > 0 and O_[1]["id"] not in hg["gain"] and hg["first"] == O_[0]["id"], hg["gain"]
+        # the owner can allow Guess the Song in one customer room; the customer can't
+        S.host_admin(hr, {"host": hr["cust"]["key"], "do": "set", "clips": True}); assert not S.clips_on(hr) and not S.view(hr, "admin", None, "")["clips"], "not the customer's to switch on"
+        hr["game"] = None; S.admin(hr, {"do": "set", "clips": True}); S.admin(hr, {"do": "queue", "game": "song", "n": 3}); assert [x["id"] for x in hr["queue"]] == ["song"] and S.view(hr, "tv", None, "")["games"][0]["id"] == "song"
+        hr["game"] = dict(id="song"); S.admin(hr, {"do": "set", "clips": False}); assert hr["queue"][0]["id"] == "hum" and hr["game"] is None, "switched off again: straight away"
         S.ROOMS.pop(hr["code"]); S.ROOMS.pop(own["code"])
     print("ok hum it")
     # stars are made-up characters, each with its own emoji; nobody from the epics

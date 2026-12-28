@@ -37,8 +37,8 @@ GAMES = [
       rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
  dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
- dict(id="hum", pts=120, icon="🎶", name="Hum It!", tag="One hums a song, the others name the film", kind="perform", file="songs", secs=80, n=6, min=2,
-      rules="One phone gets a secret song. Hum it or sing la-la-la, but no words! Everyone else types the film it is from. (The hummer's secret will be out.)"),
+ dict(id="hum", pts=120, icon="🎶", name="Hum It!", tag="One hums a song, the others name the film", kind="perform", file="songs", secs=60, n=6, min=2,
+      rules="One phone gets a secret song. Hum it or sing la-la-la, but no words! Everyone else picks its film from four choices, and faster is better. (The hummer's secret will be out.)"),
  dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
       rules="The first half shows up. Pick the real ending on your phone, and don't fall for the funny ones! The meaning comes after every answer."),
  dict(id="proverb", pts=120, icon="📚", name="Finish the Proverb", tag="English proverbs: pick the real ending", kind="choice", file="proverb", secs=25, n=10,
@@ -77,12 +77,14 @@ GAMES = [
 G = {g["id"]: g for g in GAMES}
 SONGY = ("song", "hum")   # both use songs.txt, and Hindi songs unless a category is chosen
 def cust_game(r, gid):
-    """Apple's clips are not for paid events, so customer rooms always get Hum It! in place of Guess the Song."""
-    return "hum" if gid == "song" and r.get("cust") else gid
+    """Apple's clips are not for paid events, so customer rooms get Hum It! in place of Guess the Song, unless the owner switched it on for that room."""
+    return "hum" if gid == "song" and not clips_on(r) else gid
+def clips_on(r): return not r.get("cust") or bool(r.get("clips"))
+def acting(g): return G[g["id"]]["kind"] == "perform"   # one player draws, acts or hums; in Hum It! the others pick from four films
 def cust_line(r):
     """A saved customer room: the same swap in its line-up and in what it has played."""
     for x in r.get("queue", []) + r.get("played", []): x["id"] = cust_game(r, x["id"])
-    if r.get("cust") and r.get("game") and r["game"]["id"] == "song": r["game"] = None
+    if not clips_on(r) and r.get("game") and r["game"]["id"] == "song": r["game"] = None
 TEAM_COLORS = ["#ff8a00", "#1fb6a6", "#e83f6f", "#8c6cff", "#4aa8ff", "#a4c639", "#ffd23f", "#ff6f91"]
 
 def slug(n): return re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
@@ -374,11 +376,6 @@ def ai_api(b):
     return dict(key_set=bool(k), key_hint="…" + k[-4:] if k else "", key_env=bool(os.environ.get("ANTHROPIC_API_KEY")), spend=round(SET["ai_spend"].get(time.strftime("%Y-%m"), 0), 2),
                 job={x: AIJ[x] for x in ("id", "game", "text", "state", "n", "reply", "changes", "left", "cost", "error", "saved") if x in AIJ} or None)
 
-def hum_item(it):
-    """Hum It!: the hummer sees the song; the others name its film, as in Guess the Song. A song from no film (carols, English hits): they name the song."""
-    song, film = it["a"], song_film(it); it["q"] = song
-    if film: it.update(a=film, alt=[], song=[song, *it["alt"]], note=" • ".join(x for x in ("🎵 " + song, it["artist"]) if x))
-    else: it["note"] = it["artist"]
 def load_packs(g):
     """Read content files fresh each time, so edits show up without a restart."""
     kind = ckind(g); packs, cur = {}, None
@@ -393,7 +390,6 @@ def load_packs(g):
         if cur is None: cur = "Questions"; packs[cur] = []
         it = parse_line(line, kind)
         if it: it["key"] = it["a"] if kind == "songs" else it["q"] + (" #" + it["img"] if it.get("img") else "") + (" #" + it["a"] if it.get("seq") else ""); it["pack"] = cur; packs[cur].append(it)
-        if it and g["id"] == "hum": hum_item(it)
     if g["id"] == "song":
         mine = []
         for f in sorted(SONGS.iterdir()):
@@ -1405,7 +1401,7 @@ def begin_game(r, gid, pack, n):
     if gid == "song":
         g.update(phase="loading", want=n); cand = sorted(pick, key=lambda x: song_state(x) != "ready")[:n + 5]; touch(r)
         threading.Thread(target=load_songs, args=(r, g, cand, every_song), daemon=True).start(); return
-    if gid == "hum": g["spare"] = [dict(x) for x in pick[n:n * 3]]   # for a hummer who doesn't know the song
+    if gid == "hum": g["spare"] = [dict(x) for x in pick[n:n * 3]]; song_choices(g["spare"], every_song)   # for a hummer who doesn't know the song
     finale = [x for x in pick if x.get("finale")][:1]
     pick = [x for x in pick if not x.get("finale")]
     pick = pick[:n - len(finale)] if n > 1 else pick[:n]
@@ -1413,6 +1409,7 @@ def begin_game(r, gid, pack, n):
     else: random.shuffle(pick)
     if n > 1: pick += finale
     g["items"] = [dict(x) for x in pick]; g["n"] = len(pick)
+    if gid == "hum": song_choices(g["items"], every_song)
     if d.get("mcq"):   # shown as four choices: the wrong ones are other answers from the same file, new every time
         uniq = lambda xs: list({y["a"].casefold(): y["a"] for y in xs}.values())
         every = uniq([y for v in packs.values() for y in v])
@@ -1445,7 +1442,7 @@ def start_item(r):
         for j, n in enumerate(r.get("xnames", [])):
             if n.casefold() not in have: have.add(n.casefold()); names.append([f"x{j}", n])
         random.shuffle(names); it["people"] = names
-    if k == "perform":
+    if acting(g):
         g["swaps"] = 0
         on = [p for p in g["actors"] if p in r["players"] and online(r["players"][p])] or [p for p in g["actors"] if p in r["players"]]
         late = [p["id"] for p in active(r) if p["id"] not in g["actors"]]; g["actors"] += late; on += late
@@ -1573,7 +1570,7 @@ def reveal(r):
         if g["gain"]: g["first"] = max(g["gain"], key=g["gain"].get)
     if k in ("choice", "order"): g["top"] = [[p, t] for t, p in ok[:5]]
     elif k in ("type", "perform"): g["top"] = [[p, g["times"][p]] for p in g["order"][:5] if p in g.get("times", {})]
-    if k == "perform" and g["order"]: award(r, g["actor"], min(P, r5(P * (.3 + .3 * len(g["order"])))))
+    if acting(g) and g["order"]: award(r, g["actor"], min(P, r5(P * (.3 + .3 * len(g["order"])))))
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
     tally_stats(r, g, k)
     g["phase"] = "reveal"; g["ends"] = now() + reveal_ms(k) if r["auto"] or g.get("allin") else None; touch(r)
@@ -1584,13 +1581,13 @@ def tally_stats(r, g, k):
     if k == "write":
         for o in g.get("opts", []):
             for a in ([] if o.get("true") else o["by"]): one(a)["l" if g["id"] == "quip" else "v"] += len(o["votes"])
-    if k == "perform" and g.get("actor") in r["players"]: one(g["actor"])["a"] += len(g["order"])
+    if acting(g) and g.get("actor") in r["players"]: one(g["actor"])["a"] += len(g["order"])
     if k in ("choice", "order", "type", "perform", "buzz") and g.get("first") in r["players"]: one(g["first"])["f"] += 1
     if k in ("choice", "order", "type", "perform"):
         for pid, ms in (g.get("top") or []): one(pid)["t"].append(ms)
     if k in ("choice", "order", "type", "perform", "buzz", "likely") or g["id"] == "bluff":
         for pid in set(eligible(r, g)) | set(g["ans"]) | set(g["order"]):
-            if pid not in r["players"] or (k == "perform" and pid == g.get("actor")): continue
+            if pid not in r["players"] or (acting(g) and pid == g.get("actor")): continue
             x = one(pid)
             if pid in g["order"]: x["r"] += 1; x["s"] += 1; x["b"] = max(x["b"], x["s"])
             else: x["s"] = 0
@@ -1646,7 +1643,7 @@ def advance(r):
     elif g["phase"] in ("play", "vote", "buzzed"): reveal(r)
     elif g["phase"] == "reveal": g["text"] = {}; start_item(r)
 
-def eligible(r, g): return [p["id"] for p in active(r) if p["id"] != (g.get("actor") if kind(g) == "perform" else None)]
+def eligible(r, g): return [p["id"] for p in active(r) if p["id"] != (g.get("actor") if acting(g) else None)]
 def maybe_done(r):
     """Everyone has written: go to the vote. Everyone has answered or voted: 5 more seconds, then the reveal."""
     g = r["game"]; k = kind(g); e = eligible(r, g)
@@ -1761,13 +1758,14 @@ def play(r, p, b):
             try: live(r, {"t": "ink", "p": [round(float(x), 4) for x in ops["p"]], "c": str(ops.get("c"))[:7], "w": min(40.0, float(ops.get("w", 6)))})
             except (TypeError, ValueError): pass
         return {}
-    if do == "swap" and g["id"] == "hum" and g["phase"] == "play" and pid == g["actor"]:   # "I don't know this one": twice a turn, until someone has guessed it
-        if g["order"]: return {"msg": "Someone has already guessed it!"}
+    if do == "swap" and g["id"] == "hum" and g["phase"] in ("read", "play") and pid == g["actor"]:   # "I don't know this one": twice a turn, until someone has answered
+        if g["ans"] or g["order"]: return {"msg": "Someone has already answered!"}
         if g["swaps"] >= 2 or not g.get("spare"): return {"msg": "No more swaps. Give it a try!"}
         x = g["spare"].pop(0); g["items"][g["i"]] = x; g["swaps"] += 1; r["used"].setdefault("hum", []).append(x["key"])
-        g.update(feed=[], wrong=[], t0=now(), ends=now() + g["dur"]); touch(r); return {"ok": 1}
+        if x.get("wrong"): x["opts"] = [x["a"], *x["wrong"]]; random.shuffle(x["opts"])
+        g.update(phase="play", feed=[], wrong=[], t0=now(), ends=now() + g["dur"]); touch(r); return {"ok": 1}
     if g["phase"] == "play":
-        if do == "pick" and k == "choice" and pid not in g["ans"]:
+        if do == "pick" and k == "choice" and pid not in g["ans"] and not (acting(g) and pid == g["actor"]):
             o = b.get("o")
             if isinstance(o, int) and 0 <= o < len(item(g)["opts"]): g["ans"][pid] = dict(o=o, t=now() - g["t0"]); touch(r); maybe_done(r)
         elif do == "order" and k == "order" and pid not in g["ans"]:
@@ -1780,14 +1778,12 @@ def play(r, p, b):
             i = b.get("o"); pp = item(g)["people"]
             if isinstance(i, int) and 0 <= i < len(pp): g["ans"][pid] = pp[i][0]; touch(r); maybe_done(r)
         elif do == "guess" and k in ("type", "perform") and text and pid not in g["order"] and not (k == "perform" and pid == g["actor"]):
-            j = judge(text, item(g)); fd = g.setdefault("feed", []); sg = item(g).get("song")
-            named = j < 2 and sg and judge(text, dict(a=sg[0], alt=sg[1:])) == 2   # Hum It!: the right song, but the film is wanted; its name stays off the TV
-            if named: j = 1
+            j = judge(text, item(g)); fd = g.setdefault("feed", [])
             if k == "perform":   # live guesses on the TV; a near-miss or a right answer never shows its text, so nobody can copy it
                 fd.append(dict(id=pid, t=text[:40] if j == 0 else "", s=["no", "close", "ok"][j], n=len(fd))); del fd[:-30]
             if j < 2:
                 g["wrong"].append(dict(id=pid, t=text)); del g["wrong"][:-60]; touch(r)
-                return {"msg": "That's the song! Now name the film." if named else "So close! Try again." if j else "Not that one. Try again.", "close": j}
+                return {"msg": "So close! Try again." if j else "Not that one. Try again.", "close": j}
             g["order"].append(pid); g["times"][pid] = now() - g["t0"]; rank = len(g["order"]) - 1
             if rank == 0: g["first"] = pid
             share = [1, .8, .65, .5][rank] if rank < 4 else .4
@@ -1826,8 +1822,8 @@ def play(r, p, b):
 def admin(r, b):
     do, g = b.get("do"), r["game"]; P = r["players"].get(b.get("id"))
     if r.get("cust"):
-        if b.get("game") == "song": b = {**b, "game": "hum"}
-        if isinstance(b.get("games"), list): b = {**b, "games": [{**x, "id": "hum"} if isinstance(x, dict) and x.get("id") == "song" else x for x in b["games"]]}
+        if b.get("game") == "song": b = {**b, "game": cust_game(r, "song")}
+        if isinstance(b.get("games"), list): b = {**b, "games": [{**x, "id": cust_game(r, "song")} if isinstance(x, dict) and x.get("id") == "song" else x for x in b["games"]]}
     if do == "start":
         if b.get("game") not in G: raise Oops("Unknown game")
         need = G[b["game"]].get("min", 1)
@@ -1917,6 +1913,7 @@ def admin(r, b):
             for n in b["xnames"].replace(",", "\n").splitlines():
                 if n.strip(): xs.setdefault(n.strip()[:20].casefold(), n.strip()[:20])
             r["xnames"] = list(xs.values())[:30]
+        if "clips" in b and r.get("cust"): r["clips"] = bool(b["clips"]); cust_line(r)   # Guess the Song in a customer room: the owner's choice only (not in HOST_SET)
         if "ded_on" in b:
             r["ded_on"] = bool(b["ded_on"])
             if not r["ded_on"]: r["dnow"] = None
@@ -1947,6 +1944,7 @@ def view(r, role, me, base):
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     if r.get("cust"): s["exp"] = r["cust"]["exp"]
+    s["clips"] = clips_on(r)
     if role == "admin":
         s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
@@ -1964,7 +1962,7 @@ def view(r, role, me, base):
     if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"
-    actor = k == "perform" and pid == g["actor"]
+    actor = acting(g) and pid == g["actor"]
     if k == "tambola":
         o.update(called=g["called"], paused=g["paused"], shout=g.get("shout"), prizes=[dict(id=z, name=n, pts=x, by=g["claims"].get(z)) for z, (n, x) in PRIZES.items()])
         if me: o["ticket"] = g["tickets"].setdefault(pid, make_ticket())
@@ -1981,6 +1979,8 @@ def view(r, role, me, base):
         return s
     o["done"] = list(g["text"]) if k == "write" and ph == "play" else g["order"] if k in ("type", "perform") else list(g["ans"])
     if k != "perform" or actor or rv or role == "admin": o["q"] = it["q"]
+    if g["id"] == "hum": o["actor"] = g["actor"]; o["amActor"] = actor
+    if g["id"] == "hum" and actor and not rv: o["q"] = it["key"]; o["sub"] = " • ".join(x for x in (it["artist"], "🎬 " + song_film(it) if song_film(it) else "") if x)
     nat = g.get("nat") or {}
     if SET["native"] and nat:
         if it.get("q") in nat and "q" in o: o["qn"] = nat[it["q"]]
@@ -1990,7 +1990,7 @@ def view(r, role, me, base):
         both = lambda a, t: " · ".join(x for x in (a, en.get(t, "")) if x)
         o["qn"] = both(o.get("qn", ""), it["q"]); o["optn"] = [both((o.get("optn") or [""] * 9)[i], t) for i, t in enumerate(it["opts"])]
     if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
-    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; o["ask"] = ("film" if it.get("song") else "song") if g["id"] == "hum" else None; o["sub"] = " • ".join(x for x in (it["artist"], "🎬 " + it["a"] if it.get("song") else "") if x) if actor and g["id"] == "hum" else None; o["feed"] = g.get("feed", [])[-8:]
+    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; 
     if it.get("img") and "q" in o: o["img"] = img_url(it["img"])
     if k == "choice":
         o["opts"] = it["opts"]
