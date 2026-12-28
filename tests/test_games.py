@@ -25,6 +25,12 @@ for g in S.GAMES:
             if g["kind"] == "choice": assert len(x["wrong"]) == 3 and len({x["a"], *x["wrong"]}) == 4, x
             assert x["a"], x
         assert len({x["key"] for x in pk}) == len(pk), ("duplicate", g["id"], name)
+for g in S.GAMES:   # the note is the meaning, never one of the options
+    if S.ckind(g) == "choice":
+        for v in S.load_packs(g).values():
+            for x in v: assert "alt" not in x and x["note"] not in x["wrong"], (g["id"], x)
+kp = S.load_packs(S.G["kahevat"]); ks = [x for v in kp.values() for x in v]; assert len(ks) >= 140 and len({x["key"] for x in ks}) == len(ks), len(ks)
+for x in ks: assert not S.GU_RE.search(x["q"]) or (set(x["en"]) == {x["q"], x["a"], *x["wrong"]} and len(set(x["en"].values())) == 5 and x["note"]), ("every Gujarati line has its English", x)
 for _ in range(300):
     t = S.make_ticket(); assert all(sum(map(bool, r)) == 5 for r in t) and all(any(r[c] for r in t) for c in range(9))
 # voice: language sense, what is spoken, MP3 length, and the reading phase (made-up clips, no internet)
@@ -196,8 +202,8 @@ try:
     for room in (c2, code): assert "log in" in Hd("queueall", room=room)["error"], "only their own room"
     for path in ("/api/create", "/api/rooms", "/api/customer", "/api/content", "/api/voice"): err(path, {"host": hk, "room": cr, "do": "get", "game": "kbc"}, "PIN")
     assert "log in" in hs("wrong")["error"] and call(f"/api/state?room={c2}&role=admin&host={hk}")["http"] == 400 and call(f"/api/state?room={cr}&role=admin")["http"] == 400
-    FAILW = hs(); assert Hd("set", pace=1.5, reveal="finale", ded_on=True, music="xmas", xnames="Dadi") == {}; w = hs()
-    assert w["pace"] == 1 and w["reveal"] == "game" and not w["ded"]["on"] and w["music"] == FAILW["music"] and w["xnames"] == ["Dadi"], "settings are the owner's"
+    FAILW = hs(); assert Hd("set", pace=1.5, reveal="finale", ded_on=False, music="xmas", xnames="Dadi") == {}; w = hs()
+    assert w["pace"] == 1 and w["reveal"] == "game" and w["ded"]["on"] and w["music"] == FAILW["music"] and w["xnames"] == ["Dadi"], "settings are the owner's"
     ct = call("/api/join", {"room": cr, "name": "Zz-Guest", "av": S.load_avatars()[3]["id"]})["token"]
     for again in range(2): assert Hd("start", game="kbc", n=2) == {} and hs()["game"]["id"] == "kbc" and Hd("stop") == {}, "play as often as they like"
     assert "Zz-Guest" not in json.dumps(hs()), "names stay secret from the customer too"
@@ -210,6 +216,7 @@ try:
     w = hs(); assert w["qleft"]["kbc"]["left"] == w["qleft"]["kbc"]["total"] and not w["players"] and w["queue"] == q0 and call(f"/api/state?room={cr}&token={ct}").get("left") == 1, "reset for the real event"
     Hd("clearq"); Hd("queuemany", games=[{"id": x, "n": 3} for x in ("kbc", "emoji", "world")]); order = lambda: [q["id"] for q in hs()["queue"]]
     Hd("move", i=2, to=0); assert order() == ["world", "kbc", "emoji"]; Hd("move", i=0, to=1); assert order() == ["kbc", "world", "emoji"]; Hd("move", i=1, to=9); Hd("move", i=2, n=-1); assert order() == ["kbc", "emoji", "world"], "drag and arrows"
+    Hd("queue", game="kbc"); assert [x["id"] for x in call(f"/api/state?room={cr}")["games"]] == ["kbc", "emoji", "world"], "the TV lobby shows the lined-up games"; q9 = hs()["queue"]; Hd("clearq"); assert len(call(f"/api/state?room={cr}")["games"]) == len(S.GAMES)
     call("/api/customer", {**PINB, "room": cr, "do": "code"}); assert "log in" in hs()["error"], "a new code logs the old one out"; err("/api/login", {"email": "guest@example.com", "code": ac}, "match")
     for _ in range(12): x = call("/api/login", {"email": "guest@example.com", "code": "AAAA"})
     assert "Too many" in x["error"] and call("/api/login", {"email": "other@example.com", "code": info(c2)["code"]})["room"] == c2, "guessing is slowed, for that email only"
@@ -218,7 +225,7 @@ try:
         assert "wifi" not in S.view(wr, "tv", None, "") and "wifi" in S.view(nr, "tv", None, ""), "the owner's own Wi-Fi is not shown to customers"
         S.SET["wifi_ssid"] = ""; S.ROOMS.pop(wr["code"]); S.ROOMS.pop(nr["code"])
     A2 = lambda **k: call("/api/admin", {**PINB, "room": cr, **k})
-    assert A2(do="set", pace=1.5, look="light", ded_on=True) == {}; w = call(f"/api/state?room={cr}&role=admin&pin=123456"); assert w["pace"] == 1.5 and w["look"] == "light" and w["ded"]["on"], "the owner changes any setting for a customer"
+    assert A2(do="set", pace=1.5, look="light", ded_on=False) == {}; w = call(f"/api/state?room={cr}&role=admin&pin=123456"); assert w["pace"] == 1.5 and w["look"] == "light" and not w["ded"]["on"], "the owner changes any setting for a customer"
     # guessing is slowed per visitor; online there is no public room list and no Wi-Fi password
     t = S.Tries(3, 60); [t.miss("bad") for _ in range(3)]; assert t.full("bad") and not t.full("good")
     S.ONLINE = True

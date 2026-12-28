@@ -32,8 +32,8 @@ def reveal_ms(k): return (14000 if k == "write" else 5000) + COUNTDOWN
 GAMES = [
  dict(id="kbc", icon="💰", name="Kaun Banega Champion", tag="Climb the quiz ladder to the top", kind="choice", file="kbc", secs=20, n=10, ladder=True,
       rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
- dict(id="kahevat", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the Gujarati kahevat", kind="choice", file="kahevat_mcq", secs=22, n=12,
-      rules="Pick the real ending of the Gujarati kahevat. Three of the four are nonsense. Speed counts."),
+ dict(id="kahevat", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the kahevat, Gujarati and English", kind="choice", file="kahevat_mcq", secs=22, n=12,
+      rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
  dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
  dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
@@ -78,7 +78,8 @@ def parse_line(line, kind):
     f = [x.strip() for x in line.split("|")]
     it, fin = {}, [x for x in f if x.startswith("finale:")]
     pts = [x for x in f if x.startswith("points:")]; img = [x for x in f if x.startswith("img:")]
-    f = [x for x in f if not x.startswith(("finale:", "points:", "img:"))]
+    en = [x for x in f if x.startswith("en:")]
+    f = [x for x in f if not x.startswith(("finale:", "points:", "img:", "en:"))]
     if img: it["img"] = img[0][4:].strip()
     if pts:
         try: it["pts"] = max(10, min(1000, int(pts[0][7:].strip())))
@@ -98,6 +99,7 @@ def parse_line(line, kind):
         if len(f) < 2 or not f[1]: return None
         alts = [x.strip() for x in f[1].split(";")]
         it.update(q=f[0], a=alts[0], alt=alts[1:], note=f[2] if len(f) > 2 else "")
+    if en and it.get("wrong"): it["en"] = {t: e.strip() for t, e in zip(f[:5], en[0][3:].split(";")) if e.strip()}   # English of the question and each option
     return it
 
 def ckind(g): return {"songs": "songs", "quip": "single", "likely": "single", "draw": "single", "charades": "single"}.get(g["file"], "choice" if g["kind"] == "choice" else "order" if g["kind"] == "order" else "qa")
@@ -984,7 +986,7 @@ def new_customer(b):
     if len(email) > 120 or not re.fullmatch(r"[^\s@<>\"']+@[^\s@<>\"']+\.[^\s@<>\"']+", email): raise Oops("Please type the customer's email address.")
     exp = exp_ok(b.get("exp")); r = new_room(str(b.get("name") or "").strip())
     r["cust"] = dict(email=email, code=new_code(), exp=exp, key=secrets.token_urlsafe(24))
-    r.update(ded_on=False, music="bollywood")   # the customer can't change settings, so start from ones that suit any event
+    r.update(ded_on=True, ded_std=True, music="bollywood")   # the customer can't change settings, so start from ones that suit any event
     return r
 def edit_customer(r, b):
     c = r.get("cust")
@@ -1502,7 +1504,8 @@ def view(r, role, me, base):
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
     s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
-    if role == "tv" and not g: s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in GAMES]
+    line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or GAMES   # the lobby shows the lined-up games in order; all games while nothing is lined up
+    if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
     if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
     if not g: return s
@@ -1525,6 +1528,10 @@ def view(r, role, me, base):
     if SET["native"] and nat:
         if it.get("q") in nat and "q" in o: o["qn"] = nat[it["q"]]
         if k == "choice": o["optn"] = [nat.get(x, "") for x in it["opts"]]
+    en = it.get("en") or {}   # a Gujarati line's English goes under it, after the script line if there is one
+    if en and "q" in o and k == "choice":
+        both = lambda a, t: " · ".join(x for x in (a, en.get(t, "")) if x)
+        o["qn"] = both(o.get("qn", ""), it["q"]); o["optn"] = [both((o.get("optn") or [""] * 9)[i], t) for i, t in enumerate(it["opts"])]
     if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
     if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; o["feed"] = g.get("feed", [])[-8:]
     if it.get("img") and "q" in o: o["img"] = img_url(it["img"])
@@ -1796,6 +1803,7 @@ if __name__ == "__main__":
         try:
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
                 if r.get("cust") or now() - r["v"] < 14 * 86400000:   # customer rooms stay until the owner deletes them
+                    if r.get("cust") and not r.get("ded_std"): r["ded_on"] = r["ded_std"] = True   # song dedications are now standard in customer rooms (the owner can still switch them off)
                     r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)

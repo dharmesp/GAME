@@ -97,6 +97,8 @@ body.lt .awd>div{background:#fff;color:var(--ink)}
 .fly{position:fixed;bottom:9rem;font-size:5rem;animation:fly 3.2s ease-out both;pointer-events:none;z-index:20;display:flex;align-items:center}@keyframes fly{60%{opacity:1}to{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 #snd{position:fixed;left:2rem;bottom:2rem;z-index:30;font-size:1.8rem;box-shadow:0 .6rem 2rem #000a}#snd.need{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:3rem;padding:1.6rem 3rem;z-index:60;animation:sndp 1s infinite alternate}@keyframes sndp{to{box-shadow:0 0 0 1rem #ff5fa255,0 0 4rem #ff5fa2}}
+header #tms{flex:0 1 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem .5rem;min-width:0;max-height:8.6rem;overflow:hidden}header #tms .team{gap:.6rem;max-width:100%}.team i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:12rem}
+header #tms.t3{max-width:31rem;font-size:1.45rem}#tms.t3 .team i{max-width:8.5rem}header #tms.t5{max-width:31rem;font-size:1.15rem}#tms.t5 .team i{max-width:6.5rem}header:has(.t3,.t5) h2{font-size:2.1rem;min-width:9rem;white-space:normal;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 #mini{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;line-height:1.15}#mini img{height:6.4rem;border-radius:.6rem;background:#fff}
 
 .lobby{position:relative}
@@ -111,7 +113,7 @@ body.lt .awd>div{background:#fff;color:var(--ink)}
 .rib-w{flex:1;overflow:hidden;padding:.9rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .rib-t{display:flex;width:max-content;animation:ribs var(--dur) linear infinite}.rib-t>div{display:flex;gap:1rem;padding-right:1rem}@keyframes ribs{to{transform:translateX(-50%)}}
 .rib .gm{flex-direction:row;gap:.7rem;padding:.45rem 1.3rem .45rem .7rem;border-radius:99px;animation:none;white-space:nowrap}.rib .gm i{font-size:2.6rem;animation:none}.rib .gm b{font-size:1.65rem}
-.rib .gm .new{position:static;transform:none;font-size:1rem;animation:none}.rib .gm.on{transform:scale(1.08)}
+.rib .gm .new{position:static;transform:none;font-size:1rem;animation:none}.gno{font-style:normal;font-weight:800;font-size:1.2rem;background:var(--gold);color:#2a0a1f;border-radius:50%;width:2rem;height:2rem;display:grid;place-items:center;margin-left:.2rem}.rib .gm.on{transform:scale(1.08)}
 body.lb #stage{padding:1.4rem 2.6rem}
 .opt small.film{display:block;font-size:.68em;font-weight:600;opacity:.85;margin-top:.15em}
 .feed{width:30rem;min-height:20rem;display:flex;flex-direction:column;gap:.7rem;text-align:left}.feed h3{font-size:2rem;color:var(--gold);margin:0 0 .3rem}
@@ -211,7 +213,8 @@ body.lt .pk-o span,body.lt .pk-w span{background:#fff;border:.2rem solid var(--l
 body.lt .pk-o b{background:#fff;border:.2rem solid var(--line);color:var(--dim)}
 body.lt .pk-in{border:.2rem solid var(--line)}
 body.lt .pk-how{background:var(--bg2);border-top-color:var(--line)}
-#look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover,#cst:hover{opacity:1}
+#look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover,#cst:hover,#fitb:hover{opacity:1}body:not(.lb):not(.mm) :is(#look,#cst,#fitb){opacity:0;pointer-events:none}
+#fitb{position:fixed;top:1rem;right:9.4rem;z-index:35;height:3.6rem;min-width:3.6rem;padding:0 .9rem;border-radius:99px;font-size:1.4rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45}
 #cst{position:fixed;top:1rem;right:5.2rem;z-index:35;width:3.6rem;height:3.6rem;border-radius:50%;font-size:1.8rem;display:grid;place-items:center;text-decoration:none;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45}#cst[hidden]{display:none}
 body.lt #look{background:#fff;border-color:var(--line)}
 /* song dedications: the lobby's right side, and a small banner on other screens */
@@ -246,7 +249,7 @@ body.lt #look{background:#fff;border-color:var(--line)}
 html.light .dsong{color:inherit}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
-<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
+<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="fitb" title="Edges cut off on your TV? Click to make the picture smaller">⤢</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
 <script src="/common.js"></script><script src="/music.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
 const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
@@ -413,9 +416,9 @@ function stage(s) {
   if (!g) {
     // join details on the left, a fixed sneak-peek window on the right, tonight's games scrolling past in a ribbon below
     const gs = s.games || [], rep = gs.length ? Math.ceil(12 / gs.length) : 0, run = Array.from({ length: rep }, () => gs.map((x, i) => [x, i])).flat();
-    const chips = run.map(([x, i]) => `<div class="gm" data-i="${i}"><i>${x.icon}</i><b>${esc(x.name)}</b></div>`).join("");
+    const chips = run.map(([x, i]) => `<div class="gm" data-i="${i}">${s.lined && gs.length > 1 ? `<em class="gno">${i + 1}</em>` : ""}<i>${x.icon}</i><b>${esc(x.name)}</b></div>`).join("");
     const dd = s.ded && s.ded.on && (s.ded.now || s.ded.q.length);
-    return `<div class="lobby${gs.length || dd ? "" : " solo"}"><div class="ljoin"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1>${esc(s.room)}</h1><p class="lead">📱 Scan to join</p><p class="code">${esc(s.code)}</p></section></div><p class="lead dim lurl">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!${s.ded && s.ded.on ? " · 💌 Dedicate a song!" : ""}</p>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${dd ? dedPanel(s) : ""}${gs.length && !dd ? `<div class="pkspot"></div><div class="rib"><div class="rib-w"><div class="rib-t" style="--dur:${run.length * 3.2}s"><div>${chips}</div><div aria-hidden="true">${chips}</div></div></div></div>` : ""}</div>`;
+    return `<div class="lobby${gs.length || dd ? "" : " solo"}"><div class="ljoin"><div class="ltop"><img class="jq" src="/api/qr?room=${s.code}" alt="QR code to join"><section><p class="brand">Mehfil</p><h1${s.room.length > 20 ? ` style="font-size:2.7rem;-webkit-line-clamp:3"` : ""}>${esc(s.room)}</h1><p class="lead">📱 Scan to join</p><p class="code">${esc(s.code)}</p></section></div><p class="lead dim lurl">${esc(s.join.replace(/^https?:\/\//, ""))} · 🤫 Pick a star, keep it secret!${s.ded && s.ded.on ? " · 💌 Dedicate a song!" : ""}</p>${s.wifi ? `<div class="wifi"><img src="/api/qr?wifi=1&k=${encodeURIComponent(s.wifi.ssid + s.wifi.pw)}" alt="QR code for the Wi-Fi"><div><p class="wl">📶 First, join our Wi-Fi</p><p>Network<br><b>${esc(s.wifi.ssid)}</b></p>${s.wifi.pw ? `<p>Password<br><b>${esc(s.wifi.pw)}</b></p>` : ""}</div></div>` : ""}</div>${dd ? dedPanel(s) : ""}${gs.length && !dd ? `<div class="pkspot"></div>` : ""}${gs.length ? `<div class="rib"><div class="rib-w"><div class="rib-t" style="--dur:${run.length * 3.2}s"><div>${chips}</div><div aria-hidden="true">${chips}</div></div></div></div>` : ""}</div>`;
   }
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
@@ -429,7 +432,7 @@ function stage(s) {
     const o = opts(g.opts, (t, i) => `<div class="opt ${rv ? t === g.a ? "yes" : "nah" : shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${g.song ? songOpt(t) : esc(t)}${g.optn && g.optn[i] ? `<span class="nat">${esc(g.optn[i])}</span>` : ""}</span><span class="who">${rv ? Object.keys(g.picks).filter(p => g.picks[p] === i).map(p => F(p, "3.6rem")).join("") : ""}</span></div>`);
     const emo = g.id === "emoji", pic = g.img ? `<img class="qimg ${rv ? "sm" : ""}" src="${g.img}" alt="Picture for the question">` : "";
     if (!rv) return `<div>${g.song ? eq : ""}${pic}${emo ? `<p class="q" style="font-size:9rem;line-height:1.1">${esc(g.q)}</p>` : Q(g.q)}${o}</div>`;
-    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" || g.id === "kbc" || g.id === "muhavara" ? `<p class="fact"><b>${g.id !== "muhavara" ? "🤓 Fun fact!" : "💡 What it means"}</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
+    return `<div class="rv"><section>${pic}${`<p class="q long" style="${emo ? "font-size:6rem" : ""}">${esc(g.q)}</p>`}<div class="opts" style="grid-template-columns:1fr">${$H(o)}</div>${g.note ? g.id === "world" || g.id === "kbc" || g.id === "muhavara" || g.id === "kahevat" ? `<p class="fact"><b>${g.id !== "muhavara" && g.id !== "kahevat" ? "🤓 Fun fact!" : "💡 What it means"}</b> ${esc(g.note)}</p>` : `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}</section>${hero(g.first, "First with the right answer")}</div>`;
   }
   if (g.kind === "order") {   // play: the four, shuffled, popping in like options; reveal: the right order, 1 2 3 4, one by one
     if (!rv) { const shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}<p class="lead dim" style="margin-top:-.6rem">🔢 Tap them in the right order on your phone</p>${opts(g.opts, (t, i) => `<div class="opt ${shown(i) ? "" : "hid"}"><i>${L[i]}</i><span>${esc(t)}</span></div>`)}</div>` }
@@ -499,7 +502,7 @@ function strip(s, fresh) {
 const PKF = ["🤩", "😎", "🥳", "😄"];
 const DEMO = {
   kbc: { k: "choice", q: "How many colours are there in a rainbow?", o: ["5", "6", "7", "9"], a: 2, pts: 50, how: "📱 Pick the answer on your phone · each question is worth more · faster = more points" },
-  kahevat: { k: "type", q: "Ek ane ek ___ (a sample, not a real one!)", a: "agiyaar", how: "📱 Type the missing words on your phone · Gujarati or English letters both work" },
+  kahevat: { k: "choice", q: "Ek ane ek… (One and one…)", o: ["be selfie", "agiyaar (eleven)", "GST sathe tran", "fafda jalebi"], a: 1, pts: 100, how: "📱 Pick the real ending on your phone · Gujarati with English · the meaning comes after" },
   song: { k: "choice", pre: "eq", q: "🎬 Which film is this song from?", o: ["Chandni Ki Raat", "Dil Ka Radio", "Baarish Ka Mausam", "Sapno Ka Safar"], a: 1, pts: 150, how: "🎧 Listen to the clip · pick its film on your phone · first right answer wins most" },
   proverb: { k: "choice", q: "Practice makes…", o: ["you hungry", "perfect", "the teacher sleepy", "a pizza"], a: 1, pts: 120, how: "📚 Pick the real ending on your phone · skip the silly ones · learn what it means after" },
   muhavara: { k: "choice", q: "Naach na jaane…", o: ["DJ ka volume kam", "aangan tedha", "joote naye hain", "Bhabhi ne dekh liya"], a: 1, pts: 120, how: "🗣️ Pick the real ending on your phone · don't fall for the funny ones! · the meaning comes after" },
@@ -565,7 +568,8 @@ function draw(s) {
   S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look(); if (fresh) { podT.forEach(clearTimeout); podT = [] }
   document.body.classList.toggle("lb", st === "lobby");
   zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">${g.say && g.say.length ? "🔊 Listen…" : "👀 Get ready…"}</span>` : ""}` : `<h2>Mehfil</h2>`);
-  zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}">${esc(t.name)} <b>${t.score}</b></span>`).join(" "));
+  $("#tms").className = s.teams.length > 4 ? "t5" : s.teams.length > 2 ? "t3" : "";
+  zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}"><i>${esc(t.name)}</i> <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
   if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); feed(s); strip(s, fresh); fit();
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
@@ -616,7 +620,11 @@ function paint(list) { const c = $("#ink"); if (!c) return; const x = c.getConte
 async function liveLoop() { let n = 0; for (; ;) { try { const r = await api(`/api/live?room=${encodeURIComponent(room)}&n=${n}`); for (const e of r.ev) { n = e.n; if (e.t === "clear") { ops = []; const c = $("#ink"); c && c.getContext("2d").clearRect(0, 0, 1000, 750) } else if (e.t === "ink") { ops.push(e); paint([e]) } else if (r.now - e.at < 5000 && S) { const d = document.createElement("div"); d.className = "fly"; d.style.left = 6 + Math.random() * 84 + "vw"; d.style.setProperty("--r", (Math.random() * 60 - 30) + "deg"); d.innerHTML = F(e.id, "3.4rem") + esc(e.e); document.body.append(d); setTimeout(() => d.remove(), 3300) } } await sleep(60) } catch (e) { if (e.gone) return; await sleep(1500) } } }
 /* On the admin's own computer, space or the right arrow moves the game on. */
 addEventListener("keydown", e => { const pin = store.get("pin"); if (pin && S && [" ", "ArrowRight"].includes(e.key) && e.target.tagName !== "BUTTON") { e.preventDefault(); api("/api/admin", { pin, room, do: "next", seen: S.game && S.game.step }).catch(() => { }) } });
+/* some TVs crop the edges (overscan): shrink the whole picture until everything shows; remembered on this TV */
+function picFit() { const k = +store.get("tvfit") || 100; document.documentElement.style.background = "#12030e"; document.body.style.transform = k < 100 ? `scale(${k / 100})` : ""; $("#fitb").textContent = k < 100 ? `⤢ ${k}%` : "⤢" }
+$("#fitb").onclick = () => { const k = +store.get("tvfit") || 100; store.set("tvfit", k <= 88 ? 100 : k - 2); picFit() }; picFit();
+let mmT = 0; addEventListener("mousemove", () => { document.body.classList.add("mm"); clearTimeout(mmT); mmT = setTimeout(() => document.body.classList.remove("mm"), 2500) });
 $("#cst").href = "/cast/" + encodeURIComponent(room);
-if (navigator.presentation && navigator.presentation.receiver) { $("#cst").hidden = $("#look").hidden = true; $("#snd").click() }   // this page was cast here: nobody can click on the TV
+if (navigator.presentation && navigator.presentation.receiver) { $("#cst").hidden = $("#look").hidden = $("#fitb").hidden = true; $("#snd").click() }   // this page was cast here: nobody can click on the TV
 loadMeta().then(() => { follow(() => "room=" + encodeURIComponent(room), draw, m => { $("#stage").innerHTML = `<div><h1>${esc(m)}</h1></div>` }); liveLoop() });
 </script></body></html>

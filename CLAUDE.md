@@ -28,4 +28,5 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Typed answers must accept loose spelling in Roman, Gujarati and Hindi script (`judge()`).
 - Update only changed parts of a page (`zone()`), so typing on phones is not interrupted.
 - Star photos are freely licensed; keep `public/avatars/CREDITS.txt` in step (`fetch_photos.py`).
+- Bilingual lines: `en: question ; right ; wrong ; wrong ; wrong` in `kahevat_mcq.txt` shows English under the Gujarati on the TV and phones. Every Gujarati line there needs one (the tests check).
 - Question pictures: `img: flag:xx` in a content line shows `public/flags/xx.svg` (run `fetch_flags.py`). The TV and phones get a coded link, never the file name.
