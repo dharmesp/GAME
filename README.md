@@ -11,6 +11,8 @@
 3. Everyone scans the QR code, types their name and picks a secret star.
 4. The admin starts games or builds a line-up. On the admin computer, Space also moves the game on.
 
+**Snakes and Ladders:** everyone rolls at once by shaking their phone (or tapping the button). On an iPhone, tap "Allow shaking" once. Shaking needs the hosted https site; on home Wi-Fi, tap to roll.
+
 Phones and the TV must be on the same Wi-Fi as the computer. If Windows asks about the firewall, allow **Private networks**.
 
 ## Make it yours

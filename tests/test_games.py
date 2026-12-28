@@ -62,6 +62,46 @@ with S.CV:
 assert S.kind(vr["game"]) == "choice" and len(S.item(vr["game"])["opts"]) == 4 and S.item(vr["game"])["a"] in S.item(vr["game"])["opts"], "emoji shows four choices"
 S.SET.update(google_key="", tts=True); S.ROOMS.pop(vr["code"])
 print("ok voice and reading phase")
+# snakes and ladders: the board, the rules, whole games with a pretend clock
+J = S.SL_JUMP; assert all(b > a for a, (b, _) in S.LADDERS.items()) and all(b < a for a, (b, _) in S.SNAKES.items()) and not set(S.LADDERS) & set(S.SNAKES)
+assert not {b for b, _ in J.values()} & set(J) and all(1 < a < 100 and 1 <= b < 100 for a, (b, _) in J.items()), "a slide never ends on another one"
+clk = [S.now()]; real_now = S.now; S.now = lambda: clk[0]
+def sl_room(n):
+    r = S.new_room("SL")
+    for i in range(n): r["players"][f"p{i:02}"] = dict(id=f"p{i:02}", token=str(i), name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=clk[0], fifty=True)
+    S.start_game(r, "snakes", None, 5); S.advance(r); return r, r["game"]
+def tick(r, ms=1000):
+    clk[0] += ms
+    for p in r["players"].values():
+        if not p.get("gone"): p["seen"] = clk[0]
+    S.sl_tick(r)
+def set_dice(r, **d):   # these dice this turn, then move
+    g = r["game"]; g["roll"] = {p: dict(d=list(x), t=i) for i, (p, x) in enumerate(d.items())}; S.sl_move(r); m = g["move"]; g["ends"] = 0; return m
+with S.CV:
+    r, g = sl_room(4); assert g["n"] == 1 and g["turn"] == 1 and set(g["pos"].values()) == {1} and g["ends"] - clk[0] == 10000
+    m = set_dice(r, p00=[3], p01=[6, 2], p02=[2]); assert m["p00"][:3] == [1, 4, 14] and m["p01"][:3] == [1, 9, 31] and m["p02"][:3] == [1, 3, 3] and "p03" in m, "ladders, a 6 rolls again, whoever is late is rolled for"
+    assert [h["id"] for h in g["news"]][:2] == ["p01", "p00"] and g["ends"] == 0
+    S.sl_tick(r); assert g["stp"] == "roll" and g["turn"] == 2 and not g["roll"]
+    g["pos"].update(p00=94, p01=97, p02=96, p03=11); m = set_dice(r, p01=[5], p02=[3], p00=[6], p03=[6])
+    assert m["p01"][:3] == [97, 97, 97] and m["p02"][:3] == [96, 99, 60] and m["p00"][:3] == [94, 100, 100] and m["p03"][:3] == [11, 17, 7] and g["fin"] == ["p00"], "too many: stay; a snake at 99; exactly 100 is home"
+    assert all(len(S.sl_dice(94)) == 1 and all(95 + sum(d) - 1 <= 100 or len(d) == 1 for d in [S.sl_dice(94)]) for _ in range(200)) and any(len(S.sl_dice(5)) == 2 for _ in range(200))
+    r["players"]["p99"] = dict(r["players"]["p03"], id="p99", token="99", name="Zz-late", score=0); S.sl_tick(r); assert g["pos"]["p99"] == 7 and g["phase"] == "play", "someone new starts level with the last star"
+    r["players"]["p02"].update(gone=True, seen=0); m = set_dice(r, p01=[3]); assert "p02" not in m and "p99" in m and g["fin"] == ["p00", "p01"], "a phone that left waits; the others go on"
+    r["teams"] = [dict(id="t1", name="A", color="#fff", score=0)]; r["players"]["p00"]["team"] = r["players"]["p99"]["team"] = "t1"
+    S.sl_tick(r); assert g["phase"] == "end" and g["game_score"]["p00"] == 300 and g["game_score"]["p01"] == 200 and g["game_score"]["p02"] == 60 and r["teams"][0]["score"] == 300, g["game_score"]
+    raw = json.dumps(S.view(r, "tv", None, "")); assert "Zz-0" in raw; S.ROOMS.pop(r["code"])
+    r, g = sl_room(3); g["pos"].update(p00=99 - 2, p01=97, p02=5); set_dice(r, p01=[3], p00=[3]); assert g["fin"] == ["p01", "p00"], "together on 100: the faster shake first"; S.ROOMS.pop(r["code"])
+    for n in (1, 2, 5, 12, 30):
+        ts = []
+        for _ in range(12):
+            r, g = sl_room(n); t0 = clk[0]
+            for _ in range(3000):
+                v = json.dumps(S.view(r, "tv", None, ""), ensure_ascii=False)
+                if g["phase"] == "end": break
+                assert "Zz-" not in v, "names stay secret"; json.dumps(r); tick(r, 500)
+            assert g["phase"] == "end" and clk[0] - t0 <= (S.SL_MAX + 20) * 1000 and len(S.view(r, "tv", None, "")["game"]["rank"]) == n; ts.append((clk[0] - t0) / 60000); S.ROOMS.pop(r["code"])
+        print(f"ok snakes and ladders, {n} players: {min(ts):.1f} to {max(ts):.1f} minutes if nobody shakes early")
+S.now = real_now
 # an update meets the admin's edits
 P = lambda **k: [dict(name=n, notes=[], lines=list(l)) for n, l in k.items()]
 def mg(base, ship, mine): return {p["name"]: p["lines"] for p in S.merge_packs(base, ship, mine) if p["lines"]}
@@ -103,13 +143,22 @@ try:
             assert g["phase"] != "error", gid
             if g["phase"] == "end": break
             if g["phase"] == "reveal": assert g.get("a") is not None; lastq = ad
-            if g["phase"] in ("play", "reveal") and gid != "tambola": assert g["pts"] and g["pts"] > 0, (gid, "every question has max points")
+            if g["phase"] in ("play", "reveal") and gid not in ("tambola", "snakes"): assert g["pts"] and g["pts"] > 0, (gid, "every question has max points")
             if g["phase"] == "reveal" and g["kind"] != "write": assert all(v <= g["pts"] for v in g["gain"].values()), (gid, g["pts"], g["gain"])
             if g["phase"] == "reveal" and g.get("allin"): assert g["ends"], (gid, "everyone answered: should move on by itself")
             if g["phase"] == "reveal" and g["kind"] in ("choice", "type", "perform", "order") and g["order"]: assert g["top"] and g["top"][0][0] == g["first"] and len(g["top"]) <= 5, (gid, g["top"])
             if gid != "likely": assert "Zz-" not in raw, (gid, "real name leaked")
             else: assert not any("name" in p for p in tv["players"])
-            if g["phase"] == "play" and gid != "tambola":
+            if g["phase"] == "play" and gid == "snakes":
+                s = [st(t) for t in T]; turn = g["turn"]; assert g["stp"] == "roll" and "move" not in g and "roll" not in g, "no dice before the stars move"
+                assert pl(T[0], "roll", s[0], turn=turn + 1) == {} and st(T[0])["game"]["mine"] is None, "an old or future turn never counts"
+                r1 = pl(T[0], "roll", s[0], turn=turn)["dice"]; assert pl(T[0], "roll", s[0], turn=turn) == {} and st(T[0])["game"]["mine"] == r1, "one roll a turn"
+                A("pause"); assert "Paused" in pl(T[1], "roll", s[1], turn=turn)["msg"]; A("pause")
+                for j in (1, 2, 3): assert pl(T[j], "roll", s[j], turn=turn)["dice"]
+                w = st(); assert w["game"]["ends"] - w["now"] <= 1300 and len(w["game"]["done"]) == 4, "everyone rolled: no waiting"
+                time.sleep(1.8); w = st()["game"]; assert w["stp"] == "move" and len(w["move"]) == 4 and "move" not in st(T[0])["game"] and st(T[0])["game"]["mv"], "all move together"
+                A("next")
+            elif g["phase"] == "play" and gid != "tambola":
                 for v in (tv, st(T[0])): assert "a" not in v["game"] and "note" not in v["game"], "answer leaked"
                 if gid in ("draw", "charades"): assert "q" not in g
                 if gid == "song": assert "audio" in g and "audio" not in st(T[0])["game"]

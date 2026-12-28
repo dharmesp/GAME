@@ -14,13 +14,14 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 
 ## How it works
 - Screens long-poll `/api/state`; a room's `v` number changes whenever anything changes. Drawing strokes and emoji reactions use `/api/live`.
-- Engines (`kind`): choice, type, buzz, write (then vote), likely, order (tap 4 in the right order), perform (draw/charades), tambola. A game is one entry in `GAMES` plus a content file.
+- Engines (`kind`): choice, type, buzz, write (then vote), likely, order (tap 4 in the right order), perform (draw/charades), tambola, snakes. A game is one entry in `GAMES` plus a content file.
 - Phases: intro, play, (vote or buzzed), reveal, end. `advance()` moves on; `ticker()` handles timeouts.
 - `view()` decides what each screen may see.
 
 - Customer rooms (`cust` on a room): the owner makes them on `/admin`, sets the expiry and passes on email + code. The customer logs in at `/host` (the same `admin.html` with `HOST` on). `HOST_DO`/`HOST_SET` in `server.py` list everything a customer may do; the owner's PIN can do it all in any room.
 - `ONLINE` (Fly or PUBLIC_URL) hides the public room list and the Wi-Fi password.
 - Song dedications (`ded*` in `server.py`, `dedAudio`/`ytPlay` in `tv.html`): on by default in customer rooms, only the owner can switch them off. Whole songs from YouTube, played on the TV between games.
+- Snakes and Ladders (`sl_*` in `server.py`, `sl*` in `tv.html`, `snakes`/`MO` in `play.html`): everyone rolls at once, then all stars move (`stp`: roll, move). The server picks the dice; the TV only animates `move`. Exactly 100 to win; ends when 3 are home (fewer in small groups) or after 10 minutes. The header and star strip are hidden on the TV during it. Shaking needs https, and on iPhone one tap on "Allow shaking"; the tap button must always work.
 - TV lobby: the ribbon and sneak peeks show the lined-up games in order (all games if none). `DEMO` in `tv.html` holds each game's sneak peek; keep it in step with how the game is played.
 
 ## Deploying

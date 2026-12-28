@@ -42,12 +42,13 @@ if (hp) { store.set("pin", hp[1]); history.replaceState(null, "", location.pathn
 let pin = store.get("pin");
 const dur = sec => { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` };
 const leftOf = (s, id, pack) => { const L = s.qleft && s.qleft[id]; if (!L) return null; return pack && L.packs[pack] != null ? L.packs[pack] : L.mix != null ? L.mix : L.left };
-function rounds(s, x) { if (x.id === "tambola") return 1; const want = x.n || s.defn[x.id] || 10, l = leftOf(s, x.id, x.pack); return l == null ? want : Math.min(want, l) }
-function secs(s, x) { return x.id === "tambola" ? 9 + (s.per.tambola || 420) + 20 : 9 + rounds(s, x) * (s.per[x.id] || 40) + 20 }
+const ONE = ["tambola", "snakes"];
+function rounds(s, x) { if (ONE.includes(x.id)) return 1; const want = x.n || s.defn[x.id] || 10, l = leftOf(s, x.id, x.pack); return l == null ? want : Math.min(want, l) }
+function secs(s, x) { return ONE.includes(x.id) ? 9 + (s.per[x.id] || 420) + 20 : 9 + rounds(s, x) * (s.per[x.id] || 40) + 20 }
 const WHAT = {   // what players do, in a few plain words
   bluff: "Write a fake answer that sounds true, then find the real one.", choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
   buzz: "Be first to buzz, then say the answer out loud.", write: "Write a funny answer, then vote for the best one.",
-  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!" };
+  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!", snakes: "Shake your phone to roll the dice, or tap the button. First to land on 100 wins." };
 function page(s, tv) {
   const G = id => META.games.find(g => g.id === id) || {};
   const list = s.queue.length ? s.queue : [];
@@ -60,7 +61,7 @@ function page(s, tv) {
   return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Mehfil · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
   <div class="steps" style="--n:${steps.length}">${steps.map((t, i) => `<div class="st" style="--c:${t.c}"><span class="no">${i + 1}</span><span class="ic">${t.ic}</span><h3>${t.h}</h3>${t.body}</div>`).join("")}</div>
   <div class="gh"><h2>🎮 Tonight's games</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : ""}</div>
-  ${list.length ? `<div class="gms">${list.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${i + 1}. ${esc(g.name)}${x.pack ? ` <span>· ${esc(x.pack)}</span>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc((WHAT[g.id] || WHAT[g.mcq ? "choice" : g.kind]) || "")}</p><div class="ch">${x.id === "tambola" ? "<i>Full house wins</i>" : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>` : `<p class="dim">No games lined up yet. Add games to the line-up on the admin page, then print again.</p>`}
+  ${list.length ? `<div class="gms">${list.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${i + 1}. ${esc(g.name)}${x.pack ? ` <span>· ${esc(x.pack)}</span>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc((WHAT[g.id] || WHAT[g.mcq ? "choice" : g.kind]) || "")}</p><div class="ch">${ONE.includes(x.id) ? `<i>${x.id === "snakes" ? "First to 100 wins" : "Full house wins"}</i>` : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>` : `<p class="dim">No games lined up yet. Add games to the line-up on the admin page, then print again.</p>`}
   <div class="tips"><div class="tip"><b>🔄</b><span>Phone went to sleep or the page closed? Just scan again. You go straight back in, with your points.</span></div><div class="tip"><b>👆</b><span>Wait for all the options to appear on the TV, then tap your answer.</span></div><div class="tip"><b>🧒👵</b><span>Everyone can play: kids, parents and grandparents. Ask a neighbour for help!</span></div><div class="tip"><b>🚪</b><span>Need to go? Tap "Leave the room" on your phone between games.</span></div></div>
   <p class="ft">Have fun! 🎊 Hosted with Mehfil</p>`;
 }

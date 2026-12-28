@@ -247,6 +247,24 @@ body.lt #look{background:#fff;border-color:var(--line)}
 .dr{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto 2.2rem;align-items:center;gap:.7rem;background:#ffffff10;border-radius:14px;padding:.35rem .7rem;font-size:1.3rem}.dr .dn{font-weight:800;color:var(--gold);text-align:center}
 .dr .ds{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dr .ds b{font-size:1.4rem}.dr .ds small{color:var(--dim);font-size:1rem;margin-left:.6rem}.dr .dt{color:#ff8fb3;font-weight:700;white-space:nowrap}.dr.p{background:#ffffff08}.dr.p .dt{color:var(--dim);font-weight:600}.dr.p .dn{color:var(--dim)}
 html.light .dsong{color:inherit}
+/* ===== snakes and ladders: the board takes the whole height, so the header and the star strip step aside ===== */
+body.sl{grid-template-rows:minmax(0,1fr)}body.sl header,body.sl #tbar,body.sl #strip{display:none}body.sl #stage{padding:1.2rem 2rem}
+#stage>.sl{--bs:min(100vh - 2.6rem,54rem);display:grid;grid-template-columns:var(--bs) minmax(0,1fr);gap:2rem;align-items:stretch;justify-content:center;width:100%;max-width:96rem;height:var(--bs);justify-self:center;text-align:left}
+.slb{position:relative;width:var(--bs);height:var(--bs)}.slb svg{position:absolute;inset:0;width:100%;height:100%;border-radius:1.4rem;box-shadow:0 0 0 .4rem var(--gold),0 1.2rem 3rem #0009;display:block}
+.slb text{font:700 2.1px var(--body,system-ui,sans-serif);fill:#3a1530;opacity:.55}
+.slt{position:absolute;inset:0}.tok{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transition:transform .2s ease-out,width .3s,height .3s;filter:drop-shadow(0 .2rem .25rem #0008)}
+.tok .face{display:grid;transition:width .3s,height .3s}.tok.mvg{z-index:5}.tok.hp .face{animation:slhop .2s ease-out}@keyframes slhop{50%{transform:translateY(-45%) scale(1.12)}}
+.tok.up{transition:transform 1.2s cubic-bezier(.4,0,.3,1)}.tok.dn{transition:transform 1.3s cubic-bezier(.6,0,.6,1)}.tok.dn .face{animation:slspin 1.3s ease-in}@keyframes slspin{to{transform:rotate(-720deg)}}
+.tok.off{opacity:.4}
+.slx{display:flex;flex-direction:column;gap:1rem;min-width:0;min-height:0;color:var(--ink)}
+.slh{display:flex;align-items:center;gap:1rem}.slh h2{flex:1;min-width:0;font-size:2.5rem;line-height:1.05;color:var(--gold)}.slh img{width:6.2rem;height:6.2rem;border-radius:.7rem;background:#fff}.slh span{font-size:1.2rem;line-height:1.2;color:var(--dim);text-align:center}.slh span b{color:var(--gold);font-size:1.6rem}
+.slc{display:flex;align-items:center;gap:1.2rem;background:var(--bg2);border:.25rem solid #ffb41f55;border-radius:1.6rem;padding:.9rem 1.2rem}.slc>i{font-style:normal;font-size:4rem;line-height:1}.slc.rl>i{animation:slshk .5s infinite}@keyframes slshk{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.slc div{flex:1;min-width:0}.slc b{display:block;font-size:2.2rem;line-height:1.1}.slc small{font-size:1.4rem;color:var(--dim)}.slc u{text-decoration:none;font:400 4rem/1 var(--show);color:var(--gold);min-width:3rem;text-align:center;font-variant-numeric:tabular-nums}.slc u.hot{color:var(--red)}
+.sln{display:grid;gap:.5rem;align-content:start;min-height:9.6rem}.sln p{margin:0;display:flex;align-items:center;gap:.8rem;font-size:1.4rem;line-height:1.15;font-weight:700;border-radius:1.2rem;padding:.4rem .9rem;background:#b3123f55;border:.2rem solid #ff5a7a;animation:slin .4s cubic-bezier(.2,1.6,.4,1) backwards}.sln p.u{background:#12b5a033;border-color:var(--teal)}.sln p span:not(.face){flex:1;min-width:0}.sln .face,.sll .face{flex:none}.sln p small{display:block;font-size:1.15rem;color:var(--dim);font-weight:600}.sln p>b{font:400 1.7rem/1 var(--show);white-space:nowrap}.sln em{font-style:normal;color:var(--dim);font-size:1.2rem}@keyframes slin{from{transform:translateX(3rem);opacity:0}}
+.sll{flex:1;min-height:0;overflow:hidden;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rw),minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:.3rem .5rem;max-height:calc(var(--rw)*4.2rem)}
+.sll div{display:flex;align-items:center;gap:.5rem;background:var(--bg2);border-radius:99px;padding:0 .7rem 0 .2rem;font-size:var(--fs);font-weight:700;min-width:0;line-height:1.1}.sll div span:not(.face){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sll div b{color:var(--gold);font-variant-numeric:tabular-nums}.sll .rd{box-shadow:inset 0 0 0 .18rem var(--teal)}.sll .off{opacity:.4}
+body.lt .slb svg{box-shadow:0 0 0 .4rem var(--gold),0 .9rem 0 #e09a1055}body.lt .slc,body.lt .sll div{background:#fff;border:.2rem solid var(--line)}body.lt .slh h2,body.lt .slh span b,body.lt .slc u,body.lt .sll div b{color:var(--amber)}body.lt .slc u.hot{color:var(--red)}body.lt .sln p{background:#ffe6ec}body.lt .sln p.u{background:#e2f7f3}
+.pk-sl{display:flex;align-items:flex-end;justify-content:center;gap:1.2rem}.pk-sl .ph{font-size:5rem;line-height:1;animation:slshk .5s infinite}.pk-sl .sq{display:flex;gap:.3rem;position:relative}.pk-sl .sq i{width:4.4rem;height:4.4rem;border-radius:.7rem;background:#ffd36b;color:#3a1530;display:grid;place-items:center;font:700 1.3rem/1 var(--body,system-ui);font-style:normal}.pk-sl .sq i:nth-child(even){background:#fff4dd}.pk-sl .sq u{position:absolute;left:.4rem;top:-3.2rem;font-size:3.4rem;line-height:1;text-decoration:none;animation:pksl 4.6s .8s ease-in-out both}@keyframes pksl{0%{left:.4rem;top:-3.2rem}10%{left:5.1rem;top:-4.4rem}20%{left:9.8rem;top:-3.2rem}30%{left:14.5rem;top:-4.4rem}40%,52%{left:19.2rem;top:-3.2rem}75%,100%{left:23.9rem;top:-7rem}}.pk-sl .sq s{position:absolute;left:21rem;top:-4.6rem;font-size:4rem;line-height:1;text-decoration:none}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
 <div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="fitb" title="Edges cut off on your TV? Click to make the picture smaller">⤢</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
@@ -424,6 +442,7 @@ function stage(s) {
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
   if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
   if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`, g.awards);
+  if (g.kind === "snakes") return `<div class="sl" data-u="${esc(g.uid)}"><div class="slb">${slBoard(g.jumps)}<div class="slt"></div></div><aside class="slx"><div class="slh"><h2>🐍 Snakes and Ladders</h2><img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span></div><div class="slc"></div><div class="sln"></div><div class="sll"></div></aside></div>`;   // only its parts change, so the stars can walk
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
   const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
@@ -480,7 +499,8 @@ function stripFit(n) {   // the strip never grows: icons and scores shrink to fi
 }
 addEventListener("resize", () => S && strip(S));
 function strip(s, fresh) {
-  const g = s.game, box = $("#strip"), n = s.players.length, size = stripFit(n);
+  const g = s.game, box = $("#strip"), n = s.players.length; if (!box.clientWidth) return;   // hidden while a board game fills the screen
+  const size = stripFit(n);
   const old = {}; for (const id in els) old[id] = els[id].offsetLeft;
   for (const id in els) if (!s.players.some(p => p.id === id)) { els[id].remove(); delete els[id] }
   const rv = g && g.phase === "reveal", done = new Set(g && g.done || []), ord = new Set(rv ? g.order : []);
@@ -497,6 +517,80 @@ function strip(s, fresh) {
   for (const id in els) if (old[id] != null) { const d = old[id] - els[id].offsetLeft; if (Math.abs(d) > 2) { const e = els[id]; e.style.transition = "none"; e.style.transform = `translateX(${d}px)`; e.offsetWidth; e.style.transition = ""; e.style.transform = "" } }
   box.style.visibility = n ? "" : "hidden";
 }
+/* ---- snakes and ladders: the server says where every star goes, this walks them there ---- */
+const slXY = n => { const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) * 10 + 5, 95 - r * 10] };
+function slSnake(a, b, i) {   // a wavy body from head to tail
+  const [x1, y1] = slXY(a), [x2, y2] = slXY(b), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, n = Math.max(2, Math.round(L / 11)), w = i % 2 ? 3 : -3, C = [["#1f9d55", "#0c5a2e"], ["#d6336c", "#7a0f3c"], ["#7048e8", "#3b1f99"], ["#e8590c", "#8f3306"], ["#1c7ed6", "#0b4680"]][i % 5];
+  let d = `M${x1} ${y1}`; for (let k = 0; k < n; k++) { const t = L * (k + .5) / n, e = L * (k + 1) / n, s = k % 2 ? -w : w; d += ` Q${(x1 + ux * t - uy * s * 1.6).toFixed(2)} ${(y1 + uy * t + ux * s * 1.6).toFixed(2)} ${(x1 + ux * e).toFixed(2)} ${(y1 + uy * e).toFixed(2)}` }
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${C[1]}" stroke-width="2.5"/><path d="${d}" stroke="${C[0]}" stroke-width="1.8"/><path d="${d}" stroke="#ffffff88" stroke-width=".5" stroke-dasharray=".2 2.2"/><path d="M${x1 - ux * 2} ${y1 - uy * 2}l${-ux * 1.6 - uy * .7} ${-uy * 1.6 + ux * .7}M${x1 - ux * 2} ${y1 - uy * 2}l${-ux * 1.6 + uy * .7} ${-uy * 1.6 - ux * .7}" stroke="#e02424" stroke-width=".45"/></g><circle cx="${x1}" cy="${y1}" r="2.3" fill="${C[0]}" stroke="${C[1]}" stroke-width=".4"/>${[-1, 1].map(k => `<circle cx="${x1 - uy * k * .95 - ux * .5}" cy="${y1 + ux * k * .95 - uy * .5}" r=".72" fill="#fff"/><circle cx="${x1 - uy * k * .95 - ux * .75}" cy="${y1 + ux * k * .95 - uy * .75}" r=".34" fill="#111"/>`).join("")}`;
+}
+function slLadder(a, b) {
+  const [x1, y1] = slXY(a), [x2, y2] = slXY(b), L = Math.hypot(x2 - x1, y2 - y1), px = -(y2 - y1) / L * 1.7, py = (x2 - x1) / L * 1.7, n = Math.max(3, Math.round(L / 3.4)); let d = "";
+  for (let k = 1; k < n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; d += `M${(x - px).toFixed(2)} ${(y - py).toFixed(2)}L${(x + px).toFixed(2)} ${(y + py).toFixed(2)}` }
+  const r = `M${x1 - px} ${y1 - py}L${x2 - px} ${y2 - py}M${x1 + px} ${y1 + py}L${x2 + px} ${y2 + py}`;
+  return `<g stroke-linecap="round" fill="none"><path d="${r}${d}" stroke="#5b3208" stroke-width="1.5"/><path d="${d}" stroke="#ffc65c" stroke-width=".8"/><path d="${r}" stroke="#e89a2b" stroke-width=".9"/></g>`;
+}
+const slBoard = J => `<svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 100 }, (_, i) => { const n = i + 1, [x, y] = slXY(n), r = Math.floor(i / 10); return `<rect x="${x - 5}" y="${y - 5}" width="10.05" height="10.05" fill="${n === 100 ? "#ffb41f" : ["#fff1cf", "#ffd98a", "#ffc9d6", "#c9efe4"][(i + (r % 2) * 2) % 4]}"/><text x="${x - 4.4}" y="${y - 2.4}">${n}</text>` }).join("")}<text x="${slXY(100)[0] - 2.6}" y="${slXY(100)[1] + 3.4}" style="font-size:5px;opacity:1">🏠</text>${(J || []).filter(j => j[1] > j[0]).map(j => slLadder(j[0], j[1])).join("")}${(J || []).filter(j => j[1] < j[0]).map((j, i) => slSnake(j[0], j[1], i)).join("")}</svg>`;
+const SL = { uid: "", key: "", at: {}, T: [], tok: {} };
+const slLater = (f, ms) => SL.T.push(setTimeout(f, ms));
+function slPut(id, x, y, w) { const e = SL.tok[id]; if (!e) return; const b = e.parentNode.clientWidth / 100; e.style.setProperty("--s", w * b + "px"); e.style.transform = `translate(${(Math.max(0, Math.min(100 - w, x - w / 2)) * b).toFixed(1)}px,${(Math.max(0, Math.min(100 - w, y - w / 2)) * b).toFixed(1)}px)` }
+function slLay(skip) {   // stars sharing a square sit side by side and get smaller
+  const cell = {}; for (const id in SL.tok) if (!skip || !skip.has(id)) (cell[SL.at[id]] ||= []).push(id);
+  for (const n in cell) {
+    const ids = cell[n].sort(), k = ids.length, [cx, cy] = slXY(+n), m = Math.ceil(Math.sqrt(k)), rows = Math.ceil(k / m), box = k > 9 ? 13 : 9.4, w = k === 1 ? 8 : Math.max(3.6, box / m * .98), gap = m > 1 ? (box - w) / (m - 1) : 0;
+    ids.forEach((id, i) => { const r = Math.floor(i / m), inRow = r === rows - 1 ? k - r * m : m; slPut(id, cx + (i % m - (inRow - 1) / 2) * gap, cy + (r - (rows - 1) / 2) * gap, w) });
+  }
+}
+function slTone(up) { (up ? [392, 494, 587, 784, 988] : [784, 659, 523, 392, 262, 196]).forEach((f, i) => tone(f, i * (up ? .16 : .19), .28, up ? "triangle" : "sawtooth", up ? .2 : .1)) }
+function slWalk(s, g) {
+  const late = serverNow() - g.mv0, mv = Object.entries(g.move || {}).filter(([id]) => SL.tok[id]);
+  if (late > 1500) { for (const [id, m] of mv) SL.at[id] = m[2]; slLay(); return slSide(s, g, true) }   // this TV came back halfway: show where everyone is
+  for (const [id, m] of mv) SL.at[id] = m[0];
+  const going = new Set(mv.filter(([, m]) => m[1] !== m[0]).map(([id]) => id)), hits = new Set(); let last = 0;
+  for (const id of going) {
+    const [a, b, c] = g.move[id], e = SL.tok[id], ox = (parseInt(id.slice(-2), 36) % 5 - 2) * .9; e.classList.add("mvg");
+    for (let n = a + 1; n <= b; n++) slLater(() => { const [x, y] = slXY(n); slPut(id, x + ox, y, 6); e.classList.remove("hp"); void e.offsetWidth; e.classList.add("hp") }, 200 + (n - a - 1) * g.hop);
+    const end = 200 + (b - a) * g.hop; last = Math.max(last, end + (c !== b ? g.slide : 0));
+    if (c !== b) { const up = c > b; slLater(() => { e.classList.add(up ? "up" : "dn"); const [x, y] = slXY(c); slPut(id, x, y, 6); if (!hits.has(up)) { hits.add(up); slTone(up) } }, end + 60) }
+    slLater(() => { SL.at[id] = c; e.classList.remove("mvg", "hp", "up", "dn"); going.delete(id); slLay(going); if (c === 100) { sfx.win(); confetti(120) } }, end + (c !== b ? g.slide : 60));
+  }
+  const most = Math.max(0, ...mv.map(([, m]) => m[1] - m[0])); for (let i = 0; i < most; i++) slLater(() => tone(520 + i * 35, 0, .06, "triangle", .12), 200 + i * g.hop);
+  slLay(going); slLater(() => slSide(S, S.game, true), last + 80);
+}
+function slSide(s, g, settled) {   // the panel beside the board; its order changes only after the stars have moved
+  const root = $("#stage .sl"); if (!root || !g || g.kind !== "snakes" || !g.pos) return;
+  const roll = g.stp === "roll", rd = new Set(g.done), ps = s.players.filter(p => g.pos[p.id] != null), can = ps.filter(p => p.on && g.pos[p.id] < 100);
+  const c = $(".slc", root); c.classList.toggle("rl", roll && !g.paused);
+  zone(c, `<i>${g.paused ? "⏸️" : roll ? "📱" : "🎲"}</i><div><b>${g.paused ? "Paused" : roll ? "Shake your phone!" : "Off they go!"}</b><small>Turn ${g.turn}${roll ? ` · ${rd.size} of ${rd.size + can.filter(p => !rd.has(p.id)).length} rolled` : ""}</small></div><u></u>`);
+  if (settled) SL.news = g.news.length ? g.news.slice(0, ps.length > 16 ? 2 : 3).map((h, i) => `<p class="${h.b > h.a ? "u" : "d"}" style="animation-delay:${i * .15}s">${F(h.id, "2.6rem")}<span>${esc(h.t)}<small>${starName(h.id)}</small></span><b>${h.b > h.a ? "🪜" : "🐍"} ${h.b}</b></p>`).join("") + ((k => k > 0 ? `<em>and ${k} more on snakes and ladders</em>` : "")(g.more + Math.max(0, g.news.length - (ps.length > 16 ? 2 : 3)))) : "";
+  zone($(".sln", root), SL.news || `<p class="u"><span>🪜 Climb the ladders<small>A 6 rolls again</small></span></p><p><span>🐍 Dodge the snakes<small>Land exactly on 100 to win</small></span></p>`);
+  const f = id => { const i = g.fin.indexOf(id); return i < 0 || (SL.at[id] || 0) < 100 ? 99 : i }, L = [...ps].sort((a, b) => f(a.id) - f(b.id) || (SL.at[b.id] || 0) - (SL.at[a.id] || 0) || (a.id < b.id ? -1 : 1)), n = L.length, cols = n <= 6 ? 1 : n <= 16 ? 2 : 3, rw = Math.ceil(n / cols), box = $(".sll", root), fz = [1.9, 1.4, 1.05][cols - 1];
+  box.style.setProperty("--rw", Math.max(1, rw)); box.style.setProperty("--fs", fz + "rem");
+  zone(box, L.map(p => `<div class="${rd.has(p.id) ? "rd" : ""}${p.on ? "" : " off"}">${F(p.id, fz * 1.65 + "rem")}<span>${starName(p.id)}</span><b>${f(p.id) < 99 ? ["🥇", "🥈", "🥉"][f(p.id)] || "🏠" : SL.at[p.id] || 1}</b></div>`).join(""));
+}
+function slDraw(s) {
+  const g = s.game, root = $("#stage .sl"), on = !!root && !!g && g.kind === "snakes" && !!g.pos;
+  if (!on) { SL.T.forEach(clearTimeout); SL.T = []; SL.uid = SL.key = ""; SL.news = ""; return }
+  if (SL.uid !== g.uid || SL.root !== root) { SL.T.forEach(clearTimeout); Object.assign(SL, { uid: g.uid, root, key: "", at: {}, T: [], tok: {}, news: "" }) }
+  const box = $(".slt", root); let fresh = false;
+  for (const p of s.players) {
+    if (g.pos[p.id] == null) continue;
+    if (!SL.tok[p.id]) { const e = SL.tok[p.id] = document.createElement("div"); e.className = "tok"; box.append(e); SL.at[p.id] = g.move && g.move[p.id] ? g.move[p.id][0] : g.pos[p.id]; fresh = true }
+    zone(SL.tok[p.id], F(p.id, "var(--s)")); SL.tok[p.id].classList.toggle("off", !p.on);
+  }
+  for (const id in SL.tok) if (!s.players.some(p => p.id === id)) { SL.tok[id].remove(); delete SL.tok[id]; fresh = true }
+  const key = g.turn + g.stp;
+  if (key !== SL.key) {
+    const first = !SL.key; SL.key = key; SL.T.forEach(clearTimeout); SL.T = []; for (const id in SL.tok) SL.tok[id].classList.remove("mvg", "hp", "up", "dn");
+    if (g.stp === "move") slWalk(s, g); else { for (const id in SL.tok) SL.at[id] = g.pos[id]; slLay(); if (!first) sfx.up() }
+  } else if (fresh && g.stp === "roll") slLay();
+  slSide(s, g);
+}
+addEventListener("resize", () => { if (SL.uid && S && S.game && S.game.pos) requestAnimationFrame(() => { SL.T.forEach(clearTimeout); SL.T = []; for (const id in SL.tok) { SL.at[id] = S.game.pos[id]; SL.tok[id].classList.remove("mvg", "hp", "up", "dn") } slLay(); slSide(S, S.game, true) }) });
+let slSec = -1; setInterval(() => {
+  const u = $("#stage .slc u"), g = S && S.game; if (!u) return; const n = g && g.stp === "roll" && !g.paused && g.ends ? Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)) : "";
+  if (u.textContent !== String(n)) { u.textContent = n; u.className = n !== "" && n <= 3 ? "hot" : ""; if (n && n <= 3 && n !== slSec) sfx.tick(); slSec = n }
+}, 100);
 /* ---- lobby sneak peeks: a small window opens out of each game card in turn and plays a made-up sample round.
    The samples are written here, never read from content/, so no real question is shown before its game. */
 const PKF = ["🤩", "😎", "🥳", "😄"];
@@ -519,7 +613,8 @@ const DEMO = {
   draw: { k: "draw", how: "🎨 One player draws on their phone · everyone else types their guess" },
   charades: { k: "act", how: "🎭 Act out a film, an animal, a job or a cartoon, no talking · everyone else guesses" },
   antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
-  tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" }
+  tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
+  snakes: { k: "snakes", how: "📱 Shake your phone to roll · everyone moves together · land exactly on 100" }
 };
 function pkBody(d) {
   const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
@@ -531,6 +626,7 @@ function pkBody(d) {
   if (d.k === "likely") return `<p class="pk-q">${esc(d.q)}</p><div class="pk-l" style="--d:.8s">${d.names.map((n, i) => `<span><b>${n}</b><i style="--w:${d.w[i]}%;--d:${1.2 + i * .12}s"></i><em>${i === 0 ? "👑" : ""}</em></span>`).join("")}</div>`;
   if (d.k === "draw") return `<p class="pk-q">What is being drawn? 🤔</p><div class="pk-art" style="--d:.6s"><svg viewBox="0 0 200 120"><path pathLength="1" style="--d:.9s" d="M45 110 V62 H115 V110 Z"/><path pathLength="1" style="--d:1.6s" d="M37 64 L80 26 L123 64"/><path pathLength="1" style="--d:2.3s" d="M72 110 V86 H88 V110"/><path class="sun" pathLength="1" style="--d:2.8s" d="M151 32 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0"/></svg><div class="pk-g"><span style="--d:2.6s">😄 A tent?</span><span style="--d:3.4s">😎 A temple?</span><span class="ok" style="--d:4.3s">🤩 Ghar! ✓ +120</span></div></div>`;
   if (d.k === "act") return `<div class="pk-art" style="--d:.5s"><div class="pk-act">🕺</div><div class="pk-g"><p class="pk-q" style="margin-bottom:.4rem">Act it out, no talking! 🤐</p><span style="--d:1.8s">😄 A monkey?</span><span style="--d:2.7s">🤔 A robot?</span><span class="ok" style="--d:3.8s">🤩 Got it! ✓ +120</span></div></div>`;
+  if (d.k === "snakes") return `<p class="pk-q">Shake, roll and climb! 🎲</p><div class="pk-sl"><span class="ph">📱</span><div class="sq" style="margin-top:7rem">${[24, 25, 26, 27, 28, 29].map(n => `<i>${n}</i>`).join("")}<s>🪜</s><u>🤩</u></div></div>${P("🪜 Got the window seat!", 4.2)}`;
   if (d.k === "tambola") { const t = [[7, "", 23, "", 41, "", 62, "", 85], ["", 14, "", 35, "", 58, "", 77, ""], [3, "", 29, "", 46, "", 69, 80, ""]], dab = { 23: 1.1, 58: 2.2, 7: 3.3 }; return `<p class="pk-q">Housie night! Who fills a line first? 🎉</p><div class="pk-tb" style="--d:.6s"><div class="balls">${[23, 58, 7].map((n, i) => `<b style="--d:${.8 + i * 1.1}s">${n}</b>`).join("")}</div><div class="tk">${t.flat().map(n => `<i class="${dab[n] ? "dab" : ""}" style="--d:${(dab[n] || 0) + .3}s">${n}</i>`).join("")}</div></div>${P("🎉 Early Five wins a prize!", 4.2)}`; }
   return "";
 }
@@ -566,12 +662,12 @@ $("#look").onclick = () => { const admin = S && S.look || "dark", now = document
 let lastCall = 0, lastShout = 0;
 function draw(s) {
   S = s; const g = s.game, st = s.finale ? "finale" : g ? g.step : "lobby", fresh = st !== prev; look(); if (fresh) { podT.forEach(clearTimeout); podT = [] }
-  document.body.classList.toggle("lb", st === "lobby");
+  document.body.classList.toggle("lb", st === "lobby"); document.body.classList.toggle("sl", !s.finale && !!g && g.kind === "snakes" && g.phase === "play");
   zone($("#hd"), g && !s.finale ? `<h2>${g.icon} ${esc(g.name)}</h2>${g.i >= 0 && g.n > 1 && g.phase !== "end" ? `<span class="qno">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) ? `<span class="pts">🏆 ${g.ladder ? "" : "Up to "}${g.pts} pts</span>` : ""}${g.phase === "read" ? `<span class="listen">${g.say && g.say.length ? "🔊 Listen…" : "👀 Get ready…"}</span>` : ""}` : `<h2>Mehfil</h2>`);
   $("#tms").className = s.teams.length > 4 ? "t5" : s.teams.length > 2 ? "t3" : "";
   zone($("#tms"), s.teams.map(t => `<span class="team" style="background:${esc(t.color)}"><i>${esc(t.name)}</i> <b>${t.score}</b></span>`).join(" "));
   zone($("#mini"), g || s.finale ? `<img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span>` : "");
-  if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); feed(s); strip(s, fresh); fit();
+  if (zone($("#stage"), stage(s)) && $("#ink")) paint(ops); feed(s); strip(s, fresh); slDraw(s); fit();
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
   if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { podiumSounds(s.finale ? s.players.length : (g.rank || []).length, s.finale ? [] : g.awards) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
   if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
@@ -612,7 +708,7 @@ setInterval(() => {   // bring in each option at its moment, with a flash
   const g = S && S.game; if (!g || g.phase !== "read" || !g.steps) return; const t = serverNow() - g.read0;
   for (const e of document.querySelectorAll("#stage .opts > .opt.hid")) { const i = [...e.parentNode.children].indexOf(e); if (t >= (g.steps[i] ?? 0)) { e.classList.remove("hid"); e.classList.add("pop") } }
 }, 100);
-setInterval(() => { const g = S && S.game, c = $("#clock"), bar = $("#tbar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola";
+setInterval(() => { const g = S && S.game, c = $("#clock"), bar = $("#tbar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && g.kind !== "snakes";
   if (!on) { c.textContent = ""; c.className = ""; bar.className = ""; lastSec = -1; return }
   const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur || 1))); bar.firstChild.style.transform = `scaleX(${f})`; bar.className = f < .25 ? "on hot" : "on"; const n = Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)); c.style.setProperty("--f", f); if (n !== lastSec) { lastSec = n; c.innerHTML = `<span>${n}</span>`; c.className = n <= 5 ? "hot" : ""; if (n <= 5 && n > 0 && !g.allin) sfx.tick() } }, 100);
 /* ---- live drawing and reactions ---- */
