@@ -1171,7 +1171,7 @@ def new_room(name):
 """A customer rents one room. The owner (admin PIN) makes it, sets when it expires and passes on the activation code.
    The customer logs in at /host with email + code and can only do what HOST_DO lists, in that room, until it expires."""
 HOST_DO = {"start", "queue", "queuemany", "unqueue", "queueall", "move", "clearq", "qn", "qpack", "reuse", "reuseall", "next", "stop", "replay", "hint", "time", "pause",
-           "judge", "points", "kick", "addteam", "delteam", "team", "shuffle", "zero", "dskip", "ddel", "dclear", "set", "resetevent"}
+           "judge", "points", "kick", "addteam", "delteam", "team", "shuffle", "zero", "dskip", "ddel", "dclear", "set", "resetevent", "again"}
 HOST_SET = {"finale", "xnames"}   # everything else under "set" is the owner's
 EXPIRED = "This room has expired. Ask your organiser if you need more time."
 ONLINE = bool(os.environ.get("FLY_APP_NAME") or os.environ.get("PUBLIC_URL"))   # on the internet, not just the home Wi-Fi
@@ -1311,6 +1311,41 @@ def packs_of(packs, pack):
     if pack in packs: return [pack]
     L = pack.split(" + "); return L if all(k in packs for k in L) else []
 def start_game(r, gid, pack, n):
+    begin_game(r, gid, pack, n)   # raises if it can't start
+    x = dict(id=gid, pack=pack if packs_of(packs_cached(G[gid]), pack) else None, n=max(1, min(30, int(n or G[gid]["n"])))); L = r.setdefault("played", [])
+    same = next((y for y in L if (y["id"], y["pack"]) == (x["id"], x["pack"])), None)
+    if same: same["n"] = x["n"]
+    else: L.append(x); del L[:-40]
+def play_again(r, b):
+    """The game that just ended, or everything played so far, once more from 0 points. Only new questions, unless the host was told
+       they are used up and said yes (reuse)."""
+    g, L = r["game"], r.get("played", [])
+    if g and g["phase"] not in ("end", "error"): raise Oops("Another game is on now.")
+    if b.get("all"): L = [dict(x) for x in L]
+    else: L = [dict(x) for x in L if x["id"] == b.get("game") and x["pack"] == (b.get("pack") or None)][:1]
+    if not L: raise Oops("There is nothing to play again yet.")
+    need = (G.get(L[0]["id"]) or {}).get("min") or 1
+    if not b.get("all") and len(r["players"]) < need: raise Oops(f"This game needs at least {need} players.")
+    info = left_info(r); out = []
+    for x in L:
+        if x["id"] not in G: continue
+        I = info.get(x["id"]); own = packs_of(I["packs"], x["pack"]) if I else []
+        left = 30 if not I else sum(I["packs"][k] for k in own) if own else I["mix"] if I.get("mix") is not None else I["left"]
+        if left < 1:
+            if not b.get("reuse"): continue
+            keys = {y["key"] for k in own for y in packs_cached(G[x["id"]])[k]}   # only the categories being played again come round again
+            r["used"][x["id"]] = [k for k in r["used"].get(x["id"], []) if own and k not in keys]
+            left = max_rounds(r, x["id"], x["pack"])
+        out.append(dict(x, n=min(x["n"], left)))
+    if not out: raise Oops("Every question here has been played.")
+    for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
+    r["finale"] = False
+    if b.get("all"): r.update(game=None, queue=out + r["queue"], played=[]); touch(r)
+    else:
+        want = L[0]["n"]; start_game(r, out[0]["id"], out[0]["pack"], out[0]["n"])
+        for y in r["played"]:
+            if (y["id"], y["pack"]) == (out[0]["id"], out[0]["pack"]): y["n"] = want   # a shorter repeat doesn't shrink the game for good
+def begin_game(r, gid, pack, n):
     if gid not in G: raise Oops("That game is no longer available.")
     d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
     g = dict(id=gid, uid=secrets.token_hex(4), kind=d["kind"], pack=pack or "Mix", i=-1, phase="intro", ends=None, items=[], n=n, game_score={})
@@ -1856,8 +1891,9 @@ def admin(r, b):
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + (reveal_ms(kind(g)) if g["phase"] == "reveal" else 9000)
         if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
+    elif do == "again": play_again(r, b)
     elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
-        r.update(game=None, players={}, used={}, ded=[], dnow=None, finale=False); r.pop("dhold", None)
+        r.update(game=None, players={}, used={}, played=[], ded=[], dnow=None, finale=False); r.pop("dhold", None)
         for t in r["teams"]: t["score"] = 0
     elif do == "zero":
         for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
@@ -1874,7 +1910,7 @@ def view(r, role, me, base):
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     if r.get("cust"): s["exp"] = r["cust"]["exp"]
     if role == "admin":
-        s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
+        s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
     s["ded"] = ded_view(r, role)

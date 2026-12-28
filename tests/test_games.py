@@ -546,6 +546,27 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
+    # play again: new questions, everyone from 0; used-up questions only come back after a yes
+    with S.CV:
+        ar = S.new_room("Again"); ar["fresh"] = False; D = list(S.load_packs(S.G["dialogue"])); small = D[3]; m = len(S.load_packs(S.G["dialogue"])[small])
+        for i in range(3): ar["players"][f"a{i}"] = dict(id=f"a{i}", token=f"t{i}", name=f"N{i}", av=f"v{i}", score=50, team=None, seen=S.now())
+        ar["teams"] = [dict(id="t", name="T", color="#fff", score=9)]
+        def play(): g = ar["game"]; k = [x["key"] for x in g["items"]]; ar["used"].setdefault(g["id"], []).extend(k); g["phase"] = "end"; return k
+        bad = lambda b, want: (lambda e: (_ for _ in ()).throw(AssertionError((b, e))) if want not in e else None)(oops(lambda: S.play_again(ar, b)))
+        def oops(f):
+            try: f()
+            except S.Oops as e: return str(e)
+            return ""
+        bad({"game": "kbc"}, "nothing"); S.start_game(ar, "dialogue", small, m - 2); bad({"game": "dialogue", "pack": small}, "on now"); a = play()
+        S.play_again(ar, {"game": "dialogue", "pack": small}); b2 = play(); assert len(b2) == 2 and not set(a) & set(b2) and all(p["score"] == 0 for p in ar["players"].values()) and ar["teams"][0]["score"] == 0, "only the new ones are left, from 0"
+        bad({"game": "dialogue", "pack": small}, "has been played"); ar["used"]["dialogue"].append("other"); S.play_again(ar, {"game": "dialogue", "pack": small, "reuse": 1}); assert len(play()) == m - 2 and "other" in ar["used"]["dialogue"], "after a yes that category is fresh, others stay used"
+        S.start_game(ar, "kbc", None, 5); k1 = play(); S.start_game(ar, "snakes", None, 1); ar["game"]["phase"] = "end"; ar["players"]["a0"]["score"] = 70
+        assert [(x["id"], x["n"]) for x in S.view(ar, "admin", None, "")["played"]] == [("dialogue", m - 2), ("kbc", 5), ("snakes", 1)] and "played" not in S.view(ar, "tv", None, "")
+        S.play_again(ar, {"all": 1, "reuse": 1}); assert [x["id"] for x in ar["queue"]] == ["dialogue", "kbc", "snakes"] and ar["game"] is None and ar["players"]["a0"]["score"] == 0 and ar["played"] == []
+        ar["queue"].pop(0); S.advance(ar); assert ar["game"]["id"] == "kbc" and not set(k1) & {x["key"] for x in ar["game"]["items"]}, "the second evening has new questions"
+        S.ROOMS.pop(ar["code"])
+    assert "again" in S.HOST_DO, "the host has it too"
+    print("ok play again")
     # game night requests: anyone can send one, only the owner's PIN reads them, and what comes in is checked
     R0 = {"name": " Asha  Shah ", "email": "Asha@Example.com", "phone": "+1 555 123 4567", "event": "Shah Wedding", "date": time.strftime("%Y-%m-%d", time.localtime(time.time() + 9e5)), "time": "18:30", "hours": 1.5, "adults": 20, "kids": 5, "notes": "<b>hi</b>\nline 2",
           "games": [{"id": "kbc", "packs": [list(S.load_packs(S.G["kbc"]))[0], "made up"], "n": 12, "idea": "Space"}, {"id": "kbc"}, {"id": "nope"}, {"id": "snakes", "n": 9}, 7, {"id": "song", "n": float("nan")}], "status": "booked", "note": "x"}
