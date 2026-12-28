@@ -43,7 +43,6 @@ if (hp) { store.set("pin", hp[1]); history.replaceState(null, "", location.pathn
 const HOST = location.hash === "#host", hkey = store.get("hkey");   // opened by a customer from their own page: their login instead of the PIN
 let pin = store.get("pin");
 const dur = sec => { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` };
-const leftOf = (s, id, pack) => { const L = s.qleft && s.qleft[id]; if (!L) return null; return pack && L.packs[pack] != null ? L.packs[pack] : L.mix != null ? L.mix : L.left };
 const ONE = ["tambola", "snakes"];
 function rounds(s, x) { if (ONE.includes(x.id)) return 1; const want = x.n || s.defn[x.id] || 10, l = leftOf(s, x.id, x.pack); return l == null ? want : Math.min(want, l) }
 function secs(s, x) { return ONE.includes(x.id) ? 9 + (s.per[x.id] || 420) + 20 : 9 + rounds(s, x) * (s.per[x.id] || 40) + 20 }

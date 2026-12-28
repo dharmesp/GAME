@@ -20,6 +20,12 @@ function gameGroups() {   // [title, games] for the home page and the catalogue;
   const seen = GAME_GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);
   return [...GAME_GROUPS, ["✨ More games", more]].map(([t, ids]) => [t, ids.map(id => META.games.find(g => g.id === id)).filter(Boolean)]).filter(x => x[1].length);
 }
+function leftOf(s, id, pack) {   // questions left for a line-up entry; "A + B" is several categories together (packs_of on the server)
+  const L = s.qleft && s.qleft[id]; if (!L) return null;
+  if (pack && L.packs[pack] != null) return L.packs[pack];
+  const ks = pack ? pack.split(" + ") : []; if (ks.length > 1 && ks.every(k => L.packs[k] != null)) return ks.reduce((t, k) => t + L.packs[k], 0);
+  return L.mix != null ? L.mix : L.left;
+}
 async function goRoom(to, code) {   // open a room's page ("j" to play, "tv", "cast") if there is such a room; gives back what is wrong otherwise
   code = code.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) return "Type the four letters shown on the TV.";
   try { const r = await fetch(`/api/state?room=${code}&role=tv&v=`); if (r.status === 429) return "Too many wrong codes. Please wait a minute."; if (r.status === 404 || r.status === 400) return `No room called ${code}. Check the letters.` } catch { return "No connection. Please try again." }

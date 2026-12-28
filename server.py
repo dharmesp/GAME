@@ -1259,7 +1259,21 @@ def new_customer(b):
     exp = exp_ok(b.get("exp")); r = new_room(str(b.get("name") or "").strip())
     r["cust"] = dict(email=email, code=new_code(), exp=exp, key=secrets.token_urlsafe(24))
     r.update(ded_on=True, ded_std=True, music="bollywood")   # the customer can't change settings, so start from ones that suit any event
+    if b.get("req"): from_request(r, b["req"])
     return r
+def from_request(r, rid):
+    """Put the games somebody asked for on /request into their new room's line-up, with their categories and rounds."""
+    q = next((x for x in REQS if x["id"] == rid), None)
+    if not q: return
+    for x in q["games"]:
+        d = G.get(x["id"])
+        if not d: continue   # the game was removed since
+        pack = " + ".join(k for k in x["packs"] if k in packs_cached(d)) or None
+        r["queue"].append(dict(id=d["id"], pack=pack, n=max(1, min(int(x["n"] or d["n"]), max_rounds(r, d["id"], pack)))))
+    touch(r)
+    with REQ_LOCK:
+        try: req_save([{**x, "status": "booked", "room": r["code"]} if x["id"] == rid else x for x in REQS])
+        except Oops: pass   # the room is made; the owner can still mark the request by hand
 def edit_customer(r, b):
     c = r.get("cust")
     if not c: raise Oops("That is not a customer room.")
@@ -1291,6 +1305,11 @@ def item(g): return g["items"][g["i"]]
 def secs(r, s): return int(s * 1000 * r["pace"])
 
 ANTAKSHARI = "A B CH D DH G H J K KH L M N P R S T Y".split()
+def packs_of(packs, pack):
+    """A line-up entry's categories: one name, or several joined with " + " (from a customer's request). [] means a mix of all."""
+    if not isinstance(pack, str) or not pack: return []
+    if pack in packs: return [pack]
+    L = pack.split(" + "); return L if all(k in packs for k in L) else []
 def start_game(r, gid, pack, n):
     if gid not in G: raise Oops("That game is no longer available.")
     d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
@@ -1299,8 +1318,8 @@ def start_game(r, gid, pack, n):
         for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
     for p in r["players"].values(): p["fifty"] = True
     r["game"] = g; packs = load_packs(d)
-    pool = packs.get(pack) or [x for v in packs.values() for x in v]
-    if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
+    own = packs_of(packs, pack); pool = [x for k in own for x in packs[k]] or [x for v in packs.values() for x in v]
+    if gid == "song" and not any(packs[k] for k in own): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
     every_song = pool
     if gid == "song":   # a song without a clip is never asked (its film can still be a wrong option)
         pool = [x for x in pool if song_ok(x)]
@@ -1318,6 +1337,10 @@ def start_game(r, gid, pack, n):
     if not any(not x.get("finale") for x in fresh):
         r["game"] = None; raise Oops(f"Every {d['name']} question has been played in this room. Tap ↺ Reuse questions on its card to play them again.")
     pick = random.sample(fresh, len(fresh))   # always a random order; never the file's order
+    if len(own) > 1:   # several categories: take from each in turn, so a small one is not left out
+        seen = {}; rank = []
+        for x in pick: seen[x["pack"]] = seen.get(x["pack"], -1) + 1; rank.append(seen[x["pack"]])
+        pick = [x for _, x in sorted(zip(rank, pick), key=lambda t: t[0])]
     if gid == "song":
         g.update(phase="loading", want=n); cand = sorted(pick, key=lambda x: song_state(x) != "ready")[:n + 5]; touch(r)
         threading.Thread(target=load_songs, args=(r, g, cand, every_song), daemon=True).start(); return
@@ -1421,7 +1444,8 @@ def max_rounds(r, gid, pack):
     """Most rounds a game can have: the questions still unplayed in the chosen pack (or the whole game), at most 30."""
     L = left_info(r).get(gid)
     if not L: return 30
-    n = L["packs"].get(pack) if pack in L["packs"] else (L["mix"] if L.get("mix") is not None else L["left"])
+    own = packs_of(L["packs"], pack)
+    n = sum(L["packs"][k] for k in own) if own else (L["mix"] if L.get("mix") is not None else L["left"])
     return max(1, min(30, n))
 
 def round_secs(r, d):
@@ -1762,7 +1786,7 @@ def admin(r, b):
     elif do == "reuse" and b.get("game") in G: r["used"].pop(b["game"], None)
     elif do == "qpack" and isinstance(b.get("i"), int) and 0 <= b["i"] < len(r["queue"]):   # change a lined-up game's category
         q = r["queue"][b["i"]]; d = G[q["id"]]; pk = b.get("pack") or None
-        if pk is None or pk in packs_cached(d): q["pack"] = pk; q["n"] = max(1, min(int(q.get("n") or d["n"]), max_rounds(r, q["id"], pk)))
+        if pk is None or packs_of(packs_cached(d), pk): q["pack"] = pk; q["n"] = max(1, min(int(q.get("n") or d["n"]), max_rounds(r, q["id"], pk)))
     elif do == "reuseall": r["used"] = {}   # fresh start: every question in every game can come up again
     elif do == "next":
         # "seen" stops a double tap from skipping a step

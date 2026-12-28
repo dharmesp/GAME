@@ -53,7 +53,7 @@ const tick = (cls, val, html) => FORM ? `<label><input type="checkbox" class="${
 const mins = s => `about ${Math.max(1, Math.round(s / 60))} min`;
 function card(g) {
   const ks = Object.entries(g.packs || {}), n = ks.reduce((t, [, c]) => t + c, 0), one = ONE.includes(g.id), w = NOUN[g.id] || ["question", "questions"];
-  const cats = ks.length > 1 ? [tick("mix", "", "Mix of all"), ...ks.map(([k, c]) => tick("pk", k, `<span>${esc(k)} <em>(${c})</em></span>`))].join("") : "";
+  const cats = ks.length > 1 ? [tick("mix", "", g.id === "song" ? "All Hindi songs" : "Mix of all"), ...ks.map(([k, c]) => tick("pk", k, `<span>${esc(k)} <em>(${c})</em></span>`))].join("") : "";
   return `<div class="g" data-g="${g.id}">${FORM ? `<input type="checkbox" class="pick" id="g-${g.id}" aria-label="${esc(g.name)}">` : box}<i aria-hidden="true">${g.icon || "🎲"}</i><div><h3>${FORM ? `<label for="g-${g.id}">${esc(g.name)}</label>` : esc(g.name)}${g.min ? ` <small>· ${g.min} or more players</small>` : ""}</h3><p>${esc(g.rules || g.tag || "")}</p>${cats ? `<div class="c">${cats}</div>` : ""}${n ? FORM ? `<label class="ln sg">Suggest a new category: <input class="idea" maxlength="120"></label>` : `<div class="ln sg">Suggest a new category:</div>` : ""}</div>
     <div class="r">${n ? `<b>${n} ${w[n === 1 ? 0 : 1]}</b>` : ""}${one ? `<b>One full game</b><small>${mins(29 + g.per)}</small>` : `${FORM ? `<label class="ln">Rounds <input class="n" type="number" inputmode="numeric" min="1" max="${n ? Math.min(30, n) : 30}" placeholder="${g.n}"></label>` : `<span class="ln">Rounds</span>`}<small>Usual: ${g.n}, ${mins(29 + g.n * g.per)}</small><small>Most: ${n ? Math.min(30, n) : 30}</small>`}</div></div>`;
 }

@@ -556,6 +556,15 @@ try:
     assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("song", 0, None, "")], q["games"]
     RA = lambda **k: call("/api/requests", {**PINB, "id": q["id"], **k}); assert RA(do="status", status="contacted")["requests"][1]["status"] == "contacted" and "error" in RA(do="status", status="zz") and RA(do="note", note=" called ")["requests"][1]["note"] == "called"
     assert len(json.loads((Path(os.environ["DATA_DIR"]) / "requests.json").read_text("utf8"))) == 2 and len(RA(do="del")["requests"]) == 1 and "gone" in RA(do="note", note="x")["error"], "kept on disk; deleting removes it"
+    with S.CV:   # a request turns into a room with its games lined up; several categories in one game are asked in equal parts
+        W = list(S.load_packs(S.G["world"])); D = list(S.load_packs(S.G["dialogue"]))
+        S.new_request({"name": "Combo", "email": "c@x.yz", "games": [{"id": "world", "packs": W[:3], "n": 9}, {"id": "kbc"}, {"id": "snakes"}, {"id": "dialogue", "packs": [D[3]], "n": 30}]}, "test"); rq = S.REQS[0]
+        cb = S.new_customer({"email": "c@x.yz", "exp": soon(9e6), "req": rq["id"]}); assert [(x["id"], x["pack"], x["n"]) for x in cb["queue"]] == [("world", " + ".join(W[:3]), 9), ("kbc", None, 10), ("snakes", None, 1), ("dialogue", D[3], len(S.load_packs(S.G["dialogue"])[D[3]]))], cb["queue"]
+        assert S.REQS[0]["status"] == "booked" and S.REQS[0]["room"] == cb["code"]
+        S.start_game(cb, "world", cb["queue"][0]["pack"], 9); assert sorted(x["pack"] for x in cb["game"]["items"]) == sorted(W[:3] * 3), "three from each"
+        S.start_game(cb, "dialogue", " + ".join((D[0], D[3])), 20); c = [x["pack"] for x in cb["game"]["items"]]; assert len(c) == 20 and c.count(D[3]) == len(S.load_packs(S.G["dialogue"])[D[3]]), "a small category gives all it has, the other fills up"
+        assert S.packs_of({"A": 1, "A + B": 1}, "A + B") == ["A + B"] and S.packs_of({"A": 1}, "A + gone") == [] and S.new_customer({"email": "d@x.yz", "exp": soon(9e6), "req": "nope"})["queue"] == []
+        S.ROOMS.pop(cb["code"])
     for _ in range(4): x = call("/api/request", R0)
     assert "several requests" in x["error"] and len(call("/api/requests", PINB)["requests"]) == 4, "five an hour from one visitor"
     assert "PIN" in call("/api/requests", {"host": hk})["error"] and "Asha" not in json.dumps([call("/api/meta"), call("/api/open")]), "customers and visitors can't read them"
