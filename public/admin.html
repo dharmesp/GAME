@@ -67,7 +67,7 @@ details.set{background:var(--bg2);border-radius:16px;padding:.8rem 1rem}details.
 #toast{position:fixed;bottom:6.5rem;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a0a1f;font-weight:700;padding:.6em 1.2em;border-radius:12px;z-index:50;max-width:90vw}
 .plb{display:grid;gap:.4rem;padding:.7rem .8rem;border-radius:14px;background:#ff5c9314;border:1px solid #ff5c9355}.plb .dim{font-size:.88rem}.pls{display:flex;flex-wrap:wrap;gap:.4rem}.pls button{padding:.45rem .8rem;font-size:.92rem;border-radius:99px}.pls small{opacity:.7;font-weight:400;margin-left:.2rem}
 /* customer's guided setup */
-.wz{display:grid;gap:1rem}.st{background:var(--bg2);border-radius:18px;padding:1.1rem;display:grid;gap:.8rem;align-content:start;min-width:0}.st h2{display:flex;gap:.6rem;align-items:center}.st h2 i{font-style:normal;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--gold);color:#2a0a1f;display:grid;place-items:center;font-size:1.2rem;font-weight:800}
+.wz{display:grid;gap:1rem}.st{background:var(--bg2);border-radius:18px;padding:1.1rem;display:grid;gap:.8rem;align-content:start;min-width:0}.st h2{display:flex;gap:.6rem;align-items:center}.aib{border:2px solid var(--gold);border-radius:18px;padding:1rem 1.1rem;display:grid;gap:.7rem;background:var(--bg2);min-width:0}.aib:empty{display:none}.aib h3,.aib p,.aib ol{margin:0}.aib ol{padding-left:1.3rem}.aib textarea{width:100%;font:inherit;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.aikey,.aires{display:grid;gap:.6rem;min-width:0}.aiex{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}.aib button:not(.go):not(.no){background:var(--bg);border:2px solid var(--line)}.aic input,.aib input[type=checkbox]{accent-color:var(--gold)}@media(max-width:61.99rem){.aib .aibar{bottom:5.2rem}}.aiex button{font-size:.9rem;font-weight:600;text-align:left;white-space:normal}.aic{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:.6rem;align-items:start;background:var(--bg);border-radius:12px;padding:.6rem .8rem}.aic input{width:1.3rem;height:1.3rem;margin:0}.aic .tag{font-size:.75rem;font-weight:800;border-radius:99px;padding:.15em .7em;background:var(--teal);color:#06231f}.aic .tag.change{background:var(--gold);color:#2a0a1f}.aic .tag.remove{background:var(--red);color:#fff}.aiq{display:flex;flex-wrap:wrap;gap:.2rem .9rem;overflow-wrap:anywhere;min-width:0}.aiq b{flex:1 0 100%}.aiq img{height:2.2rem;border-radius:4px}.aiq small{color:var(--dim)}.aiq .ok{color:var(--teal);font-weight:700}.aiq.old{opacity:.7;text-decoration:line-through}.aibar{position:sticky;bottom:.5rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:var(--bg2);padding:.5rem 0}.st h2 i{font-style:normal;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--gold);color:#2a0a1f;display:grid;place-items:center;font-size:1.2rem;font-weight:800}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem}.big button{min-height:3.6rem;border:3px solid transparent;background:#ffffff14;font-size:1.05rem}.big button.on{border-color:var(--gold);background:#ffffff2b}.big button small{display:block;font-weight:400;color:var(--dim)}
 .plan{display:flex;flex-wrap:wrap;gap:.4rem}.plan span{background:#ffffff14;border-radius:99px;padding:.3em .8em}.st .go.xl{font-size:1.25rem;min-height:3.6rem}
 .st .lq{background:#ffffff12}.st .lq input,.st .lq select{background:var(--bg)}.grip{display:inline-block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:.5rem .7rem .5rem .2rem;color:var(--gold);font-size:1.2rem}.rl{margin-right:.3rem}@media(max-width:61.99rem){.st .lq .row input{margin-right:0!important}.st .lq .rl{margin-right:auto}}.lq.drag{outline:2px solid var(--gold);opacity:.85}
@@ -403,7 +403,7 @@ async function edLoad(gid) {
   if (edDirty && !await ask("You have unsaved changes. Throw them away?")) { $("#edg").value = ED.game; return }
   const r = await act({ game: gid }, "/api/content"); if (!r) return;
   const n = FIELDS[gid].length; store.set("aedit", gid);
-  ED = { game: gid, n, packs: r.packs.map(p => ({ name: p.name, notes: p.notes, rows: p.lines.map(l => toRow(l, n)) })) }; edDirtySet(false); edDraw();
+  ED = { game: gid, n, guide: r.guide, packs: r.packs.map(p => ({ name: p.name, notes: p.notes, rows: p.lines.map(l => toRow(l, n)) })) }; edDirtySet(false); edDraw();
 }
 function edRow(pi, ri, r, err) {
   const lab = FIELDS[ED.game]; const inp = (i, v, l) => `<label class="${lab.length === 1 ? "wide" : ""}">${esc(l)}<input data-p="${pi}" data-r="${ri}" data-f="${i}" value="${esc(v)}"></label>`;
@@ -413,6 +413,7 @@ function edDraw(errs = []) {
   const em = {}; for (const e of errs) em[e.pack + "-" + e.row] = e.msg;
   const total = ED.packs.reduce((a, p) => a + p.rows.length, 0), eg = META.games.filter(g => g.file);
   $("#ed").innerHTML = `<div class="ed-top"><select id="edg" aria-label="Game">${eg.map(g => `<option value="${g.id}" ${g.id === ED.game ? "selected" : ""}>${g.icon} ${esc(g.name)}</option>`).join("")}</select><input id="edq" type="search" placeholder="🔍 Search questions" aria-label="Search questions"></div>
+    <div id="aib" class="aib"></div>
     <p class="dim">${total} questions in ${ED.packs.length} pack${ED.packs.length === 1 ? "" : "s"}. Changes are used from the next game you start. Packs show up in the pack menu on the game card.</p>
     ${ED.packs.map((p, pi) => `<details class="pk" ${ED.packs.length <= 2 || p.open || errs.some(e => e.pack === pi) ? "open" : ""} data-pk="${pi}"><summary>${esc(p.name || "New pack")} <span class="dim">(${p.rows.length})</span></summary>
       <div class="pk-hd"><input data-pn="${pi}" value="${esc(p.name)}" placeholder="Pack name" aria-label="Pack name"><button data-ed="add" data-p="${pi}">➕ Add question</button><button class="no" data-ed="delpack" data-p="${pi}">Delete pack</button></div>
@@ -421,8 +422,54 @@ function edDraw(errs = []) {
       ${p.rows.length > 4 ? `<button data-ed="add" data-p="${pi}" style="margin-top:.5rem">➕ Add question</button>` : ""}</details>`).join("")}
     <button data-ed="addpack">➕ New pack</button>
     <div id="edbar" hidden><span>Unsaved changes</span><button data-ed="discard">Discard</button><button class="go" data-ed="save">💾 Save questions</button></div>`;
-  edDirtySet(edDirty);
+  edDirtySet(edDirty); AIX ? aiDraw() : aiGet();
 }
+/* ---- ✨ Ask AI: explains the game, takes a request in plain words, shows the suggestions; nothing is saved until ticked ones are saved */
+let AIX = null, aiT = 0; const AIW = {};   // what the server says; the text typed per game
+async function aiCall(b) { const r = await act(b, "/api/ai"); if (r) { AIX = r; aiDraw() } return r }
+async function aiGet() { if (!await aiCall({ do: "get" }) && AIX && AIX.job && AIX.job.state === "running") { clearTimeout(aiT); aiT = setTimeout(aiGet, 4000) } }   // a network hiccup must not leave it on "Thinking…"
+function aiFields(line, cls) {
+  const lab = FIELDS[ED.game], r = toRow(line, ED.n);
+  return `<div class="aiq ${cls || ""}">${r.img.startsWith("flag:") && /^flag:[a-z-]+$/.test(r.img) ? `<img src="/flags/${r.img.slice(5)}.svg" alt="Flag">` : ""}<b>${esc(r.f[0])}</b>${r.f.slice(1).map((v, i) => v ? `<span class="${/^(right|real|1st|film \(|answer)/i.test(lab[i + 1]) ? "ok" : ""}"><small>${esc(lab[i + 1].replace(/ \(.*/, ""))}</small> ${esc(v)}</span>` : "").join("")}${r.en ? `<span><small>English</small> ${esc(r.en)}</span>` : ""}</div>`;
+}
+function aiDraw() {
+  const el = $("#aib"); if (!el || !ED || !AIX) return; clearTimeout(aiT);
+  const g = META.games.find(x => x.id === ED.game), gd = ED.guide, j = AIX.job && AIX.job.game === ED.game ? AIX.job : null, busy = AIX.job && AIX.job.state === "running", first = (ED.packs.find(p => p.rows.length) || { rows: [] }).rows[0];
+  if (busy) aiT = setTimeout(aiGet, 1500);
+  const key = AIX.key_set ? "" : `<div class="aikey"><b>🔑 First, connect your Claude API key</b><ol><li>Open <code>platform.claude.com</code> and sign in or sign up. This is separate from a Claude.ai subscription and is billed by use.</li><li>Under <b>Billing</b>, add a little credit and set a monthly limit.</li><li>Under <b>API keys</b>, create a key, copy it and paste it here.</li></ol><form id="aikf" class="row"><input id="aik" type="password" autocomplete="off" placeholder="sk-ant-api…" aria-label="Claude API key"><button class="go">Save key</button></form><p class="dim">The key stays on the server. Customers, TVs and phones never see it.</p></div>`;
+  const n = j && j.changes ? j.changes.length : 0, off = AIX.off || (AIX.off = {});
+  let out = "";
+  if (j && j.state === "running") out = `<p class="aist">✨ ${j.n ? `Writing… ${j.n} so far` : "Thinking…"} <span class="dim">This can take a minute or two.</span></p>`;
+  else if (busy) out = `<p class="aist">✨ Working on a request for ${esc((META.games.find(x => x.id === AIX.job.game) || {}).name || "another game")}…</p>`;
+  else if (j && j.state === "error") out = `<p class="aist" style="color:var(--red)">⚠️ ${esc(j.error)}</p>`;
+  else if (j && j.state === "saved") out = `<p class="aist">✅ Saved ${j.saved} change${j.saved === 1 ? "" : "s"}. They are used from the next game you start. <button data-ai="undo">↩ Undo</button></p>`;
+  else if (j && j.state === "done") {
+    let last = "";
+    out = `<div class="aires"><p>💬 ${esc(j.reply)}</p>${j.left.length ? `<p class="dim">${j.left.map(esc).join(" · ")}</p>` : ""}${n ? `<p class="dim">Read them through before saving: AI can get facts and spellings wrong. Untick what you don't want.</p>
+      ${j.changes.map((c, i) => { const h = c.pack !== last ? `<h3>${c.new ? "🆕 New category: " : "📂 "}${esc(c.pack)}</h3>` : ""; last = c.pack; return `${h}<label class="aic"><input type="checkbox" data-aip="${i}" ${off[i] ? "" : "checked"}><span class="tag ${c.op}">${{ add: "New", change: "Change", remove: "Remove" }[c.op]}</span><div>${c.op === "remove" ? aiFields(c.was, "old") : aiFields(c.line)}${c.op === "change" ? `<details><summary class="dim">Now</summary>${aiFields(c.was, "old")}</details>` : ""}</div></label>` }).join("")}` : ""}
+      <div class="aibar">${n ? `<button class="go" data-ai="save">💾 Save <span id="ain">${n - Object.values(off).filter(Boolean).length}</span> ticked</button>` : ""}<button data-ai="drop">Discard</button><span class="dim">Not quite right? Say what to change in the box above and ask again.</span></div></div>`;
+  }
+  zone(el, `<h3>✨ Ask AI for questions: ${g.icon} ${esc(g.name)}</h3>
+    <p><b>How it's played:</b> ${esc(gd.rules)}</p><p><b>What a good question looks like:</b> ${esc(gd.about)}</p>
+    ${first ? `<details><summary>See an example question</summary>${aiFields(toLine(first))}</details>` : ""}
+    ${key || `<div><b>Tap an example and change it, or write your own:</b><div class="aiex">${gd.ex.map((x, i) => `<button data-ai="ex" data-i="${i}">${esc(x)}</button>`).join("")}</div></div>
+    <textarea id="ait" rows="3" maxlength="2000" placeholder="Say what you want: how many, for whom, which category" aria-label="What should the AI do?"></textarea>
+    <div class="row"><button class="go" data-ai="ask" ${busy ? "disabled" : ""}>✨ ${j && j.state === "done" ? "Ask again" : "Ask AI"}</button><span class="dim">Nothing is saved until you say so.${j && j.cost ? ` That request cost about $${j.cost.toFixed(2)}.` : ""}</span></div>`}${out}
+    ${AIX.key_set ? `<details class="dim"><summary>Key and cost</summary><p>Key ending ${esc(AIX.key_hint)} · about $${AIX.spend.toFixed(2)} this month (estimate). The exact bill is on platform.claude.com, where you can set a limit. Only your request and this game's questions are sent, never guests or customers. Anthropic keeps requests for 30 days.</p>${AIX.key_env ? "" : `<button class="no" data-ai="clearkey">Remove key</button>`}</details>` : ""}`);
+  const t = $("#ait"); if (t && document.activeElement !== t) t.value = AIW[ED.game] ?? (j && j.state !== "saved" ? j.text : "");
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-ai]"); if (!b || !ED) return; const w = b.dataset.ai, j = AIX && AIX.job, t = $("#ait");
+  if (w === "ex") { AIW[ED.game] = t.value = ED.guide.ex[+b.dataset.i]; t.focus(); return }
+  if (w === "clearkey") { if (await ask("Remove the Claude API key from the server?")) aiCall({ do: "clearkey" }); return }
+  if (edDirty && w !== "drop") return toast("Save or discard your own changes first");
+  b.disabled = true;
+  if (w === "ask") { await aiCall({ do: "ask", game: ED.game, text: t.value, again: j && j.state === "done" && j.game === ED.game ? 1 : 0 }); b.disabled = !!(AIX.job && AIX.job.state === "running"); return }
+  const r = await aiCall({ do: w, id: j && j.id, ...(w === "save" ? { pick: j.changes.map((_, i) => i).filter(i => !(AIX.off || {})[i]) } : {}) }); b.disabled = false;
+  if (r && w !== "drop") { delete AIW[ED.game]; if (w === "undo") toast("Undone: the questions are as they were"); META = null; await loadMeta(); edCards(); edLoad(ED.game) }
+});
+document.addEventListener("submit", async e => { if (e.target.id !== "aikf") return; e.preventDefault(); const k = $("#aik").value.trim(); if (k && await aiCall({ do: "key", key: k })) toast("Key works and is saved") });
+document.addEventListener("input", e => { if (e.target.id === "ait") AIW[ED.game] = e.target.value; if (e.target.dataset.aip != null) { AIX.off[e.target.dataset.aip] = !e.target.checked; const n = $("#ain"); if (n) n.textContent = AIX.job.changes.length - Object.values(AIX.off).filter(Boolean).length } });
 async function edAct(b) {
   const d = b.dataset, pi = +d.p, ri = +d.r, keepOpen = () => ED.packs.forEach((p, i) => p.open = !!($(`[data-pk="${i}"]`) || {}).open);
   if (d.ed === "save") return edSave();

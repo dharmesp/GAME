@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
+import ai
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -182,6 +183,14 @@ def raw_packs(f):
         cur["lines"].append(line)
     return packs
 
+def line_err(l, kind):
+    """What is wrong with a question line, in words for the admin (None: nothing)."""
+    it = None if l.startswith("#") else parse_line(l, kind)
+    if not it or not it.get("a"): return "Fill in the question and the answer."
+    if kind == "order" and len({x.casefold() for x in it["seq"]}) < 4: return "The 4 items must all be different."
+    if kind == "choice" and (len(it["wrong"]) < 3 or not all(it["wrong"])): return "Needs the right answer and 3 wrong ones."
+    if kind == "choice" and len({it["a"].lower(), *[w.lower() for w in it["wrong"]]}) < 4: return "The 4 options must all be different."
+
 def save_raw(g, packs):
     if not isinstance(packs, list): raise Oops("Bad request")
     kind, out, names, errs, total = ckind(g), [], set(), [], 0
@@ -195,11 +204,8 @@ def save_raw(g, packs):
         if name.lower() in names: errs.append(dict(pack=pi, row=-1, msg=f'Two packs are called "{name}".'))
         names.add(name.lower())
         for ri, l in enumerate(lines):
-            it = None if l.startswith("#") else parse_line(l, kind)
-            if not it or not it.get("a"): errs.append(dict(pack=pi, row=ri, msg="Fill in the question and the answer.")); continue
-            if kind == "order" and len({x.casefold() for x in it["seq"]}) < 4: errs.append(dict(pack=pi, row=ri, msg="The 4 items must all be different.")); continue
-            if kind == "choice" and (len(it["wrong"]) < 3 or not all(it["wrong"])): errs.append(dict(pack=pi, row=ri, msg="Needs the right answer and 3 wrong ones.")); continue
-            if kind == "choice" and len({it["a"].lower(), *[w.lower() for w in it["wrong"]]}) < 4: errs.append(dict(pack=pi, row=ri, msg="The 4 options must all be different.")); continue
+            msg = line_err(l, kind)
+            if msg: errs.append(dict(pack=pi, row=ri, msg=msg))
         total += len(lines)
         notes = [" ".join(str(x).split()) for x in pk.get("notes", []) if isinstance(x, str) and str(x).strip()]
         out.append(dict(name=name, notes=notes, lines=lines))
@@ -258,7 +264,98 @@ def content_api(b):
             tasks = [(t, g["id"], pk) for pk, items in load_packs(g).items() for it in items for t in item_texts(g["id"], it)]
             out["voice"] = "started" if start_job(tasks) else "busy"
         return out
-    return {"game": g["id"], "kind": ckind(g), "packs": read_raw(g)}
+    return {"game": g["id"], "kind": ckind(g), "packs": read_raw(g), "guide": dict(rules=g["rules"], about=ai.GUIDE[g["id"]]["about"], ex=ai.GUIDE[g["id"]]["ex"])}
+
+# ---------------------------------------------------------------- ✨ Ask AI (owner only; ai.py talks to Claude)
+AIJ, AIL = {}, threading.Lock()   # the last request and its suggestions; one at a time. Nothing is saved until the owner ticks it.
+def ckey(): return os.environ.get("ANTHROPIC_API_KEY", "") or SET["claude_key"]
+def ai_flags(g): return sorted(f.stem for f in (PUBLIC / "flags").glob("*.svg")) if g["id"] == "world" else []
+def ai_changes(g, raw):
+    """Turn the suggestions into lines, with the same checks as the editor. Returns (good ones, how many were left out and why)."""
+    kind, packs, flags = ckind(g), read_raw(g), ai_flags(g); good, bad = [], collections.Counter(); touched = set()
+    def ident(l): it = parse_line(l, kind); return (it["q"].casefold(), it["a"].casefold(), it.get("img"))
+    have = {ident(l) for p in packs for l in p["lines"] if not line_err(l, kind)}
+    for c in raw[:60]:
+        if not isinstance(c, dict): continue
+        op, was, cat = c.get("op"), "", " ".join(str(c.get("category") or "").split()).lstrip("# ")[:60]
+        if op in ("change", "remove"):
+            m = re.fullmatch(r"(\d+)\.(\d+)", str(c.get("id") or "").strip()); i, j = (int(m[1]) - 1, int(m[2]) - 1) if m else (-1, -1)
+            if not (0 <= i < len(packs) and 0 <= j < len(packs[i]["lines"])) or (i, j) in touched: bad["pointed at a question that isn't there"] += 1; continue
+            touched.add((i, j)); was, cat = packs[i]["lines"][j], packs[i]["name"]
+        elif op != "add": continue
+        line = "" if op == "remove" else ai.to_line(g["id"], c, was)
+        if op != "remove":
+            why = line_err(line, kind)
+            img = (parse_line(line, kind) or {}).get("img", "")
+            if not why and op == "add" and img and img[5:] not in flags: why = "no picture of that flag"
+            if not why and g["id"] == "kahevat" and GU_RE.search(line) and len([x for x in line.split("en:")[-1].split("|")[0].split(";") if x.strip()]) < 5: why = "English missing"
+            if not why and line == was: why = "nothing changed"
+            if not why and op == "add" and ident(line) in have: why = "already in the game"
+            if not why and op == "add" and not cat: why = "no category"
+            if why: bad[why.rstrip(".").lower()] += 1; continue
+            have.add(ident(line))
+        cat = next((p["name"] for p in packs if p["name"].lower() == cat.lower()), cat)
+        good.append(dict(op=op, pack=cat, new=not any(p["name"] == cat for p in packs), line=line, was=was))
+    return good, [f"{n} left out: {w}" for w, n in bad.items()]
+def ai_run(g, text, before):
+    job = AIJ
+    try:
+        out, cost = ai.suggest(ckey(), g, read_raw(g), text, before, ai_flags(g), lambda n: job.update(n=n))
+        good, left = ai_changes(g, out["changes"])
+        done = dict(state="done", reply=str(out.get("reply") or "")[:600], changes=good, left=left, raw=out["changes"][:60], cost=cost)
+    except ai.AIErr as e: done = dict(state="error", error=str(e), cost=getattr(e, "cost", 0))
+    except Exception as e: print("Ask AI:", repr(e), flush=True); done = dict(state="error", error="Something went wrong. Try again.", cost=0)
+    with AIL:
+        month = time.strftime("%Y-%m"); SET["ai_spend"] = {month: SET["ai_spend"].get(month, 0) + done["cost"]}; save_settings()
+        job.update(done)
+def ai_api(b):
+    global AIJ
+    do = b.get("do")
+    if do == "key":
+        k = str(b.get("key") or "").strip()
+        if not k.startswith("sk-ant-") or k.startswith("sk-ant-admin"): raise Oops("That doesn't look like a Claude API key. It starts with sk-ant-api.")
+        try: ai.check_key(k)
+        except ai.AIErr as e: raise Oops(str(e))
+        SET["claude_key"] = k; save_settings()
+    elif do == "clearkey": SET["claude_key"] = ""; save_settings()
+    elif do == "ask":
+        g = G.get(b.get("game")); text = str(b.get("text") or "").strip()[:2000]
+        if not g or g["id"] not in ai.GUIDE: raise Oops("This game has no questions to add to.")
+        if not ckey(): raise Oops("Add your Claude API key first.")
+        if not text: raise Oops("Type what you would like, or tap an example.")
+        with AIL:
+            if AIJ.get("state") == "running": raise Oops("The AI is still working on your last request.")
+            before = dict(text=AIJ["text"], raw=AIJ["raw"]) if b.get("again") and AIJ.get("state") == "done" and AIJ["game"] == g["id"] else None
+            AIJ = dict(id=secrets.token_hex(4), game=g["id"], text=text, state="running", n=0)
+            threading.Thread(target=ai_run, args=(g, text, before), daemon=True).start()
+    elif do in ("save", "undo", "drop"):
+        with AIL:
+            if AIJ.get("id") != b.get("id") or AIJ.get("state") == "running": raise Oops("These suggestions are gone. Ask again.")
+            g = G[AIJ["game"]]
+            if do == "drop": AIJ = {}
+            elif do == "undo":
+                if not AIJ.get("undo") or qfile(g["file"]).read_text("utf-8-sig") != AIJ["after"]: raise Oops("The questions have been changed since, so this can't be undone here.")
+                content_api({"game": g["id"], "packs": AIJ["undo"]}); AIJ = {}
+            elif AIJ["state"] == "done":
+                pick = {i for i in b.get("pick") or [] if isinstance(i, int)}; packs = read_raw(g); undo = json.loads(json.dumps(packs)); n = 0
+                for i, c in enumerate(AIJ["changes"]):
+                    if i not in pick: continue
+                    p = next((p for p in packs if p["name"] == c["pack"] and (c["op"] == "add" or c["was"] in p["lines"])), None)
+                    if c["op"] == "add":
+                        if not p: p = dict(name=c["pack"], notes=[], lines=[]); packs.append(p)
+                        p["lines"].append(c["line"])
+                    elif not p: continue   # edited or deleted by hand in the meantime
+                    elif c["op"] == "remove": p["lines"].remove(c["was"])
+                    else: p["lines"][p["lines"].index(c["was"])] = c["line"]
+                    n += 1
+                if not n: raise Oops("Tick at least one suggestion.")
+                out = content_api({"game": g["id"], "packs": packs})
+                if out.get("errors"): raise Oops("These could not be saved: " + out["errors"][0]["msg"])
+                AIJ = dict(id=AIJ["id"], game=g["id"], text=AIJ["text"], state="saved", saved=n, undo=undo, after=qfile(g["file"]).read_text("utf-8-sig"))
+            else: raise Oops("These suggestions are gone. Ask again.")
+    k = ckey()
+    return dict(key_set=bool(k), key_hint="…" + k[-4:] if k else "", key_env=bool(os.environ.get("ANTHROPIC_API_KEY")), spend=round(SET["ai_spend"].get(time.strftime("%Y-%m"), 0), 2),
+                job={x: AIJ[x] for x in ("id", "game", "text", "state", "n", "reply", "changes", "left", "cost", "error", "saved") if x in AIJ} or None)
 
 def load_packs(g):
     """Read content files fresh each time, so edits show up without a restart."""
@@ -769,7 +866,7 @@ def load_songs(r, g, cand, pool=()):
    Everything is fetched once by the admin's "Prepare" button and kept in data/voice/, so the game never waits on the internet."""
 VOICE = DATA / "voice"; VOICE.mkdir(exist_ok=True)
 _set_f, _vc_f = DATA / "settings.json", VOICE / "index.json"
-SET = dict(google_key="", tts=True, native=True, voice_gu="", voice_hi="", voice_en="", rate=0.9, wifi_ssid="", wifi_pass="")
+SET = dict(google_key="", tts=True, native=True, voice_gu="", voice_hi="", voice_en="", rate=0.9, wifi_ssid="", wifi_pass="", claude_key="", ai_spend={})
 try: SET.update({k: v for k, v in json.loads(_set_f.read_text("utf8")).items() if k in SET})
 except Exception: pass
 ENV_KEY = os.environ.get("GOOGLE_API_KEY", "")
@@ -1804,9 +1901,10 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
+        if a == "/api/ai": return self.send(200, ai_api(b))
         if a == "/api/dedicate": return self.send(200, dedicate(b))
         if a == "/api/dedtv": b["_from"] = self.ip(); return self.send(200, ded_report(b))
         if a == "/api/ytsearch": return self.send(200, yt_search(b))

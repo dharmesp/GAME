@@ -5,11 +5,12 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 
 ## Layout
 - `server.py`: everything on the server: content loading, answer matching, game engine, HTTP.
+- `ai.py`: "✨ Ask AI" on the Questions tab: `GUIDE` explains each game (shown to the owner and sent to Claude) with example requests; plain HTTPS call to the Claude API. `ai_*` in `server.py` checks, saves and undoes.
 - `public/`: `admin.html`, `tv.html`, `play.html` (phone), `index.html`, `common.js`, `common.css`.
 - `content/*.txt`: questions, one per line, fields split by `|`. `# Name` starts a pack. Read at every game start.
 - Question edits made on a hosted site (`DATA_DIR` set) are saved in `DATA_DIR/content`, never in `content/`. Read question files through `qfile()`. After an update `merge_edits()` adds the new questions and keeps the edits.
 - `data/` (not in git): admin PIN, saved rooms, song preview cache. `songs/`: the user's own mp3s, not in git.
-- `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`.
+- `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`. `tests/test_ai.py` tests Ask AI against a stand-in (`fake_claude.py`): no key, no cost.
 
 ## How it works
 - Screens long-poll `/api/state`; a room's `v` number changes whenever anything changes. Drawing strokes and emoji reactions use `/api/live`.
@@ -39,5 +40,6 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Typed answers must accept loose spelling in Roman, Gujarati and Hindi script (`judge()`).
 - Update only changed parts of a page (`zone()`), so typing on phones is not interrupted.
 - Star photos are freely licensed; keep `public/avatars/CREDITS.txt` in step (`fetch_photos.py`).
+- **Ask AI:** owner's PIN only, never `/host`. Suggestions are never saved without the owner ticking them. Send Claude only the request and that game's questions, never players or customers. The key never leaves the server. A new game with a content file needs a `GUIDE` entry (the tests check).
 - Bilingual lines: `en: question ; right ; wrong ; wrong ; wrong` in `kahevat_mcq.txt` shows English under the Gujarati on the TV and phones. Every Gujarati line there needs one (the tests check).
 - Question pictures: `img: flag:xx` in a content line shows `public/flags/xx.svg` (run `fetch_flags.py`). The TV and phones get a coded link, never the file name.
