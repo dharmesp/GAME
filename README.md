@@ -22,7 +22,7 @@ Everything in `content/` is plain text: open it, add lines, save. New questions 
 - `kahevat_mcq.txt` kahevat with funny options, `kbc.txt` quiz ladder, `muhavara.txt`, `songs.txt`, `emoji.txt`, ...
 - Lines starting with `#` begin a new pack.
 - Real song intros: put mp3s named `Song - Film.mp3` in `songs/`. They show up as the "My songs folder" pack.
-- Stars: edit `avatars.txt` (name | emoji). Made-up characters only, no real actors. Epic pictures' credits: `public/avatars/CREDITS.txt`.
+- Stars: edit `avatars.txt` (name | emoji). Made-up characters only: no real people, nobody from religious stories.
 
 ## Voice and Gujarati script (optional, Google)
 With a Google API key, the TV reads every question aloud (Gujarati questions in a Gujarati voice, English ones in an Indian English voice), then reads the options one by one, and only then opens the answers. Gujarati and Hindi typed in English letters is also shown in its own script (`Diva tale andharu` → દીવા તળે અંધારું), and Tambola numbers are called in Gujarati.

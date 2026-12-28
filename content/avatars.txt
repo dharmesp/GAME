@@ -1,98 +1,100 @@
 # Filmy Heroes
-# Format: name | emoji | - (emoji only) or the Wikipedia page of an old painting. Made-up characters only: never a real actor's name or photo.
-Romeo Rickshawala | 🛺 | -
-Slow-Motion Singh | 🕶️ | -
-Hero Number Zero | 🦸 | -
-Disco Dadaji | 🕺 | -
-Inspector Idli | 👮 | -
-Dramebaaz Dev | 🎭 | -
-Jumping Jignesh | 🤸 | -
-Biceps Bhai | 💪 | -
-Tiger Tingu | 🐯 | -
-Cowboy Chaman | 🤠 | -
-Professor Paneer | 🤓 | -
-Muchhad Mastana | 🥸 | -
-Banjo Bankelal | 🪕 | -
-Rocket Ramesh | 🚀 | -
-Captain Kachori | ⚓ | -
+# Format: name | emoji. Made-up characters only: no real people, and nobody from any religion's stories.
+Romeo Rickshawala | 🛺
+Slow-Motion Singh | 🕶️
+Hero Number Zero | 🦸
+Disco Dadaji | 🕺
+Inspector Idli | 👮
+Dramebaaz Dev | 🎭
+Jumping Jignesh | 🤸
+Biceps Bhai | 💪
+Tiger Tingu | 🐯
+Cowboy Chaman | 🤠
+Professor Paneer | 🤓
+Muchhad Mastana | 🥸
+Banjo Bankelal | 🪕
+Rocket Ramesh | 🚀
+Captain Kachori | ⚓
 
 # Filmy Heroines
-Chandni Chowmein | 🍜 | -
-Glycerine Devi | 😭 | -
-Thumka Queen | 💃 | -
-Selfie Sundari | 🤳 | -
-Rani Rasmalai | 👸 | -
-Bijli Baby | 💡 | -
-Twinkle Tikki | ✨ | -
-Masala Mohini | 🌶️ | -
-Lipstick Lata | 💄 | -
-Chashma Chameli | 👓 | -
-Suitcase Sangeeta | 🧳 | -
-Jhumka Jaan | 💎 | -
-Hungama Hema | 🔥 | -
-Gulabo Golgappa | 🌹 | -
-Popcorn Pari | 🍿 | -
+Chandni Chowmein | 🍜
+Glycerine Devi | 😭
+Thumka Queen | 💃
+Selfie Sundari | 🤳
+Rani Rasmalai | 👸
+Bijli Baby | 💡
+Twinkle Tikki | ✨
+Masala Mohini | 🌶️
+Lipstick Lata | 💄
+Chashma Chameli | 👓
+Suitcase Sangeeta | 🧳
+Jhumka Jaan | 💎
+Hungama Heena | 🔥
+Gulabo Golgappa | 🌹
+Popcorn Pari | 🍿
 
 # Villains and Sidekicks
-Don Dhokla | 🎩 | -
-Vada Pav Villain | 🦹 | -
-Shaitan Samosa | 😈 | -
-Haha Haribhai | 😂 | -
-Thepla Thakur | 🧔 | -
-Chupke Chor | 🥷 | -
-Lassi Lootera | 🏴‍☠️ | -
-Suspense Saxena | 🕵️ | -
-Sleepy Sidekick | 😴 | -
-Bhola Bhoot | 👻 | -
-Kung Fu Kaka | 🥋 | -
-Robot Rajubhai | 🤖 | -
-Alien Ashok | 👽 | -
-Judge Jalebi | 🔔 | -
+Don Dhokla | 🎩
+Vada Pav Villain | 🦹
+Shararti Samosa | 😈
+Haha Haribhai | 😂
+Thepla Tycoon | 🧔
+Chupke Chor | 🥷
+Lassi Lootera | 🏴‍☠️
+Suspense Saxena | 🕵️
+Sleepy Sidekick | 😴
+Bhulakkad Bhoot | 👻
+Kung Fu Kaka | 🥋
+Robot Rajubhai | 🤖
+Alien Ashok | 👽
+Judge Jalebi | 🔔
 
 # Full Family Drama
-Bluetooth Bua | 🎧 | -
-Fussy Fufaji | 😤 | -
-Chai Pe Chacha | ☕ | -
-Gossip Masi | 🗣️ | -
-Forward Uncle | 📱 | -
-Baraat Bunty | 🎺 | -
-DJ Dadi | 🎛️ | -
-Cricket Kaka | 🏏 | -
-Overacting Omi | 🎬 | -
-Nagin Nancy | 🐍 | -
-Mango Mami | 🥭 | -
-Naughty Nani | 👵 | -
-Achaar Aunty | 🥒 | -
-Patang Pinky | 🪁 | -
-Late Latif | ⏰ | -
-Laddu Lala | 🍩 | -
+Bluetooth Bua | 🎧
+Fussy Fufaji | 😤
+Chai Pe Chacha | ☕
+Gossip Masi | 🗣️
+Forward Uncle | 📱
+Baraat Bunty | 🎺
+DJ Dadi | 🎛️
+Cricket Kaka | 🏏
+Overacting Omi | 🎬
+Nagin Nancy | 🐍
+Mango Mami | 🥭
+Naughty Nani | 👵
+Achaar Aunty | 🥒
+Patang Pinky | 🪁
+Late Lalit | ⏰
+Laddu Lala | 🍩
 
-# Ramayan & Mahabharat
-Arjuna | 🏹
-Bhima | 🏋️ | Bhima
-Yudhishthira | ⚖️
-Karna | ☀️ | -
-Bhishma | 🛡️
-Draupadi | 🔥
-Kunti | 🙏 | -
-Gandhari | 🙈 | Gandhari (Mahabharata)
-Dronacharya | 🎯 | -
-Abhimanyu | 🌀 | -
-Eklavya | 👍 | -
-Duryodhana | 👑
-Shakuni | 🎲 | -
-Ghatotkacha | 🦣
-Ravana | 🔟
-Bharata | 👡 | -
-Jatayu | 🦅 | -
-Kumbhakarna | 😴
-Vibhishana | 🤝 | -
-Sugriva | 🐒
-Vali | 🦍 | Vali (Ramayana)
-Jambavan | 🐻
-Angada | 🦶 | -
-Shabari | 🍒 | -
-Kaikeyi | 💔
-Mandodari | 💎
-Valmiki | 📜
-Meghnad | ⚡ | -
+# Kingdom of Khichdi
+Raja Rasgulla | 🤴
+Maharani Malpua | 👑
+Senapati Sev | 🛡️
+Mantri Murabba | 📜
+Jadugar Jamun | 🪄
+Pari Paratha | 🧚
+Dragon Dosa | 🐉
+Genie Gajar | 🧞
+Kadhai Cook | 🍳
+Teer Tukka Tillu | 🎯
+Talwar Tara | ⚔️
+Khazana Khushi | 🗝️
+Rangeela Painter | 🎨
+Jalpari Jhilmil | 🧜
+
+# Jungle Comedy
+Gappi Giraffe | 🦒
+Party Popat | 🦜
+Zumba Zebra | 🦓
+Lazy Lomdi | 🦊
+Camel Chacha | 🐫
+Kangaroo Kanu | 🦘
+Penguin Pintu | 🐧
+Kachua Express | 🐢
+Magarmach Mama | 🐊
+Ullu Uncle | 🦉
+Panda Pakora | 🐼
+Billi Badshah | 🐱
+Titli Tadka | 🦋
+Mendhak Maestro | 🐸

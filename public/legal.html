@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil: privacy and credits</title>
 <link rel="stylesheet" href="/common.css"><link rel="icon" href="/icon-192.png">
-<style>body{margin:0;font-size:1.1rem;line-height:1.55}main{width:min(46rem,100% - 2.5rem);margin:auto;padding:2rem 0 4rem}h1,h2{font-family:var(--show);font-weight:400;color:var(--gold);line-height:1.1}h2{margin:2.2rem 0 .5rem}p,ul{margin:.5rem 0}li{margin:.35rem 0;overflow-wrap:anywhere}a{color:var(--gold)}#cr{font-size:.95rem}</style></head><body><main>
+<style>body{margin:0;font-size:1.1rem;line-height:1.55}main{width:min(46rem,100% - 2.5rem);margin:auto;padding:2rem 0 4rem}h1,h2{font-family:var(--show);font-weight:400;color:var(--gold);line-height:1.1}h2{margin:2.2rem 0 .5rem}p,ul{margin:.5rem 0}li{margin:.35rem 0;overflow-wrap:anywhere}a{color:var(--gold)}</style></head><body><main>
 <p><a href="/">← Mehfil</a></p><h1>Privacy and credits</h1>
 <h2>What we keep</h2><ul>
 <li><b>Players:</b> the name you type, the star you pick, your answers and your score. They stay with the room until its organiser removes them or the room is deleted. Your star's real name is shown to the others when the names come out at the end, or in games that vote for people by name.</li>
@@ -16,8 +16,5 @@
 <h2>Names and trademarks</h2>
 <p>Films, songs, shows, people and brands are mentioned only as quiz questions and answers. They belong to their owners. Mehfil is not connected with, or approved by, any of them. The funny star characters are made up; any likeness to a real person is a coincidence.</p>
 <p>Something here that belongs to you? Tell the person who runs your game night and we will look at it and take it out if needed.</p>
-<h2>Picture and software credits</h2><p>Pictures of the epic characters come from Wikimedia Commons and are cropped on screen:</p><ul id="cr"></ul>
-<p>Flags: Flagpedia (flagcdn.com). Fonts: Baloo and Rozha One, under the SIL Open Font License. QR codes: Segno, under the BSD licence.</p>
-</main><script src="/common.js"></script><script>
-fetch("/avatars/CREDITS.txt").then(r => r.text()).then(t => $("#cr").innerHTML = t.split("\n").filter(l => l.includes("https://")).map(l => { const i = l.lastIndexOf(", https://"), lic = l.slice(0, i), cc = /CC (BY(?:-SA)?) (\d\.\d)/.exec(lic); return `<li>${esc(lic)} · <a href="${esc(l.slice(i + 2).trim())}">source</a>${cc ? ` · <a href="https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/">licence</a>` : ""}</li>` }).join(""));
-</script></body></html>
+<h2>Credits</h2><p>Flags: Flagpedia (flagcdn.com). Fonts: Baloo and Rozha One, under the SIL Open Font License. QR codes: Segno, under the BSD licence.</p>
+</main></body></html>

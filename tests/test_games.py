@@ -566,9 +566,9 @@ try:
         hs_ = [x for v in S.load_packs(S.G["hum"]).values() for x in v]; assert len(hs_) == sum(map(len, S.load_packs(S.G["song"]).values())) and all(x["a"] == (S.song_film(x) or x["q"]) for x in hs_); jb = next(x for x in hs_ if x["key"] == "Jingle Bell Rock"); assert jb["a"] == "Jingle Bell Rock" and "song" not in jb
         S.ROOMS.pop(hr["code"]); S.ROOMS.pop(own["code"])
     print("ok hum it")
-    # stars are made-up characters; only the epics have pictures, each with its credit
-    av = S.load_avatars(); cr_ = (S.PUBLIC / "avatars" / "CREDITS.txt").read_text("utf-8"); assert len(av) >= 80 and len({a["id"] for a in av}) == len(av) and len({a["emoji"] for a in av if not a["pic"]}) == sum(not a["pic"] for a in av), "every star looks different"
-    assert all(a["pic"] is None or a["group"].startswith("Ramayan") and a["name"] + ": " in cr_ for a in av) and len([a for a in av if a["pic"]]) == len(list((S.PUBLIC / "avatars").glob("*.jpg")))
+    # stars are made-up characters, each with its own emoji; nobody from the epics
+    av = S.load_avatars(); assert len(av) >= 80 and len({a["id"] for a in av}) == len(av) and len({a["emoji"] for a in av if not a["pic"]}) == sum(not a["pic"] for a in av), "every star looks different"
+    assert not any(a["pic"] for a in av) and not {S.slug(x["a"]) for v in S.load_packs(S.G["whoami"]).values() for x in v} & {a["id"] for a in av} and "Ramayan" not in " ".join(a["group"] for a in av)
     old = dict(players={"a": dict(av="tom-hanks"), "b": dict(av=av[0]["id"]), "c": dict(av="kajol")}); S.fix_stars(old); got = [p["av"] for p in old["players"].values()]; assert got[1] == av[0]["id"] and len(set(got)) == 3 and set(got) <= {a["id"] for a in av}, "saved rooms get new stars"
     # play again: new questions, everyone from 0; used-up questions only come back after a yes
     with S.CV:
