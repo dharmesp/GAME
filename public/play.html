@@ -216,7 +216,7 @@ function scSettle(box) {
 /* ---- join ---- */
 function joinScreen() {
   M._h = null; $("#top").hidden = $("#react").hidden = $("#bar").hidden = true;
-  M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Only shown at the end"></label>${themePick(true)}<div id="tm"></div><p class="pk1"><b>Swipe to pick your secret star.</b> <span class="dim">Don't tell anyone!</span></p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div>`;
+  M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Only shown at the end"></label>${themePick(true)}<div id="tm"></div><p class="pk1"><b>Swipe to pick your secret star.</b> <span class="dim">Don't tell anyone!</span></p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div><a href="/" class="dim" style="text-align:center;font-size:.95rem">← Another room, TV or host</a>`;
   $("#nm").value = store.get("name") || "";
   stopFollow = follow(() => "room=" + encodeURIComponent(room), s => {
     S = s; $("#rn").textContent = s.room; if (pick && s.players.some(p => p.av === pick)) { pick = null; say("Someone just took that star! Pick another.") }
@@ -310,7 +310,7 @@ function screen(s) {
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
     return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard() + (s.players.filter(p => p.score > 0).length > 1 ? pPodium(s, s.players.filter(p => p.score > 0).sort((a, b) => b.score - a.score).map(p => [p.id, p.score]), "🏆 Scores so far", 1) : ""))
-      + dedCard(s) + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Leave the room</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+      + dedCard(s) + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
@@ -438,7 +438,7 @@ function draw() {
   if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
-  zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><b>${me.score}</b>`);
+  zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
   let html = screen(s);
   if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
@@ -520,7 +520,7 @@ document.addEventListener("click", async e => {
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
   if (d.x === "prof") { prof = !prof; switching = false; draw(); return } if (d.x === "prof0") { prof = false; draw(); return }
   if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
-  if (d.x === "leave") { if (!confirm("Leave the room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); gone("left") } return }
+  if (d.x === "leave") { if (!confirm("Log out of this room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); store.set(TK, null); location.href = "/" } return }   // back to the first page: room code, TV, host
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
 });
 async function resume() {   // the same phone opening the room again goes straight back in, with its score

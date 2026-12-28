@@ -541,17 +541,55 @@ function slLay(skip) {   // stars sharing a square sit side by side and get smal
     ids.forEach((id, i) => { const r = Math.floor(i / m), inRow = r === rows - 1 ? k - r * m : m; slPut(id, cx + (i % m - (inRow - 1) / 2) * gap, cy + (r - (rows - 1) / 2) * gap, w) });
   }
 }
-function slTone(up) { (up ? [392, 494, 587, 784, 988] : [784, 659, 523, 392, 262, 196]).forEach((f, i) => tone(f, i * (up ? .16 : .19), .28, up ? "triangle" : "sawtooth", up ? .2 : .1)) }
+/* Funny noises, all made here (no files). A shuffled bag, so the same one never comes twice in a row and all of them get a turn. */
+function glide(fs, at, len, type = "sine", vol = .2, wob = 0, rate = 7) {   // one voice sliding through the pitches in fs; wob makes it wobble
+  if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.setValueAtTime(fs[0], t);
+  fs.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + len * (i + 1) / (fs.length - 1)));
+  g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, len / 4)); g.gain.setValueAtTime(vol, t + len * .8); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  if (wob) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = rate; lg.gain.value = wob; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + len) }
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + .02);
+}
+function puff(at, len, f, vol = .3, f2 = f, q = 1) {   // a burst of filtered noise: hiss, splash, thud, clap
+  if (!AC) return; const n = Math.ceil(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), k = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime + at; s.buffer = b; k.type = "bandpass"; k.Q.value = q; k.frequency.setValueAtTime(f, t); k.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.value = vol; s.connect(k).connect(g).connect(AC.destination); s.start(t);
+}
+const SLS = {
+  dn: {
+    whistle: () => { glide([1500, 1700, 180], 0, 1.15, "sine", .22, 25, 9); puff(1.15, .25, 300, .7, 90) },   // slides down… splat
+    trombone: () => [[233, .28], [220, .28], [208, .28], [196, .9]].reduce((t, [f, l], i) => { glide([f, f * (i > 2 ? .93 : 1)], t, l, "sawtooth", .13, i > 2 ? 9 : 0, 6); return t + l * 1.02 }, 0),   // wah wah wah waaah
+    boing: () => { for (let i = 0; i < 6; i++) glide([140 + i * 10, 520 - i * 60, 120], i * .2, .19, "triangle", .3 - i * .035) },   // down the stairs on a spring
+    raspberry: () => { glide([150, 95, 130, 62], 0, .85, "sawtooth", .2, 38, 27); puff(0, .8, 260, .25, 120) },
+    scream: () => { glide([500, 980, 900, 210], 0, 1.2, "sawtooth", .09, 45, 8); glide([1000, 1960, 1800, 420], 0, 1.2, "sine", .07, 90, 8); puff(1.22, .2, 140, .8, 60) },   // aaaaAAAaaa… thud
+    gulp: () => { puff(0, .55, 5200, .35, 7000, 2); glide([330, 110], .6, .16, "sine", .4); glide([210, 620], .8, .12, "sine", .35); glide([95, 75], 1.0, .35, "sawtooth", .16, 14, 22) },   // hiss, gulp, burp
+    marbles: () => { for (let i = 0; i < 13; i++) tone(1250 - i * 80 + Math.random() * 60, i * .07 + i * i * .003, .09, "square", .07); tone(98, 1.45, .4, "triangle", .35) },
+    arre: () => { glide([420, 640, 300], 0, .4, "square", .07, 12, 9); glide([300, 520, 160], .42, .75, "square", .08, 18, 8); puff(1.15, .2, 200, .5, 80) },   // sounds like "arre-yaaaar"
+  },
+  up: {
+    whistle: () => { glide([260, 1900], 0, .85, "sine", .22, 20, 9); tone(2100, .87, .25, "sine", .2) },
+    scamper: () => { for (let i = 0; i < 12; i++) tone(330 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)), i * .075, .1, "triangle", .24) },   // little feet on the rungs
+    tada: () => { [392, 392].forEach((f, i) => tone(f, i * .13, .12, "sawtooth", .12)); [392, 494, 587, 784].forEach(f => tone(f, .3, .8, "sawtooth", .07)); puff(.3, .5, 6000, .18, 8000) },
+    coins: () => { for (let i = 0; i < 5; i++) { tone(988, i * .19, .07, "square", .07); tone(1319, i * .19 + .07, .16, "square", .07) } },
+    rocket: () => { puff(0, 1, 300, .45, 4200, 1.5); glide([90, 900], 0, 1, "sawtooth", .08); [1568, 2093, 2637].forEach((f, i) => tone(f, 1 + i * .07, .3, "sine", .14)) },
+    dhol: () => { [0, .18, .3, .48, .6, .72].forEach((t, i) => { glide(i % 2 ? [330, 260] : [120, 62], t, .16, "sine", i % 2 ? .28 : .5); puff(t, .05, i % 2 ? 2600 : 700, .3) }); glide([587, 698, 784], .86, .5, "sawtooth", .08, 14, 7) },   // dhol, then a bit of shehnai
+    yoohoo: () => { glide([520, 780], 0, .28, "square", .07, 8); glide([780, 1240, 980], .32, .6, "square", .08, 22, 7) },
+    popcorn: () => { for (let i = 0; i < 10; i++) glide([300 + i * 70, 700 + i * 130], i * .09, .07, "sine", .3); tone(1760, 1, .3, "sine", .18) },
+  }
+};
+const slBag = { up: [], dn: [], last: {} };
+function slTone(up) {
+  const k = up ? "up" : "dn"; if (!slBag[k].length) { const a = Object.keys(SLS[k]); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } if (a[a.length - 1] === slBag.last[k]) a.unshift(a.pop()); slBag[k] = a }
+  const n = slBag.last[k] = slBag[k].pop(); if (AC) SLS[k][n](); return n;
+}
 function slWalk(s, g) {
   const late = serverNow() - g.mv0, mv = Object.entries(g.move || {}).filter(([id]) => SL.tok[id]);
   if (late > 1500) { for (const [id, m] of mv) SL.at[id] = m[2]; slLay(); return slSide(s, g, true) }   // this TV came back halfway: show where everyone is
   for (const [id, m] of mv) SL.at[id] = m[0];
-  const going = new Set(mv.filter(([, m]) => m[1] !== m[0]).map(([id]) => id)), hits = new Set(); let last = 0;
+  const going = new Set(mv.filter(([, m]) => m[1] !== m[0]).map(([id]) => id)); let last = 0, noise = -9999;
   for (const id of going) {
     const [a, b, c] = g.move[id], e = SL.tok[id], ox = (parseInt(id.slice(-2), 36) % 5 - 2) * .9; e.classList.add("mvg");
     for (let n = a + 1; n <= b; n++) slLater(() => { const [x, y] = slXY(n); slPut(id, x + ox, y, 6); e.classList.remove("hp"); void e.offsetWidth; e.classList.add("hp") }, 200 + (n - a - 1) * g.hop);
     const end = 200 + (b - a) * g.hop; last = Math.max(last, end + (c !== b ? g.slide : 0));
-    if (c !== b) { const up = c > b; slLater(() => { e.classList.add(up ? "up" : "dn"); const [x, y] = slXY(c); slPut(id, x, y, 6); if (!hits.has(up)) { hits.add(up); slTone(up) } }, end + 60) }
+    if (c !== b) { const up = c > b; slLater(() => { e.classList.add(up ? "up" : "dn"); const [x, y] = slXY(c); slPut(id, x, y, 6); if (performance.now() - noise > 650) { noise = performance.now(); slTone(up) } }, end + 60) }   // stars that slide together share one noise
     slLater(() => { SL.at[id] = c; e.classList.remove("mvg", "hp", "up", "dn"); going.delete(id); slLay(going); if (c === 100) { sfx.win(); confetti(120) } }, end + (c !== b ? g.slide : 60));
   }
   const most = Math.max(0, ...mv.map(([, m]) => m[1] - m[0])); for (let i = 0; i < most; i++) slLater(() => tone(520 + i * 35, 0, .06, "triangle", .12), 200 + i * g.hop);
