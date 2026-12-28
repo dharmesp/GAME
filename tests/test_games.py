@@ -208,6 +208,8 @@ try:
     call("/api/customer", {**PINB, "room": cr, "do": "exp", "exp": soon(9e6)}); assert hs()["code"] == cr and call(f"/api/state?room={cr}&token={ct}")["me"]["name"] == "Zz-Guest", "more time: everything is back"
     Hd("queuemany", games=[{"id": "kbc", "n": 5}]); q0 = hs()["queue"]; Hd("start", game="kbc", n=2); Hd("next"); assert hs()["qleft"]["kbc"]["left"] < hs()["qleft"]["kbc"]["total"] and Hd("resetevent") == {}
     w = hs(); assert w["qleft"]["kbc"]["left"] == w["qleft"]["kbc"]["total"] and not w["players"] and w["queue"] == q0 and call(f"/api/state?room={cr}&token={ct}").get("left") == 1, "reset for the real event"
+    Hd("clearq"); Hd("queuemany", games=[{"id": x, "n": 3} for x in ("kbc", "emoji", "world")]); order = lambda: [q["id"] for q in hs()["queue"]]
+    Hd("move", i=2, to=0); assert order() == ["world", "kbc", "emoji"]; Hd("move", i=0, to=1); assert order() == ["kbc", "world", "emoji"]; Hd("move", i=1, to=9); Hd("move", i=2, n=-1); assert order() == ["kbc", "emoji", "world"], "drag and arrows"
     call("/api/customer", {**PINB, "room": cr, "do": "code"}); assert "log in" in hs()["error"], "a new code logs the old one out"; err("/api/login", {"email": "guest@example.com", "code": ac}, "match")
     for _ in range(12): x = call("/api/login", {"email": "guest@example.com", "code": "AAAA"})
     assert "Too many" in x["error"] and call("/api/login", {"email": "other@example.com", "code": info(c2)["code"]})["room"] == c2, "guessing is slowed, for that email only"

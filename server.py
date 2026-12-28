@@ -1400,7 +1400,11 @@ def admin(r, b):
         for d in GAMES:
             r["queue"].append(dict(id=d["id"], pack=None, n=None))
     elif do == "move" and isinstance(b.get("i"), int):
-        i = b["i"]; j = i + (1 if (b.get("n") or 0) > 0 else -1); q = r["queue"]
+        i = b["i"]; q = r["queue"]; to = b.get("to")
+        if isinstance(to, int):   # dragged to a new place
+            if 0 <= i < len(q) and 0 <= to < len(q): q.insert(to, q.pop(i))
+            touch(r); return {}
+        j = i + (1 if (b.get("n") or 0) > 0 else -1)
         if 0 <= i < len(q) and 0 <= j < len(q): q[i], q[j] = q[j], q[i]
     elif do == "clearq": r["queue"] = []
     elif do == "qn" and isinstance(b.get("i"), int) and 0 <= b["i"] < len(r["queue"]) and isinstance(b.get("n"), (int, float)):

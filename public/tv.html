@@ -34,13 +34,16 @@ h1{font-size:6rem}.q{font-size:4.4rem;font-weight:700;line-height:1.22;text-wrap
 .gm b{font-size:1.3rem;line-height:1.12;color:var(--ink);text-wrap:balance}.gm span{font-size:1.08rem;line-height:1.2;color:var(--dim);text-wrap:balance}
 @keyframes gin{from{opacity:0;transform:translateY(3rem) scale(.7)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-.7rem) rotate(4deg)}}
-body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{display:none}
+body.lb{grid-template-rows:minmax(0,1fr) auto}body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{display:none}
 .code{font:400 9rem/1 var(--show);color:var(--gold);letter-spacing:.08em}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 2rem;width:100%;max-width:86rem}
 .opt{border:.3rem solid #ffb41f55;background:linear-gradient(180deg,#3d1030,#220719);border-radius:99px;padding:.8rem 2.2rem .8rem .8rem;font-size:2.7rem;font-weight:700;text-align:left;display:flex;align-items:center;gap:1.4rem;min-height:6.8rem;line-height:1.15;box-shadow:0 .5rem 1.6rem #0007,inset 0 .15rem 0 #ffffff14}
 .opt>i{flex:none;width:5rem;height:5rem;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd36b,var(--gold));color:#2a0a1f;font:400 2.6rem/1 var(--show);font-style:normal}.opt .who{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}.opt .who .face{margin-left:-.7rem}
 .opt.yes{background:linear-gradient(180deg,#2ee0c6,var(--teal));border-color:#bff7ee;color:#06231f;animation:pop .6s cubic-bezier(.2,1.8,.4,1);box-shadow:0 0 3rem #12b5a088}.opt.yes>i{background:#06231f;color:#bff7ee}.opt.nah{opacity:.42}
 .many .opt{font-size:2rem;min-height:4.8rem;padding:.5rem 1.6rem .5rem .5rem;border-radius:2.4rem}.many .opt>i{width:3.6rem;height:3.6rem;font-size:2rem}
+/* a big group: long lists use the width of the TV instead of shrinking */
+.opts.lots{gap:.7rem 1rem}.lots .opt{font-size:1.7rem;min-height:3.3rem;padding:.3rem 1.1rem;border-width:.2rem;border-radius:1.5rem;gap:.7rem;min-width:0;overflow-wrap:anywhere}.lots .opt>i{width:2.3rem;height:2.3rem;font-size:1.2rem;margin-left:-.6rem}.lots .opt .who{font-size:1.35rem;white-space:nowrap}
+.pb{display:grid;grid-template-columns:auto auto;gap:3rem;align-items:center;justify-content:center;width:81rem;margin:auto}.pb .pod{gap:1rem}.pb .rest .ps{color:var(--gold)}body.lt .pb .rest .ps{color:var(--amber)}.pb .pod>div{width:12.5rem;font-size:1.7rem}.pb .rest{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rw),auto);justify-content:start;gap:.3rem 1.4rem;font-size:1.35rem}.pb .rest span.r{max-width:18.5rem;overflow:hidden;white-space:nowrap;gap:.4rem;padding:.1rem .3rem}
 @keyframes pop{from{transform:scale(.6)}}
 .rv{display:grid!important;grid-template-columns:1fr auto;gap:4rem!important;align-items:center;width:100%}.rv>section{display:flex;flex-direction:column;gap:1.5rem;align-items:center;min-width:0}
 .ans{font:400 5.6rem/1.1 var(--show);color:var(--gold);animation:pop .6s cubic-bezier(.2,1.8,.4,1);text-wrap:balance}
@@ -66,9 +69,10 @@ body.lb header{display:none}body.lb #stage{padding-top:1.6rem}body.lb #tbar{disp
 #nx b{font:400 2rem/1 var(--show);background:var(--gold);color:#2a0a1f;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center}
 #nx.tk b{animation:cdpulse .9s ease-out}
 @keyframes nxin{from{transform:scale(.4);opacity:0}}@keyframes cdpulse{0%{transform:scale(1.3)}40%{transform:scale(1)}}
-#strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 1.2rem;padding:1rem 2rem 1.3rem;background:#12030ecc;min-height:9.6rem;align-items:flex-end}
+#strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem 0;padding:.5rem 2rem;background:#12030ecc;height:9.6rem;align-content:center;align-items:flex-end}
 .p{position:relative;display:flex;flex-direction:column;align-items:center;font-size:1.6rem;font-weight:800;line-height:1.1;width:var(--pw);transition:transform .7s;font-variant-numeric:tabular-nums}
-.p.off{opacity:.35}.p .tick{position:absolute;top:-.5rem;right:.2rem;background:var(--teal);color:#06231f;border-radius:50%;width:2.2rem;height:2.2rem;display:grid;place-items:center;font-size:1.4rem;transform:scale(0);transition:transform .3s cubic-bezier(.2,2,.4,1)}
+.p.off{opacity:.35}.p .tick{position:absolute;top:-.5rem;right:.2rem;background:var(--teal);color:#06231f;border-radius:50%;width:calc(2.2rem*var(--k,1));height:calc(2.2rem*var(--k,1));display:grid;place-items:center;font-size:calc(1.4rem*var(--k,1));transform:scale(0);transition:transform .3s cubic-bezier(.2,2,.4,1)}
+.p .sc{font-size:var(--sf,1.6rem)}#strip.many .sc{margin-top:calc(var(--sf)*-.55);background:#12030e;border-radius:99px;padding:0 .35em;position:relative;z-index:1}body.lt #strip.many .sc{background:#fff;box-shadow:0 0 0 .1rem #e6dfe8}#strip.many .stk{bottom:1rem;font-size:.95rem}#strip.many .mv{font-size:.95rem}#strip.many .gain{font-size:1.5rem;top:-1.4rem}
 .p.done .tick{transform:scale(1)}.p.right .face{animation:hop .6s 3 cubic-bezier(.3,0,.5,1);box-shadow:0 0 0 .45rem var(--teal),0 0 2.5rem var(--teal)}@keyframes hop{45%{transform:translateY(-2.6rem) rotate(10deg)}}
 .p.first .face{animation:flip 1s 2;box-shadow:0 0 0 .6rem var(--gold),0 0 4rem var(--gold)}@keyframes flip{40%{transform:translateY(-4.5rem) rotate(200deg) scale(1.25)}100%{transform:rotate(360deg)}}
 .p.act .face{animation:beat 1s infinite}
@@ -295,7 +299,7 @@ function rain() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b 
 for (const ev of ["contextmenu", "selectstart", "dragstart", "copy", "cut"]) document.addEventListener(ev, e => e.preventDefault());   // view only
 const songOpt = t => { const [a, b] = String(t).split(" — "); return b ? `${esc(a)}<small class="film">🎬 ${esc(b)}</small>` : esc(t) };   // song name, then its film underneath   // games that wear a "NEW" ribbon on the TV home screen
 const L = "ABCDEFGH", Q = t => `<p class="q ${String(t).length > 75 ? "long" : ""}">${esc(t)}</p>${S.game && S.game.qn && t === S.game.q ? `<p class="qn">${esc(S.game.qn)}</p>` : ""}`;
-const opts = (list, f) => `<div class="opts ${list.length > 6 ? "many" : ""}">${list.map(f).join("")}</div>`;
+const opts = (list, f, wide = 5) => `<div class="opts ${list.length > 10 ? "lots" : list.length > 6 ? "many" : ""}"${list.length > 10 ? ` style="grid-template-columns:repeat(${Math.min(wide, Math.ceil(list.length / 6))},1fr)"` : ""}>${list.map(f).join("")}</div>`;
 const fast = top => top && top.length ? `<div class="fast"><h3>⏱ Fastest ${top.length}</h3>${top.map(([id, ms], i) => `<span style="animation-delay:${1 + i * .25}s">${i + 1}. ${F(id, "2.8rem")} ${starName(id)}<em>${(ms / 1000).toFixed(1)}s</em></span>`).join("")}</div>` : "";
 const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class="crown">👑</span>${F(id, "13rem")}</div><span>${starName(id)} wins!</span><b>+${S.game.gain[id] || 0}</b><span class="dim">${txt}</span>${fast(S.game.top)}</div>` : sad();
 // nobody got it: a sad face under a little rain cloud, crying, with a sad line (same face for the whole reveal)
@@ -304,8 +308,8 @@ const sad = () => { const k = (S.game.i || 0) % 5; return `<div class="hero sad"
 const POD = n => { const at = n >= 3 ? [5.2, 2.6, .8] : n === 2 ? [3.6, 1] : [2.4]; return { at, end: at[0], rest: at[0] + 1.4 } };
 function podium(list, title, aw = []) {
   const top = list.slice(0, 3), ord = [top[1], top[0], top[2]], T = POD(top.length);
-  const h = ["13rem", "10rem", "8rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1>${top.length > 1 ? `<p class="drum" style="--dg:${T.end}s">🥁 And the winner is…</p>` : ""}<div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]), d = T.at[i]; return `<div class="w${i + 1}" style="animation-delay:${d}s">${i ? "" : `<span class="crn" style="--cd:${d + .6}s">👑</span>`}${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm" style="animation-delay:${d + 1}s">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};--sd:${d + .7}s;${i ? "" : "background:var(--gold);color:#2a0a1f"}"><span class="pl">${["1st", "2nd", "3rd"][i]}</span>${x[1]}</u></div>` }).join("")}</div>
-  ${list.length > 3 ? `<div class="rest" style="animation:fin .6s ${T.rest}s both">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${starName(x[0])} · ${x[1]}</span>`).join("")}</div>` : ""}
+  const h = ["13rem", "10rem", "8rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1>${top.length > 1 ? `<p class="drum" style="--dg:${T.end}s">🥁 And the winner is…</p>` : ""}${list.length > 10 ? `<div class="pb" style="--rw:${Math.ceil((list.length - 3) / (list.length > 33 ? 3 : 2))}">` : ""}<div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]), d = T.at[i]; return `<div class="w${i + 1}" style="animation-delay:${d}s">${i ? "" : `<span class="crn" style="--cd:${d + .6}s">👑</span>`}${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm" style="animation-delay:${d + 1}s">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};--sd:${d + .7}s;${i ? "" : "background:var(--gold);color:#2a0a1f"}"><span class="pl">${["1st", "2nd", "3rd"][i]}</span>${x[1]}</u></div>` }).join("")}</div>
+  ${list.length > 3 ? `<div class="rest" style="animation:fin .6s ${T.rest}s both">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], list.length > 10 ? "1.6rem" : "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${list.length > 10 ? `<b class="ps">${x[1]}</b> <small class="dim">${starName(x[0])}</small>` : `${starName(x[0])} · ${x[1]}`}</span>`).join("")}</div>` : ""}${list.length > 10 ? "</div>" : ""}
   ${aw.length ? `<div class="awd">${aw.map((w, j) => `<div style="animation-delay:${T.rest + .8 + j * .9}s"><i>${w.icon}</i><b>${esc(w.t)}</b><span>${F(w.id, "2.6rem")} ${P(w.id).name ? esc(P(w.id).name) : starName(w.id)}</span><small>${esc(w.d)}</small></div>`).join("")}</div>` : ""}</div>`;
 }
 let podT = [];
@@ -435,7 +439,9 @@ function stage(s) {
   if (g.kind === "likely") { const mx = rv ? Math.max(1, ...g.tally) : 0, shown = i => g.phase !== "read" || !g.steps || serverNow() >= g.read0 + (g.steps[i] ?? 0); return `<div>${Q(g.q)}${opts(g.opts, (t, i) => `<div class="opt ${rv ? g.tally[i] === mx ? "yes" : "nah" : shown(i) ? "" : "hid"}">${esc(t)}<span class="who">${rv ? g.tally[i] + (g.tally[i] === 1 ? " vote" : " votes") : ""}</span></div>`)}</div>` }
   if (g.kind === "write") {
     if (g.phase === "play") return `<div>${Q(g.q)}<p class="lead dim">${g.id === "bluff" ? "Write a fake answer on your phone" : "Write something funny on your phone"}</p></div>`;
-    return `<div>${`<p class="q long">${esc(g.q)}</p>`}${opts(g.opts, (x, i) => `<div class="opt ${rv ? x.true || (g.id === "quip" && x.votes.length && x.votes.length === Math.max(...g.opts.map(y => y.votes.length))) ? "yes" : "nah" : ""}" style="${rv ? "opacity:1" : ""}"><i>${L[i] || i + 1}</i><span>${esc(x.t)}${rv ? `<br><small style="font-size:1.4rem">${x.true ? "The truth!" : "by " + x.by.map(starName).join(", ")}</small>` : ""}</span><span class="who">${rv ? x.votes.map(p => F(p, "3.4rem")).join("") : ""}</span></div>`)}</div>`;
+    let voted = g.opts.map((x, i) => [x, i]);
+    if (rv && voted.length > 10) { const w = voted.filter(([x]) => x.true || x.votes.length).sort((a, b) => !!b[0].true - !!a[0].true || b[0].votes.length - a[0].votes.length); voted = (w.length ? w : voted).slice(0, 10) }   // a big group: the answers people voted for
+    return `<div>${`<p class="q long">${esc(g.q)}</p>`}${opts(voted, ([x, i]) => `<div class="opt ${rv ? x.true || (g.id === "quip" && x.votes.length && x.votes.length === Math.max(...g.opts.map(y => y.votes.length))) ? "yes" : "nah" : ""}" style="${rv ? "opacity:1" : ""}"><i>${L[i] || i + 1}</i><span>${esc(x.t)}${rv ? `<br><small style="font-size:1.4rem">${x.true ? "The truth!" : "by " + x.by.map(starName).join(", ")}</small>` : ""}</span><span class="who">${rv ? x.votes.map(p => F(p, voted.length > 10 ? "1.9rem" : voted.length < 7 && x.votes.length < 9 ? "3.4rem" : "2.2rem")).join("") : ""}</span></div>`, 4)}</div>`;
   }
   if (rv) return `<div class="rv"><section>${g.kind !== "perform" && !g.song && g.kind !== "buzz" ? `<p class="q long">${esc(g.q)}</p>` : ""}${g.ink ? `<canvas id="ink" width="1000" height="750" style="height:24rem"></canvas>` : ""}<p class="ans">${esc(g.a || g.q)}</p>${g.note ? `<p class="lead dim">${esc(g.note)}</p>` : ""}${g.finale ? `<p class="ans">${esc(g.finale)}</p>` : ""}${g.wrong.length ? `<div class="wrongs">${g.wrong.slice(-7).map(w => `<span class="w">${F(w.id, "2.6rem")}${esc(w.t)}</span>`).join("")}</div>` : ""}</section>${hero(g.first, "First to get it")}</div>`;
   if (g.phase === "buzzed") return `<div><div class="hero">${F(g.buzzed, "17rem")}</div><h1>${starName(g.buzzed)} buzzed!</h1>${g.song ? "" : Q(g.q)}</div>`;
@@ -459,8 +465,19 @@ function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return;
 addEventListener("resize", fit); new ResizeObserver(fit).observe($("#stage")); document.fonts && document.fonts.addEventListener("loadingdone", fit);
 /* ---- star strip: elements persist, so they can animate ---- */
 const els = {};
+function stripFit(n) {   // the strip never grows: icons and scores shrink to fit it, in the number of rows that keeps them biggest
+  const box = $("#strip"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), W = box.clientWidth / rem - 4; let best = { size: 0 };
+  for (let r = 1; r <= 4; r++) {
+    const per = Math.max(1, Math.ceil(n / r)), sf = [1.6, 1.25, .95, .8][r - 1], w = W / per, h = (8.6 - .3 * (r - 1)) / r, size = Math.min(5.4, w - .5, h - sf * (r > 1 ? .6 : 1.15));
+    if (size > best.size + .05) best = { size: Math.floor(size * 100) / 100, sf, r, per, pw: Math.min(w, Math.max(size + 1.4, sf * 2.6)) };
+  }
+  const { size, sf, r, per, pw } = best, side = Math.max(2, (W + 4 - per * pw) / 2 - .1), st = box.style;
+  st.setProperty("--pw", pw.toFixed(2) + "rem"); st.setProperty("--sf", sf + "rem"); st.setProperty("--k", Math.max(.5, size / 5.4).toFixed(2));
+  st.paddingLeft = st.paddingRight = side.toFixed(2) + "rem"; box.classList.toggle("many", r > 1); return size;
+}
+addEventListener("resize", () => S && strip(S));
 function strip(s, fresh) {
-  const g = s.game, box = $("#strip"), n = s.players.length, size = n <= 12 ? 5.4 : n <= 20 ? 4.2 : 3.3; box.style.setProperty("--pw", size + 1.4 + "rem");
+  const g = s.game, box = $("#strip"), n = s.players.length, size = stripFit(n);
   const old = {}; for (const id in els) old[id] = els[id].offsetLeft;
   for (const id in els) if (!s.players.some(p => p.id === id)) { els[id].remove(); delete els[id] }
   const rv = g && g.phase === "reveal", done = new Set(g && g.done || []), ord = new Set(rv ? g.order : []);
