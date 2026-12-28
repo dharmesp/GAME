@@ -62,6 +62,18 @@ with S.CV:
 assert S.kind(vr["game"]) == "choice" and len(S.item(vr["game"])["opts"]) == 4 and S.item(vr["game"])["a"] in S.item(vr["game"])["opts"], "emoji shows four choices"
 S.SET.update(google_key="", tts=True); S.ROOMS.pop(vr["code"])
 print("ok voice and reading phase")
+# an update meets the admin's edits
+P = lambda **k: [dict(name=n, notes=[], lines=list(l)) for n, l in k.items()]
+def mg(base, ship, mine): return {p["name"]: p["lines"] for p in S.merge_packs(base, ship, mine) if p["lines"]}
+b0 = P(A=["q1 | a", "q2 | a", "q3 | a", "q4 | a"], B=["r1 | a", "r2 | a"])
+assert mg(b0, P(A=["q1 | fixed", "q2 | fixed", "q3 | fixed", "q5 | new"], B=["r1 | a", "r2 | a", "r3 | new"], C=["s | new"]), P(A=["q1 | a", "q2 | mine", "q4 | a", "own | x"], Bee=["r1 | a", "r2 | a"])) == \
+    {"A": ["q1 | fixed", "q2 | mine", "own | x", "q5 | new"], "Bee": ["r1 | a", "r2 | a", "r3 | new"], "C": ["s | new"]}, "corrections come in, edits and deletions stay, renamed packs are found"
+assert mg(b0, P(A=b0[0]["lines"], B=["r1 | a", "r2 | a", "r3 | new"]), P(A=["q1 | a"])) == {"A": ["q1 | a"]}, "a deleted pack stays deleted"
+assert mg(P(A=["flag? | x | img: flag:in"]), P(A=["flag? | x | img: flag:in", "flag? | y | img: flag:us"]), P(A=["flag? | x | img: flag:in"]))["A"][-1].endswith("flag:us")
+assert mg(P(A=["same | 1"]), P(A=["same | 1", "same | 2"]), P(A=["same | 1", "own | x"]))["A"] == ["same | 1", "own | x", "same | 2"]
+for _g in S.GAMES:
+    if _g["file"]: _r = S.read_raw(_g); assert S.merge_packs(_r, _r, _r) == _r, _g["id"]
+print("ok question edits merge with updates")
 env = {**os.environ, "PORT": str(PORT), "ADMIN_PIN": "123456", "NO_BROWSER": "1"}
 srv = subprocess.Popen([sys.executable, str(R / "server.py")], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 try:
@@ -149,8 +161,14 @@ try:
     code, A, st, T, avs, names = rooms[0]
     assert call("/api/play", {"room": code, "token": T[0], "do": "star", "av": avs[20]})["ok"]
     A("stop"); assert "Zz-" not in json.dumps(st()); before = {p["id"]: p["score"] for p in st()["players"]}
+    kc = call("/api/content", {"pin": "123456", "game": "kbc"}); shipped = (S.CONTENT / "kbc.txt").read_bytes(); kc["packs"][0]["lines"].append("Zz edited? | A | B | C | D")
+    assert call("/api/content", {"pin": "123456", "game": "kbc", "packs": kc["packs"]})["ok"] and (S.CONTENT / "kbc.txt").read_bytes() == shipped, "hosted edits stay out of content/"
+    # pretend the next version ships one more question: after the restart both are there
+    bf = S.EDITS / "kbc.base.txt"; gone = kc["packs"][1]["lines"][0]; bf.write_text(bf.read_text("utf-8").replace(gone + "\n", ""), "utf-8"); mf = S.EDITS / "kbc.txt"; mf.write_text(mf.read_text("utf-8").replace(gone + "\n", ""), "utf-8")
     time.sleep(3); srv.terminate(); srv.wait(); srv = subprocess.Popen([sys.executable, str(R / "server.py")], env=env, stdout=subprocess.DEVNULL); time.sleep(2)
     assert {p["id"]: p["score"] for p in st()["players"]} == before and st(T[0])["me"]["name"] == names[0]; print("ok restart keeps players and scores", before.values())
+    kl = [l for p in call("/api/content", {"pin": "123456", "game": "kbc"})["packs"] for l in p["lines"]]; assert "Zz edited? | A | B | C | D" in kl and gone in kl and len(kl) == len(set(kl)), "edits survive a restart and an update"
+    mf.unlink(); bf.unlink(); print("ok question edits survive restart and update")
     # admin-only and path safety
     assert call(f"/api/state?room={code}&role=admin&pin=1")["http"] == 400
     for p in ("/../server.py", "/..%2fdata%2fadmin_pin.txt", "/%2e%2e/server.py"): assert call(p)["http"] == 404
@@ -159,7 +177,7 @@ try:
     for g in S.GAMES:
         if not g["file"]: continue
         c = call("/api/content", {"pin": "123456", "game": g["id"]}); assert c["kind"] == S.ckind(g) and sum(len(x["lines"]) for x in c["packs"]) == sum(len(v) for v in S.load_packs(g).values() if v and "file" not in v[0]), g["id"]
-    f = S.CONTENT / "kbc.txt"; was = f.read_bytes(); c = call("/api/content", {"pin": "123456", "game": "kbc"})
+    f = S.qfile("kbc"); was = f.read_bytes(); c = call("/api/content", {"pin": "123456", "game": "kbc"})
     c["packs"][0]["lines"].append("Two options only | A | B"); c["packs"][1]["lines"].append("Same | X | X | Y | Z")
     bad = call("/api/content", {"pin": "123456", "game": "kbc", "packs": c["packs"]})["errors"]
     assert [(e["pack"], e["row"]) for e in bad] == [(0, len(c["packs"][0]["lines"]) - 1), (1, len(c["packs"][1]["lines"]) - 1)], bad

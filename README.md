@@ -14,7 +14,7 @@
 Phones and the TV must be on the same Wi-Fi as the computer. If Windows asks about the firewall, allow **Private networks**.
 
 ## Make it yours
-Everything in `content/` is plain text: open it, add lines, save. New questions appear at the next game, no restart needed.
+Everything in `content/` is plain text: open it, add lines, save. New questions appear at the next game, no restart needed. On a hosted site, edit them on the admin page instead: those edits are kept on the volume, and an update adds its new questions without undoing yours.
 - `kahevat_mcq.txt` kahevat with funny options, `kbc.txt` quiz ladder, `muhavara.txt`, `songs.txt`, `emoji.txt`, ...
 - Lines starting with `#` begin a new pack.
 - Real song intros: put mp3s named `Song - Film.mp3` in `songs/`. They show up as the "My songs folder" pack.

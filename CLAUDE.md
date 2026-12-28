@@ -7,6 +7,7 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - `server.py`: everything on the server: content loading, answer matching, game engine, HTTP.
 - `public/`: `admin.html`, `tv.html`, `play.html` (phone), `index.html`, `common.js`, `common.css`.
 - `content/*.txt`: questions, one per line, fields split by `|`. `# Name` starts a pack. Read at every game start.
+- Question edits made on a hosted site (`DATA_DIR` set) are saved in `DATA_DIR/content`, never in `content/`. Read question files through `qfile()`. After an update `merge_edits()` adds the new questions and keeps the edits.
 - `data/` (not in git): admin PIN, saved rooms, song preview cache. `songs/`: the user's own mp3s, not in git.
 - `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`.
 

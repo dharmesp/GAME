@@ -1,7 +1,7 @@
 """Mehfil: family game night server. Needs only Python 3.9+, nothing to install.
    python server.py            then open the admin page it prints.
 Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
-import difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
+import collections, difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
 import html, urllib.error, urllib.parse, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,10 +105,73 @@ def parse_line(line, kind):
 def ckind(g): return {"songs": "songs", "quip": "single", "likely": "single", "draw": "single", "charades": "single"}.get(g["file"], "choice" if g["kind"] == "choice" else "order" if g["kind"] == "order" else "qa")
 
 # ---------------------------------------------------------------- question editor (admin)
-def read_raw(g):
+# Hosted, content/ is replaced by every update. So edits are saved next to the rooms, in DATA_DIR/content: x.txt is the
+# edited file and x.base.txt the shipped file it started from. At home (no DATA_DIR) edits go straight into content/.
+EDITS = DATA / "content" if os.environ.get("DATA_DIR") else None
+if EDITS: EDITS.mkdir(exist_ok=True)
+def qfile(name):
+    """The questions in use: the admin's edited copy if there is one, else the shipped file."""
+    f = EDITS and EDITS / (name + ".txt")
+    return f if f and f.exists() else CONTENT / (name + ".txt")
+
+def write_text(f, text):
+    tmp = f.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh: fh.write(text)
+    tmp.replace(f)
+
+def raw_text(packs): return "\n\n".join("\n".join([f"# {p['name']}", *[f"# {n}" for n in p["notes"]], *p["lines"]]) for p in packs if p["lines"]) + "\n"
+
+def backup(name):
+    bak = DATA / "backup"; bak.mkdir(exist_ok=True)
+    (bak / f'{name}-{time.strftime("%Y%m%d-%H%M%S")}.txt').write_bytes(qfile(name).read_bytes())
+    for old in sorted(bak.glob(name + "-*.txt"))[:-20]: old.unlink()  # keep the last 20 versions
+
+def merge_packs(base, ship, mine):
+    """An update changed a file the admin had edited: take the update's new, corrected and removed lines, keep every edit.
+    Where both touched the same question, the admin's version (or deletion) wins."""
+    every = lambda packs: [l for p in packs for l in p["lines"]]
+    def head(l):
+        f = [x.strip() for x in l.split("|")]
+        return (f[0].casefold(), *[x for x in f if x.startswith("img:")])
+    n = [collections.Counter(map(head, every(p))) for p in (base, ship, mine)]
+    key = lambda l: head(l) if all(c[head(l)] < 2 for c in n) else l   # several questions may share their wording
+    b, s, had = set(every(base)), set(every(ship)), {key(l) for l in every(base)}
+    fresh = {key(l): l for l in every(ship) if l not in b}
+    out = [dict(p, lines=[fresh.get(key(l)) if l in b and l not in s else l for l in p["lines"]]) for p in mine]
+    for p in out: p["lines"] = [l for l in p["lines"] if l]
+    have = {key(l) for l in every(out)}
+    for p in ship:
+        new = [l for l in p["lines"] if l not in b and key(l) not in have and key(l) not in had]
+        if not new: continue
+        to = next((q for q in out if q["name"].lower() == p["name"].lower()), None)
+        was = next((q for q in base if q["name"].lower() == p["name"].lower()), None)
+        if not to and was:   # the admin renamed this pack (it still holds its questions) or deleted it
+            to = max(zip(mine, out), key=lambda q: len(set(q[0]["lines"]) & set(was["lines"])), default=(None, None))
+            if not to[0] or not set(to[0]["lines"]) & set(was["lines"]): continue
+            to = to[1]
+        if to: to["lines"] += new
+        else: out.append(dict(p, lines=new))
+    return out
+
+def merge_edits():
+    """At start: bring edited question files up to date with the questions shipped in this version."""
+    for name in {g["file"] for g in GAMES if g["file"]} if EDITS else ():
+        mine, base, ship = EDITS / (name + ".txt"), EDITS / (name + ".base.txt"), CONTENT / (name + ".txt")
+        try:
+            if not mine.exists() or not base.exists() or not ship.exists(): continue
+            new = ship.read_text("utf-8-sig")
+            if new == base.read_text("utf-8-sig"): continue
+            out = merge_packs(raw_packs(base), raw_packs(ship), raw_packs(mine))
+            if any(p["lines"] for p in out): backup(name); write_text(mine, raw_text(out))
+            write_text(base, new)
+        except Exception as e: print(f"Could not update the edited questions in {name}: {e!r}. Your edited version stays.")
+
+def read_raw(g): return raw_packs(qfile(g["file"]))
+
+def raw_packs(f):
     """The file as packs: a '# name' line starts a pack, '#' lines right after it are notes kept as they are."""
     packs, cur = [], None
-    for line in (CONTENT / (g["file"] + ".txt")).read_text("utf-8-sig").splitlines():
+    for line in f.read_text("utf-8-sig").splitlines():
         line = line.strip()
         if not line: continue
         if line.startswith("#"):
@@ -139,15 +202,12 @@ def save_raw(g, packs):
             if kind == "choice" and len({it["a"].lower(), *[w.lower() for w in it["wrong"]]}) < 4: errs.append(dict(pack=pi, row=ri, msg="The 4 options must all be different.")); continue
         total += len(lines)
         notes = [" ".join(str(x).split()) for x in pk.get("notes", []) if isinstance(x, str) and str(x).strip()]
-        out.append("\n".join([f"# {name}", *[f"# {n}" for n in notes], *lines]))
+        out.append(dict(name=name, notes=notes, lines=lines))
     if errs: return {"errors": errs[:50]}
     if not total: raise Oops("Keep at least one question.")
-    f = CONTENT / (g["file"] + ".txt"); bak = DATA / "backup"; bak.mkdir(exist_ok=True)
-    (bak / f'{g["file"]}-{time.strftime("%Y%m%d-%H%M%S")}.txt').write_bytes(f.read_bytes())
-    for old in sorted(bak.glob(g["file"] + "-*.txt"))[:-20]: old.unlink()  # keep the last 20 versions
-    tmp = f.with_suffix(".tmp")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh: fh.write("\n\n".join(out) + "\n")
-    tmp.replace(f)
+    ship = CONTENT / (g["file"] + ".txt"); backup(g["file"])
+    if EDITS and not (EDITS / ship.name).exists(): write_text(EDITS / (g["file"] + ".base.txt"), ship.read_text("utf-8-sig"))
+    write_text((EDITS or CONTENT) / ship.name, raw_text(out))
     return {"ok": 1, "count": total}
 
 def voice_api(b):
@@ -204,7 +264,7 @@ def load_packs(g):
     """Read content files fresh each time, so edits show up without a restart."""
     kind = ckind(g); packs, cur = {}, None
     if not g["file"]: return packs
-    for line in (CONTENT / (g["file"] + ".txt")).read_text("utf-8-sig").splitlines():
+    for line in qfile(g["file"]).read_text("utf-8-sig").splitlines():
         line = line.strip()
         if not line: continue
         if line.startswith("#"):
@@ -1116,7 +1176,7 @@ _packs_cache = {}
 def packs_cached(d):
     """load_packs, but only reread a file when it changed (the admin page asks often)."""
     if not d["file"]: return {}
-    f = CONTENT / (d["file"] + ".txt"); m = f.stat().st_mtime if f.exists() else 0
+    f = qfile(d["file"]); m = (str(f), f.stat().st_mtime) if f.exists() else 0
     c = _packs_cache.get(d["id"])
     if not c or c[0] != m: c = _packs_cache[d["id"]] = (m, load_packs(d))
     return c[1]
@@ -1798,6 +1858,7 @@ class Server(ThreadingHTTPServer):
         import socketserver; socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = "localhost", self.server_address[1]
 
 if __name__ == "__main__":
+    merge_edits()
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf8", errors="replace")
     if _rooms_f.exists():
         try:
