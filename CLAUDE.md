@@ -51,7 +51,7 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Typed answers must accept loose spelling in Roman, Gujarati and Hindi script (`judge()`).
 - Update only changed parts of a page (`zone()`), so typing on phones is not interrupted.
 - Stars are made-up funny characters (`avatars.txt`, name | emoji), Indian and English groups in turn so everyone finds theirs quickly. Never real people, never anyone from any religion's stories (the owner's wish), and no game named after a TV show ("Quiz Ka Maharaja" keeps the old id `kbc`). Puran Pandit and Who Am I? stay respectful.
-- `/legal` (`legal.html`): privacy, credits, YouTube's terms (YouTube requires them). Keep it true when what is stored or sent out changes.
+- `/legal` (`legal.html`): privacy, credits, YouTube's terms (YouTube requires them). Keep it true when what is stored or sent out changes. The owner's contact email and phone are there and at the end of the paper form (`catalog.html`): change both together.
 - **Ask AI:** owner's PIN only, never `/host`. Suggestions are never saved without the owner ticking them. Send Claude only the request and that game's questions, never players or customers. The key never leaves the server. A new game with a content file needs a `GUIDE` entry (the tests check).
 - Bilingual lines: `en: question ; right ; wrong ; wrong ; wrong` in `kahevat_mcq.txt` shows English under the Gujarati on the TV and phones. Every Gujarati line there needs one (the tests check).
 - Question pictures: `img: flag:xx` in a content line shows `public/flags/xx.svg` (run `fetch_flags.py`). The TV and phones get a coded link, never the file name.

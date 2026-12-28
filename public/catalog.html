@@ -20,7 +20,7 @@ h2{font-size:1.5em;color:#c2185b;margin:.8em 0 .35em;break-after:avoid}
 .g h3{font-size:1.25em;line-height:1.15}.g h3 small{font-size:.75em;font-weight:600;color:#8a6a7d}.g p{color:#4a2d40}
 .c{display:flex;flex-wrap:wrap;gap:.25em 1em;margin-top:.35em}.c span{display:inline-flex;align-items:center;gap:.35em;font-weight:600}.c .bx{width:1.05em;height:1.05em;border-width:1.5px;flex:none}.c em{font-style:normal;font-weight:500;color:#8a6a7d}
 .r{border-left:1.5px dashed #ead9e3;padding-left:.7em;display:flex;flex-direction:column;gap:.15em}.r b{color:#0b6b5e;font-size:1.1em}.r small{color:#6b4a60;font-size:.92em}.ln{display:flex;align-items:flex-end;font-weight:700;gap:.4em}
-.sg{color:#8a3b66;margin-top:.1em}.end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}
+.sg{color:#8a3b66;margin-top:.1em}.end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}.ft a{color:inherit}
 .c .bx.rd{border-radius:50%}
 /* on a phone: one column, bigger text. Printing always uses the paper layout above */
 @media screen and (max-width:54rem){#pg{width:auto;margin:0;padding:1.1rem;font-size:16px;box-shadow:none}.hd{flex-wrap:wrap}.hd>span{display:none}.hd h1{font-size:2em}.hd b{margin:0}.hd b{display:flex;gap:.6em}.hd b br{display:none}.f .w,.f span,.f label{grid-column:span 12}
@@ -108,7 +108,7 @@ function form() {
   const html = `<div class="hd"><span>🎉</span><div><h1>${FORM ? "Request a Game Night" : "Choose your games"}</h1><p>Mehfil · family game night on your TV and phones</p></div><b><span>${custGames().length} games<br></span><span>${q.toLocaleString("en-US")} questions</span></b></div>
     <div class="f">${fields}</div><div class="how">${how}</div>`
     + gameGroups().map(([t, gs]) => `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>`).join("")
-    + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${FORM ? `<textarea name="notes" rows="5" maxlength="2000" aria-label="Anything else?"></textarea><p class="ft">We use these details only to contact you about your event.</p>` : `${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊</p>`}</div>`;
+    + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${FORM ? `<textarea name="notes" rows="5" maxlength="2000" aria-label="Anything else?"></textarea><p class="ft">We use these details only to contact you about your event.</p>` : `${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊<br><a href="mailto:dharmesp83@gmail.com">dharmesp83@gmail.com</a> · <a href="tel:+19493047180">949-304-7180</a></p>`}</div>`;
   $("#pg").innerHTML = FORM ? `<form id="rf" novalidate><fieldset id="fs">${html}</fieldset></form>` : html;
   if (FORM) form();
   await document.fonts.ready;   // the owner's button (#pdf) opens the print window by itself; visitors from the home page look first
