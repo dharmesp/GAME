@@ -160,7 +160,7 @@ try:
                 A("next")
             elif g["phase"] == "play" and gid != "tambola":
                 for v in (tv, st(T[0])): assert "a" not in v["game"] and "note" not in v["game"], "answer leaked"
-                if gid in ("draw", "charades"): assert "q" not in g
+                if gid in ("draw", "charades", "hum"): assert "q" not in g
                 if gid == "song": assert "audio" in g and "audio" not in st(T[0])["game"]
                 for j, t in enumerate(T):
                     s = st(t); q = s["game"]
@@ -283,7 +283,7 @@ try:
     w = hs(); assert w["qleft"]["kbc"]["left"] == w["qleft"]["kbc"]["total"] and not w["players"] and w["queue"] == q0 and call(f"/api/state?room={cr}&token={ct}").get("left") == 1, "reset for the real event"
     Hd("clearq"); Hd("queuemany", games=[{"id": x, "n": 3} for x in ("kbc", "emoji", "world")]); order = lambda: [q["id"] for q in hs()["queue"]]
     Hd("move", i=2, to=0); assert order() == ["world", "kbc", "emoji"]; Hd("move", i=0, to=1); assert order() == ["kbc", "world", "emoji"]; Hd("move", i=1, to=9); Hd("move", i=2, n=-1); assert order() == ["kbc", "emoji", "world"], "drag and arrows"
-    Hd("queue", game="kbc"); assert [x["id"] for x in call(f"/api/state?room={cr}")["games"]] == ["kbc", "emoji", "world"], "the TV lobby shows the lined-up games"; q9 = hs()["queue"]; Hd("clearq"); assert len(call(f"/api/state?room={cr}")["games"]) == len(S.GAMES)
+    Hd("queue", game="kbc"); assert [x["id"] for x in call(f"/api/state?room={cr}")["games"]] == ["kbc", "emoji", "world"], "the TV lobby shows the lined-up games"; q9 = hs()["queue"]; Hd("clearq"); assert len(call(f"/api/state?room={cr}")["games"]) == len(S.GAMES) - 1
     call("/api/customer", {**PINB, "room": cr, "do": "code"}); assert "log in" in hs()["error"], "a new code logs the old one out"; err("/api/login", {"email": "guest@example.com", "code": ac}, "match")
     for _ in range(12): x = call("/api/login", {"email": "guest@example.com", "code": "AAAA"})
     assert "Too many" in x["error"] and call("/api/login", {"email": "other@example.com", "code": info(c2)["code"]})["room"] == c2, "guessing is slowed, for that email only"
@@ -546,6 +546,26 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
+    # Hum It!: takes the place of Guess the Song in customer rooms, whatever is asked for
+    with S.CV:
+        hr = S.new_customer({"email": "hum@x.yz", "exp": soon(9e6)}); own = S.new_room("Own"); hr["fresh"] = False
+        for i in range(3): hr["players"][f"h{i}"] = dict(id=f"h{i}", token=f"ht{i}", name=f"Zz-H{i}", av=f"v{i}", score=0, team=None, seen=S.now(), fifty=True)
+        S.admin(hr, {"do": "queue", "game": "song", "n": 3}); S.admin(hr, {"do": "queuemany", "games": [{"id": "song", "n": 4}]}); assert [x["id"] for x in hr["queue"]] == ["hum", "hum"], hr["queue"]
+        S.admin(hr, {"do": "clearq"}); S.admin(hr, {"do": "queueall"}); assert "song" not in [x["id"] for x in hr["queue"]] and "hum" in [x["id"] for x in hr["queue"]]
+        S.admin(own, {"do": "queue", "game": "song"}); assert own["queue"][0]["id"] == "song", "the owner's own rooms keep it"
+        hr["queue"] = [dict(id="song", pack=None, n=3)]; hr["played"] = [dict(id="song", pack=None, n=3)]; S.cust_line(hr); assert hr["queue"][0]["id"] == hr["played"][0]["id"] == "hum", "saved rooms are changed too"
+        hr["queue"] = []; assert "song" not in [x["id"] for x in S.view(hr, "tv", None, "")["games"]]
+        S.admin(hr, {"do": "start", "game": "song", "n": 2}); hg = hr["game"]; assert hg["id"] == "hum" and len(hg["items"]) == 2 and all(x["pack"].startswith("Bollywood") for x in hg["items"]); S.advance(hr)
+        A_ = hr["players"][hg["actor"]]; O_ = next(p for p in hr["players"].values() if p is not A_); see = lambda p: S.view(hr, "player", p, "")["game"]; first = see(A_)
+        it0 = hg["items"][0]; assert first["q"] == it0["key"] == it0["song"][0] and it0["a"] in first["sub"] and see(O_)["ask"] == "film" and all(first["q"] not in json.dumps(v, ensure_ascii=False) and not v.get("sub") for v in (see(O_), S.view(hr, "tv", None, "")["game"])), "only the hummer sees the song"
+        assert all("audio" not in S.view(hr, x, None, "")["game"] for x in ("tv", "admin"))
+        play = lambda p, do, **k: S.play(hr, p, {"do": do, "uid": f'{hg["uid"]}-{hg["i"]}', **k})
+        assert play(O_, "swap") == {} and see(A_)["q"] == first["q"], "only the hummer may swap"
+        assert play(A_, "swap") == {"ok": 1} and see(A_)["q"] != first["q"] and play(A_, "swap") == {"ok": 1} and "No more" in play(A_, "swap")["msg"], "two swaps a turn"
+        assert play(A_, "guess", text=hg["items"][0]["a"]) == {} and (hg["items"][0]["a"] == hg["items"][0]["key"] or "Now name the film" in play(O_, "guess", text=hg["items"][0]["key"])["msg"] and hg["feed"][-1]["t"] == "") and play(O_, "guess", text=hg["items"][0]["a"]) == {"ok": 1}
+        hs_ = [x for v in S.load_packs(S.G["hum"]).values() for x in v]; assert len(hs_) == sum(map(len, S.load_packs(S.G["song"]).values())) and all(x["a"] == (S.song_film(x) or x["q"]) for x in hs_); jb = next(x for x in hs_ if x["key"] == "Jingle Bell Rock"); assert jb["a"] == "Jingle Bell Rock" and "song" not in jb
+        S.ROOMS.pop(hr["code"]); S.ROOMS.pop(own["code"])
+    print("ok hum it")
     # stars are made-up characters; only the epics have pictures, each with its credit
     av = S.load_avatars(); cr_ = (S.PUBLIC / "avatars" / "CREDITS.txt").read_text("utf-8"); assert len(av) >= 80 and len({a["id"] for a in av}) == len(av) and len({a["emoji"] for a in av if not a["pic"]}) == sum(not a["pic"] for a in av), "every star looks different"
     assert all(a["pic"] is None or a["group"].startswith("Ramayan") and a["name"] + ": " in cr_ for a in av) and len([a for a in av if a["pic"]]) == len(list((S.PUBLIC / "avatars").glob("*.jpg")))
@@ -578,7 +598,7 @@ try:
     assert "reach you" in call("/api/request", {**R0, "email": "", "phone": ""})["error"] and call("/api/request", {**R0, "website": "spam"}) == {"ok": 1} and call("/api/requests", PINB)["requests"] == [], "nothing bad is kept"
     assert call("/api/request", R0) == {"ok": 1} and call("/api/request", {"name": "Only Phone", "phone": "(555) 123-4567", "games": "x"}) == {"ok": 1}; L = call("/api/requests", PINB)["requests"]; q = L[1]
     assert L[0]["name"] == "Only Phone" and L[0]["games"] == [] and q["name"] == "Asha Shah" and q["email"] == "asha@example.com" and q["status"] == "new" and q["note"] == "", "the sender can't set the owner's fields"
-    assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("song", 0, None, "")], q["games"]
+    assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("hum", 0, None, "")], q["games"]
     RA = lambda **k: call("/api/requests", {**PINB, "id": q["id"], **k}); assert RA(do="status", status="contacted")["requests"][1]["status"] == "contacted" and "error" in RA(do="status", status="zz") and RA(do="note", note=" called ")["requests"][1]["note"] == "called"
     assert len(json.loads((Path(os.environ["DATA_DIR"]) / "requests.json").read_text("utf8"))) == 2 and len(RA(do="del")["requests"]) == 1 and "gone" in RA(do="note", note="x")["error"], "kept on disk; deleting removes it"
     with S.CV:   # a request turns into a room with its games lined up; several categories in one game are asked in equal parts

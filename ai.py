@@ -56,6 +56,8 @@ GUIDE = {
     ex=["Add 20 Hollywood films", "Add a new category: Animals and Jobs, 20 for children", "Add 15 recent Bollywood films"]),
 }
 
+GUIDE["hum"] = GUIDE["song"]   # Hum It! uses the same songs
+
 def schema(gid):
     s = lambda d: {"type": "string", "description": d}
     p = dict(op={"type": "string", "enum": ["add", "change", "remove"]}, id=s('for change and remove: the number of the existing line, like "2.14"; empty for add'),

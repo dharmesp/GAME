@@ -14,10 +14,12 @@ async function loadMeta() {
   while (!META) try { META = await api("/api/meta") } catch { net(true); await sleep(1500) }
   net(false); for (const a of META.avatars) AV[a.id] = a;
 }
-const GAME_GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["song", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
+const GAME_GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["hum", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
   ["😂 Funny and creative", ["bluff", "quip", "likely", "draw", "charades"]], ["🎲 Classic party games", ["tambola", "snakes"]]];
+const custGames = () => META.games.filter(g => g.id !== "song");   // what customers can have: Hum It! takes the place of Guess the Song (Apple's clips are not for paid events)
+const HINDI = id => id === "song" || id === "hum";   // their usual mix is Hindi songs only
 function gameGroups() {   // [title, games] for the home page and the catalogue; a new game shows up under "More games" until it is given a group
-  const seen = GAME_GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);
+  const seen = GAME_GROUPS.flatMap(x => x[1]), more = custGames().filter(g => !seen.includes(g.id)).map(g => g.id);
   return [...GAME_GROUPS, ["✨ More games", more]].map(([t, ids]) => [t, ids.map(id => META.games.find(g => g.id === id)).filter(Boolean)]).filter(x => x[1].length);
 }
 function leftOf(s, id, pack) {   // questions left for a line-up entry; "A + B" is several categories together (packs_of on the server)

@@ -329,9 +329,9 @@ function screen(s) {
   }
   if (g.kind === "write") return `<p class="q">${esc(g.q)}</p>` + (g.wrote ? mid("🤐", "Sent!", esc(g.wrote)) : entry(g.id === "bluff" ? "Write a fake answer" : "Make them laugh", "Send", "write"));
   if (g.kind === "buzz") return g.buzzed === me.id ? mid("🎤", "You're up!", "Say it out loud!") : g.buzzed ? mid("⏳", "Someone buzzed", "Get ready…") : `<div class="mid"><p class="q">${esc(g.q)}</p><button class="buzz" data-x="buzz" ${g.locked.includes(me.id) ? "disabled" : ""}>BUZZ</button></div>`;
-  if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
+  if (g.amActor) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
   if (g.right) return mid("🎉", `+${g.myGain}`, g.first === me.id ? "You were first! Keep quiet." : "You got it! Keep quiet.");
-  return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
+  return `<p class="q">${g.kind === "perform" ? (g.ink ? "What are they drawing?" : g.id === "hum" ? g.ask === "film" ? "🎬 Which film is this song from?" : "🎶 Which song are they humming?" : "Which film are they acting?") : g.song ? "🎵 Name that song" : esc(g.q)}</p>` + entry("Type your answer", "Send", "guess");
 }
 /* After each answer: big points, your place now (and how many places you moved), and your streak */
 function myPlace(s, g, me) {
@@ -519,7 +519,7 @@ document.addEventListener("click", async e => {
   if (d.p) return send({ do: "claim", prize: d.p });
   if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
   if (d.x === "prof") { prof = !prof; switching = false; draw(); return } if (d.x === "prof0") { prof = false; draw(); return }
-  if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "clear") $("canvas").wipe();
+  if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "swap") send({ do: "swap" }); if (d.x === "clear") $("canvas").wipe();
   if (d.x === "leave") { if (!confirm("Log out of this room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); store.set(TK, null); location.href = "/login/player" } return }   // back to the first page: room code, TV, host
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
 });

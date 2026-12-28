@@ -37,6 +37,8 @@ GAMES = [
       rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
  dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
+ dict(id="hum", pts=120, icon="🎶", name="Hum It!", tag="One hums a song, the others name the film", kind="perform", file="songs", secs=80, n=6, min=2,
+      rules="One phone gets a secret song. Hum it or sing la-la-la, but no words! Everyone else types the film it is from. (The hummer's secret will be out.)"),
  dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
       rules="The first half shows up. Pick the real ending on your phone, and don't fall for the funny ones! The meaning comes after every answer."),
  dict(id="proverb", pts=120, icon="📚", name="Finish the Proverb", tag="English proverbs: pick the real ending", kind="choice", file="proverb", secs=25, n=10,
@@ -73,6 +75,14 @@ GAMES = [
       rules="Everyone rolls together: shake your phone, or tap. Climb the ladders, dodge the snakes and land exactly on 100. A 6 rolls again!"),
 ]
 G = {g["id"]: g for g in GAMES}
+SONGY = ("song", "hum")   # both use songs.txt, and Hindi songs unless a category is chosen
+def cust_game(r, gid):
+    """Apple's clips are not for paid events, so customer rooms always get Hum It! in place of Guess the Song."""
+    return "hum" if gid == "song" and r.get("cust") else gid
+def cust_line(r):
+    """A saved customer room: the same swap in its line-up and in what it has played."""
+    for x in r.get("queue", []) + r.get("played", []): x["id"] = cust_game(r, x["id"])
+    if r.get("cust") and r.get("game") and r["game"]["id"] == "song": r["game"] = None
 TEAM_COLORS = ["#ff8a00", "#1fb6a6", "#e83f6f", "#8c6cff", "#4aa8ff", "#a4c639", "#ffd23f", "#ff6f91"]
 
 def slug(n): return re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
@@ -364,6 +374,11 @@ def ai_api(b):
     return dict(key_set=bool(k), key_hint="…" + k[-4:] if k else "", key_env=bool(os.environ.get("ANTHROPIC_API_KEY")), spend=round(SET["ai_spend"].get(time.strftime("%Y-%m"), 0), 2),
                 job={x: AIJ[x] for x in ("id", "game", "text", "state", "n", "reply", "changes", "left", "cost", "error", "saved") if x in AIJ} or None)
 
+def hum_item(it):
+    """Hum It!: the hummer sees the song; the others name its film, as in Guess the Song. A song from no film (carols, English hits): they name the song."""
+    song, film = it["a"], song_film(it); it["q"] = song
+    if film: it.update(a=film, alt=[], song=[song, *it["alt"]], note=" • ".join(x for x in ("🎵 " + song, it["artist"]) if x))
+    else: it["note"] = it["artist"]
 def load_packs(g):
     """Read content files fresh each time, so edits show up without a restart."""
     kind = ckind(g); packs, cur = {}, None
@@ -377,7 +392,8 @@ def load_packs(g):
             continue
         if cur is None: cur = "Questions"; packs[cur] = []
         it = parse_line(line, kind)
-        if it: it["key"] = it["a"] if g["id"] == "song" else it["q"] + (" #" + it["img"] if it.get("img") else "") + (" #" + it["a"] if it.get("seq") else ""); it["pack"] = cur; packs[cur].append(it)
+        if it: it["key"] = it["a"] if kind == "songs" else it["q"] + (" #" + it["img"] if it.get("img") else "") + (" #" + it["a"] if it.get("seq") else ""); it["pack"] = cur; packs[cur].append(it)
+        if it and g["id"] == "hum": hum_item(it)
     if g["id"] == "song":
         mine = []
         for f in sorted(SONGS.iterdir()):
@@ -1206,6 +1222,10 @@ try: REQS = json.loads(_req_f.read_text("utf8"))
 except (OSError, ValueError): REQS = []
 REQ_LOCK, REQ_ONE, REQ_ALL = threading.Lock(), Tries(5, 3600), Tries(200, 86400)   # per visitor an hour, and for everybody together a day
 REQ_STATUS = ("new", "contacted", "booked", "closed")
+for _q in REQS:   # older requests: today's game names, and Hum It! where Guess the Song was asked for
+    for _x in _q.get("games", []):
+        if _x.get("id") == "song": _x["id"] = "hum"
+        if _x.get("id") in G: _x["name"] = G[_x["id"]]["name"]
 def req_save(L):
     """Written in full before it replaces the old file, and only then used: a full disk can't lose what is there."""
     global REQS
@@ -1238,7 +1258,7 @@ def new_request(b, who):
     q["hours"], q["adults"], q["kids"] = num("hours", .5, 24, "hours"), num("adults", 0, 5000, "number of adults"), num("kids", 0, 5000, "number of kids")
     games = {}
     for x in b["games"][:len(GAMES)] if isinstance(b.get("games"), list) else []:
-        g = G.get(x.get("id")) if isinstance(x, dict) and isinstance(x.get("id"), str) else None
+        g = G.get("hum" if x["id"] == "song" else x["id"]) if isinstance(x, dict) and isinstance(x.get("id"), str) else None   # requests are for customer rooms
         if not g or g["id"] in games: continue
         n = x.get("n"); one = g["kind"] in ("tambola", "snakes"); own = x.get("packs") if isinstance(x.get("packs"), list) else []
         games[g["id"]] = dict(id=g["id"], name=g["name"], packs=[k for k in load_packs(g) if k in own], idea=line(x.get("idea"), 120),
@@ -1272,7 +1292,7 @@ def from_request(r, rid):
     q = next((x for x in REQS if x["id"] == rid), None)
     if not q: return
     for x in q["games"]:
-        d = G.get(x["id"])
+        d = G.get(cust_game(r, x["id"]))
         if not d: continue   # the game was removed since
         pack = " + ".join(k for k in x["packs"] if k in packs_cached(d)) or None
         r["queue"].append(dict(id=d["id"], pack=pack, n=max(1, min(int(x["n"] or d["n"]), max_rounds(r, d["id"], pack)))))
@@ -1317,7 +1337,7 @@ def packs_of(packs, pack):
     if pack in packs: return [pack]
     L = pack.split(" + "); return L if all(k in packs for k in L) else []
 def start_game(r, gid, pack, n):
-    begin_game(r, gid, pack, n)   # raises if it can't start
+    gid = cust_game(r, gid); begin_game(r, gid, pack, n)   # raises if it can't start
     x = dict(id=gid, pack=pack if packs_of(packs_cached(G[gid]), pack) else None, n=max(1, min(30, int(n or G[gid]["n"])))); L = r.setdefault("played", [])
     same = next((y for y in L if (y["id"], y["pack"]) == (x["id"], x["pack"])), None)
     if same: same["n"] = x["n"]
@@ -1360,7 +1380,7 @@ def begin_game(r, gid, pack, n):
     for p in r["players"].values(): p["fifty"] = True
     r["game"] = g; packs = load_packs(d)
     own = packs_of(packs, pack); pool = [x for k in own for x in packs[k]] or [x for v in packs.values() for x in v]
-    if gid == "song" and not any(packs[k] for k in own): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
+    if gid in SONGY and not any(packs[k] for k in own): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
     every_song = pool
     if gid == "song":   # a song without a clip is never asked (its film can still be a wrong option)
         pool = [x for x in pool if song_ok(x)]
@@ -1385,6 +1405,7 @@ def begin_game(r, gid, pack, n):
     if gid == "song":
         g.update(phase="loading", want=n); cand = sorted(pick, key=lambda x: song_state(x) != "ready")[:n + 5]; touch(r)
         threading.Thread(target=load_songs, args=(r, g, cand, every_song), daemon=True).start(); return
+    if gid == "hum": g["spare"] = [dict(x) for x in pick[n:n * 3]]   # for a hummer who doesn't know the song
     finale = [x for x in pick if x.get("finale")][:1]
     pick = [x for x in pick if not x.get("finale")]
     pick = pick[:n - len(finale)] if n > 1 else pick[:n]
@@ -1425,6 +1446,7 @@ def start_item(r):
             if n.casefold() not in have: have.add(n.casefold()); names.append([f"x{j}", n])
         random.shuffle(names); it["people"] = names
     if k == "perform":
+        g["swaps"] = 0
         on = [p for p in g["actors"] if p in r["players"] and online(r["players"][p])] or [p for p in g["actors"] if p in r["players"]]
         late = [p["id"] for p in active(r) if p["id"] not in g["actors"]]; g["actors"] += late; on += late
         if not on: return end_game(r)
@@ -1476,7 +1498,7 @@ def left_info(r):
         per = {k: [x for x in v if not x.get("finale")] for k, v in packs.items()}
         allk = {x["key"] for v in per.values() for x in v}
         left = {k: len([x for x in v if x["key"] not in used]) for k, v in per.items()}
-        mix = sum(n for k, n in left.items() if k.startswith("Bollywood")) if d["id"] == "song" and any(k.startswith("Bollywood") for k in left) else None   # the song game's mix is Hindi songs only
+        mix = sum(n for k, n in left.items() if k.startswith("Bollywood")) if d["id"] in SONGY and any(k.startswith("Bollywood") for k in left) else None   # the song games' mix is Hindi songs only
         out[d["id"]] = dict(total=len(allk), left=len(allk - used), packs=left, mix=mix)
         if songs: out["song"]["wait"] = sum(song_state(x) == "wait" for x in songs)
     return out
@@ -1739,6 +1761,11 @@ def play(r, p, b):
             try: live(r, {"t": "ink", "p": [round(float(x), 4) for x in ops["p"]], "c": str(ops.get("c"))[:7], "w": min(40.0, float(ops.get("w", 6)))})
             except (TypeError, ValueError): pass
         return {}
+    if do == "swap" and g["id"] == "hum" and g["phase"] == "play" and pid == g["actor"]:   # "I don't know this one": twice a turn, until someone has guessed it
+        if g["order"]: return {"msg": "Someone has already guessed it!"}
+        if g["swaps"] >= 2 or not g.get("spare"): return {"msg": "No more swaps. Give it a try!"}
+        x = g["spare"].pop(0); g["items"][g["i"]] = x; g["swaps"] += 1; r["used"].setdefault("hum", []).append(x["key"])
+        g.update(feed=[], wrong=[], t0=now(), ends=now() + g["dur"]); touch(r); return {"ok": 1}
     if g["phase"] == "play":
         if do == "pick" and k == "choice" and pid not in g["ans"]:
             o = b.get("o")
@@ -1753,12 +1780,14 @@ def play(r, p, b):
             i = b.get("o"); pp = item(g)["people"]
             if isinstance(i, int) and 0 <= i < len(pp): g["ans"][pid] = pp[i][0]; touch(r); maybe_done(r)
         elif do == "guess" and k in ("type", "perform") and text and pid not in g["order"] and not (k == "perform" and pid == g["actor"]):
-            j = judge(text, item(g)); fd = g.setdefault("feed", [])
+            j = judge(text, item(g)); fd = g.setdefault("feed", []); sg = item(g).get("song")
+            named = j < 2 and sg and judge(text, dict(a=sg[0], alt=sg[1:])) == 2   # Hum It!: the right song, but the film is wanted; its name stays off the TV
+            if named: j = 1
             if k == "perform":   # live guesses on the TV; a near-miss or a right answer never shows its text, so nobody can copy it
                 fd.append(dict(id=pid, t=text[:40] if j == 0 else "", s=["no", "close", "ok"][j], n=len(fd))); del fd[:-30]
             if j < 2:
                 g["wrong"].append(dict(id=pid, t=text)); del g["wrong"][:-60]; touch(r)
-                return {"msg": "So close! Try again." if j else "Not that one. Try again.", "close": j}
+                return {"msg": "That's the song! Now name the film." if named else "So close! Try again." if j else "Not that one. Try again.", "close": j}
             g["order"].append(pid); g["times"][pid] = now() - g["t0"]; rank = len(g["order"]) - 1
             if rank == 0: g["first"] = pid
             share = [1, .8, .65, .5][rank] if rank < 4 else .4
@@ -1796,6 +1825,9 @@ def play(r, p, b):
 
 def admin(r, b):
     do, g = b.get("do"), r["game"]; P = r["players"].get(b.get("id"))
+    if r.get("cust"):
+        if b.get("game") == "song": b = {**b, "game": "hum"}
+        if isinstance(b.get("games"), list): b = {**b, "games": [{**x, "id": "hum"} if isinstance(x, dict) and x.get("id") == "song" else x for x in b["games"]]}
     if do == "start":
         if b.get("game") not in G: raise Oops("Unknown game")
         need = G[b["game"]].get("min", 1)
@@ -1813,7 +1845,7 @@ def admin(r, b):
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
     elif do == "queueall":
         for d in GAMES:
-            r["queue"].append(dict(id=d["id"], pack=None, n=None))
+            if cust_game(r, d["id"]) == d["id"]: r["queue"].append(dict(id=d["id"], pack=None, n=None))
     elif do == "move" and isinstance(b.get("i"), int):
         i = b["i"]; q = r["queue"]; to = b.get("to")
         if isinstance(to, int):   # dragged to a new place
@@ -1921,7 +1953,7 @@ def view(r, role, me, base):
         s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
     s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
-    line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or GAMES   # the lobby shows the lined-up games in order; all games while nothing is lined up
+    line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
     if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
     if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
@@ -1958,7 +1990,7 @@ def view(r, role, me, base):
         both = lambda a, t: " · ".join(x for x in (a, en.get(t, "")) if x)
         o["qn"] = both(o.get("qn", ""), it["q"]); o["optn"] = [both((o.get("optn") or [""] * 9)[i], t) for i, t in enumerate(it["opts"])]
     if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
-    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; o["feed"] = g.get("feed", [])[-8:]
+    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; o["ask"] = ("film" if it.get("song") else "song") if g["id"] == "hum" else None; o["sub"] = " • ".join(x for x in (it["artist"], "🎬 " + it["a"] if it.get("song") else "") if x) if actor and g["id"] == "hum" else None; o["feed"] = g.get("feed", [])[-8:]
     if it.get("img") and "q" in o: o["img"] = img_url(it["img"])
     if k == "choice":
         o["opts"] = it["opts"]
@@ -2234,7 +2266,7 @@ if __name__ == "__main__":
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
                 if r.get("cust") or now() - r["v"] < 14 * 86400000:   # customer rooms stay until the owner deletes them
                     if r.get("cust") and not r.get("ded_std"): r["ded_on"] = r["ded_std"] = True   # song dedications are now standard in customer rooms (the owner can still switch them off)
-                    fix_stars(r); r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
+                    fix_stars(r); r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]; cust_line(r)   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
