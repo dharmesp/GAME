@@ -348,7 +348,7 @@ try:
         S.ded_tick(pr); n = pr["dnow"]; assert n and n["pl"] and n["pid"] is None and n["kind"] == "yt", n
         v = S.view(pr, "tv", None, ""); assert v["ded"]["now"]["pl"] == 1 and v["ded"]["plist"] == lib[0]["pack"]
     S.ded_audio = lambda it: ("yt", "dedvid")
-    S.dedicate({"room": pr["code"], "token": "pt0", "song": lib[1]["k"], "to": "Ma"})
+    S.dedicate({"room": pr["code"], "token": "pt0", "song": next(x["k"] for x in lib if x["k"] != n["k"]), "to": "Ma"})
     S.dedicate({"room": pr["code"], "token": "pt0", "song": n["k"], "to": "Pa"})   # the playlist's own song can still be dedicated
     with S.CV:
         S.ded_tick(pr); assert pr["dnow"] is n, "the playlist song finishes first"
@@ -389,5 +389,17 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
+    # the admin PIN can be changed on the admin page; changing the ADMIN_PIN setting itself takes over again (the way back in)
+    old_env, old_pin = os.environ.pop("ADMIN_PIN", None), S.PIN
+    for bad in ("12345", "abcdefgh", "1234567890123"):
+        try: S.set_pin(bad); raise AssertionError("bad pin " + bad)
+        except S.Oops: pass
+    S.set_pin("24681357"); assert S.PIN == "24681357" and S._pin_load() == ("24681357", "admin"), "kept after a restart"
+    assert S.voice_api({"do": "pin", "new": "13572468"})["ok"] and S.PIN == "13572468"
+    os.environ["ADMIN_PIN"] = "99887766"; assert S._pin_load() == ("99887766", "env"), "a new ADMIN_PIN secret wins"
+    S.set_pin("11223344"); assert S._pin_load() == ("11223344", "admin"), "then a PIN changed on the admin page wins again"
+    os.environ.pop("ADMIN_PIN"); S.PIN = old_pin
+    if old_env is not None: os.environ["ADMIN_PIN"] = old_env
+    print("ok admin pin change")
     print("ALL PASSED")
 finally: srv.terminate()

@@ -18,6 +18,9 @@ def tracks(theme):
     return sorted(f.name for f in d.iterdir() if f.is_file() and f.suffix.lower() in (".mp3", ".m4a", ".ogg", ".wav")) if d.is_dir() else []
 DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 for d in (DATA, SONGS): d.mkdir(exist_ok=True)
+if os.environ.get("SEED_DATA"):   # hosted (Fly.io): a new, empty data volume starts with the song videos already found, so songs play straight away
+    for f in (ROOT / "seed").glob("*.json"):
+        if not (DATA / f.name).exists(): (DATA / f.name).write_bytes(f.read_bytes())
 PORT = int(os.environ.get("PORT", 8000))
 AUDIO = {".mp3", ".m4a", ".ogg", ".wav"}
 now = lambda: int(time.time() * 1000)
@@ -147,6 +150,7 @@ def save_raw(g, packs):
 
 def voice_api(b):
     do = b.get("do")
+    if do == "pin": set_pin(b.get("new")); return {"ok": 1}
     if do == "save":
         if isinstance(b.get("google_key"), str) and b["google_key"].strip(): SET["google_key"] = b["google_key"].strip()
         if b.get("clear_key"): SET["google_key"] = ""
@@ -911,8 +915,25 @@ def round_voice(g, voice=True):
 CV = threading.Condition(threading.RLock())
 ROOMS, LIVE, DIRTY = {}, {}, [False]
 _rooms_f, _pin_f = DATA / "rooms.json", DATA / "admin_pin.txt"
-PIN = os.environ.get("ADMIN_PIN") or (_pin_f.read_text().strip() if _pin_f.exists() else "")
+_pinj = DATA / "admin_pin.json"   # a PIN changed on the admin page; it wins until the ADMIN_PIN setting itself is changed (the way back in)
+def _pin_env(): return hashlib.sha256(os.environ.get("ADMIN_PIN", "").encode()).hexdigest()[:16]
+def _pin_load():
+    try:
+        j = json.loads(_pinj.read_text("utf8"))
+        if j.get("env") == _pin_env() and j.get("pin"): return j["pin"], "admin"
+    except Exception: pass
+    if os.environ.get("ADMIN_PIN"): return os.environ["ADMIN_PIN"], "env"
+    return (_pin_f.read_text().strip() if _pin_f.exists() else ""), "file"
+PIN, PIN_FROM = _pin_load(); PIN_ENV = PIN_FROM != "file"
 if not PIN: PIN = f"{secrets.randbelow(10**6):06d}"; _pin_f.write_text(PIN)
+def set_pin(new):
+    """The admin chose a new PIN (6 to 12 digits)."""
+    global PIN
+    new = str(new or "").strip()
+    if not re.fullmatch(r"\d{6,12}", new): raise Oops("The PIN must be 6 to 12 digits.")
+    tmp = _pinj.with_suffix(".tmp"); tmp.write_text(json.dumps({"pin": new, "env": _pin_env()}), "utf8"); os.replace(tmp, _pinj)
+    if not os.environ.get("ADMIN_PIN"): _pin_f.write_text(new)
+    PIN = new
 
 def touch(r): r["v"] = max(now(), r["v"] + 1); DIRTY[0] = True; CV.notify_all()
 def online(p): return now() - p["seen"] < 45000
@@ -1691,7 +1712,14 @@ if __name__ == "__main__":
     if not os.environ.get("NO_WARM"):
         threading.Thread(target=warm_songs, daemon=True).start()
         threading.Thread(target=warm_yt, daemon=True).start()
-    print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
+    if os.environ.get("FLY_APP_NAME"): print(f"\n  MEHFIL is running on Fly.io: https://{os.environ['FLY_APP_NAME']}.fly.dev/admin" + ("" if PIN_ENV else f"\n  Admin PIN: {PIN}  (set the ADMIN_PIN secret to choose your own)") + "\n", flush=True)
+    else: print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
     if not os.environ.get("NO_BROWSER"): webbrowser.open(f"http://localhost:{PORT}/admin#pin={PIN}")
+    import signal; signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))   # Fly (and Docker) stop the app with a signal
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
+    finally:   # save the rooms one last time, so nothing from the last two seconds is lost when the machine stops
+        try:
+            with CV: snap = json.dumps(ROOMS)
+            tmp = _rooms_f.with_suffix(".tmp"); tmp.write_text(snap, "utf8"); os.replace(tmp, _rooms_f); print("rooms saved", flush=True)
+        except Exception as e: print("save failed:", e)

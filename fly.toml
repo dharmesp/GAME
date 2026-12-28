@@ -1,0 +1,37 @@
+# Mehfil on Fly.io. Deployed from GitHub (Fly dashboard → your app → GitHub).
+# One machine only: rooms live in its memory and on its volume, so never scale above 1.
+app = "mehfil-family-night"
+primary_region = "sjc"
+kill_signal = "SIGINT"     # the server saves the rooms when it gets this
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8000"
+  DATA_DIR = "/data"
+  NO_BROWSER = "1"
+  SEED_DATA = "1"
+
+# Stopped when nobody is using it; the first visit starts it again in a few seconds.
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "requests"      # every TV, phone and admin page keeps a request open while waiting for news
+    soft_limit = 200
+    hard_limit = 250
+
+# Rooms, the admin PIN file, your Google key and the song caches. Kept while the machine is stopped.
+[mounts]
+  source = "mehfil_data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
