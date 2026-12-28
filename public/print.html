@@ -5,7 +5,7 @@
 html,body{background:#e9e2ea;color:#2b0f24;margin:0}
 body{font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #bar{position:sticky;top:0;z-index:5;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.8rem;background:#1c0716;color:#fff3dc}
-#bar button{font-size:1.1rem}#bar small{color:#d3a9bd}
+#bar button{font-size:1.1rem}#pick{display:flex;gap:.3rem;background:#3a1530;border-radius:14px;padding:.25rem}#pick:empty{display:none}#pick button{background:none;color:#fff3dc;border:0;padding:.45rem .9rem;border-radius:11px}#pick button[aria-pressed=true]{background:#fff3dc;color:#2b0f24}#bar small{color:#d3a9bd}
 #pg{width:8.5in;height:11in;margin:1rem auto;background:#fffaf2;box-shadow:0 .5rem 2rem #0003;overflow:hidden;position:relative;--s:1}
 #in{padding:.38in .42in;display:flex;flex-direction:column;gap:calc(.16in*var(--s));font-size:calc(13.5px*var(--s));box-sizing:border-box}
 @media print{#bar{display:none}html,body{background:#fff}#pg{margin:0;box-shadow:none}}
@@ -34,7 +34,7 @@ h1,h2,h3,p{margin:0}
 #msg{max-width:30rem;margin:3rem auto;text-align:center;color:#2b0f24}
 </style></head>
 <body>
-<div id="bar"><button class="go" onclick="print()">📄 Download PDF or print</button><small>In the print window, choose "Save as PDF" to download it, or your printer.</small></div>
+<div id="bar"><div id="pick"></div><button class="go" id="dl" onclick="print()" hidden>📄 Download PDF or print</button><small>In the print window, choose "Save as PDF" to download it, or your printer.</small></div>
 <div id="pg"><div id="in"><p id="msg">Loading…</p></div></div>
 <script src="/common.js"></script>
 <script>
@@ -51,9 +51,9 @@ const WHAT = {   // what players do, in a few plain words
   bluff: "Write a fake answer that sounds true, then find the real one.", choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
   buzz: "Be first to buzz, then say the answer out loud.", write: "Write a funny answer, then vote for the best one.",
   likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!", snakes: "Or tap the button. Climb the ladders, dodge the snakes, and be first to land on 100." };
-function page(s, tv) {
+function page(s, tv, all) {
   const G = id => META.games.find(g => g.id === id) || {};
-  const list = s.queue, menu = list.length ? list : META.games.map(g => ({ id: g.id }));   // nothing lined up yet: show everything there is
+  const list = all ? [] : s.queue, menu = all ? META.games.map(g => ({ id: g.id })) : list;   // the line-up, or the full catalogue when asked for
   const cats = x => { const ks = Object.keys(G(x.id).packs || {}); if (x.pack) return x.pack; const own = x.id === "song" ? ks.filter(k => k.startsWith("Bollywood")) : ks; return own.length > 1 ? own.slice(0, 4).join(", ") + (own.length > 4 ? ` +${own.length - 4} more` : "") : "" };
   const total = list.reduce((t, x) => t + secs(s, x), 0);
   const steps = [];
@@ -63,7 +63,7 @@ function page(s, tv) {
   steps.push({ c: "#12b5a0", ic: "📺", h: "Watch the TV, play on your phone", body: `<p style="font-size:1.6em;line-height:1;white-space:nowrap">📺 → 📱 → 🏆</p><p>The question shows on the TV. Answer on your phone when the options appear.</p><p><b>Right + fast = more points!</b></p>` });
   return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Mehfil · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
   <div class="steps" style="--n:${steps.length}">${steps.map((t, i) => `<div class="st" style="--c:${t.c}"><span class="no">${i + 1}</span><span class="ic">${t.ic}</span><h3>${t.h}</h3>${t.body}</div>`).join("")}</div>
-  <div class="gh"><h2>🎮 ${list.length ? "Tonight's games" : "Games to choose from"}</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : `<span class="dim">${menu.length} games. Pick any for the line-up.</span>`}</div>
+  <div class="gh"><h2>🎮 ${list.length ? "Tonight's games" : "All our games"}</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : `<span class="dim">${menu.length} games to choose from</span>`}</div>
   <div class="gms">${menu.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${list.length ? i + 1 + ". " : ""}${esc(g.name)}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc((WHAT[g.id] || WHAT[g.mcq ? "choice" : g.kind]) || "")}</p>${cats(x) ? `<p class="ct">🗂 ${esc(cats(x))}</p>` : ""}<div class="ch">${ONE.includes(x.id) ? `<i>${x.id === "snakes" ? "First to 100 wins" : "Full house wins"}</i>` : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>
   <div class="tips"><div class="tip"><b>🔄</b><span>Phone went to sleep or the page closed? Just scan again. You go straight back in, with your points.</span></div><div class="tip"><b>👆</b><span>Wait for all the options to appear on the TV, then tap your answer.</span></div><div class="tip"><b>🧒👵</b><span>Everyone can play: kids, parents and grandparents. Ask a neighbour for help!</span></div><div class="tip"><b>🚪</b><span>Need to go? Tap 🚪 at the top of your phone to log out.</span></div></div>
   <p class="ft">Have fun! 🎊 Hosted with Mehfil</p>`;
@@ -78,10 +78,19 @@ function fitPage() {   // shrink everything a little until it fits on one sheet
   try {
     await loadMeta();
     const s = await api(`/api/state?room=${room}&role=admin&${HOST ? "host=" + encodeURIComponent(hkey) : "pin=" + encodeURIComponent(pin)}&v=`), tv = await api(`/api/state?room=${room}&role=tv&v=`);
-    document.title = `${s.room} - Mehfil summary`;   // the PDF's file name
-    $("#in").innerHTML = page(s, tv);
-    await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r)));
-    fitPage(); if (!navigator.webdriver) setTimeout(() => print(), 400);
+    const show = async all => {
+      const none = !all && !s.queue.length;
+      $("#pick").innerHTML = [[0, `🎮 Line-up (${s.queue.length})`], [1, `📚 All games (${META.games.length})`]].map(([k, t]) => `<button data-all="${k}" aria-pressed="${!!k === all}">${t}</button>`).join("");
+      $("#dl").hidden = none;
+      document.title = `${s.room} - ${all ? "all games" : "game line-up"}`;   // the PDF's file name
+      if (none) return $("#in").innerHTML = `<p id="msg"><b>No games in the line-up yet.</b><br><br>Add games on your room page, then open the summary again. It lists only the games you picked.<br><br>To see everything there is, tap 📚 All games above.</p>`;
+      $("#in").innerHTML = page(s, tv, all);
+      await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r)));
+      fitPage();
+    };
+    $("#pick").onclick = e => { const b = e.target.closest("[data-all]"); if (b) show(b.dataset.all === "1") };
+    await show(false);
+    if (s.queue.length && !navigator.webdriver) setTimeout(() => print(), 400);
   } catch (e) { if (/PIN/i.test(e.message || "")) { store.set("pin", null); return askPin("That PIN didn't work. Try again.") } $("#in").innerHTML = `<p id="msg">${esc(e.message || "Could not load the room.")}</p>` }
 })();
 function askPin(err) {   // opened without the admin's PIN (another device, a new browser): ask for it here
