@@ -37,6 +37,14 @@ Then in the admin page, **Room tab → 🔊 Voice & Gujarati**: paste the key, *
 - Gujarati script comes from Google's free transliteration service (no key). It is not an official Cloud API, so if it ever stops working, questions simply show without the extra script.
 - New family questions are prepared in the background when their game starts; until a question has its voice, it starts without reading.
 
+## Customers (renting a room for an event)
+1. Admin page → **Customers → New customer room**: their email, a room name and when it expires.
+2. **Copy message** or **Email** sends them the link (`/host`), their email and the activation code.
+3. They get a guided setup for that one room and can play as often as they like until it expires. Change the expiry, make a new code or open the room with every setting from the same card, at any time.
+
+## Cast to a TV
+Open the TV page in Chrome and tap 📡, or use Chrome's menu → **Cast, save, and share → Cast**.
+
 ## Good to know
 - Built-in songs are 30-second previews from Apple's public search, so they need internet and often start mid-song.
 - Rooms and scores are saved in `data/`, so a restart does not lose the game.

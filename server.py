@@ -491,6 +491,7 @@ def ded_audio(it):
 def ded_who(code, tok):
     r = ROOMS.get(str(code or "").upper())
     if not r: raise Oops("This room is closed.")
+    if expired(r): raise Oops(EXPIRED)
     p = next((p for p in r["players"].values() if tok and p["token"] == tok), None)
     if not p: raise Oops("Please join again.")
     return r, p
@@ -950,6 +951,65 @@ def new_room(name):
     r = ROOMS[code] = dict(code=code, name=name[:40] or "Family Game Night", created=now(), v=now(), players={}, teams=[], game=None, queue=[], used={},
                            auto=True, bgm=True, voice=False, fresh=True, music="xmas", vol=70, look="dark", first_only=False, buzz=False, pace=1.0, custom="", reveal="game", finale=False)
     touch(r); return r
+
+# ---------------------------------------------------------------- customer rooms
+"""A customer rents one room. The owner (admin PIN) makes it, sets when it expires and passes on the activation code.
+   The customer logs in at /host with email + code and can only do what HOST_DO lists, in that room, until it expires."""
+HOST_DO = {"start", "queue", "queuemany", "unqueue", "queueall", "move", "clearq", "qn", "qpack", "reuse", "reuseall", "next", "stop", "replay", "hint", "time", "pause",
+           "judge", "points", "kick", "addteam", "delteam", "team", "shuffle", "zero", "dskip", "ddel", "dclear", "set", "resetevent"}
+HOST_SET = {"finale", "xnames"}   # everything else under "set" is the owner's
+EXPIRED = "This room has expired. Ask your organiser if you need more time."
+ONLINE = bool(os.environ.get("FLY_APP_NAME") or os.environ.get("PUBLIC_URL"))   # on the internet, not just the home Wi-Fi
+class Tries:
+    """Slows down guessing: at most `most` misses per key (an email, an internet address) in `secs` seconds."""
+    def __init__(self, most, secs): self.most, self.secs, self.d, self.lock = most, secs, {}, threading.Lock()
+    def full(self, k):
+        with self.lock:
+            t = time.time()
+            if len(self.d) > 5000: self.d = {x: v for x, v in self.d.items() if t - v[-1] < self.secs}
+            v = self.d[k] = [x for x in self.d.get(k, []) if t - x < self.secs]
+            if not v: del self.d[k]
+            return len(v) >= self.most
+    def miss(self, k):
+        with self.lock: self.d.setdefault(k, []).append(time.time())
+LOGIN_FAILS, PIN_FAILS, ROOM_FAILS = Tries(10, 60), Tries(10, 600), Tries(120, 60)
+def expired(r): return bool(r and r.get("cust")) and now() >= r["cust"]["exp"]
+def new_code():
+    c = "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(8)); return c[:4] + "-" + c[4:]
+def exp_ok(x, past=False):
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not (0 if past else now()) < x < now() + 3 * 365 * 86400000: raise Oops("Choose an expiry date and time in the future.")
+    return int(x)
+def new_customer(b):
+    email = str(b.get("email") or "").strip().lower()
+    if len(email) > 120 or not re.fullmatch(r"[^\s@<>\"']+@[^\s@<>\"']+\.[^\s@<>\"']+", email): raise Oops("Please type the customer's email address.")
+    exp = exp_ok(b.get("exp")); r = new_room(str(b.get("name") or "").strip())
+    r["cust"] = dict(email=email, code=new_code(), exp=exp, key=secrets.token_urlsafe(24))
+    r.update(ded_on=False, music="bollywood")   # the customer can't change settings, so start from ones that suit any event
+    return r
+def edit_customer(r, b):
+    c = r.get("cust")
+    if not c: raise Oops("That is not a customer room.")
+    if b.get("do") == "exp": c["exp"] = exp_ok(b.get("exp"))
+    elif b.get("do") == "expire": c["exp"] = now()
+    elif b.get("do") == "code": c.update(code=new_code(), key=secrets.token_urlsafe(24))   # whoever used the old code is logged out
+    else: raise Oops("Unknown request")
+    touch(r); return {}
+def host_login(b):
+    email, code = str(b.get("email") or "").strip().lower()[:120], re.sub(r"[^A-Z0-9]", "", str(b.get("code") or "").upper())
+    if LOGIN_FAILS.full(email): raise Oops("Too many tries. Wait a minute.")
+    r = next((r for r in ROOMS.values() if r.get("cust") and r["cust"]["email"] == email and secrets.compare_digest(r["cust"]["code"].replace("-", ""), code)), None)
+    if not r: LOGIN_FAILS.miss(email); raise Oops("That email and activation code don't match.")
+    if expired(r): raise Oops(EXPIRED)
+    return dict(room=r["code"], key=r["cust"]["key"])
+def host_ok(r, key):
+    c = r and r.get("cust")
+    if not c or not secrets.compare_digest(c["key"].encode(), str(key or "").encode()): raise Oops("Please log in again.")
+    if expired(r): raise Oops(EXPIRED)
+def host_admin(r, b):
+    host_ok(r, b.get("host"))
+    if b.get("do") not in HOST_DO: raise Oops("That is not available for this room.")
+    if b["do"] == "set": b = {k: v for k, v in b.items() if k in HOST_SET or k == "do"}
+    return admin(r, b)
 
 def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
 def kind(g): return g["items"][g["i"]].get("kind") or g["kind"] if 0 <= g["i"] < len(g["items"]) else g["kind"]
@@ -1415,6 +1475,9 @@ def admin(r, b):
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + (reveal_ms(kind(g)) if g["phase"] == "reveal" else 9000)
         if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
+    elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
+        r.update(game=None, players={}, used={}, ded=[], dnow=None, finale=False); r.pop("dhold", None)
+        for t in r["teams"]: t["score"] = 0
     elif do == "zero":
         for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
     elif do == "close": del ROOMS[r["code"]]; LIVE.pop(r["code"], None)
@@ -1428,6 +1491,7 @@ def view(r, role, me, base):
     ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
+    if r.get("cust"): s["exp"] = r["cust"]["exp"]
     if role == "admin":
         s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
@@ -1435,7 +1499,7 @@ def view(r, role, me, base):
     s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
     if role == "tv" and not g: s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in GAMES]
-    if role == "tv" and SET["wifi_ssid"]: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
+    if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
     if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
     if not g: return s
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
@@ -1493,6 +1557,10 @@ def ticker():
         time.sleep(.2)
         with CV:
             for r in list(ROOMS.values()):
+                if expired(r):   # time is up: the game stops and every screen is told; giving it more time opens it again
+                    if r["game"] or r.get("dnow") or not r["cust"].get("shut"): r["game"] = r["dnow"] = None; r["cust"]["shut"] = True; touch(r)
+                    continue
+                if r.get("cust"): r["cust"]["shut"] = False
                 on = tuple(p["id"] for p in active(r))
                 if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
                 g = r["game"]
@@ -1527,8 +1595,8 @@ def lan_ip():
     try: s.connect(("192.0.2.1", 9)); return s.getsockname()[0]
     except OSError: return "127.0.0.1"
     finally: s.close()
-LAN = lan_ip(); FAILS = []
-PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html"}
+LAN = lan_ip()
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "host": "admin.html", "cast": "cast.html"}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -1548,7 +1616,8 @@ class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json; charset=utf-8", extra=()):
         if not isinstance(body, bytes): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
-        h = dict([("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), *extra])
+        h = dict([("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "strict-origin-when-cross-origin"),
+                  *([("Strict-Transport-Security", "max-age=31536000")] if self.headers.get("X-Forwarded-Proto") == "https" else []), *extra])
         for k, v in h.items(): self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD": self.wfile.write(body)
@@ -1560,11 +1629,16 @@ class H(BaseHTTPRequestHandler):
             a, b = int(m[1]), min(int(m[2] or len(data) - 1), len(data) - 1)
             return self.send(206, data[a:b + 1], ct, [("Content-Range", f"bytes {a}-{b}/{len(data)}"), ("Accept-Ranges", "bytes")])
         self.send(200, data, ct, [("Accept-Ranges", "bytes"), ("Cache-Control", cache)])
+    def who(self):
+        """The visitor's internet address, for slowing down guessing. Fly sets Fly-Client-IP itself, so a visitor can't fake it there."""
+        return (self.headers.get("Fly-Client-IP") if os.environ.get("FLY_APP_NAME") else None) or self.client_address[0]
     def pin_ok(self, pin):
-        FAILS[:] = [t for t in FAILS if time.time() - t < 60]
-        if len(FAILS) > 12: raise Oops("Too many wrong PINs. Wait a minute.")
+        w = self.who()
+        if PIN_FAILS.full(w): raise Oops("Too many wrong PINs. Wait 10 minutes.")   # per address: someone guessing can't lock the owner out
         if secrets.compare_digest(str(pin or "").encode(), PIN.encode()): return True
-        FAILS.append(time.time()); raise Oops("Wrong admin PIN.")
+        PIN_FAILS.miss(w); raise Oops("Wrong admin PIN.")
+    def room_miss(self):
+        ROOM_FAILS.miss(self.who())
     def handle_one(self, fn):
         try: fn()
         except Oops as e: self.send(400, {"error": str(e)})
@@ -1610,13 +1684,14 @@ class H(BaseHTTPRequestHandler):
             n = re.sub(r"[^a-z0-9-]", "", socket.gethostname().lower())
             return self.send(200, {"name": n + ".local" if n else ""})
         if a == "open":   # the home page's room list: stars only, never real names
+            if ONLINE: return self.send(200, {"rooms": []})   # on the internet nobody gets a list of rooms: a code, link or QR is needed
             with CV: rooms = [dict(code=r["code"], name=r["name"], game=r["game"] and r["game"]["phase"] != "end" and G[r["game"]["id"]]["name"],
                                   stars=[dict(av=p["av"], on=online(p)) for p in sorted(r["players"].values(), key=lambda p: not online(p))])
-                              for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]
+                              for r in sorted(ROOMS.values(), key=lambda r: -r["created"]) if not r.get("cust")]   # customer rooms are private: only their QR code or link gets you in
             return self.send(200, {"rooms": rooms})
         if a == "qr":
             if q.get("wifi"):
-                if not SET["wifi_ssid"]: raise Oops("No Wi-Fi set")
+                if not SET["wifi_ssid"] or ONLINE: raise Oops("No Wi-Fi set")
                 url = wifi_text()
             elif q.get("admin"):  # scan to sign in: carries the PIN, so only an admin may get it
                 self.pin_ok(q.get("pin")); url = f'{self.base()}/admin#pin={urllib.parse.quote(PIN)}'
@@ -1628,12 +1703,18 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, b.getvalue(), "image/svg+xml")
         if a in ("state", "live"):
             admin_role = q.get("role") == "admin"
-            if admin_role: self.pin_ok(q.get("pin"))
+            host = q.get("host") if admin_role else None
+            if admin_role and not host: self.pin_ok(q.get("pin"))
+            if ROOM_FAILS.full(self.who()): return self.send(429, {"error": "Too many wrong room codes. Wait a minute."})   # 429: screens in a game just retry
             end = time.time() + 20
             with CV:
                 while True:
                     r = ROOMS.get(q.get("room", "").upper())
-                    if not r: return_code = 404, {"error": "This room is closed.", "gone": 1}; break
+                    if not r:
+                        if a == "state": self.room_miss()   # a TV left on for a deleted room keeps asking /live: not guessing
+                        return_code = 404, {"error": "This room is closed.", "gone": 1}; break
+                    if host: host_ok(r, host)   # checked on every turn, so a new code or the expiry ends it at once
+                    elif expired(r) and not admin_role: return_code = 404, {"error": EXPIRED, "gone": 1}; break
                     if a == "live":
                         n = int(q.get("n", 0)); ev = [e for e in LIVE.get(r["code"], []) if e["n"] > n]
                         if ev or time.time() >= end: return_code = 200, dict(now=now(), ev=ev); break
@@ -1643,6 +1724,7 @@ class H(BaseHTTPRequestHandler):
                         if me: me["seen"] = now()
                         if str(r["v"]) != q.get("v") or time.time() >= end: return_code = 200, view(r, "admin" if admin_role else "tv" if not me else "player", me, self.base()); break
                     CV.wait(max(.05, end - time.time()))
+            if host and return_code[0] == 200 and a == "state": return_code[1].pop("mfiles", None); return_code[1].pop("mtracks", None)
             return self.send(*return_code)
         self.send(404, {"error": "not found"})
     def _post(self):
@@ -1651,7 +1733,7 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/admin", "/api/content", "/api/voice"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
         if a == "/api/dedicate": return self.send(200, dedicate(b))
@@ -1661,11 +1743,17 @@ class H(BaseHTTPRequestHandler):
         cookie = None
         with CV:
             if a == "/api/create": out = {"code": new_room(str(b.get("name", "")).strip())["code"]}
-            elif a == "/api/rooms": out = {"rooms": [dict(code=r["code"], name=r["name"], players=len(r["players"]), online=len(active(r)), game=r["game"] and G[r["game"]["id"]]["name"], tv=f'{self.base()}/tv/{r["code"]}', join=f'{self.base()}/j/{r["code"]}') for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
+            elif a == "/api/login": out = host_login(b)
+            elif a == "/api/customer" and b.get("do") == "new": out = {"code": new_customer(b)["code"]}
+            elif a == "/api/rooms": out = {"rooms": [dict(code=r["code"], name=r["name"], players=len(r["players"]), online=len(active(r)), game=r["game"] and G[r["game"]["id"]]["name"], tv=f'{self.base()}/tv/{r["code"]}', join=f'{self.base()}/j/{r["code"]}',
+                                                               **(dict(cust={k: r["cust"][k] for k in ("email", "code", "exp")}, login=f"{self.base()}/host") if r.get("cust") else {})) for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
             else:
+                if ROOM_FAILS.full(self.who()): return self.send(429, {"error": "Too many wrong room codes. Wait a minute."})   # 429: screens in a game just retry
                 r = ROOMS.get(str(b.get("room", "")).upper())
-                if not r: raise Oops("No room with that code.")
-                if a == "/api/admin": out = admin(r, b)
+                if not r: self.room_miss(); raise Oops("No room with that code.")
+                if a == "/api/admin": out = host_admin(r, b) if b.get("host") else admin(r, b)
+                elif a == "/api/customer": out = edit_customer(r, b)
+                elif expired(r): raise Oops(EXPIRED)
                 elif a == "/api/join":
                     name, av = str(b.get("name", "")).strip()[:20], b.get("av")
                     if not name: raise Oops("Please type your name.")
@@ -1690,7 +1778,7 @@ class H(BaseHTTPRequestHandler):
                     if not p: raise Oops("Please join again.")
                     out = play(r, p, b)
                 else: raise Oops("Unknown request")
-        self.send(200, out, extra=[("Set-Cookie", f"mdev={cookie}; Max-Age=31536000; Path=/; SameSite=Lax; HttpOnly")] if cookie and cookie != self.device() else ())
+        self.send(200, out, extra=[("Set-Cookie", f"mdev={cookie}; Max-Age=31536000; Path=/; SameSite=Lax; HttpOnly" + ("; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""))] if cookie and cookie != self.device() else ())
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True; request_queue_size = 64; allow_reuse_address = os.name != "nt"
@@ -1703,7 +1791,7 @@ if __name__ == "__main__":
     if _rooms_f.exists():
         try:
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
-                if now() - r["v"] < 14 * 86400000:
+                if r.get("cust") or now() - r["v"] < 14 * 86400000:   # customer rooms stay until the owner deletes them
                     r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)

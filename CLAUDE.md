@@ -16,7 +16,11 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Phases: intro, play, (vote or buzzed), reveal, end. `advance()` moves on; `ticker()` handles timeouts.
 - `view()` decides what each screen may see.
 
+- Customer rooms (`cust` on a room): the owner makes them on `/admin`, sets the expiry and passes on email + code. The customer logs in at `/host` (the same `admin.html` with `HOST` on). `HOST_DO`/`HOST_SET` in `server.py` list everything a customer may do; the owner's PIN can do it all in any room.
+- `ONLINE` (Fly or PUBLIC_URL) hides the public room list and the Wi-Fi password.
+
 ## Rules to keep
+- **Customers:** never give the `/host` login anything outside its own room, the settings, questions, voice key or PIN, and nothing after the expiry. Check on the server, not only on the page.
 - **Secret identity:** a star belongs to one player per room. Real names must never reach the TV, admin or other phones until the game ends (or the grand finale, if set). "Most Likely To" lists real names, but never links them to stars.
 - Never send the answer to the TV or phones before the reveal.
 - Team score per round is the best member's score, so uneven teams are fair.

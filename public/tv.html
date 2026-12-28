@@ -98,7 +98,7 @@ body.lt .awd>div{background:#fff;color:var(--ink)}
 .lobby{position:relative}
 .lobby{display:grid!important;grid-template:"join spot" minmax(0,1fr) "rib rib" auto/auto minmax(0,1fr);gap:1.4rem 2.6rem!important;height:100%;max-width:none!important;text-align:left!important;align-items:stretch!important}
 .lobby.solo{grid-template:"join" 1fr/auto;justify-content:center}
-.ljoin{grid-area:join;display:flex;flex-direction:column;justify-content:center;gap:1.1rem;min-height:0}.ljoin .ltop{justify-content:flex-start;gap:2rem}.ljoin .jq{width:15rem;height:15rem}.ljoin .code{font-size:5.4rem}.ljoin .ltop section{gap:.3rem}.ljoin .ltop h1{font-size:3.8rem;max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ljoin{grid-area:join;display:flex;flex-direction:column;justify-content:center;gap:1.1rem;min-height:0}.ljoin .ltop{justify-content:flex-start;gap:2rem}.ljoin .jq{width:15rem;height:15rem}.ljoin .code{font-size:5.4rem}.ljoin .ltop section{gap:.3rem}.ljoin .ltop h1{font-size:3.8rem;max-width:22rem;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .lurl{font-size:1.55rem!important;max-width:38rem;text-wrap:balance}.ljoin .wifi{margin:0;align-self:flex-start;padding:.8rem 1.4rem .8rem .8rem}.ljoin .wifi img{width:9rem;height:9rem}.ljoin .wifi p{font-size:1.45rem}.ljoin .wifi p+p{margin-top:.2rem}.ljoin .wifi b{font-size:2.1rem}
 .pkspot{grid-area:spot;position:relative;margin:4.4rem 0 0;display:grid;place-items:center;min-width:0;min-height:0}
 .pk-next{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}.pk-next span{font-size:1.9rem;font-weight:800;color:var(--dim)}
@@ -207,7 +207,8 @@ body.lt .pk-o span,body.lt .pk-w span{background:#fff;border:.2rem solid var(--l
 body.lt .pk-o b{background:#fff;border:.2rem solid var(--line);color:var(--dim)}
 body.lt .pk-in{border:.2rem solid var(--line)}
 body.lt .pk-how{background:var(--bg2);border-top-color:var(--line)}
-#look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover{opacity:1}
+#look{position:fixed;top:1rem;right:1rem;z-index:35;width:3.6rem;height:3.6rem;padding:0;border-radius:50%;font-size:1.8rem;line-height:1;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45;transition:opacity .2s}#look:hover,#cst:hover{opacity:1}
+#cst{position:fixed;top:1rem;right:5.2rem;z-index:35;width:3.6rem;height:3.6rem;border-radius:50%;font-size:1.8rem;display:grid;place-items:center;text-decoration:none;background:#ffffff22;border:.15rem solid #ffffff33;opacity:.45}#cst[hidden]{display:none}
 body.lt #look{background:#fff;border-color:var(--line)}
 /* song dedications: the lobby's right side, and a small banner on other screens */
 .dedp{grid-area:spot;margin:.4rem 0 0;display:flex;flex-direction:column;gap:.8rem;min-width:0;min-height:0;overflow:hidden;text-align:left}
@@ -241,7 +242,7 @@ body.lt #look{background:#fff;border-color:var(--line)}
 html.light .dsong{color:inherit}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
-<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
+<div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
 <script src="/common.js"></script><script src="/music.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
 const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
@@ -598,5 +599,7 @@ function paint(list) { const c = $("#ink"); if (!c) return; const x = c.getConte
 async function liveLoop() { let n = 0; for (; ;) { try { const r = await api(`/api/live?room=${encodeURIComponent(room)}&n=${n}`); for (const e of r.ev) { n = e.n; if (e.t === "clear") { ops = []; const c = $("#ink"); c && c.getContext("2d").clearRect(0, 0, 1000, 750) } else if (e.t === "ink") { ops.push(e); paint([e]) } else if (r.now - e.at < 5000 && S) { const d = document.createElement("div"); d.className = "fly"; d.style.left = 6 + Math.random() * 84 + "vw"; d.style.setProperty("--r", (Math.random() * 60 - 30) + "deg"); d.innerHTML = F(e.id, "3.4rem") + esc(e.e); document.body.append(d); setTimeout(() => d.remove(), 3300) } } await sleep(60) } catch (e) { if (e.gone) return; await sleep(1500) } } }
 /* On the admin's own computer, space or the right arrow moves the game on. */
 addEventListener("keydown", e => { const pin = store.get("pin"); if (pin && S && [" ", "ArrowRight"].includes(e.key) && e.target.tagName !== "BUTTON") { e.preventDefault(); api("/api/admin", { pin, room, do: "next", seen: S.game && S.game.step }).catch(() => { }) } });
+$("#cst").href = "/cast/" + encodeURIComponent(room);
+if (navigator.presentation && navigator.presentation.receiver) { $("#cst").hidden = $("#look").hidden = true; $("#snd").click() }   // this page was cast here: nobody can click on the TV
 loadMeta().then(() => { follow(() => "room=" + encodeURIComponent(room), draw, m => { $("#stage").innerHTML = `<div><h1>${esc(m)}</h1></div>` }); liveLoop() });
 </script></body></html>

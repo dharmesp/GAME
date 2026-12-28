@@ -180,6 +180,50 @@ try:
     o = call("/api/open"); rm = next(x for x in o["rooms"] if x["code"] == code)
     assert rm["stars"] and all(set(s) == {"av", "on"} for s in rm["stars"]) and "Zz-Back" not in json.dumps(o), "room list: stars only, no names"
     print("ok home page room list")
+    # customer rooms: the owner makes them and sets the expiry; the customer gets games only, in that one room, until it expires
+    PINB = {"pin": "123456"}; soon = lambda ms: S.now() + ms
+    err = lambda path, b, want: (lambda x: (_ for _ in ()).throw(AssertionError((path, b, x))) if want not in x.get("error", "") else None)(call(path, b))
+    err("/api/customer", {"pin": "1", "do": "new", "email": "a@b.co", "exp": soon(9e6)}, "PIN")
+    err("/api/customer", {**PINB, "do": "new", "email": "nope", "exp": soon(9e6)}, "email"); err("/api/customer", {**PINB, "do": "new", "email": "a@b.co", "exp": 5}, "expiry")
+    cr = call("/api/customer", {**PINB, "do": "new", "email": " Guest@Example.com ", "name": "Shah Wedding", "exp": soon(9e6)})["code"]
+    c2 = call("/api/customer", {**PINB, "do": "new", "email": "other@example.com", "name": "Other", "exp": soon(9e6)})["code"]
+    info = lambda c: next(x for x in call("/api/rooms", PINB)["rooms"] if x["code"] == c)["cust"]
+    ac = info(cr)["code"]; assert info(cr)["email"] == "guest@example.com" and "key" not in info(cr) and cr not in json.dumps(call("/api/open")), "not on the public room list"
+    err("/api/login", {"email": "guest@example.com", "code": info(c2)["code"]}, "match"); err("/api/login", {"email": "other@example.com", "code": ac}, "match")
+    lg = call("/api/login", {"email": "GUEST@example.com", "code": ac.lower().replace("-", " ")}); hk = lg["key"]; assert lg["room"] == cr
+    Hd = lambda do, room=cr, **k: call("/api/admin", {"host": hk, "room": room, "do": do, **k}); hs = lambda key=hk: call(f"/api/state?room={cr}&role=admin&host={key}")
+    for do in ("close", "plist", "rename", None): assert "not available" in Hd(do)["error"], do
+    for room in (c2, code): assert "log in" in Hd("queueall", room=room)["error"], "only their own room"
+    for path in ("/api/create", "/api/rooms", "/api/customer", "/api/content", "/api/voice"): err(path, {"host": hk, "room": cr, "do": "get", "game": "kbc"}, "PIN")
+    assert "log in" in hs("wrong")["error"] and call(f"/api/state?room={c2}&role=admin&host={hk}")["http"] == 400 and call(f"/api/state?room={cr}&role=admin")["http"] == 400
+    FAILW = hs(); assert Hd("set", pace=1.5, reveal="finale", ded_on=True, music="xmas", xnames="Dadi") == {}; w = hs()
+    assert w["pace"] == 1 and w["reveal"] == "game" and not w["ded"]["on"] and w["music"] == FAILW["music"] and w["xnames"] == ["Dadi"], "settings are the owner's"
+    ct = call("/api/join", {"room": cr, "name": "Zz-Guest", "av": S.load_avatars()[3]["id"]})["token"]
+    for again in range(2): assert Hd("start", game="kbc", n=2) == {} and hs()["game"]["id"] == "kbc" and Hd("stop") == {}, "play as often as they like"
+    assert "Zz-Guest" not in json.dumps(hs()), "names stay secret from the customer too"
+    Hd("start", game="kbc", n=2); assert call("/api/customer", {**PINB, "room": cr, "do": "exp", "exp": soon(1500)}) == {}; time.sleep(2.2)
+    for x in (hs(), Hd("start", game="kbc"), call("/api/login", {"email": "guest@example.com", "code": ac}), call(f"/api/state?room={cr}"), call(f"/api/state?room={cr}&token={ct}"),
+              call("/api/join", {"room": cr, "name": "Late", "av": S.load_avatars()[4]["id"]}), call("/api/play", {"room": cr, "token": ct, "do": "leave"})): assert "expired" in x.get("error", ""), x
+    assert call(f"/api/state?room={cr}&role=admin&pin=123456")["game"] is None, "the game stops; the owner can still look in"
+    call("/api/customer", {**PINB, "room": cr, "do": "exp", "exp": soon(9e6)}); assert hs()["code"] == cr and call(f"/api/state?room={cr}&token={ct}")["me"]["name"] == "Zz-Guest", "more time: everything is back"
+    Hd("queuemany", games=[{"id": "kbc", "n": 5}]); q0 = hs()["queue"]; Hd("start", game="kbc", n=2); Hd("next"); assert hs()["qleft"]["kbc"]["left"] < hs()["qleft"]["kbc"]["total"] and Hd("resetevent") == {}
+    w = hs(); assert w["qleft"]["kbc"]["left"] == w["qleft"]["kbc"]["total"] and not w["players"] and w["queue"] == q0 and call(f"/api/state?room={cr}&token={ct}").get("left") == 1, "reset for the real event"
+    call("/api/customer", {**PINB, "room": cr, "do": "code"}); assert "log in" in hs()["error"], "a new code logs the old one out"; err("/api/login", {"email": "guest@example.com", "code": ac}, "match")
+    for _ in range(12): x = call("/api/login", {"email": "guest@example.com", "code": "AAAA"})
+    assert "Too many" in x["error"] and call("/api/login", {"email": "other@example.com", "code": info(c2)["code"]})["room"] == c2, "guessing is slowed, for that email only"
+    with S.CV:
+        S.SET["wifi_ssid"] = "HomeNet"; wr = S.new_customer({"email": "w@x.yz", "exp": soon(9e6)}); nr = S.new_room("Home")
+        assert "wifi" not in S.view(wr, "tv", None, "") and "wifi" in S.view(nr, "tv", None, ""), "the owner's own Wi-Fi is not shown to customers"
+        S.SET["wifi_ssid"] = ""; S.ROOMS.pop(wr["code"]); S.ROOMS.pop(nr["code"])
+    A2 = lambda **k: call("/api/admin", {**PINB, "room": cr, **k})
+    assert A2(do="set", pace=1.5, look="light", ded_on=True) == {}; w = call(f"/api/state?room={cr}&role=admin&pin=123456"); assert w["pace"] == 1.5 and w["look"] == "light" and w["ded"]["on"], "the owner changes any setting for a customer"
+    # guessing is slowed per visitor; online there is no public room list and no Wi-Fi password
+    t = S.Tries(3, 60); [t.miss("bad") for _ in range(3)]; assert t.full("bad") and not t.full("good")
+    S.ONLINE = True
+    with S.CV: S.SET["wifi_ssid"] = "HomeNet"; nr = S.new_room("Home"); assert "wifi" not in S.view(nr, "tv", None, ""); S.SET["wifi_ssid"] = ""; S.ROOMS.pop(nr["code"])
+    S.ONLINE = False
+    assert b"Cast" in urllib.request.urlopen(B + "/cast/" + cr, timeout=30).read(); hd = urllib.request.urlopen(B + "/admin", timeout=30).headers; assert hd["X-Frame-Options"] == "DENY" and hd["Referrer-Policy"]
+    print("ok customer rooms")
     # name and star can change at any time, even mid-game; the new real name never reaches the TV
     j2 = call("/api/join", {"room": code, "name": "Zz-Two", "av": S.load_avatars()[6]["id"]})
     call("/api/admin", {"pin": "123456", "room": code, "do": "start", "game": "world", "n": 2}); call("/api/admin", {"pin": "123456", "room": code, "do": "next"})
