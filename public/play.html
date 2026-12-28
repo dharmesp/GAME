@@ -314,7 +314,7 @@ function screen(s) {
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
-  if (g.phase === "intro") return mid(g.icon, esc(g.name), esc(g.rules)) + (g.kind === "snakes" && MO.ask ? `<button class="go big" data-x="shake">📳 Allow shaking</button>` : "");
+  if (g.phase === "intro") return mid(g.icon, esc(g.name) + gEn(g), esc(g.rules)) + (g.kind === "snakes" && MO.ask ? `<button class="go big" data-x="shake">📳 Allow shaking</button>` : "");
   if (g.kind === "tambola") return tambola(s, g);
   if (g.kind === "snakes") return snakes(s, g);
   if (g.phase === "reveal") return result(s, g, me) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");

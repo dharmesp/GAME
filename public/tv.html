@@ -265,6 +265,7 @@ body.sl{grid-template-rows:minmax(0,1fr)}body.sl header,body.sl #tbar,body.sl #s
 .sll div{display:flex;align-items:center;gap:.5rem;background:var(--bg2);border-radius:99px;padding:0 .7rem 0 .2rem;font-size:var(--fs);font-weight:700;min-width:0;line-height:1.1}.sll div span:not(.face){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sll div b{color:var(--gold);font-variant-numeric:tabular-nums}.sll .rd{box-shadow:inset 0 0 0 .18rem var(--teal)}.sll .off{opacity:.4}
 body.lt .slb svg{box-shadow:0 0 0 .4rem var(--gold),0 .9rem 0 #e09a1055}body.lt .slc,body.lt .sll div{background:#fff;border:.2rem solid var(--line)}body.lt .slh h2,body.lt .slh span b,body.lt .slc u,body.lt .sll div b{color:var(--amber)}body.lt .slc u.hot{color:var(--red)}body.lt .sln p{background:#ffe6ec}body.lt .sln p.u{background:#e2f7f3}
 .pk-sl{display:flex;align-items:flex-end;justify-content:center;gap:1.2rem}.pk-sl .ph{font-size:5rem;line-height:1;animation:slshk .5s infinite}.pk-sl .sq{display:flex;gap:.3rem;position:relative}.pk-sl .sq i{width:4.4rem;height:4.4rem;border-radius:.7rem;background:#ffd36b;color:#3a1530;display:grid;place-items:center;font:700 1.3rem/1 var(--body,system-ui);font-style:normal}.pk-sl .sq i:nth-child(even){background:#fff4dd}.pk-sl .sq u{position:absolute;left:.4rem;top:-3.2rem;font-size:3.4rem;line-height:1;text-decoration:none;animation:pksl 4.6s .8s ease-in-out both}@keyframes pksl{0%{left:.4rem;top:-3.2rem}10%{left:5.1rem;top:-4.4rem}20%{left:9.8rem;top:-3.2rem}30%{left:14.5rem;top:-4.4rem}40%,52%{left:19.2rem;top:-3.2rem}75%,100%{left:23.9rem;top:-7rem}}.pk-sl .sq s{position:absolute;left:21rem;top:-4.6rem;font-size:4rem;line-height:1;text-decoration:none}
+.pk-h .gen{display:block;font-size:.62em;line-height:1.2}.pk-h>span{white-space:nowrap;flex:none}
 </style></head><body>
 <header><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="mini"></div><div id="clock"></div></header>
 <div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="fitb" title="Edges cut off on your TV? Click to make the picture smaller">⤢</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
@@ -440,7 +441,7 @@ function stage(s) {
   }
   if (g.phase === "loading") return `<div><div style="font-size:9rem">🎧</div><h1>Finding the songs…</h1></div>`;
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
-  if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
+  if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}${gEn(g)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
   if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`, g.awards);
   if (g.kind === "snakes") return `<div class="sl" data-u="${esc(g.uid)}"><div class="slb">${slBoard(g.jumps)}<div class="slt"></div></div><aside class="slx"><div class="slh"><h2>🐍 Snakes and Ladders</h2><img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span></div><div class="slc"></div><div class="sln"></div><div class="sll"></div></aside></div>`;   // only its parts change, so the stars can walk
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
@@ -677,12 +678,12 @@ function pkMark(i) { const L = $(".lobby"); L && L.querySelectorAll(".rib .gm").
 function pkCard(sp, html) { const el = document.createElement("div"); el.className = "peek"; el.innerHTML = html; sp.replaceChildren(el); pkScale(el); el.animate([{ transform: "translateY(2rem) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 550, easing: "cubic-bezier(.2,1.25,.4,1)" }); return el }
 function peekIdle(i) {   // between peeks the window says what comes next, so it is never an empty hole
   const sp = pkSpot(), x = S && S.games && S.games[i]; if (!sp || !x) return;
-  PK.el = pkCard(sp, `<div class="pk-next"><span>${PK.i < 0 ? "👀 Sneak peeks of tonight's games" : "⏭️ Up next"}</span><i>${x.icon}</i><b>${esc(x.name)}</b></div>`); PK.el._idle = 1; pkMark(-1);
+  PK.el = pkCard(sp, `<div class="pk-next"><span>${PK.i < 0 ? "👀 Sneak peeks of tonight's games" : "⏭️ Up next"}</span><i>${x.icon}</i><b>${esc(x.name)}</b>${gEn(x)}</div>`); PK.el._idle = 1; pkMark(-1);
 }
 function peekOpen(i) {
   const sp = pkSpot(), x = S && S.games && S.games[i]; if (!sp || !x) return;
   const d = DEMO[x.id]; if (!d) return;
-  PK.el = pkCard(sp, `<div class="pk-h"><i>${x.icon}</i><b>${esc(x.name)}</b><span>👀 Sneak peek</span></div><div class="pk-b">${pkBody(d)}</div><div class="pk-how">${esc(d.how || "")}</div>`); pkMark(i);
+  PK.el = pkCard(sp, `<div class="pk-h"><i>${x.icon}</i><b>${esc(x.name)} ${gEn(x)}</b><span>👀 Sneak peek</span></div><div class="pk-b">${pkBody(d)}</div><div class="pk-how">${esc(d.how || "")}</div>`); pkMark(i);
 }
 addEventListener("resize", () => PK.el && PK.el.isConnected && pkScale(PK.el));
 setInterval(() => {

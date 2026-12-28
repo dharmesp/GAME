@@ -46,3 +46,39 @@ Santa Claus ; santa
 Helicopter
 Mermaid
 Volcano
+
+# Fun & Silly
+Hot air balloon
+Roller coaster
+Treasure map ; map
+Cactus
+Octopus
+Robot
+Alien ; ufo
+Snail
+Pancakes ; pancake
+Hamburger ; burger
+Crown
+Sword
+Windmill
+Submarine
+Mushroom
+Unicorn
+Dragon
+Tent
+Campfire ; fire
+Skateboard
+Toothbrush
+Sunglasses ; glasses
+Teapot
+Owl
+Igloo
+Parachute
+Scarecrow
+Wizard
+Sandcastle
+Banana peel ; banana
+Shark
+Trophy
+Lawnmower ; lawn mower
+Popcorn

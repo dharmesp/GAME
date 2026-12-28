@@ -30,6 +30,8 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Login page (`login.html`: `/login/player`, `/tv`, `/host`, `/admin`): the only place people sign in. `admin.html` sends whoever isn't signed in there (`login(why)`), and players land there after logging out.
 - Home page (`index.html`): the public marketing page, with the room code box at the top because guests and logged-out players land there. Say only what the app really does: no made-up reviews, prices or numbers, and no real actors.
 - Play again (`play_again()` in `server.py`, `again()` in `admin.html`): the ended game, or everything in `played`, from 0 points and with questions not used yet in this room. Used ones come back only when the host was told and said yes (`reuse`).
+- English-speaking guests: `en` in `GAMES` is a short English name shown under a Hindi or Gujarati one (`gEn()`; a new game with such a name needs one). `ENGLISH` in `server.py` lists the categories for the "🌍 English" party style and ready-made night: only ones that need no knowledge of India. The tests check the names.
+- Puran Pandit and Who Am I? are never in a ready-made night or party style: a host adds them on purpose.
 - TV lobby: the ribbon and sneak peeks show the lined-up games in order (all games if none). `DEMO` in `tv.html` holds each game's sneak peek; keep it in step with how the game is played.
 
 ## Deploying

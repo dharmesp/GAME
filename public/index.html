@@ -184,7 +184,7 @@ $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) 
 (async () => {
   await loadMeta();
   $("#gn").textContent = custGames().length;
-  $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<div class="gp"><h3>${t}</h3>${gs.map(g => `<div><i>${g.icon || "🎲"}</i><p><b>${esc(g.name)}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
+  $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<div class="gp"><h3>${t}</h3>${gs.map(g => `<div><i>${g.icon || "🎲"}</i><p><b>${esc(g.name)}${g.en ? ` <small>· ${esc(g.en)}</small>` : ""}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
   rooms();
 })();
 </script></body></html>

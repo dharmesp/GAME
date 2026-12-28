@@ -31,50 +31,60 @@ def reveal_ms(k): return (14000 if k == "write" else 5000) + COUNTDOWN
 
 # ---------------------------------------------------------------- games
 GAMES = [
- dict(id="kbc", icon="💰", name="Quiz Ka Maharaja", tag="Climb the quiz ladder to the top", kind="choice", file="kbc", secs=20, n=10, ladder=True,
+ dict(id="kbc", en="King of the Quiz", icon="💰", name="Quiz Ka Maharaja", tag="Climb the quiz ladder to the top", kind="choice", file="kbc", secs=20, n=10, ladder=True,
       rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
- dict(id="kahevat", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the kahevat, Gujarati and English", kind="choice", file="kahevat_mcq", secs=22, n=12,
+ dict(id="kahevat", en="Sayings with a Twist", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the kahevat, Gujarati and English", kind="choice", file="kahevat_mcq", secs=22, n=12,
       rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
  dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
  dict(id="hum", pts=120, icon="🎶", name="Hum It!", tag="One hums a song, the others name the film", kind="perform", file="songs", secs=60, n=6, min=2,
       rules="One phone gets a secret song. Hum it or sing la-la-la, but no words! Everyone else picks its film from four choices, and faster is better. (The hummer's secret will be out.)"),
- dict(id="muhavara", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
+ dict(id="muhavara", en="Finish the Hindi Saying", pts=120, icon="🗣️", name="Finish the Muhavara", tag="Pick the real ending (not the funny one!)", kind="choice", file="muhavara", secs=25, n=10,
       rules="The first half shows up. Pick the real ending on your phone, and don't fall for the funny ones! The meaning comes after every answer."),
  dict(id="proverb", pts=120, icon="📚", name="Finish the Proverb", tag="English proverbs: pick the real ending", kind="choice", file="proverb", secs=25, n=10,
       rules="The first half of an English proverb shows up. Pick the real ending on your phone, and don't fall for the silly ones! After each answer you learn what it means."),
- dict(id="situation", pts=150, icon="🎯", name="Which Kahevat Fits?", tag="Pick the kahevat that fits", kind="choice", file="situation", secs=30, n=8,
+ dict(id="situation", en="Which Saying Fits?", pts=150, icon="🎯", name="Which Kahevat Fits?", tag="Pick the kahevat that fits", kind="choice", file="situation", secs=30, n=8,
       rules="Read the situation and pick the kahevat an elder would say."),
  dict(id="emoji", pts=120, icon="🤯", name="Emoji Cinema", tag="Decode the emojis, pick the film", kind="type", mcq=True, file="emoji", secs=30, n=10,
       rules="Decode the film from the emojis and pick it from four choices. Faster means more points."),
- dict(id="puran", pts=120, icon="🕉️", name="Puran Pandit", tag="Mahabharat, Ramayan & Shiv Puran", kind="choice", file="puran", secs=25, n=10,
+ dict(id="puran", en="Indian Epics Quiz", pts=120, icon="🕉️", name="Puran Pandit", tag="Mahabharat, Ramayan & Shiv Puran", kind="choice", file="puran", secs=25, n=10,
       rules="Questions from the Mahabharat, Ramayan, Shiv Puran and Indian culture. Pick the right answer. Speed counts."),
- dict(id="whoami", pts=120, icon="🕵️", name="Who Am I?", tag="Guess the epic character from clues", kind="choice", file="whoami", secs=25, n=10,
+ dict(id="whoami", en="Characters of the Indian Epics", pts=120, icon="🕵️", name="Who Am I?", tag="Guess the epic character from clues", kind="choice", file="whoami", secs=25, n=10,
       rules="A character from the Mahabharat or Ramayan describes themselves. Guess who it is! Speed counts."),
  dict(id="world", pts=100, icon="🌍", name="World Tour", tag="Flags, capitals, food & funny facts", kind="choice", file="world", secs=20, n=10,
       rules="A trip around the world for kids: guess the flag, the capital, the language, the wonder and the yummy food. A funny fact after every answer!"),
- dict(id="dialogue", pts=100, icon="🎬", name="Filmy Dialogue", tag="Which film is this line from?", kind="choice", file="dialogue", secs=20, n=10,
+ dict(id="dialogue", en="Famous Movie Lines", pts=100, icon="🎬", name="Filmy Dialogue", tag="Which film is this line from?", kind="choice", file="dialogue", secs=20, n=10,
       rules="Which film is the line from? Do the voice out loud for respect."),
  dict(id="order", pts=120, icon="🔢", name="Put in Order", tag="Tap them in the right order, fast!", kind="order", file="order", secs=35, n=8,
       rules="Four things pop up. Tap them on your phone in the right order: oldest first, smallest first, whatever the TV asks. All right and fast wins the most!"),
- dict(id="bluff", pts=100, icon="🤥", name="Jhooth Bole Kauwa Kaate", tag="Write a fake answer, fool everyone", kind="write", file="bluff", secs=70, n=5, min=3,
+ dict(id="bluff", en="Fool Your Friends", pts=100, icon="🤥", name="Jhooth Bole Kauwa Kaate", tag="Write a fake answer, fool everyone", kind="write", file="bluff", secs=70, n=5, min=3,
       rules="Invent a fake answer that sounds true. Then find the real one. You score for every person you fool."),
- dict(id="quip", pts=100, icon="😂", name="Comedy Darbar", tag="Funniest answer wins the votes", kind="write", file="quip", secs=80, n=5, min=3,
+ dict(id="quip", en="Funniest Answer Wins", pts=100, icon="😂", name="Comedy Darbar", tag="Funniest answer wins the votes", kind="write", file="quip", secs=80, n=5, min=3,
       rules="Write the funniest answer. Then everybody votes, with nobody knowing who wrote what."),
  dict(id="likely", pts=50, icon="👀", name="Who Is Most Likely To", tag="Vote: who in the family would…", kind="likely", file="likely", secs=25, n=8, min=3,
       rules="Vote for a person in the room. You score if you agree with the majority."),
- dict(id="draw", pts=120, icon="🎨", name="Chitrakaar", tag="Draw it, the others guess", kind="perform", file="draw", secs=80, n=6, ink=True, min=2,
+ dict(id="draw", en="Draw and Guess", pts=120, icon="🎨", name="Chitrakaar", tag="Draw it, the others guess", kind="perform", file="draw", secs=80, n=6, ink=True, min=2,
       rules="One secret artist draws on their phone and it shows on the TV. Everyone else types guesses."),
  dict(id="charades", pts=120, icon="🎭", name="Dumb Charades", tag="Act out films, animals & more", kind="perform", file="charades", secs=90, n=6, min=2,
       rules="One phone gets a film. Stand up and act it out, no talking! Everyone else types guesses. (The actor's secret will be out.)"),
- dict(id="antakshari", pts=100, icon="🎤", name="Antakshari Buzzer", tag="Buzz in, sing from the letter", kind="buzz", file=None, secs=30, n=10,
+ dict(id="antakshari", en="Sing from the Letter", pts=100, icon="🎤", name="Antakshari Buzzer", tag="Buzz in, sing from the letter", kind="buzz", file=None, secs=30, n=10,
       rules="A letter appears. Buzz first, then sing a song that starts with it. The admin judges."),
- dict(id="tambola", icon="🎱", name="Tambola", tag="Housie, numbers called aloud", kind="tambola", file=None, secs=7, n=1,
+ dict(id="tambola", en="Bingo", icon="🎱", name="Tambola", tag="Housie, numbers called aloud", kind="tambola", file=None, secs=7, n=1,
       rules="Your ticket is on your phone. Tap numbers as they are called and claim your prizes before anyone else."),
  dict(id="snakes", icon="🐍", name="Snakes and Ladders", tag="Shake your phone to roll", kind="snakes", file=None, secs=7, n=1,
       rules="Everyone rolls together: shake your phone, or tap. Climb the ladders, dodge the snakes and land exactly on 100. A 6 rolls again!"),
 ]
 G = {g["id"]: g for g in GAMES}
+SONG_EN = ["English Party Hits", "Hollywood Movie Songs"]
+ENGLISH = {   # the "English" party: which categories suit guests who don't know India ([] = the whole game); games not here are left out
+ "kbc": ["World Trivia", "Movies, Music & TV", "Funny But True 🤯"], "song": SONG_EN, "hum": SONG_EN, "proverb": [], "world": [], "snakes": [], "tambola": [],
+ "emoji": ["Hollywood in Emoji", "More Hollywood in Emoji", "Hollywood Animated"], "dialogue": ["Hollywood & Cartoons", "Famous Hollywood Lines"],
+ "order": ["Films, Music & Apps: Oldest First", "Science & Space", "Kids: Big & Small", "Kids: What Comes Next?"], "likely": ["Who Is Most Likely To", "Cheeky & Giggly"],
+ "bluff": ["Strange but True", "Animal Weirdness", "Funny Animal Facts", "Body & History Oops", "Accidental Inventions", "Weird Rules Around the World"], "quip": ["Party Comedy"],
+ "draw": ["Everyday Words", "Fun & Silly"], "charades": ["Hollywood Films", "Hollywood Films: More Hits", "Kids: Animals", "Kids: Actions", "Kids: Sports"]}
+def eng_pack(g):
+    """The line-up category for an English party: "A + B", "" for the whole game, or None when the game doesn't suit (or its categories were renamed)."""
+    L = ENGLISH.get(g["id"]); return None if L is None else "" if not L else " + ".join(k for k in L if k in packs_cached(g)) or None
 SONGY = ("song", "hum")   # both use songs.txt, and Hindi songs unless a category is chosen
 def cust_game(r, gid):
     """Apple's clips are not for paid events, so customer rooms get Hum It! in place of Guess the Song, unless the owner switched it on for that room."""
@@ -1837,7 +1847,8 @@ def admin(r, b):
         for x in b["games"][:12]:
             if not isinstance(x, dict) or x.get("id") not in G or (x["id"] in L and L[x["id"]]["left"] == 0): continue
             n = x.get("n") if isinstance(x.get("n"), (int, float)) else G[x["id"]]["n"]
-            r["queue"].append(dict(id=x["id"], pack=None, n=max(1, min(int(n), max_rounds(r, x["id"], None)))))
+            pk = x["pack"] if packs_of(packs_cached(G[x["id"]]), x.get("pack")) else None
+            r["queue"].append(dict(id=x["id"], pack=pk, n=max(1, min(int(n), max_rounds(r, x["id"], pk)))))
     elif do == "unqueue": r["queue"] = [q for i, q in enumerate(r["queue"]) if i != b.get("i")]
     elif do == "queueall":
         for d in GAMES:
@@ -1952,12 +1963,12 @@ def view(r, role, me, base):
     s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
     line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
-    if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
+    if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], en=x.get("en"), icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
     if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
     if not g: return s
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
-    o = s["game"] = dict(id=g["id"], name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
+    o = s["game"] = dict(id=g["id"], en=d.get("en"), name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
                          uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), pts=g.get("pts"), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
     if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
@@ -2140,7 +2151,7 @@ class H(BaseHTTPRequestHandler):
             if PUBLIC in p.parents and p.is_file(): return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
             return self.send(404, {"error": "not found"})
         a = parts[1] if len(parts) > 1 else ""
-        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g)} for g in GAMES]))
+        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "en", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g), "eng": eng_pack(g)} for g in GAMES]))
         if a == "dsongs":
             packs = {}
             for x in ded_songs():

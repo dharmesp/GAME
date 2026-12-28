@@ -577,6 +577,18 @@ try:
     av = S.load_avatars(); assert len(av) >= 80 and len({a["id"] for a in av}) == len(av) and len({a["emoji"] for a in av if not a["pic"]}) == sum(not a["pic"] for a in av), "every star looks different"
     assert not any(a["pic"] for a in av) and not {S.slug(x["a"]) for v in S.load_packs(S.G["whoami"]).values() for x in v} & {a["id"] for a in av} and "Ramayan" not in " ".join(a["group"] for a in av)
     old = dict(players={"a": dict(av="tom-hanks"), "b": dict(av=av[0]["id"]), "c": dict(av="kajol")}); S.fix_stars(old); got = [p["av"] for p in old["players"].values()]; assert got[1] == av[0]["id"] and len(set(got)) == 3 and set(got) <= {a["id"] for a in av}, "saved rooms get new stars"
+    # the English party: its categories exist, need no Indian languages, and a line-up can hold them
+    for gid, ks in S.ENGLISH.items():
+        have = S.load_packs(S.G[gid]); assert all(k in have for k in ks), (gid, ks); assert not any(S.GU_RE.search(json.dumps(x, ensure_ascii=False)) or S.HI_RE.search(json.dumps(x, ensure_ascii=False)) for k in ks for x in have[k]), gid
+    assert S.eng_pack(S.G["world"]) == "" and S.eng_pack(S.G["puran"]) is None and S.eng_pack(S.G["quip"]) == "Party Comedy"
+    with S.CV:
+        er = S.new_customer({"email": "eng@x.yz", "exp": soon(9e6)}); S.admin(er, {"do": "queuemany", "games": [{"id": "song", "n": 5, "pack": S.eng_pack(S.G["song"])}, {"id": "kbc", "n": 9, "pack": S.eng_pack(S.G["kbc"])}, {"id": "world", "n": 3, "pack": "made up"}]})
+        assert [(x["id"], x["pack"], x["n"]) for x in er["queue"]] == [("hum", " + ".join(S.SONG_EN), 5), ("kbc", S.eng_pack(S.G["kbc"]), 9), ("world", None, 3)], er["queue"]
+        er["players"]["e"] = dict(id="e", token="et", name="Zz", av="v", score=0, team=None, seen=S.now(), fifty=True); S.start_game(er, "kbc", S.eng_pack(S.G["kbc"]), 9); assert {x["pack"] for x in er["game"]["items"]} == set(S.ENGLISH["kbc"]); S.ROOMS.pop(er["code"])
+    for d in S.GAMES:   # every question line is whole and appears once in its game
+        if d["file"] and d["id"] != "hum":
+            ks = [x["key"] for v in S.load_packs(d).values() for x in v if not x.get("finale") and "file" not in x]; dup = {k for k in ks if ks.count(k) > 1}; assert not dup, (d["id"], dup)
+    print("ok english party")
     # play again: new questions, everyone from 0; used-up questions only come back after a yes
     with S.CV:
         ar = S.new_room("Again"); ar["fresh"] = False; D = list(S.load_packs(S.G["dialogue"])); small = D[3]; m = len(S.load_packs(S.G["dialogue"])[small])

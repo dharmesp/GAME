@@ -279,3 +279,39 @@ Silly
 Brave
 Lazy
 Disgusted; Yuck
+
+# Hollywood Films: More Hits
+The Matrix
+Star Wars
+Mary Poppins
+Pirates of the Caribbean
+The Karate Kid ; karate kid
+Top Gun
+E.T. ; ET ; extra terrestrial
+Back to the Future
+Mission: Impossible
+The Sound of Music
+Grease
+Dirty Dancing
+Elf
+Sister Act
+Mamma Mia! ; mamma mia
+The Wizard of Oz ; wizard of oz
+Happy Feet
+Ratatouille
+Moana
+Cars
+Godzilla
+The Mummy
+Dracula
+Peter Pan
+Dumbo
+Barbie
+Chicken Run
+Free Willy
+School of Rock
+The Little Mermaid
+Indiana Jones
+Sleeping Beauty
+Ice Age
+The Incredibles

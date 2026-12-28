@@ -16,14 +16,7 @@
 "Haar kar jeetne wale ko Baazigar kehte hain." | Baazigar | Darr | Anjaam | Karan Arjun
 "Rishte mein toh hum tumhare baap lagte hain, naam hai Shahenshah." | Shahenshah | Coolie | Deewaar | Hum
 "Mere Karan Arjun aayenge." | Karan Arjun | Koyla | Trimurti | Khalnayak
-"I'll be back." | The Terminator | Die Hard | Predator | Rocky
-"May the Force be with you." | Star Wars | Star Trek | Avatar | Dune
-"I'm the king of the world!" | Titanic | The Lion King | Gladiator | Avatar
-"To infinity and beyond!" | Toy Story | WALL-E | Up | Cars
-"Just keep swimming." | Finding Nemo | Moana | The Little Mermaid | Luca
-"Why so serious?" | The Dark Knight | Joker | Batman Begins | Suicide Squad
 "I am inevitable." | Avengers: Endgame | Iron Man | Thor | Doctor Strange
-"There's no place like home." | The Wizard of Oz | Home Alone | Cinderella | Mary Poppins
 
 # Golden Classics
 # Which film is it from? Format: line | right film | wrong | wrong | wrong
@@ -78,3 +71,31 @@
 "Hasta la vista, baby." | Terminator 2 | RoboCop | Total Recall | Die Hard
 "You're gonna need a bigger boat." | Jaws | Titanic | The Meg | Pirates of the Caribbean
 "I'm gonna make him an offer he can't refuse." | The Godfather | Scarface | Goodfellas | The Irishman
+
+# Famous Hollywood Lines
+"There's no place like home." | The Wizard of Oz | Home Alone | Mary Poppins | Alice in Wonderland
+"To infinity and beyond!" | Toy Story | WALL-E | Cars | Star Wars
+"Just keep swimming." | Finding Nemo | The Little Mermaid | Moana | Shark Tale
+"May the Force be with you." | Star Wars | Star Trek | Dune | Avatar
+"I'll be back." | The Terminator | Predator | The Matrix | Rambo
+"I'm the king of the world!" | Titanic | The Lion King | Gladiator | Cast Away
+"I see dead people." | The Sixth Sense | Ghost | The Others | Casper
+"Here's looking at you, kid." | Casablanca | Gone with the Wind | Citizen Kane | Roman Holiday
+"Why so serious?" | The Dark Knight | Joker | The Mask | Spider-Man
+"Keep the change, ya filthy animal." | Home Alone | Elf | The Grinch | Gremlins
+"Where we're going, we don't need roads." | Back to the Future | Interstellar | Mad Max | The Time Machine
+"You can't handle the truth!" | A Few Good Men | Top Gun | The Firm | Erin Brockovich
+"Show me the money!" | Jerry Maguire | Wall Street | The Wolf of Wall Street | Rain Man
+"Nobody puts Baby in a corner." | Dirty Dancing | Footloose | Grease | Flashdance
+"Ogres are like onions." | Shrek | Ice Age | Monsters, Inc. | Trolls
+"Supercalifragilisticexpialidocious!" | Mary Poppins | The Sound of Music | Matilda | Chitty Chitty Bang Bang
+"There is no spoon." | The Matrix | Inception | Tron | Minority Report
+"I love you 3000." | Avengers: Endgame | Iron Man | Black Widow | Spider-Man: Homecoming
+"It's alive! It's alive!" | Frankenstein | Dracula | The Mummy | King Kong
+"Inconceivable!" | The Princess Bride | Shrek | Stardust | Hook
+"So you're telling me there's a chance." | Dumb and Dumber | Liar Liar | The Mask | Zoolander
+"Wax on, wax off." | The Karate Kid | Kung Fu Panda | Rocky | Rush Hour
+"On Wednesdays we wear pink." | Mean Girls | Legally Blonde | Clueless | Barbie
+"Son of a nutcracker!" | Elf | The Polar Express | Home Alone | The Grinch
+"Yo, Adrian!" | Rocky | Creed | Rambo | The Fighter
+"I'll have what she's having." | When Harry Met Sally | Pretty Woman | Notting Hill | You've Got Mail
