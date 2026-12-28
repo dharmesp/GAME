@@ -260,8 +260,13 @@ def wifi_text():
 def content_api(b):
     g = G.get(b.get("game"))
     if not g or not g["file"]: raise Oops("This game has no question file.")
+    if b.get("do") in ("clips", "clipretry") and g["id"] == "song": return clips_api(b)
     if "packs" in b:
+        had = {song_k(x) for x in all_songs()} if g["id"] == "song" else ()
         out = save_raw(g, b["packs"])
+        if out.get("ok") and g["id"] == "song":   # new songs go to the front of the clip queue
+            CLIPS["first"] += [song_k(x) for x in all_songs() if song_k(x) not in had]
+            if not itunes_off(): CLIPS["wake"].set()
         if out.get("ok") and SET["tts"] and gkey() and g["id"] in READ_GAMES:
             tasks = [(t, g["id"], pk) for pk, items in load_packs(g).items() for it in items for t in item_texts(g["id"], it)]
             out["voice"] = "started" if start_job(tasks) else "busy"
@@ -446,22 +451,88 @@ def judge(guess, it):
 _cache_f = DATA / "songs_cache.json"
 try: SONG_CACHE = json.loads(_cache_f.read_text("utf8"))
 except Exception: SONG_CACHE = {}
-ITUNES = {"err": 0}   # when Apple last refused or failed; lookups back off for a while after that
+ITUNES = {"err": 0, "wait": 0, "why": "", "n": 0}   # when Apple last refused or failed, how long to leave it alone, and how many searches were made
+CLIPS = {"now": "", "first": [], "wake": threading.Event()}   # the clip queue: the song being looked up, the ones just saved (they go first)
+def itunes_off(): return max(0, ITUNES["err"] + ITUNES["wait"] - time.time())
+def song_k(it): return it["a"] + "|" + it.get("artist", "")
+def song_state(it):
+    """ready: has a clip. miss: Apple has none (asked again after a week, or when the line is corrected). wait: still in the queue."""
+    if it.get("file"): return "ready"
+    hit = SONG_CACHE.get(song_k(it)); return "wait" if not hit else "ready" if hit[0] else "miss"
+def song_ok(it):
+    """May this song be picked for a game? One still in the queue may, as its clip is fetched at the start, but not while Apple is refusing."""
+    s = song_state(it); return s == "ready" or s == "wait" and not itunes_off()
+def save_songs():
+    try: _cache_f.write_text(json.dumps(dict(SONG_CACHE)), "utf8")
+    except OSError: pass
+def link_ok(u):
+    """True: the clip is still there. False: it is gone. None: can't tell right now."""
+    try: urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Mozilla/5.0"}), timeout=8).close(); return True
+    except urllib.error.HTTPError as e: return False if e.code in (403, 404, 410) else None
+    except Exception: return None
 def find_preview(it):
-    k = it["a"] + "|" + it.get("artist", ""); hit = SONG_CACHE.get(k)
-    if hit and time.time() - hit[1] < 5 * 86400: return hit[0]
-    words = [w for w in re.findall(r"\w+", it.get("artist", "")) if len(w) > 2 or w.isupper()]
-    for country in ("IN", "US"):
-        q = urllib.parse.urlencode(dict(term=f'{it["a"]} {it.get("artist","")}', entity="song", country=country, limit=12))
+    k = song_k(it); hit = SONG_CACHE.get(k)
+    if hit and time.time() - hit[1] < (5 if hit[0] else 7) * 86400: return hit[0] or None
+    if hit and hit[0]:
+        ok = link_ok(hit[0])
+        if ok: SONG_CACHE[k] = [hit[0], time.time()]
+        if ok is not False: return hit[0]
+    words = [w for w in re.findall(r"\w+", it.get("artist", "")) if len(w) > 2 or w.isupper()]; film = song_film(it)
+    for country, extra in [("IN", it.get("artist", "")), ("US", it.get("artist", ""))] + ([("IN", film)] if film else []):
+        q = urllib.parse.urlencode(dict(term=f'{it["a"]} {extra}', entity="song", country=country, limit=12)); ITUNES["n"] += 1
         try: res = json.load(urllib.request.urlopen(urllib.request.Request("https://itunes.apple.com/search?" + q, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))["results"]
-        except Exception: ITUNES["err"] = time.time(); continue
+        except Exception as e:   # the daily or per-minute limit, or no internet: leave Apple alone for 1, 2, 4… up to 15 minutes; the song stays in the queue
+            if not itunes_off(): ITUNES.update(err=time.time(), wait=min(900, max(60, ITUNES["wait"] * 2)), why="busy" if isinstance(e, urllib.error.HTTPError) else "offline")
+            return None
+        ITUNES["wait"] = 0
         for t in res:
-            name = t.get("trackName", ""); low = name.lower()
-            if not t.get("previewUrl") or re.search(r"karaoke|instrumental|remix|lofi|lo-fi|cover|tribute|unplugged|reprise|slowed|mashup|ringtone", low + t.get("collectionName", "").lower()): continue
+            name = t.get("trackName", ""); low = name.lower(); album = t.get("collectionName", "")
+            if not t.get("previewUrl") or re.search(r"karaoke|instrumental|remix|lofi|lo-fi|cover|tribute|unplugged|reprise|slowed|mashup|ringtone", low + album.lower()): continue
             title = re.split(r"[(\[]| - |\|", name)[0]
-            if judge(title, it) == 2 and any(phon(w) in phon(t.get("artistName", "")) for w in words):
+            if judge(title, it) == 2 and (any(phon(w) in phon(t.get("artistName", "")) for w in words) or film and phon(film) and phon(re.split(r"[(\[]| - ", album)[0]) == phon(film)):
                 SONG_CACHE[k] = [t["previewUrl"], time.time()]; return t["previewUrl"]
-    return None
+    SONG_CACHE[k] = ["", time.time()]; return None   # Apple answered every time and has no such song
+def all_songs(): return [x for v in packs_cached(G["song"]).values() for x in v]
+def clip_step():
+    """One song from the queue. Returns how many seconds to wait before the next (Apple allows about 20 searches a minute)."""
+    songs = all_songs(); wait = [x for x in songs if song_state(x) == "wait"]
+    if wait:
+        if itunes_off(): return itunes_off() + 1
+        x = min(wait, key=lambda x: song_k(x) not in CLIPS["first"]); CLIPS["now"] = song_k(x); n = ITUNES["n"]
+        try: find_preview(x)
+        finally: CLIPS["now"] = ""
+        save_songs()
+        if len(wait) == 1 or len(wait) % 10 == 0:
+            with CV:
+                for r in ROOMS.values(): touch(r)   # the game cards show the new count
+        return itunes_off() + 1 if itunes_off() else max(3, 3.2 * (ITUNES["n"] - n))
+    CLIPS["first"] = []
+    old = next((x for x in songs if not x.get("file") and time.time() - SONG_CACHE[song_k(x)][1] > (4 if SONG_CACHE[song_k(x)][0] else 7) * 86400), None)
+    if not old or itunes_off(): save_songs(); return 900
+    hit = SONG_CACHE[song_k(old)]
+    if hit[0]:   # check the link again before anyone needs it
+        ok = link_ok(hit[0])
+        if ok is None: return 600
+        if ok: SONG_CACHE[song_k(old)] = [hit[0], time.time()]; return 1
+    SONG_CACHE.pop(song_k(old), None); return 1
+def warm_songs():
+    """Works through the clip queue in the background, all the time."""
+    time.sleep(10)
+    while True:
+        try: s = clip_step()
+        except Exception as e: print("song clips:", repr(e), flush=True); s = 60
+        CLIPS["wake"].wait(s); CLIPS["wake"].clear()
+def clips_api(b):
+    """The song clip queue, for the owner's question editor."""
+    songs = all_songs()
+    if b.get("do") == "clipretry":
+        for x in songs:
+            if song_state(x) == "miss": SONG_CACHE.pop(song_k(x), None); CLIPS["first"].append(song_k(x))
+        if not itunes_off(): CLIPS["wake"].set()
+    by = {s: [x for x in songs if song_state(x) == s] for s in ("ready", "wait", "miss")}; off = itunes_off()
+    by["wait"].sort(key=lambda x: (song_k(x) != CLIPS["now"], song_k(x) not in CLIPS["first"])); small = lambda x: dict(a=x["a"], s=x.get("artist", ""), p=x.get("pack", ""))
+    return dict(ready=len(by["ready"]), wait=len(by["wait"]), miss=len(by["miss"]), next=[small(x) for x in by["wait"][:8]], none=[small(x) for x in by["miss"][:60]],
+                off=int(off), why=ITUNES["why"], secs=int(len(by["wait"]) * 4 + off))
 def song_label(x):
     """What an option says: the song and its own film (or the singer, when the line has no film)."""
     film = x.get("film", ""); tag = film if film and not re.fullmatch(r"\d{4}|holiday hit", film, re.I) else (x.get("artist") or x.get("note", ""))
@@ -820,21 +891,6 @@ def ded_view(r, role):
         except Exception: o["plo"] = []
     if role == "admin": o["full"] = "own" if not gkey() else YTS["why"] if time.time() - YTS["off"] < max(YTS["wait"], 600) else "yt"
     return o
-def warm_songs():
-    """Quietly find previews ahead of time, a few seconds apart, backing off when Apple says no."""
-    time.sleep(20)
-    while True:
-        try:
-            todo = [x for v in load_packs(G["song"]).values() for x in v if not x.get("file") and (x["a"] + "|" + x.get("artist", "")) not in SONG_CACHE]
-        except Exception: todo = []
-        for i, x in enumerate(todo[:60]):
-            if time.time() - ITUNES["err"] < 900: break
-            find_preview(x)
-            time.sleep(4)
-        try: _cache_f.write_text(json.dumps(SONG_CACHE), "utf8")
-        except OSError: pass
-        time.sleep(60 if todo and time.time() - ITUNES["err"] >= 900 else 900)
-
 def warm_yt():
     """Find every dedication song's YouTube video ahead of time, one every few seconds.
     A free key allows about 100 searches a day: when it runs out, wait and carry on after the reset."""
@@ -853,9 +909,7 @@ def load_songs(r, g, cand, pool=()):
         if it.get("file"): return {**it, "audio": "local"}
         u = find_preview(it); return {**it, "audio": u} if u else None
     with ThreadPoolExecutor(4) as ex: got = [x for x in ex.map(one, cand) if x][:g["want"]]
-    song_choices(got, list(pool) or cand)
-    try: _cache_f.write_text(json.dumps(SONG_CACHE), "utf8")
-    except OSError: pass
+    song_choices(got, list(pool) or cand); save_songs()
     with CV:
         if r.get("game") is not g: return
         if got: g.update(items=got, n=len(got), phase="intro"); set_intro_timer(r, g)
@@ -1188,6 +1242,10 @@ def start_game(r, gid, pack, n):
     r["game"] = g; packs = load_packs(d)
     pool = packs.get(pack) or [x for v in packs.values() for x in v]
     if gid == "song" and not packs.get(pack): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
+    every_song = pool
+    if gid == "song":   # a song without a clip is never asked (its film can still be a wrong option)
+        pool = [x for x in pool if song_ok(x)]
+        if not pool: r["game"] = None; raise Oops("These songs have no clips yet. They are being looked up: try again in a few minutes.")
     if gid == "antakshari": pool = [dict(q=c, a="", key=c) for c in ANTAKSHARI]
     if gid == "tambola":
         nums = list(range(1, 91)); random.shuffle(nums)
@@ -1202,8 +1260,8 @@ def start_game(r, gid, pack, n):
         r["game"] = None; raise Oops(f"Every {d['name']} question has been played in this room. Tap ↺ Reuse questions on its card to play them again.")
     pick = random.sample(fresh, len(fresh))   # always a random order; never the file's order
     if gid == "song":
-        g.update(phase="loading", want=n); cand = pick[:n + 5]; touch(r)
-        threading.Thread(target=load_songs, args=(r, g, cand, pool), daemon=True).start(); return
+        g.update(phase="loading", want=n); cand = sorted(pick, key=lambda x: song_state(x) != "ready")[:n + 5]; touch(r)
+        threading.Thread(target=load_songs, args=(r, g, cand, every_song), daemon=True).start(); return
     finale = [x for x in pick if x.get("finale")][:1]
     pick = [x for x in pick if not x.get("finale")]
     pick = pick[:n - len(finale)] if n > 1 else pick[:n]
@@ -1290,12 +1348,14 @@ def left_info(r):
     for d in GAMES:
         if d["id"] in ("antakshari", "tambola", "snakes"): continue
         used = set(r["used"].get(d["id"], []))
-        packs = packs_cached(d)
+        packs = packs_cached(d); songs = [x for v in packs.values() for x in v] if d["id"] == "song" else []
+        if songs: packs = {k: [x for x in v if song_ok(x)] for k, v in packs.items()}   # only songs with a clip count
         per = {k: [x for x in v if not x.get("finale")] for k, v in packs.items()}
         allk = {x["key"] for v in per.values() for x in v}
         left = {k: len([x for x in v if x["key"] not in used]) for k, v in per.items()}
         mix = sum(n for k, n in left.items() if k.startswith("Bollywood")) if d["id"] == "song" and any(k.startswith("Bollywood") for k in left) else None   # the song game's mix is Hindi songs only
         out[d["id"]] = dict(total=len(allk), left=len(allk - used), packs=left, mix=mix)
+        if songs: out["song"]["wait"] = sum(song_state(x) == "wait" for x in songs)
     return out
 
 def max_rounds(r, gid, pack):

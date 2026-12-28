@@ -80,7 +80,7 @@ def set_dice(r, **d):   # these dice this turn, then move
 with S.CV:
     r, g = sl_room(4); assert g["n"] == 1 and g["turn"] == 1 and set(g["pos"].values()) == {1} and g["ends"] - clk[0] == 10000
     m = set_dice(r, p00=[3], p01=[6, 2], p02=[2]); assert m["p00"][:3] == [1, 4, 14] and m["p01"][:3] == [1, 9, 31] and m["p02"][:3] == [1, 3, 3] and "p03" in m, "ladders, a 6 rolls again, whoever is late is rolled for"
-    assert [h["id"] for h in g["news"]][:2] == ["p01", "p00"] and g["ends"] == 0
+    assert [h["id"] for h in g["news"] if h["id"] != "p03"] == ["p01", "p00"] and g["ends"] == 0
     S.sl_tick(r); assert g["stp"] == "roll" and g["turn"] == 2 and not g["roll"]
     g["pos"].update(p00=94, p01=97, p02=96, p03=11); m = set_dice(r, p01=[5], p02=[3], p00=[6], p03=[6])
     assert m["p01"][:3] == [97, 97, 97] and m["p02"][:3] == [96, 99, 60] and m["p00"][:3] == [94, 100, 100] and m["p03"][:3] == [11, 17, 7] and g["fin"] == ["p00"], "too many: stay; a snake at 99; exactly 100 is home"
@@ -395,6 +395,43 @@ try:
     no(lambda: D(2, 9), "switched off")
     S.ROOMS.pop(dr["code"])
     print("ok song dedications")
+    # the song clip queue, against a pretend Apple: found, not found, limit reached, carrying on; a song without a clip is never asked
+    keep = dict(S.SONG_CACHE), S.packs_cached, S.save_songs, S.urllib.request.urlopen; S.SONG_CACHE.clear(); S.save_songs = lambda: None
+    CS = [dict(q=f"Song{w}", a=f"Song {w}", alt=[], artist=f"Singer {w}", film=f"Film {w}", note="", key=w, pack="New") for w in ("Alpha", "Bravo", "Chandni", "Dilbar", "Emotion", "Farishta")]
+    S.packs_cached = lambda d: {"New": CS} if d["id"] == "song" else keep[1](d); apple = dict(mode="ok", n=0)
+    def fake(q, timeout=0):
+        u = S.urllib.parse.unquote_plus(q.full_url); apple["n"] += 1
+        if apple["mode"] == "limit": raise urllib.error.HTTPError(u, 403, "limit", {}, None)
+        if q.get_method() == "HEAD":
+            if apple["mode"] == "gone": raise urllib.error.HTTPError(u, 404, "gone", {}, None)
+            return S.io.BytesIO(b"")
+        x = next(x for x in CS if x["a"] in u); res = [] if x["key"] == "Bravo" else [dict(trackName=x["a"], artistName="Someone Else" if x["key"] == "Dilbar" else x["artist"], collectionName=x["film"] + " (Original Soundtrack)", previewUrl="http://apple/" + x["key"])]
+        return S.io.BytesIO(json.dumps({"results": res}).encode())
+    S.urllib.request.urlopen = fake; S.ITUNES.update(err=0, wait=0)
+    try:
+        assert S.clips_api({})["wait"] == 6; S.CLIPS["first"] = [S.song_k(CS[1])]; w = S.clip_step(); c = S.clips_api({}); assert c["miss"] == 1 and c["none"][0]["a"] == "Song Bravo" and w >= 9, "new ones first; no clip: not found; the pace follows the number of searches"
+        S.clip_step(); apple["mode"] = "limit"; w = S.clip_step(); c = S.clips_api({}); assert (c["ready"], c["wait"], c["miss"]) == (1, 4, 1) and 55 < c["off"] <= 60 and c["why"] == "busy" and w > 55, c
+        n = apple["n"]; S.clip_step(); assert apple["n"] == n, "Apple is left alone while the limit lasts"
+        S.ITUNES["err"] = 0; S.clip_step(); assert S.itunes_off() > 100, "and longer the second time"
+        with S.CV: qr = S.new_room("Clips")
+        L = S.left_info(qr)["song"]; assert L["left"] == 1 and L["packs"]["New"] == 1 and L["wait"] == 4, "only songs with a clip count"
+        apple["mode"] = "ok"; S.ITUNES["err"] = 0
+        while S.clips_api({})["wait"]: S.clip_step()
+        c = S.clips_api({}); assert (c["ready"], c["miss"], c["off"]) == (5, 1, 0) and S.SONG_CACHE[S.song_k(CS[3])][0], "another singer on Apple, but the same film: it is the song"
+        S.load_packs, kl = (lambda d: {"New": CS}), S.load_packs
+        for _ in range(8):
+            with S.CV: S.start_game(qr, "song", "New", 6)
+            for _ in range(100):
+                if qr["game"]["phase"] != "loading": break
+                time.sleep(.02)
+            g = qr["game"]; assert g["phase"] == "intro" and g["n"] == 5 and all(x["audio"] and "Bravo" not in x["note"] for x in g["items"]), "never a song without a clip"
+        S.load_packs = kl
+        for k in S.SONG_CACHE: S.SONG_CACHE[k][1] -= 4.5 * 86400
+        S.clip_step(); assert S.clips_api({})["ready"] == 5; apple["mode"] = "gone"; S.clip_step(); assert S.clips_api({})["wait"] == 1, "a clip that disappeared goes back in the queue"
+        apple["mode"] = "ok"; assert S.clips_api({"do": "clipretry"})["miss"] == 0; S.ROOMS.pop(qr["code"])
+    finally: S.packs_cached, S.save_songs, S.urllib.request.urlopen = keep[1:]; S.SONG_CACHE.clear(); S.SONG_CACHE.update(keep[0]); S.ITUNES.update(err=0, wait=0)
+    zc = call("/api/content", {"pin": "123456", "game": "song", "do": "clips"}); assert zc.get("wait", -1) >= 0, zc
+    print("ok song clip queue")
     # Guess the Song: players name the film; the four options are films, never song titles
     sg = next(x for x in S.GAMES if x["id"] == "song"); pool = [dict(y) for v in S.load_packs(sg).values() for y in v]
     for _ in range(20):

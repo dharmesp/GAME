@@ -388,7 +388,7 @@ function cards(s) {   // game cards: questions left, how long it would take, gre
     const n = +(inp || {}).value || g.n, L = s.qleft && s.qleft[g.id], lft = leftOf(s, g.id, pack);
     const used = !!L && L.left === 0; c.classList.toggle("used", used);
     for (const x of c.querySelectorAll("[data-start],[data-queue]")) x.disabled = used || lft === 0; $("[data-reuse]", c).hidden = !L || L.left === L.total;
-    $(".lft", c).textContent = used ? "✅ All questions played in this room" : (lft === 0 ? "This pack is all played" : L ? (pack ? `${lft} left in this pack` : `${lft} of ${L.total} left`) : "Never runs out") + ` · ⏱ about ${dur(gameSecs(s, g.id, n, pack))}`;
+    $(".lft", c).textContent = used && !L.total ? "🎧 No song clips yet: they are being looked up" : used ? "✅ All questions played in this room" : (lft === 0 ? "This pack is all played" : L ? (pack ? `${lft} left in this pack` : `${lft} of ${L.total} left`) : "Never runs out") + ` · ⏱ about ${dur(gameSecs(s, g.id, n, pack))}`;
     if (sel && L) for (const o of sel.options) if (o.value && L.packs[o.value] != null) o.textContent = `${o.value} (${L.packs[o.value]} left)`;
   }
 }
@@ -414,7 +414,7 @@ function edDraw(errs = []) {
   const em = {}; for (const e of errs) em[e.pack + "-" + e.row] = e.msg;
   const total = ED.packs.reduce((a, p) => a + p.rows.length, 0), eg = META.games.filter(g => g.file);
   $("#ed").innerHTML = `<div class="ed-top"><select id="edg" aria-label="Game">${eg.map(g => `<option value="${g.id}" ${g.id === ED.game ? "selected" : ""}>${g.icon} ${esc(g.name)}</option>`).join("")}</select><input id="edq" type="search" placeholder="🔍 Search questions" aria-label="Search questions"></div>
-    <div id="aib" class="aib"></div>
+    <div id="aib" class="aib"></div>${ED.game === "song" ? `<div id="clb" class="aib"></div>` : ""}
     <p class="dim">${total} questions in ${ED.packs.length} pack${ED.packs.length === 1 ? "" : "s"}. Changes are used from the next game you start. Packs show up in the pack menu on the game card.</p>
     ${ED.packs.map((p, pi) => `<details class="pk" ${ED.packs.length <= 2 || p.open || errs.some(e => e.pack === pi) ? "open" : ""} data-pk="${pi}"><summary>${esc(p.name || "New pack")} <span class="dim">(${p.rows.length})</span></summary>
       <div class="pk-hd"><input data-pn="${pi}" value="${esc(p.name)}" placeholder="Pack name" aria-label="Pack name"><button data-ed="add" data-p="${pi}">➕ Add question</button><button class="no" data-ed="delpack" data-p="${pi}">Delete pack</button></div>
@@ -423,8 +423,32 @@ function edDraw(errs = []) {
       ${p.rows.length > 4 ? `<button data-ed="add" data-p="${pi}" style="margin-top:.5rem">➕ Add question</button>` : ""}</details>`).join("")}
     <button data-ed="addpack">➕ New pack</button>
     <div id="edbar" hidden><span>Unsaved changes</span><button data-ed="discard">Discard</button><button class="go" data-ed="save">💾 Save questions</button></div>`;
-  edDirtySet(edDirty); AIX ? aiDraw() : aiGet();
+  edDirtySet(edDirty); AIX ? aiDraw() : aiGet(); clGet();
 }
+/* ---- the song clip queue: every song needs a short clip before it can be asked */
+let CL = null, clT = 0;
+async function clGet(b) {
+  clearTimeout(clT); if (!$("#clb") || !ED || ED.game !== "song") return; if (CL) clDraw();
+  try { CL = await api("/api/content", { pin, game: "song", do: "clips", ...b }) } catch { clT = setTimeout(clGet, 8000); return }
+  clDraw(); clearTimeout(clT); if (CL.wait && !document.hidden) clT = setTimeout(clGet, CL.off ? 10000 : 2500); else if (CL.wait) clT = setTimeout(clGet, 10000);
+}
+function clDraw() {
+  const el = $("#clb"); if (!el || !CL) return; const c = CL, all = c.ready + c.wait + c.miss, open = $("#clm") && $("#clm").open;
+  const song = x => `<b>${esc(x.a)}</b> <span class="dim">${esc(x.s)}${x.p ? " · " + esc(x.p) : ""}</span>`;
+  if (zone(el, `<h3>🎧 Song clips</h3>
+    <div style="height:.7rem;border-radius:99px;background:#ffffff1c;overflow:hidden"><i style="display:block;height:100%;width:${all ? c.ready / all * 100 : 0}%;background:var(--teal)"></i></div>
+    <p><b>✅ ${c.ready} ready</b> · ⏳ ${c.wait} in the queue · ❌ ${c.miss} not found</p>
+    ${c.wait ? `<p class="aist">${c.off ? `⏸ ${c.why === "busy" ? "Apple's limit is reached for now" : "Apple can't be reached right now"}. It carries on by itself in about ${dur(c.off)}.` : `🔎 Finding clips, about ${dur(c.secs)} left. You can leave this page.`}</p><details ${c.wait < 9 ? "open" : ""}><summary>Next in the queue</summary><ol style="margin:.3rem 0;padding-left:1.4rem">${c.next.map(x => `<li>${song(x)}</li>`).join("")}</ol>${c.wait > c.next.length ? `<p class="dim">and ${c.wait - c.next.length} more</p>` : ""}</details>` : ""}
+    ${c.miss ? `<details id="clm"><summary>Songs with no clip (${c.miss})</summary><p class="dim">These are never asked in a game. Often the spelling or the singer is a little different: correct it and save, and it is looked up again.</p>${c.none.map((x, i) => `<div class="row" style="margin:.35rem 0"><span style="flex:1;min-width:0">${song(x)}</span><button data-cl="fix" data-i="${i}">✏️ Correct it</button></div>`).join("")}<button data-cl="retry" style="margin-top:.4rem">🔄 Look for all of them again</button></details>` : ""}
+    <p class="dim">Free 30-second clips from Apple Music. A song is only asked when its clip is ready.</p>`) && open && $("#clm")) $("#clm").open = true;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cl]"); if (!b || !CL || !ED) return;
+  if (b.dataset.cl === "retry") { b.disabled = true; clGet({ do: "clipretry" }); return }
+  const x = CL.none[+b.dataset.i]; if (!x) return;
+  for (const [pi, p] of ED.packs.entries()) for (const [ri, r] of p.rows.entries()) if (r.f[0].split(";")[0].trim() === x.a && r.f[1].trim() === x.s) { const d = $(`[data-pk="${pi}"]`), w = $(`[data-pr="${pi}-${ri}"]`); if (!w) return; d.open = true; w.scrollIntoView({ block: "center" }); $("input", w).focus({ preventScroll: true }); return }
+  toast("That line has changed. Save first, then look again.");
+});
 /* ---- ✨ Ask AI: explains the game, takes a request in plain words, shows the suggestions; nothing is saved until ticked ones are saved */
 let AIX = null, aiT = 0; const AIW = {};   // what the server says; the text typed per game
 async function aiCall(b) { const r = await act(b, "/api/ai"); if (r) { AIX = r; aiDraw() } return r }
