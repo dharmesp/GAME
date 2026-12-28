@@ -23,7 +23,7 @@ h2{font-size:1.5em;color:#c2185b;margin:.8em 0 .35em;break-after:avoid}
 .end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}
 </style></head>
 <body>
-<div id="bar"><button class="go" onclick="print()">📄 Download PDF or print</button><small>In the print window, choose "Save as PDF", then send the file to your customer.</small></div>
+<div id="bar"><button class="go" onclick="print()">📄 Download PDF or print</button><small>In the print window, choose "Save as PDF" to download the form, or your printer.</small></div>
 <div id="pg"><p>Loading…</p></div>
 <script src="/common.js"></script>
 <script>
@@ -48,6 +48,7 @@ function card(g) {
     <div class="how"><b>How to fill this in:</b> 1. Tick the big box next to each game you want. 2. Tick one or more categories, or "Mix of all". 3. Write how many rounds you want, or leave it empty for the usual number. One round is one question or one turn. <b>Good to know:</b> about 10 games fill an hour.</div>`
     + all.map(([t, ids]) => { const gs = ids.map(id => META.games.find(g => g.id === id)).filter(Boolean); return gs.length ? `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>` : "" }).join("")
     + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊</p></div>`;
-  await document.fonts.ready; if (!navigator.webdriver) setTimeout(() => print(), 400);
+  await document.fonts.ready;   // the owner's button (#pdf) opens the print window by itself; visitors from the home page look first
+  if (location.hash === "#pdf" && !navigator.webdriver) setTimeout(() => print(), 400);
 })();
 </script></body></html>
