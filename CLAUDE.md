@@ -19,6 +19,16 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 
 - Customer rooms (`cust` on a room): the owner makes them on `/admin`, sets the expiry and passes on email + code. The customer logs in at `/host` (the same `admin.html` with `HOST` on). `HOST_DO`/`HOST_SET` in `server.py` list everything a customer may do; the owner's PIN can do it all in any room.
 - `ONLINE` (Fly or PUBLIC_URL) hides the public room list and the Wi-Fi password.
+- Song dedications (`ded*` in `server.py`, `dedAudio`/`ytPlay` in `tv.html`): on by default in customer rooms, only the owner can switch them off. Whole songs from YouTube, played on the TV between games.
+- TV lobby: the ribbon and sneak peeks show the lined-up games in order (all games if none). `DEMO` in `tv.html` holds each game's sneak peek; keep it in step with how the game is played.
+
+## Deploying
+- The live site runs on Fly.io (`fly.toml`), from the GitHub branch `game-night-updates`. Pushing does not deploy. After the tests pass: `git push origin customer-logins:game-night-updates`, then `flyctl deploy -a mehfil-family-night --remote-only --ha=false --yes`. `main` is an older version.
+- One machine only: rooms live in its memory and on the `/data` volume. A deploy restarts it (rooms are kept), so avoid deploying during an event.
+
+## Checking the TV page
+- Test size *changes* (entering full screen, moving between monitors), not only fixed sizes, with several teams, 30 players and long names. The body column must stay `minmax(0,1fr)`, or the page can end up wider than the screen.
+- Some work networks intercept YouTube, so songs hang there. That is the network, not a bug: the owner decided the app should not work around it. Test songs on a normal network.
 
 ## Rules to keep
 - **Customers:** never give the `/host` login anything outside its own room, the settings, questions, voice key or PIN, and nothing after the expiry. Check on the server, not only on the page.
