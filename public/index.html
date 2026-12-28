@@ -1,52 +1,136 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil</title><link rel="stylesheet" href="/common.css">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil: family party games on your TV and phones</title>
+<meta name="description" content="Mehfil turns your TV into a family party game. Questions on the big screen, answers on everyone's phone. For weddings, birthdays, festivals and family nights.">
+<meta property="og:title" content="Mehfil: get the whole family playing"><meta property="og:description" content="Party games on your TV. Everyone plays on their own phone, from Dadi to the kids."><meta name="theme-color" content="#1c0716">
+<link rel="stylesheet" href="/common.css"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-main{min-height:100dvh;display:grid;align-content:center;gap:1rem;padding:1.5rem;width:min(32rem,100%);margin:auto}
-h1{font-size:4rem;color:var(--gold);text-align:center;line-height:1}.sub{text-align:center;color:var(--dim);margin-top:-.4rem}
-h2{font-size:1rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:.4rem 0 -.3rem}
-.code{font-size:2rem;text-align:center;letter-spacing:.3em;text-transform:uppercase;width:100%}
-.pick{display:grid;gap:.75rem}
-.pick a,.pick button{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.9rem 1rem;border-radius:18px;background:var(--bg2);border:2px solid var(--line);color:var(--ink);text-decoration:none;font:inherit}
-.pick a:hover,.pick button:hover,.pick :focus-visible{border-color:var(--gold)}
-.pick .i{font-size:2.2rem;text-align:center}.pick b{display:block;font-size:1.25rem}.pick small{color:var(--dim)}.pick .ar{font-size:1.4rem;color:var(--gold)}
-.pick .go{background:var(--gold);border-color:var(--gold);color:#2a0a1f}.pick .go small{color:#5a2a10}.pick .go .ar{color:#2a0a1f}
-#err{color:var(--red);font-weight:700;text-align:center;min-height:1.3em;margin:0}
-/* room cards */
-#rooms{display:grid;gap:.8rem}
-.rm{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:1rem;display:grid;gap:.7rem}
-.rm.last{border-color:var(--gold)}
-.rm .top{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
-.rm .top b{font-size:1.35rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rm .cd{font-weight:800;letter-spacing:.2em;color:var(--gold);font-size:1.1rem}
-.rm .st{color:var(--dim);font-size:.95rem}.rm .st .live{color:#4ade80;font-weight:700}
-.rm .fs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;min-height:2.4rem}
-.rm .fs .face{--s:2.3rem}.rm .fs .off{opacity:.35;filter:grayscale(1)}
-.rm .fs .none{color:var(--dim);font-style:italic}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}body{margin:0;overflow-x:clip;font-size:1.125rem;line-height:1.5}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+h1,h2,h3,p,ul,ol{margin:0}a{color:inherit}
+.w{width:min(76rem,100% - 2.5rem);margin-inline:auto}
+h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;text-wrap:balance}h2{font-size:clamp(2rem,1.3rem + 2.8vw,3.4rem)}
+.lead{font-size:clamp(1.1rem,1rem + .5vw,1.35rem);max-width:38rem;text-wrap:pretty}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:.5rem 1.4rem;border-radius:14px;font:inherit;font-weight:800;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.b.g{background:var(--gold);color:#2a0a1f}.b.g:hover{background:#ffc654}.b.o{background:none;border-color:currentColor}.b.o:hover{background:#ffffff1a}
+/* top bar */
+#nav{position:sticky;top:0;z-index:20;background:#1c0716f2;border-bottom:1px solid var(--line)}
+#nav .w{display:flex;align-items:center;gap:1.6rem;min-height:4rem}
+#nav a{text-decoration:none;font-weight:700}#nav a:not(.b):hover{color:var(--gold)}
+#nav .lg{font-family:var(--show);font-weight:400;font-size:1.9rem;color:var(--gold);margin-right:auto}
+#nav .b{min-height:2.75rem;padding:.3rem 1rem}
+@media (max-width:52rem){#nav .hide{display:none}}
+/* hero */
+#hero{background:radial-gradient(60rem 34rem at 78% 40%,#5b1444,transparent 70%),var(--bg);padding-bottom:clamp(3rem,6vw,6rem)}
+.toran{height:5.5rem;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 88%22%3E%3Cpath d=%22M0 4H160%22 stroke=%22%237a3a12%22 stroke-width=%223%22/%3E%3Cpath d=%22M0 6q-11 26 0 50q11-24 0-50%22 fill=%22%232f8f4e%22/%3E%3Cpath d=%22M0 8V52%22 stroke=%22%231d6a37%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M160 6q-11 26 0 50q11-24 0-50%22 fill=%22%232f8f4e%22/%3E%3Cpath d=%22M160 8V52%22 stroke=%22%231d6a37%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M80 54V68%22 stroke=%22%237a3a12%22 stroke-width=%222%22/%3E%3Ccircle cx=%220.0%22 cy=%228.0%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%220.0%22 cy=%228.0%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%2214.5%22 cy=%2223.2%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%2214.5%22 cy=%2223.2%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%2229.1%22 cy=%2235.4%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%2229.1%22 cy=%2235.4%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%2243.6%22 cy=%2244.5%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%2243.6%22 cy=%2244.5%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%2258.2%22 cy=%2250.6%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%2258.2%22 cy=%2250.6%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%2272.7%22 cy=%2253.6%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%2272.7%22 cy=%2253.6%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%2287.3%22 cy=%2253.6%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%2287.3%22 cy=%2253.6%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%22101.8%22 cy=%2250.6%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%22101.8%22 cy=%2250.6%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%22116.4%22 cy=%2244.5%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%22116.4%22 cy=%2244.5%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%22130.9%22 cy=%2235.4%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%22130.9%22 cy=%2235.4%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%22145.5%22 cy=%2223.2%22 r=%228.5%22 fill=%22%23ffb41f%22/%3E%3Ccircle cx=%22145.5%22 cy=%2223.2%22 r=%224.6%22 fill=%22%23ff9500%22/%3E%3Ccircle cx=%22160.0%22 cy=%228.0%22 r=%228.5%22 fill=%22%23ff8a1f%22/%3E%3Ccircle cx=%22160.0%22 cy=%228.0%22 r=%224.6%22 fill=%22%23f06a00%22/%3E%3Ccircle cx=%2280%22 cy=%2274%22 r=%2210%22 fill=%22%23ea2b72%22/%3E%3Ccircle cx=%2280%22 cy=%2274%22 r=%225.4%22 fill=%22%23b3134f%22/%3E%3C/svg%3E") center top/10rem 5.5rem repeat-x}
+#hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding-top:clamp(.5rem,2vw,2rem)}
+#hero h1{font-size:clamp(2.7rem,1.5rem + 4.8vw,5.2rem);color:var(--gold)}#hero .lead{margin:1.1rem 0 1.6rem}
+#f{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:1.1rem;max-width:32rem}
+#f label{display:block;font-weight:800;margin-bottom:.5rem}
+.jr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem}
+#c{font-size:1.7rem;font-weight:800;text-align:center;letter-spacing:.3em;text-transform:uppercase;padding:.25rem .5rem}
+#c::placeholder{color:#a87c92;opacity:1}
+#err{color:#ff8d84;font-weight:700;margin:.5rem 0 0}#err:empty{display:none}
+.sm{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem}.sm>*{background:none;border:0;padding:.55rem 0;min-height:2.75rem;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:var(--rani);cursor:pointer}.sm>*:hover{color:var(--gold)}
+@media (max-width:58rem){#hero .w{grid-template-columns:minmax(0,1fr)}.toran{height:4.1rem;background-size:7.5rem 4.1rem}}
+/* the playing demo: sized in cqw so it scales as one picture */
+#demo{container-type:inline-size;margin:0;width:100%;max-width:44rem;justify-self:center}
+.sc{position:relative;padding-bottom:20cqw}
+.tv{background:#0d0209;border:1.3cqw solid #3b1a30;border-radius:3cqw;aspect-ratio:16/10;padding:3cqw 3.4cqw;display:flex;flex-direction:column;gap:2cqw;box-shadow:0 3cqw 8cqw #0008}
+.tv .t{display:flex;justify-content:space-between;font-size:2.6cqw;font-weight:700;color:var(--dim)}.tv .q{font-family:var(--show);font-size:5.2cqw;line-height:1.15;text-align:center;margin:auto 0;color:var(--ink)}.tv .q small{display:block;font-family:var(--body);font-weight:500;font-size:3.1cqw;color:var(--dim);margin-top:.8cqw}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;padding-bottom:7.5cqw}.op span{display:flex;align-items:center;gap:1.4cqw;border-radius:1.6cqw;padding:1.3cqw 1.6cqw;font-size:2.75cqw;line-height:1.15;font-weight:700;background:var(--k);color:#fff;opacity:0;transform:translateY(1cqw);transition:opacity .3s,transform .3s,filter .3s}.op b{font-size:2.4cqw}
+.op .on{opacity:1;transform:none}.done .op .on:not(.ok){opacity:.28;filter:grayscale(.7)}.done .op .ok{outline:.7cqw solid var(--gold);transform:scale(1.03)}
+.ph{position:absolute;bottom:0;width:17cqw;height:29cqw;background:var(--bg);border:.9cqw solid #6b3558;border-radius:3cqw;padding:1.6cqw;display:grid;grid-template-rows:auto 1fr;gap:1cqw;text-align:center;box-shadow:0 2cqw 4cqw #0009;transition:transform .3s}
+.ph:nth-of-type(2){left:8cqw;transform:rotate(-5deg)}.ph:nth-of-type(3){left:41.5cqw}.ph:nth-of-type(4){right:8cqw;transform:rotate(5deg)}
+.ph .n{font-size:2.2cqw;font-weight:800;line-height:1.2}.ph .n i{display:block;font-style:normal;font-size:4.6cqw}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw}.pd span{border-radius:1.2cqw;background:var(--k);color:#fff;display:grid;place-items:center;font-weight:800;font-size:2.8cqw;transition:opacity .2s}
+.ph.hit .pd span:not(.me){opacity:.2}.ph .pt{display:none;place-items:center;font-size:3.4cqw;font-weight:800;border-radius:1.4cqw;background:#3a1530;color:var(--dim);line-height:1.1}
+.done .ph .pd{display:none}.done .ph .pt{display:grid}.done .ph .pt.y{background:var(--gold);color:#2a0a1f}
+#demo figcaption{text-align:center;color:var(--dim);margin-top:.9rem;font-size:1rem}
+/* open rooms (home Wi-Fi only) */
+#open{padding:0 0 3rem}#open h2{font-size:1.8rem;color:var(--gold);margin-bottom:1rem}
+#rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20rem,100%),1fr));gap:1rem}
+.rm{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:1rem;display:grid;gap:.6rem}.rm.last{border-color:var(--gold)}
+.rm .top{display:flex;align-items:baseline;gap:.6rem}.rm .top b{font-size:1.35rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm .cd{font-weight:800;letter-spacing:.2em;color:var(--gold)}
+.rm .st{color:var(--dim)}.rm .live{color:#4ade80;font-weight:700}.rm .fs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;min-height:2.4rem}.rm .fs .face{--s:2.3rem}.rm .fs .off{opacity:.35;filter:grayscale(1)}.rm .none{color:var(--dim)}
 .rm .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:.6rem}
-.rm .bt a{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.85rem .6rem;border-radius:14px;font-weight:800;font-size:1.1rem;text-decoration:none;border:2px solid var(--line);color:var(--ink);background:transparent}
-.rm .bt a.j{background:var(--gold);border-color:var(--gold);color:#2a0a1f}
-.empty{text-align:center;color:var(--dim);padding:1rem;border:2px dashed var(--line);border-radius:18px}
-details.typ summary{cursor:pointer;color:var(--dim);text-align:center;padding:.5rem;list-style:none}
-details.typ summary::-webkit-details-marker{display:none}
-details.typ[open] summary{margin-bottom:.6rem}
+/* sections */
+section{padding:clamp(3.5rem,8vw,7rem) 0}
+.cream{background:#fff6e6;color:#2b0f24}.cream h2{color:#b3134f}
+.st3{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem);margin-top:clamp(2rem,4vw,3.5rem)}
+.st3 li{border-top:4px solid var(--k);padding-top:1.1rem}.st3 .n{font-family:var(--show);font-size:3.4rem;line-height:1;color:var(--k)}.st3 h3{font-size:1.5rem;line-height:1.2;margin:.5rem 0 .4rem}
+.secret{margin-top:clamp(2rem,4vw,3.5rem);background:#2b0f24;color:var(--ink);border-radius:26px;padding:clamp(1.4rem,4vw,2.6rem);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1rem,3vw,2.4rem);align-items:center}.secret i{font-style:normal;font-size:clamp(3rem,8vw,6rem);line-height:1}.secret h3{font-size:clamp(1.4rem,1.1rem + 1.2vw,2rem);line-height:1.2;color:var(--gold);margin-bottom:.4rem}
+@media (max-width:48rem){.st3{grid-template-columns:minmax(0,1fr)}.st3 li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:0 .6rem}.st3 .n{grid-row:1/span 2}.st3 h3{margin-top:.2rem}.st3 p{grid-column:2}.secret{grid-template-columns:minmax(0,1fr)}}
+#games h2{color:var(--gold)}#games .lead{margin-top:1rem;color:var(--dim)}
+#gl{columns:3 19rem;column-gap:1.2rem;margin:2.5rem 0}.gp{break-inside:avoid;background:var(--bg2);border-radius:22px;padding:1.3rem 1.3rem .7rem;margin-bottom:1.2rem}.gp h3{font-size:1.35rem;line-height:1.2;color:var(--gold);margin-bottom:.5rem}
+.gp div{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.7rem;padding:.6rem 0;border-top:1px solid var(--line);line-height:1.3}.gp i{font-style:normal;font-size:1.8rem;line-height:1.2;text-align:center}.gp b{display:block}.gp span{color:var(--dim);font-size:1.02rem}
+#why{background:#b3134f;color:#fff}#why h2{max-width:16ch}
+.wy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.6rem,4vw,3rem) clamp(2rem,6vw,5rem);margin-top:clamp(2rem,4vw,3.5rem)}.wy h3{font-size:1.5rem;line-height:1.2;color:#ffd98a;margin-bottom:.35rem}.wy p{max-width:34rem}
+#events{background:var(--gold);color:#2a0a1f}#events .lead{margin-top:1rem}
+.ev{list-style:none;padding:0;margin-top:clamp(1.6rem,3vw,2.6rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,6vw,5rem)}
+.ev li{border-top:2px solid #2a0a1f38;padding:1rem 0;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.8rem}.ev i{font-style:normal;font-size:2rem;line-height:1.2}.ev b{font-size:1.3rem;line-height:1.25;display:block}
+@media (max-width:46rem){.wy,.ev{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,5rem);align-items:start}.two h2+p{margin-top:1rem}
+.two ul{padding:0;list-style:none;margin-top:1.4rem;display:grid;gap:.9rem}.two ul li{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.6rem}
+details{border-bottom:1.5px solid #d9bfae}summary{cursor:pointer;font-weight:800;font-size:1.2rem;padding:.95rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.6rem;line-height:1;color:#b3134f}details[open] summary::after{content:"–"}details p{padding-bottom:1.1rem;max-width:36rem}
+@media (max-width:52rem){.two{grid-template-columns:minmax(0,1fr)}}
+#book{text-align:center}#book h2{color:var(--gold)}#book .lead{margin:1rem auto 1.8rem}.cta{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:center}footer b{font-family:var(--show);font-weight:400;font-size:1.5rem;color:var(--gold);margin-right:auto}footer a{padding:.6rem 0;color:var(--dim)}footer a:hover{color:var(--ink)}
+@media (max-width:26rem){.jr .b{padding-inline:1rem}.cta .b{width:100%}}
 </style></head>
-<body><main>
-  <h1>Mehfil</h1><p class="sub">Family game night</p>
-  <h2 id="rh" hidden>Tap your room</h2>
-  <div id="rooms" aria-live="polite"></div>
-  <details class="typ" id="typ">
-    <summary>⌨️ Have a code? Type it</summary>
-    <form id="f" class="pick">
-      <input id="c" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code (the four letters on the TV)">
+<body>
+<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><a class="b o" href="/host">Host login</a></div></header>
+<main>
+<div id="hero"><div class="toran" aria-hidden="true"></div><div class="w">
+  <div><h1>Get the whole family playing.</h1>
+    <p class="lead">Mehfil turns your TV into a party game. Questions come up on the big screen, and everyone answers on their own phone, from Dadi to the kids.</p>
+    <form id="f"><label for="c">Got a room code? Join here</label>
+      <div class="jr"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="err"><button class="b g">Join the game</button></div>
       <p id="err" role="alert"></p>
-      <button class="go" data-to="j"><span class="i">📱</span><span><b>Player</b><small>Join the game on this phone</small></span><span class="ar">›</span></button>
-      <button type="button" data-to="tv"><span class="i">📺</span><span><b>TV</b><small>Show the game on this screen</small></span><span class="ar">›</span></button>
-    </form>
-  </details>
-  <div class="pick"><a href="/host"><span class="i">🎤</span><span><b>Event host</b><small>Log in with your email and activation code</small></span><span class="ar">›</span></a></div>
-  <div class="pick"><a href="/catalog"><span class="i">📋</span><span><b>Available games</b><small>See all the games, or download the PDF form to choose yours</small></span><span class="ar">›</span></a></div>
-  <div class="pick"><a href="/admin"><span class="i">🛠️</span><span><b>Admin</b><small>Make rooms and run the games (PIN needed)</small></span><span class="ar">›</span></a></div>
+      <div class="sm"><button type="button" id="tvb">📺 Show it on this TV</button><a href="#book">Want it for your event?</a></div></form></div>
+  <figure id="demo"><div class="sc" aria-hidden="true"><div class="tv"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div></div><figcaption>The TV asks. Phones answer. Fast and right wins.</figcaption></figure>
+</div></div>
+<div id="open" hidden><div class="w"><h2>Rooms open now</h2><div id="rooms" aria-live="polite"></div></div></div>
+
+<section class="cream" id="how"><div class="w"><h2>Ready in the time it takes to make chai</h2>
+  <ol class="st3">
+    <li style="--k:#b3134f"><span class="n">1</span><h3>Put Mehfil on the TV</h3><p>Open it in the TV's browser, plug in a laptop, or cast it from Chrome. A big QR code appears.</p></li>
+    <li style="--k:#a85a00"><span class="n">2</span><h3>Everyone scans</h3><p>Point the phone camera at the code, type a name and pick a film star. There is no app to install.</p></li>
+    <li style="--k:#0b7567"><span class="n">3</span><h3>Play together</h3><p>Watch the question on the TV and answer on the phone. The faster you are right, the more points you get.</p></li></ol>
+  <div class="secret"><i aria-hidden="true">🤫</i><div><h3>Your star is a secret</h3><p>The TV shows only film stars, never who is behind them. So who keeps beating Papa? Everyone guesses all night, and the real names come out at the end.</p></div></div></div></section>
+
+<section id="games"><div class="w"><h2><span id="gn">Lots of</span> games, one evening</h2><p class="lead">Quizzes, songs, proverbs, drawing, acting and old favourites. Pick the ones your family will love and play them in any order.</p>
+  <div id="gl"></div><a class="b g" href="/catalog">📋 See every game and category</a></div></section>
+
+<section id="why"><div class="w"><h2>Phones out, but everyone's together</h2><div class="wy">
+  <div><h3>Every age gets to be the expert</h3><p>Grandparents know the kahevat. Parents know the old songs. The kids know every cartoon. Nobody wins alone for long.</p></div>
+  <div><h3>Quiet cousins join in too</h3><p>With a secret star, no one is put on the spot. Shy people play as boldly as the loud ones.</p></div>
+  <div><h3>Stories come out</h3><p>A proverb, a film line or a song from 1975 starts the "in our time…" stories you will remember longer than the score.</p></div>
+  <div><h3>Fair for big and small teams</h3><p>Play alone or make teams, like bride's side against groom's side. Each team scores with its best answer, so uneven teams are fine.</p></div></div></div></section>
+
+<section id="events"><div class="w"><h2>Made for every kind of get-together</h2><p class="lead">Some favourites to start with. You choose the games, the categories and how long it runs.</p>
+  <ul class="ev">
+    <li><i>💍</i><div><b>Weddings and sangeet</b>Guess the Song, Dumb Charades, and team against team</div></li>
+    <li><i>🎂</i><div><b>Birthdays and anniversaries</b>Who Is Most Likely To, Comedy Darbar, Emoji Cinema</div></li>
+    <li><i>🪔</i><div><b>Diwali, Navratri, Holi, Christmas</b>Tambola, Garba and festival songs, Puran Pandit</div></li>
+    <li><i>👨‍👩‍👧‍👦</i><div><b>Family reunions</b>Kahevat Ka Tadka, Antakshari Buzzer, Kaun Banega Champion</div></li>
+    <li><i>🎈</i><div><b>Kids' parties</b>World Tour, Snakes and Ladders, Chitrakaar</div></li>
+    <li><i>☕</i><div><b>Kitty parties, office and community days</b>Filmy Dialogue, Jhooth Bole Kauwa Kaate, Put in Order</div></li></ul></div></section>
+
+<section class="cream" id="faq"><div class="w two">
+  <div><h2>What you need</h2><p>Things you already have at home or at the venue.</p><ul>
+    <li><span>📺</span><span><b>A TV, projector or laptop</b> with a web browser, or a TV you can cast to</span></li>
+    <li><span>📱</span><span><b>A phone for each player.</b> Tablets work too</span></li>
+    <li><span>📶</span><span><b>Internet</b> for the TV and the phones</span></li></ul></div>
+  <div><details open><summary>How many people can play?</summary><p>From 2 up to about 30 phones is a good size. A few games need at least 3. With a bigger crowd, families can share a phone.</p></details>
+    <details><summary>How long does it take?</summary><p>Most games last 5 to 8 minutes, so about 10 games fill an hour. You set the number of rounds for each game.</p></details>
+    <details><summary>Which languages are the questions in?</summary><p>Most are in English, with plenty of Gujarati and some Hindi. Kahevat Ka Tadka shows its Gujarati proverbs with English underneath.</p></details>
+    <details><summary>Does someone have to run it?</summary><p>One person starts the games from their phone or laptop. Autopilot can then move from question to question by itself.</p></details>
+    <details><summary>Can guests ask for a song?</summary><p>Yes. In event rooms guests can dedicate a song to someone, and it plays on the TV between games.</p></details>
+    <details><summary>What if a phone goes to sleep?</summary><p>Scan the code again. You go straight back in with your points.</p></details></div></div></section>
+
+<section id="book"><div class="w"><h2>Bring Mehfil to your event</h2><p class="lead">Look through the games, tick the ones you like on the form and send it back to us. You get your own private room and a code to run it, and you can try it as often as you like before the big day.</p>
+  <div class="cta"><a class="b g" href="/catalog">📋 Choose your games</a><a class="b o" href="/host">I have an activation code</a></div></div></section>
 </main>
+<footer><div class="w"><b>Mehfil</b><a href="/catalog">Available games</a><a href="/host">Event host</a><a href="/admin">Admin</a></div></footer>
 <script src="/common.js"></script>
 <script>
 const c = $("#c"), err = $("#err"), last = store.get("lastroom") || "";
@@ -54,35 +138,58 @@ try { c.value = new URLSearchParams(location.search).get("code") || last } catch
 c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z]/g, ""); err.textContent = "" };
 async function go(to) {
   const code = c.value.trim().toUpperCase();
-  if (code.length !== 4) { err.textContent = "Type the four letters shown on the TV (the admin can see them too)."; c.focus(); return }
+  if (code.length !== 4) { err.textContent = "Type the four letters shown on the TV."; c.focus(); return }
   try { const r = await fetch(`/api/state?room=${code}&role=tv&v=`); if (r.status === 404 || r.status === 400) { err.textContent = `No room called ${code}. Check the letters.`; c.focus(); return } } catch { }
   store.set("lastroom", code);
   location.href = `/${to}/${encodeURIComponent(code)}`;
 }
-$("#f").onsubmit = e => { e.preventDefault(); go((e.submitter && e.submitter.dataset.to) || "j") };
-$("[data-to=tv]").onclick = () => go("tv");
+$("#f").onsubmit = e => { e.preventDefault(); go("j") };
+$("#tvb").onclick = () => go("tv");
 
-/* Rooms list: tap to join, no typing. Shows stars only, never real names. */
+/* The demo: real questions, played on a loop. With reduced motion it shows one finished round. */
+const DEMO = [
+  { g: "Kahevat Ka Tadka", q: "દૂધનો દાઝ્યો…", s: "Once burnt by milk…", o: ["he only eats ice cream", "he blows even on buttermilk", "he blocks the milkman", "he only drinks Thums Up"], a: 1, p: [1, 2, 1], w: [150, 0, 90] },
+  { g: "Kids & Everyone", q: "What is Harry Potter's owl called?", o: ["Hedwig", "Dobby", "Crookshanks", "Scabbers"], a: 0, p: [1, 0, 0], w: [0, 140, 110] },
+  { g: "World Tour", q: "🇯🇵", s: "Which country has this flag?", o: ["China", "South Korea", "Vietnam", "Japan"], a: 3, p: [3, 3, 1], w: [100, 145, 0] }];
+const K = ["#d81f5f", "#1f6fd6", "#0b7d6e", "#a85a00"], WHO = [["👑", "Star 1"], ["🕶️", "Star 2"], ["💃", "Star 3"]], sc = $(".sc"), phs = [...document.querySelectorAll(".ph")];
+function scene(d) {
+  sc.classList.remove("done");
+  $(".tv").innerHTML = `<div class="t"><span>${esc(d.g)}</span><span>Question 4 of 10</span></div><div class="q">${esc(d.q)}${d.s ? `<small>${esc(d.s)}</small>` : ""}</div><div class="op">${d.o.map((o, i) => `<span style="--k:${K[i]}" class="${i === d.a ? "ok" : ""}"><b>${"ABCD"[i]}</b>${esc(o)}</span>`).join("")}</div>`;
+  phs.forEach((p, n) => { p.classList.remove("hit"); p.innerHTML = `<div class="n"><i>${WHO[n][0]}</i>${WHO[n][1]}</div><div class="pd">${K.map((k, i) => `<span style="--k:${k}" class="${i === d.p[n] ? "me" : ""}">${"ABCD"[i]}</span>`).join("")}</div><div class="pt ${d.w[n] ? "y" : ""}">${d.w[n] ? "+" + d.w[n] : "Oops!"}</div>` });
+}
+(async () => {
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  for (let i = 0; ; i = (i + 1) % DEMO.length) {
+    const d = DEMO[i]; scene(d); const os = [...document.querySelectorAll(".op span")];
+    if (calm) { os.forEach(o => o.classList.add("on")); sc.classList.add("done"); return }
+    await sleep(900); for (const o of os) { o.classList.add("on"); await sleep(280) }
+    for (const n of [i % 3, (i + 1) % 3, (i + 2) % 3]) { await sleep(480); phs[n].classList.add("hit") }
+    await sleep(900); sc.classList.add("done"); await sleep(3600);
+    while (document.hidden) await sleep(1000);
+  }
+})();
+
+/* Rooms list, on the home Wi-Fi only (the server sends none on the internet). Shows stars only, never real names. */
 function card(r) {
   const on = r.stars.filter(s => s.on).length, away = r.stars.length - on;
   const st = r.game ? `<span class="live">● Playing ${esc(r.game)}</span>` : "Waiting to start";
   const ppl = r.stars.length ? `${on} here${away ? ` · ${away} away` : ""}` : "No one yet";
-  const fs = r.stars.length ? r.stars.slice(0, 18).map(s => face(s.av, "", "", s.on ? "" : "off")).join("") + (r.stars.length > 18 ? `<span class="none">+${r.stars.length - 18}</span>` : "")
-    : `<span class="none">Be the first to join!</span>`;
+  const fs = r.stars.length ? r.stars.slice(0, 18).map(s => face(s.av, "", "", s.on ? "" : "off")).join("") + (r.stars.length > 18 ? `<span class="none">+${r.stars.length - 18}</span>` : "") : `<span class="none">Be the first to join!</span>`;
   const code = encodeURIComponent(r.code);
   return `<div class="rm${r.code === last ? " last" : ""}"><div class="top"><b>${esc(r.name || "Game room")}</b><span class="cd">${esc(r.code)}</span></div>
     <div class="st">${st} · ${ppl}</div><div class="fs">${fs}</div>
-    <div class="bt"><a class="j" href="/j/${code}" data-code="${esc(r.code)}">📱 Join</a><a href="/tv/${code}" data-code="${esc(r.code)}">📺 TV</a></div></div>`;
+    <div class="bt"><a class="b g" href="/j/${code}" data-code="${esc(r.code)}">📱 Join</a><a class="b o" href="/tv/${code}" data-code="${esc(r.code)}">📺 TV</a></div></div>`;
 }
-let seen = false;
 async function rooms() {
-  try {
-    const { rooms } = await api("/api/open");
-    $("#rh").hidden = !rooms.length;
-    zone($("#rooms"), rooms.length ? rooms.map(card).join("") : `<div class="empty">No rooms yet. Ask the admin to make one, or type a code below.</div>`);
-    if (!seen) { seen = true; $("#typ").open = !rooms.length }
-  } catch { }
+  let n = 0;
+  try { const { rooms } = await api("/api/open"); n = rooms.length; $("#open").hidden = !n; zone($("#rooms"), rooms.map(card).join("")) } catch { }
+  setTimeout(function again() { document.hidden ? setTimeout(again, 3000) : rooms() }, n ? 3000 : 20000);
 }
 $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) store.set("lastroom", a.dataset.code) };
-(async () => { await loadMeta(); rooms(); setInterval(() => document.hidden || rooms(), 3000) })();
+(async () => {
+  await loadMeta();
+  $("#gn").textContent = META.games.length;
+  $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<div class="gp"><h3>${t}</h3>${gs.map(g => `<div><i>${g.icon || "🎲"}</i><p><b>${esc(g.name)}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
+  rooms();
+})();
 </script></body></html>

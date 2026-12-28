@@ -20,7 +20,7 @@ h2{font-size:1.5em;color:#c2185b;margin:.8em 0 .35em;break-after:avoid}
 .g h3{font-size:1.25em;line-height:1.15}.g h3 small{font-size:.75em;font-weight:600;color:#8a6a7d}.g p{color:#4a2d40}
 .c{display:flex;flex-wrap:wrap;gap:.25em 1em;margin-top:.35em}.c span{display:inline-flex;align-items:center;gap:.35em;font-weight:600}.c .bx{width:1.05em;height:1.05em;border-width:1.5px;flex:none}.c em{font-style:normal;font-weight:500;color:#8a6a7d}
 .r{border-left:1.5px dashed #ead9e3;padding-left:.7em;display:flex;flex-direction:column;gap:.15em}.r b{color:#0b6b5e;font-size:1.1em}.r small{color:#6b4a60;font-size:.92em}.ln{display:flex;align-items:flex-end;font-weight:700;gap:.4em}
-.end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}
+.sg{color:#8a3b66;margin-top:.1em}.end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}
 </style></head>
 <body>
 <div id="bar"><button class="go" onclick="print()">📄 Download PDF or print</button><small>In the print window, choose "Save as PDF" to download the form, or your printer.</small></div>
@@ -28,25 +28,22 @@ h2{font-size:1.5em;color:#c2185b;margin:.8em 0 .35em;break-after:avoid}
 <script src="/common.js"></script>
 <script>
 // A paper form for customers: every game with its categories and question counts, to tick and fill in. Built from the live question files, so it is always up to date.
-const GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["song", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
-  ["😂 Funny and creative", ["bluff", "quip", "likely", "draw", "charades"]], ["🎲 Classic party games", ["tambola", "snakes"]]];
 const NOUN = { song: ["song", "songs"], likely: ["prompt", "prompts"], quip: ["prompt", "prompts"], draw: ["word", "words"], charades: ["thing to act", "things to act"], emoji: ["film", "films"] };
 const ONE = ["tambola", "snakes"], box = `<span class="bx"></span>`;
 const mins = s => `about ${Math.max(1, Math.round(s / 60))} min`;
 function card(g) {
   const ks = Object.entries(g.packs || {}), n = ks.reduce((t, [, c]) => t + c, 0), one = ONE.includes(g.id), w = NOUN[g.id] || ["question", "questions"];
   const cats = ks.length > 1 ? [`<span>${box}Mix of all</span>`, ...ks.map(([k, c]) => `<span>${box}${esc(k)} <em>(${c})</em></span>`)].join("") : "";
-  return `<div class="g" data-g="${g.id}">${box}<i>${g.icon || "🎲"}</i><div><h3>${esc(g.name)}${g.min ? ` <small>· ${g.min} or more players</small>` : ""}</h3><p>${esc(g.rules || g.tag || "")}</p>${cats ? `<div class="c">${cats}</div>` : ""}</div>
+  return `<div class="g" data-g="${g.id}">${box}<i>${g.icon || "🎲"}</i><div><h3>${esc(g.name)}${g.min ? ` <small>· ${g.min} or more players</small>` : ""}</h3><p>${esc(g.rules || g.tag || "")}</p>${cats ? `<div class="c">${cats}</div>` : ""}${n ? `<div class="ln sg">Suggest a new category:</div>` : ""}</div>
     <div class="r">${n ? `<b>${n} ${w[n === 1 ? 0 : 1]}</b>` : ""}${one ? `<b>One full game</b><small>${mins(29 + g.per)}</small>` : `<span class="ln">Rounds</span><small>Usual: ${g.n}, ${mins(29 + g.n * g.per)}</small><small>Most: ${n ? Math.min(30, n) : 30}</small>`}</div></div>`;
 }
 (async () => {
   await loadMeta();
-  const seen = GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);   // a new game shows up even before it is given a group
-  const all = more.length ? [...GROUPS, ["✨ More games", more]] : GROUPS, q = META.games.reduce((t, g) => t + Object.values(g.packs || {}).reduce((a, b) => a + b, 0), 0);
+  const q = META.games.reduce((t, g) => t + Object.values(g.packs || {}).reduce((a, b) => a + b, 0), 0);
   $("#pg").innerHTML = `<div class="hd"><span>🎉</span><div><h1>Choose your games</h1><p>Mehfil · family game night on your TV and phones</p></div><b>${META.games.length} games<br>${q.toLocaleString("en-US")} questions</b></div>
     <div class="f"><span class="w">Your name</span><span class="w">Phone or email</span><span class="w">Event name</span><span class="w">Date</span><span>Start time</span><span>Hours for games</span><span>Adults</span><span>Kids</span></div>
     <div class="how"><b>How to fill this in:</b> 1. Tick the big box next to each game you want. 2. Tick one or more categories, or "Mix of all". 3. Write how many rounds you want, or leave it empty for the usual number. One round is one question or one turn. <b>Good to know:</b> about 10 games fill an hour.</div>`
-    + all.map(([t, ids]) => { const gs = ids.map(id => META.games.find(g => g.id === id)).filter(Boolean); return gs.length ? `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>` : "" }).join("")
+    + gameGroups().map(([t, gs]) => `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>`).join("")
     + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊</p></div>`;
   await document.fonts.ready;   // the owner's button (#pdf) opens the print window by itself; visitors from the home page look first
   if (location.hash === "#pdf" && !navigator.webdriver) setTimeout(() => print(), 400);

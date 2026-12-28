@@ -14,6 +14,12 @@ async function loadMeta() {
   while (!META) try { META = await api("/api/meta") } catch { net(true); await sleep(1500) }
   net(false); for (const a of META.avatars) AV[a.id] = a;
 }
+const GAME_GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["song", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
+  ["😂 Funny and creative", ["bluff", "quip", "likely", "draw", "charades"]], ["🎲 Classic party games", ["tambola", "snakes"]]];
+function gameGroups() {   // [title, games] for the home page and the catalogue; a new game shows up under "More games" until it is given a group
+  const seen = GAME_GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);
+  return [...GAME_GROUPS, ["✨ More games", more]].map(([t, ids]) => [t, ids.map(id => META.games.find(g => g.id === id)).filter(Boolean)]).filter(x => x[1].length);
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function net(bad) { let n = $("#net"); if (!n) { n = document.createElement("div"); n.id = "net"; n.textContent = "Reconnecting…"; document.body.append(n) } n.hidden = !bad }
 const avOf = id => AV[id] || { name: "Mystery star", emoji: "⭐" };
