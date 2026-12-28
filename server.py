@@ -1908,7 +1908,7 @@ def lan_ip():
     except OSError: return "127.0.0.1"
     finally: s.close()
 LAN = lan_ip()
-PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "host": "admin.html", "cast": "cast.html"}
+PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "host": "admin.html", "cast": "cast.html"}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -1983,7 +1983,7 @@ class H(BaseHTTPRequestHandler):
             if PUBLIC in p.parents and p.is_file(): return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
             return self.send(404, {"error": "not found"})
         a = parts[1] if len(parts) > 1 else ""
-        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}} for g in GAMES]))
+        if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g)} for g in GAMES]))
         if a == "dsongs":
             packs = {}
             for x in ded_songs():

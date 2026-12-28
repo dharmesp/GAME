@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=860"><title>Mehfil game catalogue</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+@page{size:letter portrait;margin:.4in .45in .55in;@bottom-center{content:"Mehfil game catalogue  ·  page " counter(page) " of " counter(pages);font:600 9pt sans-serif;color:#9a7b8d}}
+html,body{background:#e9e2ea;color:#2b0f24;margin:0}
+body{font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,p{margin:0}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.8rem;background:#1c0716;color:#fff3dc}
+#bar button{font-size:1.1rem}#bar small{color:#d3a9bd}
+#pg{box-sizing:border-box;width:8.5in;margin:1rem auto;padding:.4in .45in;background:#fff;box-shadow:0 .5rem 2rem #0003;font-size:13px;line-height:1.3}
+@media print{#bar{display:none}html,body{background:#fff}#pg{margin:0;padding:0;width:auto;box-shadow:none}}
+.hd{display:flex;align-items:center;gap:.9em;border-bottom:3px dashed #f0b43c;padding-bottom:.6em}.hd>span{font-size:3.2em;line-height:1}.hd h1{font-size:2.3em;line-height:1.05;color:#c2185b}.hd p{font-size:1.1em;color:#6b4a60}
+.hd b{margin-left:auto;text-align:center;background:#2b0f24;color:#ffd166;border-radius:.7em;padding:.4em .9em;font-size:1.05em;white-space:nowrap}
+.f{display:grid;grid-template-columns:repeat(12,1fr);gap:.9em 1em;margin:1em 0 .9em}.f span{display:flex;align-items:flex-end;gap:.4em;grid-column:span 3;font-weight:700;white-space:nowrap}.f .w{grid-column:span 6}
+.f span::after,.ln::after{content:"";flex:1;border-bottom:1.5px solid #8a6a7d;height:1.5em}
+.how{background:#fdf0d5;border-radius:.8em;padding:.6em .9em}.how b{color:#7a4a00}
+h2{font-size:1.5em;color:#c2185b;margin:.8em 0 .35em;break-after:avoid}
+.g{display:grid;grid-template-columns:2em 2.7em minmax(0,1fr) 9.8em;gap:0 .7em;border:1.5px solid #ead9e3;border-left:5px solid #f0b43c;border-radius:.8em;padding:.6em .7em;margin-bottom:.55em;break-inside:avoid}
+.bx{display:inline-block;box-sizing:border-box;border:2px solid #2b0f24;border-radius:.3em;background:#fff;width:1.7em;height:1.7em}.g>i{font-style:normal;font-size:2.1em;line-height:1.05}
+.g h3{font-size:1.25em;line-height:1.15}.g h3 small{font-size:.75em;font-weight:600;color:#8a6a7d}.g p{color:#4a2d40}
+.c{display:flex;flex-wrap:wrap;gap:.25em 1em;margin-top:.35em}.c span{display:inline-flex;align-items:center;gap:.35em;font-weight:600}.c .bx{width:1.05em;height:1.05em;border-width:1.5px;flex:none}.c em{font-style:normal;font-weight:500;color:#8a6a7d}
+.r{border-left:1.5px dashed #ead9e3;padding-left:.7em;display:flex;flex-direction:column;gap:.15em}.r b{color:#0b6b5e;font-size:1.1em}.r small{color:#6b4a60;font-size:.92em}.ln{display:flex;align-items:flex-end;font-weight:700;gap:.4em}
+.end{break-inside:avoid}.nt{border-bottom:1.5px solid #8a6a7d;height:2em}.ft{text-align:center;color:#6b4a60;margin-top:1.1em;font-weight:600}
+</style></head>
+<body>
+<div id="bar"><button class="go" onclick="print()">📄 Download PDF or print</button><small>In the print window, choose "Save as PDF", then send the file to your customer.</small></div>
+<div id="pg"><p>Loading…</p></div>
+<script src="/common.js"></script>
+<script>
+// A paper form for customers: every game with its categories and question counts, to tick and fill in. Built from the live question files, so it is always up to date.
+const GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["song", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
+  ["😂 Funny and creative", ["bluff", "quip", "likely", "draw", "charades"]], ["🎲 Classic party games", ["tambola", "snakes"]]];
+const NOUN = { song: ["song", "songs"], likely: ["prompt", "prompts"], quip: ["prompt", "prompts"], draw: ["word", "words"], charades: ["thing to act", "things to act"], emoji: ["film", "films"] };
+const ONE = ["tambola", "snakes"], box = `<span class="bx"></span>`;
+const mins = s => `about ${Math.max(1, Math.round(s / 60))} min`;
+function card(g) {
+  const ks = Object.entries(g.packs || {}), n = ks.reduce((t, [, c]) => t + c, 0), one = ONE.includes(g.id), w = NOUN[g.id] || ["question", "questions"];
+  const cats = ks.length > 1 ? [`<span>${box}Mix of all</span>`, ...ks.map(([k, c]) => `<span>${box}${esc(k)} <em>(${c})</em></span>`)].join("") : "";
+  return `<div class="g" data-g="${g.id}">${box}<i>${g.icon || "🎲"}</i><div><h3>${esc(g.name)}${g.min ? ` <small>· ${g.min} or more players</small>` : ""}</h3><p>${esc(g.rules || g.tag || "")}</p>${cats ? `<div class="c">${cats}</div>` : ""}</div>
+    <div class="r">${n ? `<b>${n} ${w[n === 1 ? 0 : 1]}</b>` : ""}${one ? `<b>One full game</b><small>${mins(29 + g.per)}</small>` : `<span class="ln">Rounds</span><small>Usual: ${g.n}, ${mins(29 + g.n * g.per)}</small><small>Most: ${n ? Math.min(30, n) : 30}</small>`}</div></div>`;
+}
+(async () => {
+  await loadMeta();
+  const seen = GROUPS.flatMap(x => x[1]), more = META.games.filter(g => !seen.includes(g.id)).map(g => g.id);   // a new game shows up even before it is given a group
+  const all = more.length ? [...GROUPS, ["✨ More games", more]] : GROUPS, q = META.games.reduce((t, g) => t + Object.values(g.packs || {}).reduce((a, b) => a + b, 0), 0);
+  $("#pg").innerHTML = `<div class="hd"><span>🎉</span><div><h1>Choose your games</h1><p>Mehfil · family game night on your TV and phones</p></div><b>${META.games.length} games<br>${q.toLocaleString("en-US")} questions</b></div>
+    <div class="f"><span class="w">Your name</span><span class="w">Phone or email</span><span class="w">Event name</span><span class="w">Date</span><span>Start time</span><span>Hours for games</span><span>Adults</span><span>Kids</span></div>
+    <div class="how"><b>How to fill this in:</b> 1. Tick the big box next to each game you want. 2. Tick one or more categories, or "Mix of all". 3. Write how many rounds you want, or leave it empty for the usual number. One round is one question or one turn. <b>Good to know:</b> about 10 games fill an hour.</div>`
+    + all.map(([t, ids]) => { const gs = ids.map(id => META.games.find(g => g.id === id)).filter(Boolean); return gs.length ? `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>` : "" }).join("")
+    + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊</p></div>`;
+  await document.fonts.ready; if (!navigator.webdriver) setTimeout(() => print(), 400);
+})();
+</script></body></html>
