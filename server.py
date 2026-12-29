@@ -2264,26 +2264,31 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self): self.handle_one(self._get)
     do_HEAD = do_GET
     def do_POST(self): self.handle_one(self._post)
+    def missing(self):
+        """Nothing at this address. Somebody who opened it in a browser goes to the home page (always that, never an address from the link); pictures, scripts and API calls get a plain 404."""
+        if "text/html" in self.headers.get("Accept", ""): return self.send(302, b"", "text/html; charset=utf-8", [("Location", "/")])
+        self.send(404, {"error": "not found"})
     def _get(self):
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
         if parts[0] != "api":
             if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
             if parts[0] == "qimg" and len(parts) == 2:
-                f = IMG.get(parts[1].removesuffix(".svg")); return self.file(f, "max-age=3600") if f else self.send(404, {"error": "not found"})
+                f = IMG.get(parts[1].removesuffix(".svg")); return self.file(f, "max-age=3600") if f else self.missing()
             if parts[0] == "voice" and len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}\.mp3", parts[1]):
-                f = VOICE / parts[1]; return self.file(f, "max-age=31536000") if f.exists() else self.send(404, {"error": "not found"})
+                f = VOICE / parts[1]; return self.file(f, "max-age=31536000") if f.exists() else self.missing()
             if parts[0] == "music" and len(parts) == 3 and parts[1] in THEMES:
                 d = (MUSIC / parts[1]).resolve(); f = (d / parts[2]).resolve()
-                return self.file(f, "max-age=3600") if f.parent == d and f.is_file() else self.send(404, {"error": "not found"})
+                return self.file(f, "max-age=3600") if f.parent == d and f.is_file() else self.missing()
             if parts[0] == "dsong" and len(parts) == 2:
                 f = (SONGS / parts[1]).resolve()
-                return self.file(f, "max-age=3600") if f.parent == SONGS.resolve() and f.is_file() and f.suffix.lower() in AUDIO else self.send(404, {"error": "not found"})
+                return self.file(f, "max-age=3600") if f.parent == SONGS.resolve() and f.is_file() and f.suffix.lower() in AUDIO else self.missing()
             if parts[0] == "media" and len(parts) == 4:
                 with CV: r = ROOMS.get(parts[1]); g = r and r["game"]; f = g and g["uid"] == parts[2] and parts[3].isdigit() and int(parts[3]) < len(g["items"]) and g["items"][int(parts[3])].get("file")
-                return self.file(SONGS / f, "no-store") if f else self.send(404, {"error": "not found"})
-            p = (PUBLIC / "/".join(parts)).resolve()
-            if PUBLIC in p.parents and p.is_file(): return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
-            return self.send(404, {"error": "not found"})
+                return self.file(SONGS / f, "no-store") if f else self.missing()
+            try: p = (PUBLIC / "/".join(parts)).resolve(); ok = PUBLIC in p.parents and p.is_file()
+            except (OSError, ValueError): ok = False   # a nonsense address: too long, or with characters no file can have
+            if ok: return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
+            return self.missing()
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "en", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g), "eng": eng_pack(g)} for g in GAMES]))
         if a == "dsongs":
@@ -2340,7 +2345,7 @@ class H(BaseHTTPRequestHandler):
                     CV.wait(max(.05, end - time.time()))
             if host and return_code[0] == 200 and a == "state": return_code[1].pop("mfiles", None); return_code[1].pop("mtracks", None)
             return self.send(*return_code)
-        self.send(404, {"error": "not found"})
+        self.missing()
     def _post(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 200000: self.close_connection = True; raise Oops("Too big")

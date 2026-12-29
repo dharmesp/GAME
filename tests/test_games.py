@@ -308,6 +308,13 @@ try:
     evs = [re.findall(r'"(\w+)"', x) for x in re.findall(r'", (\[[^\[\]]*\])\]', ev)]
     assert len(evs) == 6 and all(len(e) == 5 and set(e) <= ids and not set(e) & {"puran", "whoami"} for e in evs), "home page evenings: real games only, never Puran Pandit or Who Am I?"
     print("ok home page preview and evenings")
+    import http.client
+    def visit(path, accept="text/html,*/*;q=0.8"):
+        c = http.client.HTTPConnection(B.split("//")[1], timeout=30); c.request("GET", path, headers={"Accept": accept}); r = c.getresponse(); r.read(); c.close(); return r.status, r.getheader("Location")
+    for p in ("/foo", "/wp-login.php", "/admin/a/b", "/server.py", "/.env", "/data/rooms.json", "/%2e%2e/server.py", "//evil.com", "/https://evil.com", "/%00", "/" + "x" * 3000, "/api/nope", "/qimg/zz"):
+        assert visit(p) == (302, "/"), ("a wrong address goes home", p, visit(p)); assert visit(p, "image/png")[0] == 404, p
+    assert all(visit(p) == (200, None) for p in ("/", "/admin", "/host", "/login/tv", "/request", "/catalog", "/legal", "/tv/ZZZZ", "/common.js"))
+    print("ok wrong addresses go to the home page")
     # customer rooms: the owner makes them and sets the expiry; the customer gets games only, in that one room, until it expires
     PINB = {"pin": "123456"}; soon = lambda ms: S.now() + ms
     err = lambda path, b, want: (lambda x: (_ for _ in ()).throw(AssertionError((path, b, x))) if want not in x.get("error", "") else None)(call(path, b))
