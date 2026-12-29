@@ -706,6 +706,9 @@ try:
         S.ROOMS.pop(cb["code"])
     for _ in range(4): x = call("/api/request", R0)
     assert "several requests" in x["error"] and len(call("/api/requests", PINB)["requests"]) == 4, "five an hour from one visitor"
+    n0 = call("/api/requests", PINB)["requests"]; a0, b0 = n0[0]["id"], n0[1]["id"]; [call("/api/requests", {**PINB, "id": x, "do": "status", "status": s}) for x, s in ((a0, "closed"), (b0, "new"))]
+    assert len(call("/api/requests", {**PINB, "do": "clear", "ids": "x"})["requests"]) == len(n0), "needs a list"
+    assert [x["id"] for x in call("/api/requests", {**PINB, "do": "clear", "ids": [a0, b0]})["requests"]] == [x["id"] for x in n0 if x["id"] != a0], "only closed requests are cleared"
     assert "PIN" in call("/api/requests", {"host": hk})["error"] and "Asha" not in json.dumps([call("/api/meta"), call("/api/open")]), "customers and visitors can't read them"
     print("ok game night requests")
     # the admin PIN can be changed on the admin page; changing the ADMIN_PIN setting itself takes over again (the way back in)

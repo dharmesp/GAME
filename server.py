@@ -1278,7 +1278,10 @@ def new_request(b, who):
 def requests_api(b):
     do = b.get("do")
     with REQ_LOCK:
-        if do:
+        if do == "clear":   # only the closed ones the owner was looking at
+            ids = b.get("ids") if isinstance(b.get("ids"), list) else []
+            req_save([x for x in REQS if not (x["status"] == "closed" and x["id"] in ids)])
+        elif do:
             q = next((x for x in REQS if x["id"] == b.get("id")), None)
             if not q: raise Oops("That request is gone.")
             if do == "status" and b.get("status") in REQ_STATUS: new = {**q, "status": b["status"]}
