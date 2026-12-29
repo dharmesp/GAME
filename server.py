@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
-import ai
+import ai, usage
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -335,7 +335,6 @@ def ai_run(g, text, before):
     except ai.AIErr as e: done = dict(state="error", error=str(e), cost=getattr(e, "cost", 0))
     except Exception as e: print("Ask AI:", repr(e), flush=True); done = dict(state="error", error="Something went wrong. Try again.", cost=0)
     with AIL:
-        month = time.strftime("%Y-%m"); SET["ai_spend"] = {month: SET["ai_spend"].get(month, 0) + done["cost"]}; save_settings()
         job.update(done)
 def ai_api(b):
     global AIJ
@@ -383,7 +382,7 @@ def ai_api(b):
                 AIJ = dict(id=AIJ["id"], game=g["id"], text=AIJ["text"], state="saved", saved=n, undo=undo, after=qfile(g["file"]).read_text("utf-8-sig"))
             else: raise Oops("These suggestions are gone. Ask again.")
     k = ckey()
-    return dict(key_set=bool(k), key_hint="…" + k[-4:] if k else "", key_env=bool(os.environ.get("ANTHROPIC_API_KEY")), spend=round(SET["ai_spend"].get(time.strftime("%Y-%m"), 0), 2),
+    return dict(key_set=bool(k), key_hint="…" + k[-4:] if k else "", key_env=bool(os.environ.get("ANTHROPIC_API_KEY")), spend=round(usage.claude_month(), 2),
                 job={x: AIJ[x] for x in ("id", "game", "text", "state", "n", "reply", "changes", "left", "cost", "error", "saved") if x in AIJ} or None)
 
 def load_packs(g):
@@ -641,13 +640,13 @@ def yt_find(it, fresh=False):
     if k in YT and not fresh: return YT[k] or None
     if not gkey() or time.time() - YTS["off"] < YTS["wait"]: return None
     q = urllib.parse.urlencode(dict(part="snippet", q=f'{it["a"]} {it.get("film", "")} {it.get("artist", "")} song', type="video", maxResults=10, videoEmbeddable="true", key=gkey()))
-    yt_day()["n"] += 1
-    try: res = json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
+    try: res = json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]; usage.hit("yt")
     except urllib.error.HTTPError as e:
+        usage.hit("yt", ok=False)
         try: msg = json.load(e)["error"]["message"]
         except Exception: msg = str(e.code)
         q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120); return None
-    except Exception: return None
+    except Exception: usage.hit("yt", ok=False); return None
     bad = re.compile(r"karaoke|instrumental|cover|lofi|lo-fi|slowed|reverb|8d|remix|mashup|reaction|status|ringtone|whatsapp", re.I)
     ids = [x["id"].get("videoId") for x in res if not bad.search(x["snippet"]["title"])] + [x["id"].get("videoId") for x in res if bad.search(x["snippet"]["title"])][:1]
     ids = [v for v in dict.fromkeys(ids) if v and v not in YTBAD]
@@ -670,25 +669,20 @@ def yt_keep(it):
 YTKV = [len(YTKEEP)]   # changes whenever a song is added, so phones fetch the list again
 YTV = {x["k"]: x for x in YTKEEP}   # videos phones may dedicate: ones offered in a search or pasted, plus saved ones
 YTQ = {}   # recent searches, so the same words don't spend the key's daily searches twice
-YTU = {"day": "", "n": 0}   # searches spent today (Google's day starts at midnight, California time)
-def yt_day():
-    d = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 8 * 3600))
-    if YTU["day"] != d: YTU.update(day=d, n=0)
-    return YTU
 def yt_call(params):
     """One YouTube search. Raises Oops with a friendly message when Google says no."""
     if not gkey(): raise Oops("YouTube search isn't set up. Pick a song from the list!")
     if time.time() - YTS["off"] < YTS["wait"]:
         raise Oops("YouTube search is resting until midnight. Paste a YouTube link instead: YouTube app → Share → Copy link." if YTS["why"] == "quota" else "YouTube search isn't working right now. Pick a song from the list!")
     q = urllib.parse.urlencode(dict(part="snippet", type="video", videoEmbeddable="true", key=gkey(), **params))
-    yt_day()["n"] += 1
-    try: return json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]
+    try: res = json.load(urllib.request.urlopen("https://www.googleapis.com/youtube/v3/search?" + q, timeout=8))["items"]; usage.hit("yt"); return res
     except urllib.error.HTTPError as e:
+        usage.hit("yt", ok=False)
         try: msg = json.load(e)["error"]["message"]
         except Exception: msg = str(e.code)
         q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120)
         raise Oops("YouTube search is resting until midnight. Paste a YouTube link instead: YouTube app → Share → Copy link." if q_ else "YouTube search isn't working right now. Pick a song from the list!")
-    except Exception: raise Oops("Couldn't reach YouTube. Try again.")
+    except Exception: usage.hit("yt", ok=False); raise Oops("Couldn't reach YouTube. Try again.")
 def yt_clean(t):
     t = html.unescape(str(t or "")); t = re.split(r"\s+[|｜]\s+", t)[0]
     return re.sub(r"\s+", " ", t).strip()[:70]
@@ -932,7 +926,7 @@ def warm_yt():
         if not todo: time.sleep(3600); continue
         if not gkey() or time.time() - YTS["off"] < YTS["wait"]:
             time.sleep(3600 if YTS["why"] == "quota" else 300); continue
-        if yt_day()["n"] >= 20: time.sleep(1800); continue   # most songs are found already: keep the day's searches for players' own YouTube searches
+        if usage.today("yt") >= 20: time.sleep(1800); continue   # most songs are found already: keep the day's searches for players' own YouTube searches
         yt_find(todo[0]); time.sleep(3 if todo[0]["k"] in YT else 120)
 
 def load_songs(r, g, cand, pool=()):
@@ -957,6 +951,7 @@ SET = dict(google_key="", tts=True, native=True, voice_gu="", voice_hi="", voice
 try: SET.update({k: v for k, v in json.loads(_set_f.read_text("utf8")).items() if k in SET})
 except Exception: pass
 ENV_KEY = os.environ.get("GOOGLE_API_KEY", "")
+usage.start(DATA, SET["ai_spend"])   # ai_spend: Claude's cost before usage.json existed, no longer written to
 def gkey(): return ENV_KEY or SET["google_key"]
 def save_settings(): _set_f.write_text(json.dumps(SET, ensure_ascii=False, indent=1), "utf8")
 try: VC = json.loads(_vc_f.read_text("utf8"))
@@ -1037,14 +1032,18 @@ def synth(say, lang):
     if f.exists() and k in VC["ms"]: return k
     v = dict(languageCode=LANG[lang][0]); name = voice_name(lang)
     if name: v["name"] = name
-    r = gcall("https://texttospeech.googleapis.com/v1/text:synthesize", dict(input=dict(text=say), voice=v, audioConfig=dict(audioEncoding="MP3", speakingRate=SET["rate"])))
+    try: r = gcall("https://texttospeech.googleapis.com/v1/text:synthesize", dict(input=dict(text=say), voice=v, audioConfig=dict(audioEncoding="MP3", speakingRate=SET["rate"])))
+    except GErr: usage.hit(usage.voice_kind(name), ok=False); raise
+    usage.hit(usage.voice_kind(name), len(say))
     import base64; b = base64.b64decode(r["audioContent"]); f.write_bytes(b)
     with VLOCK: VC["ms"][k] = mp3_ms(b)
     return k
 
 def transliterate(text, lang):
     u = "https://inputtools.google.com/request?" + urllib.parse.urlencode(dict(text=text, itc=LANG[lang][1], num=1, cp=0, cs=1, ie="utf-8", oe="utf-8"))
-    r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=10))
+    try: r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=10))
+    except Exception: usage.hit("script", ok=False); raise
+    usage.hit("script")
     if r[0] != "SUCCESS": raise GErr("Transliteration failed")
     return " ".join(seg[1][0] for seg in r[1] if seg[1])
 
@@ -1080,12 +1079,12 @@ def prepare(tasks, numbers=False, full=False):
         JOB.update(step="Detecting languages", done=0, total=max(1, len(unk)))
         for i in range(0, len(unk), 100):
             try:
-                r = gcall("https://translation.googleapis.com/language/translate/v2/detect", dict(q=unk[i:i + 100]))
+                r = gcall("https://translation.googleapis.com/language/translate/v2/detect", dict(q=unk[i:i + 100])); usage.hit("detect", sum(map(len, unk[i:i + 100])))
                 with VLOCK:
                     for t, d in zip(unk[i:i + 100], r["data"]["detections"]): VC["det"][t] = [d[0]["language"].split("-")[0], d[0].get("confidence", 0)]
                 JOB["done"] = min(len(unk), i + 100)
             except GErr as e:
-                det_ok = False; JOB["last"] = f"Language detection skipped ({e}). Built-in detection is used instead."; break
+                usage.hit("detect", ok=False); det_ok = False; JOB["last"] = f"Language detection skipped ({e}). Built-in detection is used instead."; break
         # 2. native script for Gujarati/Hindi typed in English letters
         need = list(dict.fromkeys((t, lang_of(t, lang_hint(gid, pack))) for t, gid, pack in tasks))
         tr = [(t, l) for t, l in need if l in ("gu", "hi") and not native_of(t, l) and not GU_RE.search(t) and not HI_RE.search(t)]
@@ -2344,8 +2343,9 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         if a == "/api/request": return self.send(200, new_request(b, self.who()))
+        if a == "/api/usage": return self.send(200, usage.api(b))
         if a == "/api/requests": return self.send(200, requests_api(b))
         if a == "/api/voice": return self.send(200, voice_api(b))
         if a == "/api/content": return self.send(200, content_api(b))
@@ -2416,13 +2416,16 @@ if __name__ == "__main__":
     if not os.environ.get("NO_WARM"):
         threading.Thread(target=warm_songs, daemon=True).start()
         threading.Thread(target=warm_yt, daemon=True).start()
+        threading.Thread(target=usage.weekly, daemon=True).start()
     if os.environ.get("FLY_APP_NAME"): print(f"\n  MEHFIL is running on Fly.io: https://{os.environ['FLY_APP_NAME']}.fly.dev/admin" + ("" if PIN_ENV else f"\n  Admin PIN: {PIN}  (set the ADMIN_PIN secret to choose your own)") + "\n", flush=True)
     else: print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
     if not os.environ.get("NO_BROWSER"): webbrowser.open(f"http://localhost:{PORT}/admin#pin={PIN}")
     import signal; signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))   # Fly (and Docker) stop the app with a signal
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
-    finally:   # save the rooms one last time, so nothing from the last two seconds is lost when the machine stops
+    finally:
+        usage.save()
+        # save the rooms one last time, so nothing from the last two seconds is lost when the machine stops
         try:
             with CV: snap = json.dumps(ROOMS)
             tmp = _rooms_f.with_suffix(".tmp"); tmp.write_text(snap, "utf8"); os.replace(tmp, _rooms_f); print("rooms saved", flush=True)

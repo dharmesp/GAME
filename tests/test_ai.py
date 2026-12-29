@@ -46,6 +46,7 @@ j = ask("kahevat", "KAHEVAT")["job"]; assert len(j["changes"]) == 1 and "en: Zz 
 # trouble at Claude's end
 assert ask("kbc", "BUSY SPACE")["job"]["state"] == "done", "a busy answer is tried again"
 for w, m in (("REFUSE", "declined"), ("LONG", "fewer"), ("BROKE", "credit")): j = ask("kbc", w)["job"]; assert j["state"] == "error" and m in j["error"], j
+u = S.usage.api({})["days"][S.usage.day()]["claude"]; assert u["n"] == len(fake_claude.SEEN) - 1 and u["err"] == 3 and u["tin"] == 10000 * (u["n"] - 1) and abs(u["cost"] - .14 * (u["n"] - 1)) < 1e-6, (u, len(fake_claude.SEEN))   # one busy answer was tried again; the one without credit cost nothing
 r = S.ai_api({"do": "clearkey"}); assert not r["key_set"]
 # only the owner's PIN opens it: not a customer's login, not nobody
 srv = subprocess.Popen([sys.executable, str(R.parent / "server.py")], env={**os.environ, "PORT": "8764", "ADMIN_PIN": "123456", "NO_BROWSER": "1"}, stdout=subprocess.DEVNULL)
@@ -59,6 +60,9 @@ try:
     room = call("/api/customer", {**own, "do": "new", "email": "a@example.com", "name": "C", "exp": S.now() + 9_000_000})[1]; code, rm = room["code"], room.get("room")
     rooms = call("/api/rooms", own)[1]["rooms"]; cu = next(r for r in rooms if r.get("cust")); login = call("/api/login", {"email": "a@example.com", "code": cu["cust"]["code"]}); assert login[0] == 200, login
     host = {"host": login[1].get("key") or login[1].get("host"), "room": cu["code"]}; assert host["host"], login
+    r = call("/api/usage", own); assert r[0] == 200 and r[1]["price"]["std"] == 4, r   # costs are for the owner only
+    for b in (host, {}):
+        for do in ("get", "csv", "check"): r = call("/api/usage", {**b, "do": do}); assert r[0] != 200 and "price" not in r[1], (b, do, r)
     for b in (host, {}, {"pin": "1"}):
         for do in ("get", "ask", "key", "save"): assert call("/api/ai", {**b, "do": do, "game": "kbc", "text": "x"})[0] == 400 or b == {"pin": "1"}, (b, do)
 finally: srv.terminate()

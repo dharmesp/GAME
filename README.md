@@ -19,6 +19,8 @@ Phones and the TV must be on the same Wi-Fi as the computer. If Windows asks abo
 Everything in `content/` is plain text: open it, add lines, save. New questions appear at the next game, no restart needed. On a hosted site, edit them on the admin page instead: those edits are kept on the volume, and an update adds its new questions without undoing yours.
 
 **✨ Ask AI:** on the admin page, open a room → Questions, pick a game and say what you want ("add a new category: Space, 15 questions for children"). You see every suggestion before anything is saved. It needs a Claude API key (main admin page → ⚙️ Settings, once for the whole app) from platform.claude.com (billed by use, separate from a Claude.ai subscription).
+
+**📊 API use and costs:** on the main admin page. Counts every call to Claude and Google per day, with a graph, an estimate of the cost and a spreadsheet to download. Prices are compared with the official pages every week.
 - `kahevat_mcq.txt` kahevat with funny options, `kbc.txt` quiz ladder, `muhavara.txt`, `songs.txt`, `emoji.txt`, ...
 - Lines starting with `#` begin a new pack.
 - Real song intros: put mp3s named `Song - Film.mp3` in `songs/`. They show up as the "My songs folder" pack.

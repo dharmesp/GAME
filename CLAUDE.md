@@ -10,7 +10,8 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - `content/*.txt`: questions, one per line, fields split by `|`. `# Name` starts a pack. Read at every game start.
 - Question edits made on a hosted site (`DATA_DIR` set) are saved in `DATA_DIR/content`, never in `content/`. Read question files through `qfile()`. After an update `merge_edits()` adds the new questions and keeps the edits.
 - `data/` (not in git): admin PIN, saved rooms, song preview cache. `songs/`: the user's own mp3s, not in git.
-- `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`. `tests/test_ai.py` tests Ask AI against a stand-in (`fake_claude.py`): no key, no cost.
+- `usage.py`: "📊 API use and costs" on the owner's home page (`us*` in `admin.html`, `/api/usage`, owner's PIN only): counts every call to Claude and Google per California day in `DATA_DIR/usage.json`, with the cost worked out at the time of the call (free monthly letters first). Only counts are kept, never questions or names. `PRICE` holds the prices; `check()` compares them with the official pages every week. A new paid call must report itself with `usage.hit()` or `usage.claude()`.
+- `tests/test_games.py`: plays every game with simulated players. Run it after any change to `server.py`. `tests/test_ai.py` tests Ask AI against a stand-in (`fake_claude.py`): no key, no cost. `tests/test_usage.py` tests the cost counting.
 
 ## How it works
 - Screens long-poll `/api/state`; a room's `v` number changes whenever anything changes. Drawing strokes and emoji reactions use `/api/live`.

@@ -1,9 +1,9 @@
 """✨ Ask AI: what each game's questions should be like, and the call to Claude that suggests new ones.
 Only the owner's admin page uses this. Nothing here saves anything: server.py checks every suggestion and saves what the owner ticks."""
 import json, os, re, time, urllib.error, urllib.request
+import usage
 
 MODEL = "claude-opus-5-6"
-PRICE = {"claude-opus-5-6": (4, 20), "claude-opus-4-8": (5, 25)}   # dollars per million tokens, in and out (for the "about $0.12" shown to the owner)
 class AIErr(Exception): pass
 
 W3 = [("wrong1", "wrong option"), ("wrong2", "wrong option"), ("wrong3", "wrong option")]
@@ -132,7 +132,7 @@ def suggest(key, g, packs, text, before=None, flags=(), progress=lambda n: None)
     system, user = prompt(g, packs, text, before, flags)
     body = dict(model=MODEL, max_tokens=32000, stream=True, fallbacks="default", system=system, messages=[{"role": "user", "content": user}],
                 output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema(g["id"])}})
-    blocks, stop, model, tin, tout = {}, None, MODEL, 0, 0
+    blocks, stop, model, tin, tout, broke = {}, None, MODEL, 0, 0, None
     try:
         with _open(key, "/v1/messages", body) as r:
             for raw in r:
@@ -144,8 +144,11 @@ def suggest(key, g, packs, text, before=None, flags=(), progress=lambda n: None)
                 elif t == "content_block_delta" and e["delta"].get("type") == "text_delta": blocks[e["index"]] = blocks.get(e["index"], "") + e["delta"]["text"]; progress(sum(b.count('"op"') for b in blocks.values()))
                 elif t == "message_delta":
                     stop = e["delta"].get("stop_reason") or stop; u = e.get("usage") or {}; tin = u.get("input_tokens") or tin; tout = u.get("output_tokens") or tout
-    except (OSError, ValueError) as e: raise AIErr(f"The connection to Claude broke off ({e.__class__.__name__}). Try again.")
-    a, b = PRICE.get(model, (5, 25)); cost = (tin * a + tout * b) / 1e6
+    except AIErr as e: broke = e
+    except (OSError, ValueError) as e: broke = AIErr(f"The connection to Claude broke off ({e.__class__.__name__}). Try again.")
+    if broke and tin and not tout: tout = sum(map(len, blocks.values())) // 3   # cut off before Claude said how much: a guess from what arrived
+    cost = usage.claude(model, tin, tout, ok=not broke and stop == "end_turn")   # counted even when it failed: Claude may charge for it
+    if broke: broke.cost = cost; raise broke
     def fail(m): x = AIErr(m); x.cost = cost; return x
     if stop == "refusal": raise fail("Claude declined this request. Try asking in a different way.")
     if stop == "max_tokens": raise fail("That was too much for one go. Ask for fewer questions.")
