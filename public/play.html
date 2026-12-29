@@ -150,16 +150,27 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 .drow{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)}.drow span{flex:1;display:grid;min-width:0}.drow b{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drow small{color:var(--dim)}.drow.on b{color:#ff7aa5}.drow button{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;flex:none}
 .ded .ded-go{margin-top:.3rem}.ded:not(:has(.drow)){padding:0;border:0;background:none}
 #dq,#dto{width:100%;font-size:1.05rem}
-#m:has(#dbox){overflow-y:auto}#dslot{display:contents}
-#dbox{flex:none;height:min(26rem,62vh);display:flex;flex-direction:column;gap:.55rem;min-height:17rem;padding:.8rem .8rem .6rem;border-radius:18px;border:2px solid #ff7aa5;background:#ff5c9310}#dbox .dbh{font-size:1.15rem}
-.dlist{flex:1;overflow-y:auto;display:grid;align-content:start;gap:.45rem;min-height:0;overscroll-behavior:contain}
+/* between games: Home, Songs, Scores at the bottom. During a game: the top 3 on one slim line, a tap opens everyone */
+#tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-top:2px solid var(--line);padding:.3rem max(.6rem,calc(50vw - 17rem)) max(.35rem,env(safe-area-inset-bottom))}#tabs[hidden]{display:none}
+#tabs button{border:0!important;background:none!important;box-shadow:none;padding:.25rem;display:grid;justify-items:center;gap:.05rem;font-size:.85rem;font-weight:700;color:var(--dim);line-height:1.15;border-radius:12px;min-width:0}#tabs i{font-style:normal;font-size:1.35rem;padding:.1rem 1.1rem;border-radius:99px;position:relative}#tabs .on{color:var(--ink)}#tabs .on i{background:#ffb41f40}#tabs u{position:absolute;top:-.1rem;right:.2rem;min-width:1.15rem;padding:0 .3rem;border-radius:99px;background:#d6246e;color:#fff;font-size:.72rem;line-height:1.15rem;text-decoration:none;text-align:center}
+#lead{flex:none;display:flex;align-items:center;gap:.7rem;width:calc(100% - 2rem);max-width:32rem;margin:.5rem auto 0;padding:.25rem .8rem;border:2px solid var(--line)!important;border-radius:99px;font-size:.92rem;font-weight:800;line-height:1.2;min-width:0}#lead[hidden]{display:none}#lead span{display:flex;align-items:center;gap:.25rem}#lead em{font-style:normal;margin-left:auto;color:var(--dim);white-space:nowrap}#lead em b{color:var(--ink)}
+@media(max-height:430px){#lead{display:none}}
+#m:has(.pg){overflow-y:auto;overflow-x:hidden}#m:has(.pg)>*{flex-shrink:0}#m:has(#dslot){overflow:hidden}#m:has(#dslot)>*{flex-shrink:0}#m:has(#dslot)>#dslot{flex:1 1 0;min-height:0;display:flex}
+#m:has(#dslot)>.ded{max-height:8.6rem;overflow-y:auto;padding:.5rem .8rem;gap:0}#m:has(#dslot)>.ded .drow{padding:.25rem 0}.pg{display:none}.pgh{margin:0;font-size:1.6rem}.myr{margin:0;padding:.7rem 1rem;border-radius:16px;background:#ffb41f26;font-weight:700;text-align:center}.myr b{font-size:1.3rem}
+.lbl{display:grid;gap:.15rem}.lbr{display:grid;grid-template-columns:2rem 2.2rem minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.35rem .7rem;border-radius:14px}.lbr:nth-child(even){background:#8080801a}.lbr.me{background:#ff5c9326;box-shadow:inset 0 0 0 2px #ff5c93}.lbr.off .face{opacity:.4}.lbr>b:first-child{text-align:center;color:var(--dim)}.lbr>b:last-child{font-size:1.1rem;font-variant-numeric:tabular-nums}.lbr span.w{min-width:0;line-height:1.15;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr small{display:block;color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.lbt{display:flex;flex-wrap:wrap;gap:.4rem}.lbt span{border-radius:99px;padding:.25rem .9rem;font-weight:800;color:#1d0a16}
+#lbs{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#lbs[hidden]{display:none}#lbs>div{width:100%;max-width:34rem;max-height:82dvh;display:flex;flex-direction:column;gap:.6rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1rem 1rem max(1rem,env(safe-area-inset-bottom));animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}#lbs .lbx{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:.6rem;min-height:0}#lbs .top{display:flex;align-items:center;justify-content:space-between}#lbs h2{margin:0;font-size:1.4rem}#lbs .top button{width:2.7rem;height:2.7rem;padding:0;border-radius:50%}
+.sgo{display:flex!important;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.8rem 1rem;border-radius:18px}.sgo i{font-style:normal;font-size:1.8rem}.sgo span{flex:1;font-size:1.15rem}.sgo small{display:block;font-weight:600;opacity:.95;font-size:.9rem}
+.tvn{margin:0;font-size:.95rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvn b{color:var(--ink)}.who{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none}.who::-webkit-scrollbar{display:none}.who button{flex:none;padding:.35rem .8rem;border-radius:99px;font-size:.95rem}
+#dbox{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55rem}
+.dlist{flex:1;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:0;overscroll-behavior:contain}
 .dfull{margin:0;text-align:center}
 #dsh{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#dsh[hidden]{display:none}@keyframes dshf{from{opacity:0}}
 .dshb{width:100%;max-width:34rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1.1rem 1.1rem max(1.1rem,env(safe-area-inset-bottom));display:grid;gap:.6rem;box-shadow:0 -1rem 3rem #0008;animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}@keyframes dshu{from{transform:translateY(100%)}}
 .dshb .dsong{margin:0;display:grid;font-size:1.25rem}.dshb .dsong small{color:var(--dim);font-size:.9rem}.dshb label{font-weight:700}.dshb .row{display:flex;gap:.6rem}.dshb .row button{flex:1}.dshb .row .go{flex:2}
 #dmsg{margin:0;color:var(--red);font-weight:700;min-height:1.2em;font-size:.95rem}
-.dlist button{display:grid;text-align:left;gap:.1rem;padding:.65rem .9rem;border-radius:14px;font-size:1.05rem}.dlist button small{color:var(--dim);font-size:.85rem;font-weight:400}
-.dlist button.yt{grid-template-columns:6.4rem 1fr;grid-template-rows:auto auto;column-gap:.7rem;align-items:center;padding:.45rem .6rem}.dlist button.yt img{grid-row:span 2;width:6.4rem;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0003}.dlist .ytgo{background:#ff000018;border-color:#ff4d4d;font-weight:800;text-align:center;display:block}.dlist h4{margin:.6rem 0 .1rem;font-size:.95rem;color:var(--dim)}
+.dlist button{text-align:left}.dlist button[data-dk]:not(.yt){display:flex;align-items:center;gap:.7rem;min-height:2.8rem;padding:.3rem .3rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;font-size:1.02rem;line-height:1.2}.dlist [data-dk]:not(.yt) span{flex:0 1 auto;min-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist [data-dk]:not(.yt) small{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist [data-dk]:not(.yt)::after{content:"💌";flex:none;font-size:1.15rem}.dlist [data-dk]:disabled::after{content:"✓"}.dlist button small{color:var(--dim);font-size:.85rem;font-weight:500}.dlist .yt{margin-top:.35rem}.dlist p{margin:.6rem 0 0}
+.dlist button.yt{grid-template-columns:6.4rem 1fr;grid-template-rows:auto auto;column-gap:.7rem;align-items:center;padding:.45rem .6rem}.dlist button.yt img{grid-row:span 2;width:6.4rem;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0003}.dlist .ytgo{background:#ff000018;border-color:#ff4d4d;font-weight:800;text-align:center;display:block}.dlist h4{position:sticky;top:0;z-index:1;margin:0;padding:.45rem .3rem .25rem;background:var(--bg);font-size:.95rem;color:var(--dim)}
 .dlist button.sel{border-color:#ff5c93;background:#ff5c9322;box-shadow:inset 0 0 0 1px #ff5c93}.dlist button.sel span::before{content:"💌 "}
 .dlist button:disabled{opacity:.45}
 #dc{flex:none;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.1rem}#dc::-webkit-scrollbar{display:none}#dc:empty{display:none}
@@ -172,7 +183,7 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 .pprest{display:grid;gap:.3rem}.pprest>div{display:grid;grid-template-columns:1.4rem 2rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:12px;background:#ffffff10}.pprest .n{font-weight:800;color:var(--dim);text-align:center}.pprest>div.me{background:#ff5c9326;box-shadow:inset 0 0 0 2px #ff5c93}.pprest .w{min-width:0}.pprest p{margin:0;text-align:center;font-size:.85rem}
 @keyframes pprise{from{opacity:0;transform:translateY(1.5rem) scale(.9)}}@keyframes ppcrn{to{transform:translateY(-.2rem) rotate(8deg)}}
 </style></head><body>
-<div id="top" hidden></div><div id="bar" hidden><i></i></div><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div>
+<div id="top" hidden></div><div id="bar" hidden><i></i></div><button id="lead" data-x="lb" hidden></button><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div><nav id="tabs" hidden></nav>
 <script src="/common.js"></script><script>
 const THEMES = [["light", "Light", "#ffffff"], ["night", "Midnight", "#1a2138"], ["mehfil", "Mehfil", "#2e0f25"], ["forest", "Forest", "#13291f"], ["black", "Black", "#000000"]];
 function setTheme(t) { if (!THEMES.some(x => x[0] === t)) t = "light"; store.set("pth", t); document.documentElement.dataset.th = t; document.documentElement.classList.toggle("dk", t !== "light"); const m = document.querySelector("meta[name=theme-color]"); m && (m.content = THEMES.find(x => x[0] === t)[2]) }
@@ -250,7 +261,7 @@ function dedCard(s) {
     + mine.map(([x, i]) => `<div class="drow"><span><b>💌 ${esc(x.a)}</b><small>for ${esc(x.to)} · ${i === 0 && !d.now && !d.hold ? "plays next" : `#${at(i)} in the queue`}</small></span><button data-x="dedrm" data-k="${x.k}" aria-label="Remove ${esc(x.a)}">✕</button></div>`).join("");
   const full = mine.length >= (d.max || 5);
   return (list ? `<div class="ded${playing ? " on" : ""}"><b>Your songs</b>${list}</div>` : "")
-    + (full ? `<p class="dim dfull">✋ You have ${d.max || 5} songs waiting. Send more once one has played.</p>` : `<div id="dslot"></div>`);
+    + (full ? `<i class="pg"></i><p class="dim dfull">✋ You have ${d.max || 5} songs waiting. Send more once one has played.</p>` : `<div id="dslot"></div>`);
 }
 /* The song list lives in one box that is kept between redraws (so typing a search is never interrupted).
    Tap a song: a small sheet asks who it is for, then one button sends it. */
@@ -258,7 +269,7 @@ let DS = null, YTR = null, DBOX = null, dpick = null, DCAT = "";   // DCAT: the 
 function dbox() {
   if (!DBOX) {
     DBOX = document.createElement("div"); DBOX.id = "dbox";
-    DBOX.innerHTML = `<b class="dbh">💌 Dedicate a song</b><input id="dq" type="search" placeholder="🔍 Search a song, or paste a YouTube link" autocomplete="off" aria-label="Search songs"><div id="dc" role="group" aria-label="Song types"></div><div class="dlist" id="dl"><p class="dim">Loading songs…</p></div>`;
+    DBOX.innerHTML = `<input id="dq" type="search" placeholder="🔍 Song name or YouTube link" autocomplete="off" aria-label="Search songs"><div id="dc" role="group" aria-label="Song types"></div><div class="dlist" id="dl"><p class="dim">Loading songs…</p></div>`;
     const q = DBOX.querySelector("#dq"); q.oninput = dlist;
     q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); q.blur(); const y = DBOX.querySelector("[data-x=dyts]"); y && y.click() } };
   }
@@ -279,7 +290,7 @@ function dsong(k) { return (DS || []).flatMap(p => p.songs).concat(YTR ? YTR.ite
 function dsheet(x) {
   let o = $("#dsh"); if (!o) { o = document.createElement("div"); o.id = "dsh"; document.body.append(o); o.addEventListener("click", e => { if (e.target === o) dsheet0() }) }
   dpick = x;
-  o.innerHTML = `<div class="dshb" role="dialog" aria-modal="true" aria-label="Dedicate ${esc(x.a)}"><p class="dsong"><b>💌 ${esc(x.a)}</b>${x.film ? `<small>${x.k[0] === "y" ? "▶️" : "🎬"} ${esc(x.film)}</small>` : ""}</p><label for="dto">Who is it for?</label><input id="dto" maxlength="24" placeholder="Type their name" autocomplete="off" enterkeyhint="send" value="${esc(store.get("dto") || "")}"><p id="dmsg" role="alert"></p><div class="row"><button data-x="dsh0">Cancel</button><button class="go" data-x="dsend">💌 Send to the TV</button></div></div>`;
+  o.innerHTML = `<div class="dshb" role="dialog" aria-modal="true" aria-label="Dedicate ${esc(x.a)}"><p class="dsong"><b>💌 ${esc(x.a)}</b>${x.film ? `<small>${x.k[0] === "y" ? "▶️" : "🎬"} ${esc(x.film)}</small>` : ""}</p><label for="dto">Who is it for?</label><input id="dto" maxlength="24" placeholder="Type their name" autocomplete="off" enterkeyhint="send" value="${esc(store.get("dto") || "")}"><div class="who">${["Everyone", "Mum and Dad", "Grandma", "Grandpa", "My love", "Birthday star"].map(w => `<button data-who="${w}">${w}</button>`).join("")}</div><p id="dmsg" role="alert"></p><div class="row"><button data-x="dsh0">Cancel</button><button class="go" data-x="dsend">💌 Send to the TV</button></div></div>`;
   o.hidden = false; const i = $("#dto"); i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("[data-x=dsend]").click() } }; i.focus(); i.select();
 }
 function dsheet0() { const o = $("#dsh"); if (o) { o.hidden = true; o.innerHTML = "" } dpick = null }
@@ -290,7 +301,7 @@ function dlist() {
   if (cat && !DS.some(p => p.name === cat)) DCAT = "";
   zone(dc, [["", "All"]].concat(DS.map(p => [p.name, p.name])).map(([v, t]) => `<button data-dc="${esc(v)}" class="${v === (q ? "" : DCAT) ? "on" : ""}" aria-pressed="${v === (q ? "" : DCAT)}">${esc(t)}</button>`).join("")); dc.scrollLeft = sl;
   const list = DS.flatMap(p => p.songs.map(x => ({ ...x, pk: p.name }))).filter(x => (!DCAT || q || x.pk === DCAT) && (!q || (x.a + " " + x.film).toLowerCase().includes(q)));
-  const row = x => `<button data-dk="${x.k}" ${taken.has(x.k) ? "disabled" : ""}><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : x.film ? (x.k[0] === "y" ? "▶️ " : "🎬 ") + esc(x.film) : ""}</small></button>`;
+  const row = x => `<button data-dk="${x.k}" ${taken.has(x.k) ? "disabled" : ""}><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "In the queue" : x.film ? (x.k[0] === "y" ? "▶️ " : "") + esc(x.film) : ""}</small></button>`;
   const yrow = x => `<button data-dk="${x.k}" class="yt" ${taken.has(x.k) ? "disabled" : ""}><img src="${esc(x.img)}" alt="" loading="lazy"><span>${esc(x.a)}</span><small>${taken.has(x.k) ? "Already in the queue" : "▶️ " + esc(x.film)}</small></button>`;
   if (/youtu\.?be|^[\w-]{11}$/i.test(yq) && /[\w-]{11}/.test(yq)) return zone(dl, `<button class="ytgo go" data-x="dytl">📋 Use this YouTube link</button><p class="dim">The song's name shows next, then you choose who it's for.</p>`);
   const mine = YTR && YTR.q === q;
@@ -305,16 +316,49 @@ function pPodium(s, list, title, live) {   // the TV's winners, small, on the ph
   const top = list.slice(0, 3), ord = [top[1], top[0], top[2]];
   return `<div class="ppod${live ? " live" : ""}"><p class="pph">${title}</p><div class="pp3">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x); return `<div class="w${i + 1}${x[0] === me.id ? " me" : ""}" style="animation-delay:${[.5, .1, .8][i]}s">${i ? "" : `<i class="crn">👑</i>`}${face(P(x[0]).av, i ? "3rem" : "4rem", col(P(x[0])))}${who(x[0])}<u><small>${["1st", "2nd", "3rd"][i]}</small>${x[1]}</u></div>` }).join("")}</div>${list.length > 3 ? `<div class="pprest">${list.slice(3, 12).map((x, i) => `<div class="${x[0] === me.id ? "me" : ""}"><span class="n">${i + 4}</span>${face(P(x[0]).av, "2rem", col(P(x[0])))}<span class="w">${who(x[0])}</span><b>${x[1]}</b></div>`).join("")}${list.length > 12 ? `<p class="dim">+${list.length - 12} more</p>` : ""}</div>` : ""}</div>`;
 }
+/* ---- who is leading: one line during a game, everyone on a tap; the Scores page between games ---- */
+let ptab = "home", lbOpen = false;
+function lbHTML(s) {   // exact scores; real names only when the server sends them
+  const L = rankOf(s), me = s.me, k = L.findIndex(p => p.id === me.id), some = L.some(p => p.score > 0);
+  return (some && k >= 0 && L.length > 1 ? `<p class="myr">${k === 0 ? "🏆 <b>You're in the lead!</b>" : `You're <b>#${k + 1}</b> of ${L.length} · ${L[k - 1].score === me.score ? "level with" : `${L[k - 1].score - me.score} behind`} ${esc(avOf(L[k - 1].av).name)}`}</p>` : some ? "" : `<p class="myr">No points yet. The next game decides!</p>`)
+    + (s.teams.length ? `<div class="lbt">${[...s.teams].sort((a, b) => b.score - a.score).map(t => `<span style="background:${esc(t.color)}">${esc(t.name)} ${t.score}</span>`).join("")}</div>` : "")
+    + `<div class="lbl">${L.map((p, i) => `<div class="lbr${p.id === me.id ? " me" : ""}${p.on ? "" : " off"}"><b>${some && p.score > 0 && ["🥇", "🥈", "🥉"][i] || i + 1}</b>${face(p.av, "2.1rem", (teamOf(s, p) || {}).color)}<span class="w">${esc(p.name || avOf(p.av).name)}${p.id === me.id ? " ⭐ you" : ""}${p.name ? `<small>${esc(avOf(p.av).name)}</small>` : ""}</span><b>${p.score}</b></div>`).join("")}</div>`;
+}
+function lbDraw() {
+  let o = $("#lbs"); if (!lbOpen) { if (o) o.hidden = true; return }
+  if (!o) { o = document.createElement("div"); o.id = "lbs"; document.body.append(o); o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Scores"><div class="top"><h2>🏆 Scores</h2><button data-x="lb0" aria-label="Close">✕</button></div><div class="lbx"></div></div>`; o.addEventListener("click", e => { if (e.target === o) { lbOpen = false; lbDraw() } }) }
+  o.hidden = false; zone(o.querySelector(".lbx"), lbHTML(S));
+}
+const between = s => s.finale || !s.game || s.game.phase === "end";
+function nav(s) {
+  const g = s.game, me = s.me, on = between(s), t = $("#tabs"), d = s.ded && s.ded.on && !s.finale, L = rankOf(s), k = L.findIndex(p => p.id === me.id);
+  if (!on || ptab === "songs" && !d) ptab = "home";
+  t.hidden = !on || prof || switching; const mine = d ? s.ded.q.filter(x => x.pid === me.id).length : 0;
+  zone(t, [["home", "🏠", "Home"], ...(d ? [["songs", "💌", "Songs", mine]] : []), ["scores", "🏆", "Scores"]].map(([v, i, n, c]) => `<button data-tab="${v}" class="${v === ptab ? "on" : ""}" ${v === ptab ? `aria-current="page"` : ""}><i>${i}${c ? `<u>${c}</u>` : ""}</i>${n}</button>`).join(""));
+  const l = $("#lead"); l.hidden = on || prof || L.length < 2 || !L[0].score || !!(g.amActor && g.ink) || g.kind === "snakes";   // the drawing pad and the dice need the room
+  if (!l.hidden) { l.setAttribute("aria-label", "Show all scores"); zone(l, L.slice(0, 3).filter(p => p.score > 0).map((p, i) => `<span>${["🥇", "🥈", "🥉"][i]}${face(p.av, "1.6rem", (teamOf(s, p) || {}).color)}${kNum(p.score)}</span>`).join("") + `<em>You <b>#${k + 1}</b> ›</em>`) }
+  if (lbOpen && on) lbOpen = false; lbDraw();
+}
+function mySong(s) {
+  const d = s.ded, me = s.me.id, at = d.q.findIndex(x => x.pid === me);
+  return d.now && d.now.pid === me ? "🎶 Yours is on the TV now!" : at >= 0 ? `Yours is ${at === 0 && !d.now && !d.hold ? "next" : `#${at + 1 + (d.now || d.hold ? 1 : 0)} in the queue`}` : "It plays on the TV with your message";
+}
+function songsPage(s) {
+  const d = s.ded, n = d.now, w = d.q.length;
+  return `<h1 class="pgh">💌 Dedicate a song</h1><p class="tvn">${n ? `📺 <b>${esc(n.a)}</b>${w ? ` · ${w} waiting` : ""}` : w ? `📺 ${w} waiting` : "Tap a song, say who it's for, and it plays on the TV."}</p>` + dedCard(s);
+}
 function screen(s) {
   const g = s.game, me = s.me;
   if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim hint" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick(true)}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
+  if (between(s) && !switching && ptab === "scores") return `<i class="pg"></i><h1 class="pgh">🏆 Scores</h1>` + lbHTML(s);
+  if (between(s) && !switching && ptab === "songs") return songsPage(s);
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
-    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard() + (s.players.filter(p => p.score > 0).length > 1 ? pPodium(s, s.players.filter(p => p.score > 0).sort((a, b) => b.score - a.score).map(p => [p.id, p.score]), "🏆 Scores so far", 1) : ""))
-      + dedCard(s) + `<button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
+      + (s.ded && s.ded.on ? `<button class="ded-go sgo" data-tab="songs"><i>💌</i><span>Dedicate a song<small>${mySong(s)}</small></span><b>›</b></button>` : "") + `<i class="pg"></i><button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
@@ -444,7 +488,7 @@ function start() {
 }
 function fitM() {
   const el = M; el.style.transform = el.style.width = el.style.height = "";
-  if (el.querySelector("#st, .starbox, #dslot")) return;   // the star picker and the song list scroll inside themselves instead                 // the star picker scrolls inside itself instead
+  if (el.querySelector("#st, .starbox, #dslot, .pg")) return;   // the star picker and the song list scroll inside themselves instead                 // the star picker scrolls inside itself instead
   const space = el.clientHeight; let need = el.scrollHeight, k = 1;
   for (let i = 0; i < 3 && need > space + 1; i++) {
     k = Math.max(.55, Math.min(k, space / need));
@@ -456,7 +500,7 @@ addEventListener("resize", () => requestAnimationFrame(fitM)); document.fonts &&
 function draw() {
   const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
   if (uid !== lastUid) {
-    const was = lastUid; lastUid = uid; say(""); if (g && g.amActor && (g.phase === "read" || g.phase === "play")) buzzy([200, 100, 200]);
+    const was = lastUid; lastUid = uid; say(""); if (was && uid !== "lobby") { ptab = "home"; if (g.phase !== "reveal") lbOpen = false } if (g && g.amActor && (g.phase === "read" || g.phase === "play")) buzzy([200, 100, 200]);
     if (was && g && g.phase === "reveal" && g.kind !== "tambola") { if (g.myGain > 0) { buzzy([30, 50, 30, 50, 90]); if (g.first === me.id) burst("👑✨⭐🎉") } else buzzy(160) }
     if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
   }
@@ -466,11 +510,13 @@ function draw() {
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
+  nav(s); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
   if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
+  const dq = DBOX && DBOX.querySelector("#dq"), typing = dq && document.activeElement === dq ? [dq.selectionStart, dq.selectionEnd] : null;   // the song list moves to the new page: keep the keyboard open
   if (zone(M, html)) { const p2 = $("#pn"); if (keep && p2) { p2.value = keep[0]; if (keep[1]) p2.focus({ preventScroll: true }) } const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
-  const sb = $(".starbox", M); if (sb) mountStars(sb, s, me.av, "pick"); countUp(); mountDed();
+  const sb = $(".starbox", M); if (sb) mountStars(sb, s, me.av, "pick"); countUp(); mountDed(); if (typing && dq.isConnected && document.activeElement !== dq) { dq.focus({ preventScroll: true }); try { dq.setSelectionRange(...typing) } catch { } }
   fitM();
 }
 setInterval(() => {
@@ -522,6 +568,9 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
   if (d.dk) { const x = dsong(d.dk); if (x) dsheet(x); return }
   if (d.dc !== undefined && b.closest("#dc")) { DCAT = d.dc; DBOX.querySelector("#dq").value = ""; dlist(); DBOX.querySelector("#dl").scrollTop = 0; const c = DBOX.querySelector("#dc"), on = c.querySelector(".on"); if (on) c.scrollTo({ left: on.offsetLeft - c.offsetLeft - 40, behavior: "smooth" }); return }
+  if (d.who) { $("#dto").value = d.who; $("#dmsg").textContent = ""; return }
+  if (d.tab) { ptab = d.tab; say(""); draw(); M.scrollTop = 0; return }
+  if (d.x === "lb") { lbOpen = true; lbDraw(); return } if (d.x === "lb0") { lbOpen = false; lbDraw(); return }
   if (d.x === "dsh0") return dsheet0();
   if (d.x === "dyts") {
     const q = (DBOX.querySelector("#dq").value || "").trim(); if (q.length < 2) return;
