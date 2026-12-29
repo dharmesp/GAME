@@ -635,6 +635,15 @@ try:
         if d["file"] and d["id"] != "hum":
             ks = [x["key"] for v in S.load_packs(d).values() for x in v if not x.get("finale") and "file" not in x]; dup = {k for k in ks if ks.count(k) > 1}; assert not dup, (d["id"], dup)
     print("ok english party")
+    # what people type in Chitrakaar and Dumb Charades shows on the TV; a near-miss or the answer never shows its text
+    with S.CV:
+        for gid in ("draw", "charades"):
+            fr = S.new_room("Feed")
+            for i in range(4): fr["players"][f"f{i}"] = dict(id=f"f{i}", token=f"ft{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
+            S.start_game(fr, gid, None, 2); S.advance(fr); fg = fr["game"]; who = [p for p in fr["players"] if p != fg["actor"]]; say = lambda p, t: S.play(fr, fr["players"][p], dict(uid=f'{fg["uid"]}-{fg["i"]}', do="guess", text=t))
+            say(who[0], "purple washing machine"); say(who[1], S.item(fg)["a"]); fd = S.view(fr, "tv", None, "")["game"]["feed"]
+            assert [(x["id"], x["t"], x["s"]) for x in fd] == [(who[0], "purple washing machine", "no"), (who[1], "", "ok")], (gid, fd); S.ROOMS.pop(fr["code"])
+    print("ok guesses on the TV")
     # play again: new questions, everyone from 0; used-up questions only come back after a yes
     with S.CV:
         ar = S.new_room("Again"); ar["fresh"] = False; D = list(S.load_packs(S.G["dialogue"])); small = D[3]; m = len(S.load_packs(S.G["dialogue"])[small])

@@ -2117,7 +2117,7 @@ def view(r, role, me, base):
         both = lambda a, t: " · ".join(x for x in (a, en.get(t, "")) if x)
         o["qn"] = both(o.get("qn", ""), it["q"]); o["optn"] = [both((o.get("optn") or [""] * 9)[i], t) for i, t in enumerate(it["opts"])]
     if ph == "read" and role in ("tv", "admin"): o.update(say=g["say"], read0=g["read0"], gap=READ_GAP, steps=g.get("steps", []))
-    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; 
+    if k == "perform": o["actor"] = g["actor"]; o["amActor"] = actor; o["feed"] = g.get("feed", [])[-8:]   # the guesses, live on the TV
     if it.get("img") and "q" in o: o["img"] = img_url(it["img"])
     if k == "choice":
         o["opts"] = it["opts"]
