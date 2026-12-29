@@ -35,7 +35,7 @@ GAMES = [
       rules="Everyone answers. The fastest right answer wins the full prize, everyone else who is right gets half. One 50:50 each."),
  dict(id="kahevat", en="Sayings with a Twist", pts=100, icon="🦚", name="Kahevat Ka Tadka", tag="Finish the kahevat, Gujarati and English", kind="choice", file="kahevat_mcq", secs=22, n=12,
       rules="Pick the real ending of the kahevat, in Gujarati (with English) or English. Three of the four are nonsense. Speed counts."),
- dict(id="song", pts=150, icon="🎵", name="Guess the Song", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
+ dict(id="song", en="Guess the Song", pts=150, icon="🎵", name="Gaana Pehchano", tag="Hear a clip, name the film", kind="type", mcq=True, file="songs", secs=30, n=8, audio=True,
       rules="A song clip plays. Which film is it from? Pick the film on your phone. The faster you pick, the more you get."),
  dict(id="hum", pts=120, icon="🎶", name="Hum It!", tag="One hums a song, the others name the film", kind="perform", file="songs", secs=60, n=6, min=2,
       rules="One phone gets a secret song. Hum it or sing la-la-la, but no words! Everyone else picks its film from four choices, and faster is better. (The hummer's secret will be out.)"),
@@ -87,7 +87,7 @@ def eng_pack(g):
     L = ENGLISH.get(g["id"]); return None if L is None else "" if not L else " + ".join(k for k in L if k in packs_cached(g)) or None
 SONGY = ("song", "hum")   # both use songs.txt, and Hindi songs unless a category is chosen
 def cust_game(r, gid):
-    """Guess the Song is on in every room (the owner's decision). Where the owner switched it off for a customer room, Hum It! takes its place."""
+    """Gaana Pehchano is on in every room (the owner's decision). Where the owner switched it off for a customer room, Hum It! takes its place."""
     return "hum" if gid == "song" and not clips_on(r) else gid
 def clips_on(r): return not r.get("cust") or bool(r.get("clips", True))
 def acting(g): return G[g["id"]]["kind"] == "perform"   # one player draws, acts or hums; in Hum It! the others pick from four films
@@ -2044,7 +2044,7 @@ def admin(r, b):
             for n in b["xnames"].replace(",", "\n").splitlines():
                 if n.strip(): xs.setdefault(n.strip()[:20].casefold(), n.strip()[:20])
             r["xnames"] = list(xs.values())[:30]
-        if "clips" in b and r.get("cust"): r["clips"] = bool(b["clips"]); cust_line(r)   # Guess the Song in a customer room: the owner's choice only (not in HOST_SET)
+        if "clips" in b and r.get("cust"): r["clips"] = bool(b["clips"]); cust_line(r)   # Gaana Pehchano in a customer room: the owner's choice only (not in HOST_SET)
         if "ded_on" in b:
             r["ded_on"] = bool(b["ded_on"])
             if not r["ded_on"]: r["dnow"] = None

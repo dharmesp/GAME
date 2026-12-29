@@ -16,7 +16,7 @@ async function loadMeta() {
 }
 const GAME_GROUPS = [["🧠 Quiz and knowledge", ["kbc", "puran", "whoami", "world", "order"]], ["🎬 Films and music", ["song", "hum", "emoji", "dialogue", "antakshari"]], ["🦚 Kahevat and proverbs", ["kahevat", "muhavara", "situation", "proverb"]],
   ["😂 Funny and creative", ["bluff", "quip", "likely", "draw", "charades"]], ["🎲 Classic party games", ["tambola", "snakes"]]];
-const custGames = () => META.games.filter(g => g.id !== "song");   // a customer room where the owner switched Guess the Song off
+const custGames = () => META.games.filter(g => g.id !== "song");   // a customer room where the owner switched Gaana Pehchano off
 const gEn = g => g && g.en ? `<small class="gen">${esc(g.en)}</small>` : "";   // what a Hindi or Gujarati game name means, for guests who don't speak it
 const HINDI = id => id === "song" || id === "hum";   // their usual mix is Hindi songs only
 function gameGroups() {   // [title, games] for the home page and the catalogue; a new game shows up under "More games" until it is given a group
