@@ -1158,6 +1158,7 @@ def round_voice(g, voice=True):
 # ---------------------------------------------------------------- rooms
 CV = threading.Condition(threading.RLock())
 ROOMS, LIVE, DIRTY = {}, {}, [False]
+LIVE_N = [0]
 _rooms_f, _pin_f = DATA / "rooms.json", DATA / "admin_pin.txt"
 _pinj = DATA / "admin_pin.json"   # a PIN changed on the admin page; it wins until the ADMIN_PIN setting itself is changed (the way back in)
 def _pin_env(): return hashlib.sha256(os.environ.get("ADMIN_PIN", "").encode()).hexdigest()[:16]
@@ -1183,7 +1184,7 @@ def touch(r): r["v"] = max(now(), r["v"] + 1); DIRTY[0] = True; CV.notify_all()
 def online(p): return now() - p["seen"] < 45000
 def active(r): return [p for p in r["players"].values() if online(p)]
 def live(r, ev):
-    L = LIVE.setdefault(r["code"], []); ev["n"] = (L[-1]["n"] if L else now()) + 1; ev["at"] = now()
+    L = LIVE.setdefault(r["code"], []); LIVE_N[0] = ev["n"] = max(LIVE_N[0] + 1, now()); ev["at"] = now()   # numbers only go up, also after an undo took pieces away, or the TV would skip the next one
     if ev["t"] == "clear": L.clear()
     L.append(ev); del L[:-6000]; CV.notify_all()
 
@@ -1832,6 +1833,15 @@ def sl_score(r):
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
 
 # ---------------------------------------------------------------- player + admin actions
+def ink_op(o):
+    """One checked piece of a drawing: a line ("" = pen), a fill or a shape, or None if it makes no sense."""
+    if not isinstance(o, dict) or not isinstance(o.get("p"), list) or not 2 <= len(o["p"]) <= 400 or len(o["p"]) % 2: return None
+    k, c, s = o.get("k") or "", str(o.get("c")), o.get("s")
+    if k not in ("", "fill", "line", "rect", "oval") or not re.fullmatch(r"#[0-9a-fA-F]{6}", c) or k and len(o["p"]) != (2 if k == "fill" else 4): return None
+    try: p = [round(max(-.1, min(1.1, float(x))), 4) for x in o["p"]]; w = max(1.0, min(60.0, float(o.get("w", 6))))
+    except (TypeError, ValueError): return None
+    return {"t": "ink", "p": p, "c": c, "w": w, "k": k, "s": s if type(s) is int else 0}
+
 def play(r, p, b):
     g, do = r["game"], b.get("do")
     if do == "react":
@@ -1853,11 +1863,14 @@ def play(r, p, b):
     pid, k, text = p["id"], kind(g), str(b.get("text", "")).strip()[:90]
     if b.get("uid") != f'{g["uid"]}-{g["i"]}': return {"msg": "That round is over."}
     if do == "ink" and k == "perform" and g["phase"] == "play" and pid == g["actor"] and G[g["id"]].get("ink"):
-        ops = b.get("ops")
         if b.get("clear"): live(r, {"t": "clear"})
-        elif isinstance(ops, dict) and isinstance(ops.get("p"), list) and len(ops["p"]) <= 400:
-            try: live(r, {"t": "ink", "p": [round(float(x), 4) for x in ops["p"]], "c": str(ops.get("c"))[:7], "w": min(40.0, float(ops.get("w", 6)))})
-            except (TypeError, ValueError): pass
+        elif type(b.get("undo")) is int:   # one stroke, fill or shape taken back
+            L = LIVE.setdefault(r["code"], []); L[:] = [e for e in L if not (e["t"] == "ink" and e.get("s") == b["undo"])]; live(r, {"t": "undo", "s": b["undo"]})
+        else:
+            ops = b.get("ops")
+            for o in (ops if isinstance(ops, list) else [ops])[:60]:
+                e = ink_op(o)
+                if e: live(r, e)
         return {}
     if do == "swap" and g["id"] == "hum" and g["phase"] in ("read", "play") and pid == g["actor"]:   # "I don't know this one": twice a turn, until someone has answered
         if g["ans"] or g["order"]: return {"msg": "Someone has already answered!"}

@@ -28,6 +28,7 @@ form{display:grid;gap:.7rem}form input{font-size:1.35rem}
 #react{display:flex;justify-content:center;gap:.3rem;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));background:var(--bg2)}
 #react button{font-size:1.5rem;padding:.2rem .55rem;background:none}#react button:active{transform:scale(1.4)}
 canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-action:none;display:block}
+.inkt{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.3rem}.inkt button{padding:.3rem 0;font-size:1.35rem;line-height:1.35;border-radius:12px}.inkw{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}.inkw button{padding:0;height:2.1rem;display:grid;place-items:center;border-radius:12px}.inkw i{border-radius:50%;background:currentColor}.inkc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.35rem}.inkc button{padding:0;aspect-ratio:1;border-radius:50%;border:2px solid #0003}.inkt .on,.inkw .on,.inkc .on{outline:3px solid var(--gold);outline-offset:1px}
 .tools{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.tools [data-c]{width:2.3rem;height:2.3rem;border-radius:50%;padding:0;border:3px solid var(--line)}.tools .on{outline:3px solid var(--gold)}
 .tk{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--gold);padding:5px;border-radius:12px}
 .tk button,.tk span{aspect-ratio:3/4;border-radius:5px;background:#fff3dc;color:#2a0a1f;padding:0;font-size:1.05rem;display:grid;place-items:center}.tk span{background:#e39a12}
@@ -320,7 +321,7 @@ function screen(s) {
   if (g.kind === "tambola") return tambola(s, g);
   if (g.kind === "snakes") return snakes(s, g);
   if (g.phase === "reveal") return result(s, g, me) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
-  if (g.amActor && (g.phase === "read" || g.phase === "play")) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas><div class="tools">${["#2a0a1f", "#e02424", "#1673d1", "#16934a", "#f5a300", "#8a4b1f"].map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="colour"></button>`).join("")}<button data-c="#fffaf0" style="background:#fffaf0;border-radius:8px" aria-label="Eraser"></button><button data-x="clear">Clear</button></div>` : g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
+  if (g.amActor && (g.phase === "read" || g.phase === "play")) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<canvas width="1000" height="750"></canvas>${inkBar}` : g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things."));
   if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" || g.kind === "order" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
@@ -475,18 +476,39 @@ setInterval(() => {
   const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && !(g.kind === "snakes" && (!["roll", "fight"].includes(g.stp) || g.paused)); b.hidden = !on;
   if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur))); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
 }, 150);
-/* ---- drawing pad ---- */
-let ink = { c: "#2a0a1f", w: 9 };
+/* ---- drawing pad: pens, colours, paint bucket, shapes, undo ---- */
+const INKC = ["#2a0a1f", "#7d7d86", "#c9c9d1", "#ffffff", "#e02424", "#8f1021", "#ff7a00", "#ffd400", "#7ed321", "#16934a", "#0b5a2b", "#4fc3f7", "#1673d1", "#123a8c", "#7b2ff2", "#c9a0ff", "#ff5fa8", "#ffd3b0", "#c68642", "#8a4b1f"];
+const INKN = ["Black", "Grey", "Light grey", "White", "Red", "Dark red", "Orange", "Yellow", "Light green", "Green", "Dark green", "Sky blue", "Blue", "Navy", "Purple", "Lilac", "Pink", "Peach", "Tan", "Brown"];
+const INKT = [["pen", "✏️", "Pen"], ["rainbow", "🌈", "Rainbow pen"], ["fill", "🪣", "Fill with colour"], ["line", "📏", "Straight line"], ["rect", "⬜", "Box"], ["oval", "⭕", "Circle"], ["rub", "🧽", "Eraser"]];
+const inkBar = `<div class="inkt">${INKT.map(([k, i, n]) => `<button data-tool="${k}" class="${k === "pen" ? "on" : ""}" aria-label="${n}" title="${n}">${i}</button>`).join("")}<button data-x="undo" aria-label="Undo" title="Undo">↩️</button><button data-x="clear" aria-label="Clear everything" title="Clear everything">🗑️</button></div><div class="inkw">${[4, 9, 20, 40].map((w, i) => `<button data-pw="${w}" class="${i === 1 ? "on" : ""}" aria-label="${["Thin", "Normal", "Thick", "Very thick"][i]}"><i style="width:${[4, 8, 15, 25][i]}px;height:${[4, 8, 15, 25][i]}px"></i></button>`).join("")}</div><div class="inkc">${INKC.map((c, i) => `<button data-c="${c}" class="${i ? "" : "on"}" style="background:${c}" aria-label="${INKN[i]}" title="${INKN[i]}"></button>`).join("")}</div>`;
+let ink = {}, PAD = { key: "", list: [] };   // the drawing so far, so undo works and nothing is lost when the page draws again
+const hue = h => "#" + [0, 8, 4].map(n => { const k = (n + h / 30) % 12; return Math.round(255 * (.52 - .48 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0") }).join("");
 function pad(c) {
-  const x = c.getContext("2d"); let cur = null, buf = [], busy = false; ink = { c: "#2a0a1f", w: 9 };
+  const x = c.getContext("2d", { willReadFrequently: true }), key = S.game.uid; let cur = null, from = null, snap = null, buf = [], id = 0, busy = false, h = 0; ink = { c: INKC[0], w: 9, tool: "pen" };
+  if (PAD.key !== key) PAD = { key, list: [] }; else inkAll(c, PAD.list);
   const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] };
-  const line = (a, b) => { x.strokeStyle = ink.c; x.lineWidth = ink.w; x.lineCap = "round"; x.beginPath(); x.moveTo(a[0] * 1000, a[1] * 750); x.lineTo(b[0] * 1000 + .1, b[1] * 750); x.stroke() };
-  const queue = []; const cut = () => { if (buf.length >= 4) { queue.push({ p: buf, c: ink.c, w: ink.w }); buf = cur ? buf.slice(-2) : [] } };
-  const iv = setInterval(async () => { if (!c.isConnected) return clearInterval(iv); cut(); if (busy) return; busy = true; while (queue.length) { const op = queue.shift(); await send({ do: "ink", ...(op.clear ? op : { ops: op }) }) } busy = false }, 110);
-  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = pt(e); buf = [...cur, ...cur]; line(cur, cur) };
-  c.onpointermove = e => { if (!cur) return; const mv = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of mv.length ? mv : [e]) { const n = pt(q); line(cur, n); cur = n; buf.push(...n); if (buf.length > 380) cut() } };
-  c.onpointerup = c.onpointercancel = () => { cur = null; cut(); buf = [] };
-  c.wipe = () => { x.clearRect(0, 0, 1000, 750); buf = []; queue.length = 0; queue.push({ clear: 1 }) };
+  const col = () => ink.tool === "rub" ? "#fffaf0" : ink.tool === "rainbow" ? hue(h) : ink.c, wide = () => ink.tool === "rub" ? Math.max(26, ink.w * 1.5) : ink.w, shape = () => ["line", "rect", "oval"].includes(ink.tool);
+  const queue = [], add = o => { PAD.list.push(o); queue.push(o) };
+  const cut = () => { if (buf.length >= 4) { add({ p: buf, c: col(), w: wide(), s: id }); buf = cur ? buf.slice(-2) : [] } };
+  const iv = setInterval(async () => {   // everything drawn since the last time goes in one message
+    if (!c.isConnected) return clearInterval(iv); if (cur && !shape()) cut(); if (busy) return; busy = true;
+    while (queue.length) { if (!queue[0].p) { await send({ do: "ink", ...queue.shift() }); continue } const b = []; let n = 0; while (queue.length && queue[0].p && b.length < 60 && n < 1500) { n += queue[0].p.length; b.push(queue.shift()) } await send({ do: "ink", ops: b }) } busy = false;
+  }, 110);
+  const done = () => { if (cur && shape() && from) { x.putImageData(snap, 0, 0); if (Math.hypot(cur[0] - from[0], cur[1] - from[1]) > .01) { const o = { p: [...from, ...cur], c: ink.c, w: ink.w, k: ink.tool, s: id }; inkDraw(x, o); add(o) } cur = null } else { cut(); cur = null } from = snap = null; buf = [] };
+  c.onpointerdown = e => {
+    if (cur) return; c.setPointerCapture(e.pointerId); id = Date.now() % 1e9; const q = pt(e); c._pid = e.pointerId;   // one finger draws
+    if (ink.tool === "fill") { const o = { p: q, c: ink.c, w: 1, k: "fill", s: id }; inkDraw(x, o); add(o); return }
+    cur = q; if (shape()) { from = q; snap = x.getImageData(0, 0, 1000, 750); return } buf = [...q, ...q]; inkDraw(x, { p: buf, c: col(), w: wide() });
+  };
+  c.onpointermove = e => {
+    if (!cur || e.pointerId !== c._pid) return;
+    if (shape()) { cur = pt(e); x.putImageData(snap, 0, 0); inkDraw(x, { p: [...from, ...cur], c: ink.c, w: ink.w, k: ink.tool }); return }
+    const mv = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const q of mv.length ? mv : [e]) { const n = pt(q); inkDraw(x, { p: [...cur, ...n], c: col(), w: wide() }); const far = Math.hypot(n[0] - cur[0], n[1] - cur[1]); cur = n; buf.push(...n); if (ink.tool === "rainbow") { ink.far = (ink.far || 0) + far; if (ink.far > .025) { cut(); h = (h + 14) % 360; ink.far = 0 } } if (buf.length > 380) cut() }
+  };
+  c.onpointerup = c.onpointercancel = e => { if (cur && e.pointerId === c._pid) done() };
+  c.wipe = () => { x.clearRect(0, 0, 1000, 750); cur = null; buf = []; PAD.list = []; queue.length = 0; queue.push({ clear: 1 }) };
+  c.undo = () => { const l = PAD.list[PAD.list.length - 1]; if (!l || cur) return; PAD.list = PAD.list.filter(o => o.s !== l.s); inkAll(c, PAD.list); queue.push({ undo: l.s }) };
 }
 document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, i = $("input", f), text = i.value.trim(); if (!text) return;
@@ -547,9 +569,13 @@ document.addEventListener("click", async e => {
   if (d.o != null) { $$("[data-o]").forEach(x => x.disabled = true); b.classList.add("sel"); buzzy(25); const r = await send({ do: "pick", o: S.game.phase === "vote" ? d.o : +d.o }); if (r.error) { M._h = null; draw() } return }
   if (d.n) { const k = "tk:" + S.game.uid, m = new Set(JSON.parse(store.get(k) || "[]")), n = +d.n; m.has(n) ? m.delete(n) : m.add(n); store.set(k, JSON.stringify([...m])); return draw() }
   if (d.p) return send({ do: "claim", prize: d.p });
-  if (d.c) { ink.c = d.c; ink.w = d.c === "#fffaf0" ? 38 : 9; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); return }
+  if (d.c || d.pw || d.tool) {
+    if (d.c) { ink.c = d.c; if (["rub", "rainbow"].includes(ink.tool)) ink.tool = "pen" } if (d.pw) ink.w = +d.pw; if (d.tool) ink.tool = d.tool;
+    $$("[data-c]").forEach(x => x.classList.toggle("on", x.dataset.c === ink.c)); $$("[data-pw]").forEach(x => x.classList.toggle("on", +x.dataset.pw === ink.w)); $$("[data-tool]").forEach(x => x.classList.toggle("on", x.dataset.tool === ink.tool)); return;
+  }
+  if (d.x === "undo") return $("canvas").undo();
   if (d.x === "prof") { prof = !prof; switching = false; draw(); return } if (d.x === "prof0") { prof = false; draw(); return }
-  if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "swap") send({ do: "swap" }); if (d.x === "clear") $("canvas").wipe();
+  if (d.x === "peek") { peek = !peek; draw() } if (d.x === "fifty" || d.x === "buzz") send({ do: d.x }); if (d.x === "swap") send({ do: "swap" }); if (d.x === "clear") { if (Date.now() - (b._t || 0) < 3000) { b._t = 0; say(""); $("canvas").wipe() } else { b._t = Date.now(); say("Tap 🗑️ again to clear everything."); setTimeout(() => { if (b._t) { b._t = 0; say("") } }, 3000) } }
   if (d.x === "leave") { if (!confirm("Log out of this room? Your star is freed. If you join again you start from 0 points.")) return; const r = await send({ do: "leave" }); if (r.ok) { stopFollow && stopFollow(); store.set(TK, null); location.href = "/login/player" } return }   // back to the first page: room code, TV, host
   if (d.x === "sw") { switching = true; pick = S.me.av; draw() } if (d.x === "sw0") { switching = false; draw() }
 });

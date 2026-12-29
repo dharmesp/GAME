@@ -644,6 +644,16 @@ try:
             say(who[0], "purple washing machine"); say(who[1], S.item(fg)["a"]); fd = S.view(fr, "tv", None, "")["game"]["feed"]
             assert [(x["id"], x["t"], x["s"]) for x in fd] == [(who[0], "purple washing machine", "no"), (who[1], "", "ok")], (gid, fd); S.ROOMS.pop(fr["code"])
     print("ok guesses on the TV")
+    # drawing: colours, fills and shapes reach the TV, one stroke can be taken back, nonsense is dropped
+    with S.CV:
+        dr = S.new_room("Ink"); [dr["players"].update({f"d{i}": dict(id=f"d{i}", token=f"dt{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)}) for i in range(2)]
+        S.start_game(dr, "draw", None, 1); S.advance(dr); dg = dr["game"]; me = dr["players"][dg["actor"]]; no = next(p for p in dr["players"].values() if p is not me); ink = lambda p, **k: S.play(dr, p, dict(uid=f'{dg["uid"]}-{dg["i"]}', do="ink", **k)); L = lambda: [(e["t"], e.get("k"), e.get("s")) for e in S.LIVE[dr["code"]] if e["t"] != "clear"]
+        ink(me, ops=[{"p": [.1, .1, .5, .5], "c": "#ff7a00", "w": 9, "s": 1}, {"p": [.1, .1, .6, .6], "c": "#123a8c", "w": 4, "k": "rect", "s": 2}, {"p": [.3, .3], "c": "#ffd400", "w": 1, "k": "fill", "s": 3}]); ink(me, ops={"p": [.1, .1, .5, .5], "c": "#e02424", "w": 9})
+        assert L() == [("ink", "", 1), ("ink", "rect", 2), ("ink", "fill", 3), ("ink", "", 0)], L()
+        ink(me, ops=[{"p": [.1], "c": "#ff7a00"}, {"p": [.1, .2], "c": "red", "k": "fill"}, {"p": [.1, .2, .3, .4], "c": "#ff7a00", "k": "bomb"}, {"p": ["x", .2, .3, .4], "c": "#ff7a00"}, {"p": [.1] * 402, "c": "#ff7a00"}, 7, None]); ink(no, ops=[{"p": [.1, .1, .5, .5], "c": "#ff7a00", "s": 9}]); ink(no, undo=1); assert len(L()) == 4, "nonsense and other players draw nothing"
+        top = S.LIVE[dr["code"]][-1]["n"]; ink(me, undo=0); assert S.LIVE[dr["code"]][-1]["n"] > top, "the TV must see the undo"; ink(me, ops={"p": [.1, .1, .5, .5], "c": "#e02424", "w": 9}); S.LIVE[dr["code"]][:] = [e for e in S.LIVE[dr["code"]] if e["t"] != "undo"]
+        ink(me, undo=2); assert L() == [("ink", "", 1), ("ink", "fill", 3), ("ink", "", 0), ("undo", None, 2)]; ink(me, clear=1); assert L() == []; S.ROOMS.pop(dr["code"])
+    print("ok drawing tools")
     # play again: new questions, everyone from 0; used-up questions only come back after a yes
     with S.CV:
         ar = S.new_room("Again"); ar["fresh"] = False; D = list(S.load_packs(S.G["dialogue"])); small = D[3]; m = len(S.load_packs(S.G["dialogue"])[small])

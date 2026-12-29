@@ -44,6 +44,29 @@ function face(av, size, color, cls = "") {
 }
 /* Only touch the page when something changed, so typing is never interrupted. */
 function zone(el, html) { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true }
+/* Drawing (Chitrakaar): the phone and the TV draw the same list of pieces in the same way. The paper is see-through, 1000 x 750. */
+const PAPER = [255, 250, 240];
+function inkDraw(x, o) {
+  const p = o.p, X = i => p[i] * 1000, Y = i => p[i + 1] * 750; if (o.k === "fill") return inkFill(x, Math.round(X(0)), Math.round(Y(0)), o.c);
+  x.strokeStyle = o.c; x.lineWidth = o.w; x.lineCap = x.lineJoin = "round"; x.beginPath();
+  if (o.k === "rect") x.rect(X(0), Y(0), X(2) - X(0), Y(2) - Y(0));
+  else if (o.k === "oval") x.ellipse((X(0) + X(2)) / 2, (Y(0) + Y(2)) / 2, Math.abs(X(2) - X(0)) / 2, Math.abs(Y(2) - Y(0)) / 2, 0, 0, 7);
+  else { x.moveTo(X(0), Y(0)); for (let i = 2; i < p.length; i += 2) x.lineTo(X(i) + .1, Y(i)) }
+  x.stroke();
+}
+function inkFill(x, sx, sy, c) {   // the paint bucket: colours everything joined to this spot, and one dot under the edge of the lines
+  const W = 1000, H = 750; if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+  const im = x.getImageData(0, 0, W, H), d = im.data, N = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), at = i => { const a = d[i + 3] / 255; return [0, 1, 2].map(k => d[i + k] * a + PAPER[k] * (1 - a)) };
+  const T = at((sy * W + sx) * 4), seen = new Uint8Array(W * H), st = [sy * W + sx], ok = q => { const v = at(q * 4); return Math.abs(v[0] - T[0]) + Math.abs(v[1] - T[1]) + Math.abs(v[2] - T[2]) < 110 };
+  const done = []; seen[st[0]] = 1;
+  while (st.length) {
+    const q = st.pop(), qx = q % W; done.push(q);
+    for (const n of [qx ? q - 1 : -1, qx < W - 1 ? q + 1 : -1, q - W, q + W]) if (n >= 0 && n < W * H && !seen[n]) { seen[n] = 1; ok(n) ? st.push(n) : done.push(n) }
+  }
+  for (const q of done) { const i = q * 4; d[i] = N[0]; d[i + 1] = N[1]; d[i + 2] = N[2]; d[i + 3] = 255 }
+  x.putImageData(im, 0, 0);
+}
+function inkAll(c, list) { const x = c.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 1000, 750); for (const o of list) inkDraw(x, o) }
 /* Long polling: survives phones sleeping and Wi-Fi drops. */
 function follow(query, onState, onGone) {
   let v = "", ctl = null, stop = false, slept = 0, app = "";
