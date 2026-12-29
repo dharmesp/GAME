@@ -34,6 +34,7 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - English-speaking guests: `en` in `GAMES` is a short English name shown under a Hindi or Gujarati one (`gEn()`; a new game with such a name needs one). `ENGLISH` in `server.py` lists the categories for the "🌍 English" party style and ready-made night: only ones that need no knowledge of India. The tests check the names.
 - Puran Pandit and Who Am I? are never in a ready-made night or party style: a host adds them on purpose.
 - Drawing (Chitrakaar): `INKT`/`INKC`/`pad()` in `play.html` (pens, 20 colours, rainbow, fill, shapes, undo), checked by `ink_op()` on the server. Phone and TV both draw with `inkDraw()` in `common.js`, so a fill comes out the same on both.
+- TV star strip (`stripFit()`/`strip()` in `tv.html`): fixed height; the score sits on the icon as 1.1K (`kNum()`, rounded down), the star's name under it. The real name shows there only when the server sends it (`unmask`). Exact scores stay on phones and the podium.
 - TV lobby: the ribbon and sneak peeks show the lined-up games in order (all games if none). `DEMO` in `tv.html` holds each game's sneak peek; keep it in step with how the game is played.
 
 ## Deploying

@@ -69,10 +69,10 @@ body.lb{grid-template-rows:minmax(0,1fr) auto}body.lb header{display:none}body.l
 #nx b{font:400 2rem/1 var(--show);background:var(--gold);color:#2a0a1f;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center}
 #nx.tk b{animation:cdpulse .9s ease-out}
 @keyframes nxin{from{transform:scale(.4);opacity:0}}@keyframes cdpulse{0%{transform:scale(1.3)}40%{transform:scale(1)}}
-#strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem 0;padding:.5rem 2rem;background:#12030ecc;height:9.6rem;align-content:center;align-items:flex-end}
+#strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem 0;padding:.5rem 2rem;background:#12030ecc;height:9.6rem;align-content:center;align-items:flex-start}
 .p{position:relative;display:flex;flex-direction:column;align-items:center;font-size:1.6rem;font-weight:800;line-height:1.1;width:var(--pw);transition:transform .7s;font-variant-numeric:tabular-nums}
 .p.off{opacity:.35}.p .tick{position:absolute;top:-.5rem;right:.2rem;background:var(--teal);color:#06231f;border-radius:50%;width:calc(2.2rem*var(--k,1));height:calc(2.2rem*var(--k,1));display:grid;place-items:center;font-size:calc(1.4rem*var(--k,1));transform:scale(0);transition:transform .3s cubic-bezier(.2,2,.4,1)}
-.p .sc{font-size:var(--sf,1.6rem)}#strip.many .sc{margin-top:calc(var(--sf)*-.55);background:#12030e;border-radius:99px;padding:0 .35em;position:relative;z-index:1}body.lt #strip.many .sc{background:#fff;box-shadow:0 0 0 .1rem #e6dfe8}#strip.many .stk{bottom:1rem;font-size:.95rem}#strip.many .mv{font-size:.95rem}#strip.many .gain{font-size:1.5rem;top:-1.4rem}
+.ic{position:relative;display:flex;flex-direction:column;align-items:center}.p .sc{position:absolute;bottom:calc(var(--sf)*-.5);z-index:1;font-size:var(--sf);line-height:1.2;background:var(--gold);color:#2a0a1f;border-radius:99px;padding:0 .45em;box-shadow:0 0 0 .15rem #12030e;white-space:nowrap}body.lt .p .sc{box-shadow:0 0 0 .15rem #fff}.p .snm{margin-top:calc(var(--sf)*.55);font-size:var(--nf);line-height:1.2;font-weight:700;white-space:nowrap;max-width:calc(var(--pw) - .4rem);overflow:hidden;text-overflow:ellipsis}#strip.two .snm{white-space:normal;line-height:1.05;text-align:center;text-wrap:balance;max-height:2.1em;max-width:calc(var(--pw) - .3rem)}#strip.many .stk,#strip.many .mv{font-size:.95rem}#strip.many .gain{font-size:1.5rem;top:-1.4rem}
 .p.done .tick{transform:scale(1)}.p.right .face{animation:hop .6s 3 cubic-bezier(.3,0,.5,1);box-shadow:0 0 0 .45rem var(--teal),0 0 2.5rem var(--teal)}@keyframes hop{45%{transform:translateY(-2.6rem) rotate(10deg)}}
 .p.first .face{animation:flip 1s 2;box-shadow:0 0 0 .6rem var(--gold),0 0 4rem var(--gold)}@keyframes flip{40%{transform:translateY(-4.5rem) rotate(200deg) scale(1.25)}100%{transform:rotate(360deg)}}
 .p.act .face{animation:beat 1s infinite}
@@ -90,7 +90,7 @@ canvas#ink{height:min(56vh,33rem);aspect-ratio:4/3;background:#fffaf0;border-rad
 @keyframes awin{from{opacity:0;transform:translateY(3rem) rotateX(70deg)}}
 body.lt .awd>div{background:#fff;color:var(--ink)}
 .p .mv{position:absolute;top:-.4rem;left:-.3rem;font-size:1.2rem;font-weight:900;border-radius:99px;padding:.05rem .45rem;color:#fff;animation:mvin 4.5s both;z-index:2}.p .mv.u{background:#13a36a}.p .mv.d{background:#d9344b}@keyframes mvin{0%{transform:scale(0)}10%{transform:scale(1.2)}16%,85%{transform:scale(1);opacity:1}100%{opacity:0}}
-.p .stk{position:absolute;bottom:1.5rem;right:-.3rem;font-size:1.25rem;font-weight:900;background:#ff6a00;color:#fff;border-radius:99px;padding:0 .4rem;box-shadow:0 0 1rem #ff6a00;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}.p .stk:empty{display:none}
+.p .stk{position:absolute;top:-.4rem;right:-.6rem;z-index:2;font-size:1.25rem;font-weight:900;background:#ff6a00;color:#fff;border-radius:99px;padding:0 .4rem;box-shadow:0 0 1rem #ff6a00;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}.p .stk:empty{display:none}
 #ldr{position:fixed;left:50%;bottom:11rem;transform:translateX(-50%);z-index:25;font-size:2.6rem;font-weight:900;background:var(--gold);color:#2a0a1f;border-radius:99px;padding:.4rem 1.6rem .4rem .5rem;display:flex;align-items:center;gap:.8rem;box-shadow:0 .8rem 3rem #000a;animation:ldr 3.6s both}@keyframes ldr{0%{transform:translate(-50%,6rem) scale(.5);opacity:0}12%{transform:translate(-50%,0) scale(1.08);opacity:1}18%,85%{transform:translate(-50%,0) scale(1);opacity:1}100%{opacity:0}}.nm{font:400 3.4rem/1.05 var(--show);color:var(--gold);animation:pop .7s 1.6s cubic-bezier(.2,1.8,.4,1) both;overflow-wrap:anywhere}
 .rest{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;font-size:1.7rem}.rest span.r{display:flex;align-items:center;gap:.6rem}
 .eq{display:flex;gap:1rem;height:13rem;align-items:center}.eq i{width:1.7rem;height:22%;border-radius:1rem;background:var(--gold)}.eq.on i{animation:eq .7s infinite alternate ease-in-out}@keyframes eq{to{height:100%}}
@@ -487,33 +487,37 @@ function feed(s) {   // live guesses for the drawing and acting games, newest on
 function fit() { const b = $("#stage"), c = b.firstElementChild; if (!c) return; c.style.transform = ""; const k = Math.min(1, (b.clientHeight - 14) / c.offsetHeight); if (k < 1) c.style.transform = `scale(${k})` }
 addEventListener("resize", fit); new ResizeObserver(fit).observe($("#stage")); document.fonts && document.fonts.addEventListener("loadingdone", fit);
 /* ---- star strip: elements persist, so they can animate ---- */
-const els = {};
-function stripFit(n) {   // the strip never grows: icons and scores shrink to fit it, in the number of rows that keeps them biggest
+const els = {}; let namesAt = 0;
+function stripFit(n) {   // the strip never grows: icons, scores and names shrink to fit it, in the number of rows that keeps them biggest
   const box = $("#strip"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), W = box.clientWidth / rem - 4; let best = { size: 0 };
   for (let r = 1; r <= 4; r++) {
-    const per = Math.max(1, Math.ceil(n / r)), sf = [1.6, 1.25, .95, .8][r - 1], w = W / per, h = (8.6 - .3 * (r - 1)) / r, size = Math.min(5.4, w - .5, h - sf * (r > 1 ? .6 : 1.15));
-    if (size > best.size + .05) best = { size: Math.floor(size * 100) / 100, sf, r, per, pw: Math.min(w, Math.max(size + 1.4, sf * 2.6)) };
+    const per = Math.max(1, Math.ceil(n / r)), sf = [1.35, .82, .7, .6][r - 1], w = W / per, two = r === 1 && w < 11, nf = two ? 1.15 : [1.4, .95, .8, .7][r - 1], h = (8.6 - .3 * (r - 1)) / r, size = Math.min(5.4, w - .5, h - sf * .55 - nf * (two ? 2.1 : 1.2));
+    if (r < 4 && w < 4.9) continue;   // too narrow for a name
+    if (size > best.size + .05) best = { size: Math.floor(size * 100) / 100, sf, nf, two, r, per, pw: Math.min(w - .06, 11) };
   }
-  const { size, sf, r, per, pw } = best, side = Math.max(2, (W + 4 - per * pw) / 2 - .1), st = box.style;
+  const { size, sf, nf, two, r, per, pw } = best, side = Math.max(2, (W + 4 - per * pw) / 2 - .1), st = box.style;
   st.setProperty("--pw", pw.toFixed(2) + "rem"); st.setProperty("--sf", sf + "rem"); st.setProperty("--k", Math.max(.5, size / 5.4).toFixed(2));
-  st.paddingLeft = st.paddingRight = side.toFixed(2) + "rem"; box.classList.toggle("many", r > 1); return size;
+  st.paddingLeft = st.paddingRight = side.toFixed(2) + "rem"; box.classList.toggle("many", r > 1); box.classList.toggle("two", two); return { size, nf, pw, two };
 }
 addEventListener("resize", () => S && strip(S));
 function strip(s, fresh) {
   const g = s.game, box = $("#strip"), n = s.players.length; if (!box.clientWidth) return;   // hidden while a board game fills the screen
-  const size = stripFit(n);
+  const { size, nf, pw, two } = stripFit(n);
+  if (!s.unmask) namesAt = 0; else if (!namesAt) { namesAt = Date.now() + POD(Math.min(3, n)).rest * 1000 + 600; setTimeout(() => S && strip(S), namesAt - Date.now() + 50) }   // real names only after the podium has shown them
   const old = {}; for (const id in els) old[id] = els[id].offsetLeft;
   for (const id in els) if (!s.players.some(p => p.id === id)) { els[id].remove(); delete els[id] }
   const rv = g && g.phase === "reveal", done = new Set(g && g.done || []), ord = new Set(rv ? g.order : []);
   const was = rv && g.gain ? [...s.players].sort((a, b) => (b.score - (g.gain[b.id] || 0)) - (a.score - (g.gain[a.id] || 0))).map(p => p.id) : null, now = rankOf(s);
   if (fresh && was && now.length > 1 && now[0].id !== was[0] && now[0].score > now[1].score) { const d = document.createElement("div"); d.id = "ldr"; d.innerHTML = `${F(now[0].id, "4rem")} 👑 New leader: ${starName(now[0].id)}!`; $("#ldr")?.remove(); document.body.append(d); setTimeout(() => d.remove(), 3700); setTimeout(sfx.up, 900) }
   now.forEach((p, i) => {
-    let e = els[p.id]; if (!e) { e = els[p.id] = document.createElement("div"); e.innerHTML = `<div class="f"></div><span class="sc"></span><span class="tick">✓</span><span class="stk"></span>`; box.append(e); if (prev) sfx.lock() }
-    zone($(".f", e), face(p.av, size + "rem", (teamOf(s, p) || {}).color)); const c = $(".sc", e); if (c.textContent !== String(p.score)) c.textContent = p.score;
+    let e = els[p.id]; if (!e) { e = els[p.id] = document.createElement("div"); e.innerHTML = `<div class="ic"><div class="f"></div><span class="sc"></span><span class="tick">✓</span><span class="stk"></span></div><span class="snm"></span>`; box.append(e); if (prev) sfx.lock() }
+    zone($(".f", e), face(p.av, size + "rem", (teamOf(s, p) || {}).color)); const c = $(".sc", e); if (c.textContent !== kNum(p.score)) c.textContent = kNum(p.score);
+    const m = $(".snm", e), nm = p.name && namesAt && Date.now() >= namesAt ? p.name : avOf(p.av).name; if (m.textContent !== nm) m.textContent = nm;   // the star's name; the server sends the real one only when the names are out
+    m.style.setProperty("--nf", Math.max(nf * .75, Math.min(nf, (pw - .4) / ((two ? Math.max(nm.length * .64, ...nm.split(/[\s-]/).map(w => w.length + .5)) : nm.length) * .57))).toFixed(2) + "rem");
     e.className = `p ${p.on ? "" : "off"} ${!rv && done.has(p.id) ? "done" : ""} ${ord.has(p.id) ? "right" : ""} ${rv && g.first === p.id ? "first" : ""} ${g && g.phase === "play" && g.ink && g.actor === p.id ? "act" : ""}`; e.style.order = i;
     const sk = $(".stk", e), sv = rv && g.streak && g.streak[p.id] ? "🔥" + g.streak[p.id] : ""; if (sk.textContent !== sv) sk.textContent = sv;
-    if (fresh && was) { const m = was.indexOf(p.id) - i; if (m) { const b = document.createElement("span"); b.className = "mv " + (m > 0 ? "u" : "d"); b.textContent = (m > 0 ? "▲" : "▼") + Math.abs(m); e.append(b); setTimeout(() => b.remove(), 4600) } }
-    if (fresh && rv && g.gain[p.id]) { const b = document.createElement("span"); b.className = "gain"; b.textContent = "+" + g.gain[p.id]; e.append(b); setTimeout(() => b.remove(), 2700) }
+    if (fresh && was) { const m = was.indexOf(p.id) - i; if (m) { const b = document.createElement("span"); b.className = "mv " + (m > 0 ? "u" : "d"); b.textContent = (m > 0 ? "▲" : "▼") + Math.abs(m); $(".ic", e).append(b); setTimeout(() => b.remove(), 4600) } }
+    if (fresh && rv && g.gain[p.id]) { const b = document.createElement("span"); b.className = "gain"; b.textContent = "+" + g.gain[p.id]; $(".ic", e).append(b); setTimeout(() => b.remove(), 2700) }
   });
   for (const id in els) if (old[id] != null) { const d = old[id] - els[id].offsetLeft; if (Math.abs(d) > 2) { const e = els[id]; e.style.transition = "none"; e.style.transform = `translateX(${d}px)`; e.offsetWidth; e.style.transition = ""; e.style.transform = "" } }
   box.style.visibility = n ? "" : "hidden";

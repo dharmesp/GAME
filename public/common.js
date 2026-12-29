@@ -87,5 +87,6 @@ function follow(query, onState, onGone) {
   })();
   return () => { stop = true; ctl && ctl.abort() };
 }
+const kNum = n => n < 1000 ? String(n) : (n < 1e5 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)) + "K";   // 1150 is 1.1K: short scores for small places, never rounded up
 function rankOf(s) { return [...s.players].sort((a, b) => b.score - a.score) }
 const teamOf = (s, p) => s.teams.find(t => t.id === p.team);
