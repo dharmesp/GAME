@@ -44,6 +44,8 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 - Test size *changes* (entering full screen, moving between monitors), not only fixed sizes, with several teams, 30 players and long names. The body column must stay `minmax(0,1fr)`, or the page can end up wider than the screen.
 - Some work networks intercept YouTube, so songs hang there. That is the network, not a bug: the owner decided the app should not work around it. Test songs on a normal network.
 
+- Guests play on iPads too: check the player page at 1180x740 and 820x1100 as well as phones (the star picker once worked only on narrow screens).
+
 ## Rules to keep
 - **Customers:** never give the `/host` login anything outside its own room, the settings, questions, voice key or PIN, and nothing after the expiry. Check on the server, not only on the page.
 - **Secret identity:** a star belongs to one player per room. Real names must never reach the TV, admin or other phones until the game ends (or the grand finale, if set). "Most Likely To" lists real names, but never links them to stars.

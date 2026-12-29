@@ -130,16 +130,17 @@ html.dk .qimg{box-shadow:0 0 0 3px var(--line),0 4px 14px #0008}
 .ths{display:flex;gap:.5rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;padding:.15rem .1rem .35rem;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.ths::-webkit-scrollbar{display:none}.ths>*{flex:none;scroll-snap-align:start}.ths button{white-space:nowrap}.ths button{display:flex;align-items:center;gap:.4rem;padding:.35rem .7rem .35rem .4rem;font-size:.95rem;border-radius:99px}
 .ths button i{width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #0003;flex:none}.ths button.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 /* star carousel */
-.sc{height:100%;display:flex;flex-direction:column;gap:.5rem;min-height:0}
+.sc{flex:1;display:flex;flex-direction:column;gap:.5rem;min-height:0}
 .sc-g{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;flex:none;padding:.1rem .1rem .3rem}.sc-g::-webkit-scrollbar{display:none}
 .sc-g button{flex:none;padding:.3rem .9rem;border-radius:99px;font-size:.95rem;border-bottom-width:3px;white-space:nowrap}.sc-g button.on{background:var(--ok);border-color:var(--okd);color:#fff}
-.sc-t{flex:1;min-height:0;display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 19%;overscroll-behavior-x:contain}.sc-t::-webkit-scrollbar{display:none}
+.sc-t{position:relative;flex:1;min-height:0;display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.sc-t::before,.sc-t::after{content:"";flex:0 0 19%}.sc-t::-webkit-scrollbar{display:none}
 .sc-c{flex:0 0 62%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;transform:scale(.72);opacity:.45;transition:transform .25s,opacity .25s;cursor:pointer}
 .sc-c.on{transform:none;opacity:1}.sc-c .face{box-shadow:0 8px 22px #0003}.sc-c.on .face{border-color:var(--rani)}
 .sc-c b{font-size:1.45rem;line-height:1.15}.sc-c small{font-size:.95rem;color:var(--dim);font-weight:700}
 .sc-c.sc-tk .face{filter:grayscale(1);opacity:.4}.sc-c.sc-tk small{color:#c4174f}.sc-c.me small{color:var(--ok)}
 .sc-n{flex:none;display:flex;align-items:center;justify-content:center;gap:1.2rem}.sc-n button{width:3rem;height:3rem;border-radius:50%;padding:0;font-size:1.8rem;line-height:1}.sc-n span{min-width:5rem;text-align:center;color:var(--dim);font-weight:700}
-#st,.starbox{overflow:hidden!important}
+/* the picker always keeps room for a whole star with its name; on a small phone the page scrolls and the buttons stay at the bottom */
+#st,.starbox{display:flex;flex-direction:column;overflow:hidden!important;flex:1 0 17.6rem!important;height:17.6rem}@media(max-height:740px){#m:has(#st),#m:has(.starbox){gap:.5rem}#m:has(.starbox)>h1:first-child:not(:only-of-type),#m:has(.starbox) .hint,#m:has(#st) .hint,#m:has(#st) .pk1 .dim,#m:has(.starbox) .pk1 .dim{display:none}#m:has(.starbox)>h1{font-size:1.25rem}#m:has(#st)>h1{font-size:1.4rem}}#m:has(#st),#m:has(.starbox){overflow-y:auto;overflow-x:hidden}#m:has(#st) .sticky,#m:has(.starbox) .sticky{position:sticky;bottom:0;z-index:2}#m:has(#st)>*,#m:has(.starbox)>*{flex-shrink:0}
 #m .row{display:flex;gap:.6rem;flex-wrap:nowrap;align-items:stretch}#m .row input{flex:1;min-width:0}#m .row>button{width:auto;flex:none}#m .row>.big{flex:1}.pk1{margin:0}
 .ths.sm{align-items:center;gap:.45rem}.ths.sm button{padding:.2rem;border-radius:50%}.ths.sm button i{width:1.6rem;height:1.6rem}
 html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc-c.sc-tk small{color:#ff9fbb}
@@ -195,7 +196,7 @@ function mountStars(box, s, mine, mode) {
     box.innerHTML = `<div class="sc"><div class="sc-g">${groups.map(g => `<button type="button" data-scg="${esc(g)}">${esc(g)}</button>`).join("")}</div><div class="sc-t">${list.map((a, i) => `<div class="sc-c" data-sc="${i}" data-id="${a.id}">${face(a.id, "var(--fs)")}<b>${esc(a.name)}</b><small></small></div>`).join("")}</div><div class="sc-n"><button type="button" data-scnav="-1" aria-label="Previous star">‹</button><span></span><button type="button" data-scnav="1" aria-label="Next star">›</button></div></div>`;
     const t = box.querySelector(".sc-t"); box._sc = { list, t, mode, cur: -1 };
     let tm = 0; t.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => scSettle(box), 90); scLook(box) }, { passive: true });
-    new ResizeObserver(() => scSize(box)).observe(t);
+    new ResizeObserver(() => { scSize(box); if (box._sc.cur >= 0) scGo(box, box._sc.cur, false) }).observe(t);   // turned the iPad or opened the keyboard: the same star stays in the middle
     scSize(box);
     const start = Math.max(0, list.findIndex(a => a.id === (mine || pick))), first = start || Math.max(0, list.findIndex(a => !taken.has(a.id)));
     requestAnimationFrame(() => { scGo(box, mine || pick ? start : first, false); scSettle(box) });
@@ -204,7 +205,7 @@ function mountStars(box, s, mine, mode) {
   box.querySelectorAll(".sc-c").forEach(c => { const id = c.dataset.id, tk = taken.has(id); c.classList.toggle("sc-tk", tk); c.classList.toggle("me", id === mine); c.querySelector("small").textContent = tk ? "🔒 Taken" : id === mine ? "✓ Your star" : box._sc.list[+c.dataset.sc].group });
   scSettle(box);
 }
-function scSize(box) { const t = box._sc.t, h = t.clientHeight, w = t.clientWidth; t.style.setProperty("--fs", Math.max(90, Math.min(w * .62, h - 70)) + "px") }
+function scSize(box) { const t = box._sc.t, h = t.clientHeight, w = t.clientWidth; t.style.setProperty("--fs", Math.max(80, Math.min(w * .6, h - 92)) + "px") }
 function scAt(box) { const t = box._sc.t, mid = t.scrollLeft + t.clientWidth / 2; let best = 0, d = 1e9; t.querySelectorAll(".sc-c").forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; best = i } }); return best }
 function scLook(box) { const i = scAt(box); box._sc.t.querySelectorAll(".sc-c").forEach((c, j) => c.classList.toggle("on", j === i)) }
 function scGo(box, i, smooth = true) { const t = box._sc.t, c = t.children[Math.max(0, Math.min(t.children.length - 1, i))]; if (c) t.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - t.clientWidth / 2, behavior: smooth ? "smooth" : "instant" }) }
@@ -306,10 +307,10 @@ function pPodium(s, list, title, live) {   // the TV's winners, small, on the ph
 }
 function screen(s) {
   const g = s.game, me = s.me;
-  if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick()}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
+  if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim hint" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick(true)}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
-    if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
+    if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
     return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard() + (s.players.filter(p => p.score > 0).length > 1 ? pPodium(s, s.players.filter(p => p.score > 0).sort((a, b) => b.score - a.score).map(p => [p.id, p.score]), "🏆 Scores so far", 1) : ""))
@@ -461,7 +462,7 @@ function draw() {
   }
   const sn = g && g.kind === "snakes" && g.phase === "play" ? g : null, tk = sn ? sn.uid + sn.turn + sn.stp : "";
   if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; SLP.aim = ""; buzzy([50, 60, 50]) } else if (sn && sn.stp === "fight" && sn.fight) { SLP.n = 0; SLP.sent = false; buzzy([90, 40, 90, 40, 90]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
-  $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
+  $("#top").hidden = false; $("#react").hidden = prof || switching || !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
