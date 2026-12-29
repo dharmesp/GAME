@@ -46,7 +46,7 @@ function face(av, size, color, cls = "") {
 function zone(el, html) { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true }
 /* Long polling: survives phones sleeping and Wi-Fi drops. */
 function follow(query, onState, onGone) {
-  let v = "", ctl = null, stop = false, slept = 0;
+  let v = "", ctl = null, stop = false, slept = 0, app = "";
   document.addEventListener("visibilitychange", () => { if (document.hidden) slept = Date.now(); else if (Date.now() - slept > 3000) { v = ""; ctl && ctl.abort() } });
   (async () => {
     while (!stop) {
@@ -56,6 +56,7 @@ function follow(query, onState, onGone) {
         if (!r.ok) { if (j.gone || r.status === 400) { stop = true; onGone(j.error); break } throw 0 }
         net(false); clockOff = j.now ? j.now - Date.now() : clockOff;
         if (j.left) { stop = true; onGone("left"); break }
+        if (app && j.app && j.app !== app) { stop = true; location.reload(); break } app = j.app || app;   // the site was updated while this page was open
         v = j.v; try { onState(j) } catch (e) { console.error(e) }
       } catch (e) { if (!(e && e.name === "AbortError")) { net(true); await sleep(1200) } }
       clearTimeout(t);

@@ -11,7 +11,7 @@
 3. Everyone scans the QR code, types their name and picks a secret star (a funny made-up character).
 4. The admin starts games or builds a line-up. On the admin computer, Space also moves the game on.
 
-**Snakes and Ladders:** everyone rolls at once by shaking their phone (or tapping the button), then chooses one dice or both. Stop on a snake or a ladder and you tap fast to fight or climb. The snakes also snap at stars resting beside their heads, but not every time. Cards (banana, rocket, shield, swap) come from the 🎁 squares. On an iPhone, tap "Allow shaking" once. Shaking needs the hosted https site; on home Wi-Fi, tap to roll.
+**Snakes and Ladders:** everyone rolls at once by shaking their phone (or tapping the button), then chooses one dice or both. Stop on a snake or a ladder and you tap fast to fight or climb. Each turn every snake waits over two squares beside its head (red on the TV) and bites whoever stops there; now and then it surprises someone on another square close by. Cards (banana, rocket, shield, swap) come from the 🎁 squares. On an iPhone, tap "Allow shaking" once. Shaking needs the hosted https site; on home Wi-Fi, tap to roll.
 
 Phones and the TV must be on the same Wi-Fi as the computer. If Windows asks about the firewall, allow **Private networks**.
 

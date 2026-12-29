@@ -85,7 +85,11 @@ def set_dice(r, **d):   # these dice this turn (the first one is chosen unless "
     if g["stp"] == "cards": S.sl_walk(r)
     return g["move"]
 def skip(r): clk[0] = max(clk[0], r["game"]["ends"]); [p.update(seen=clk[0]) for p in r["players"].values() if not p.get("gone")]; S.sl_tick(r)
-snap = S.SL_SNAP; S.SL_SNAP = 0
+snap = S.SL_SNAP; S.SL_SNAP = 0; turn0 = S.sl_turn; calm = [True]
+def sl_turn(r):   # no snake waits anywhere, unless a test asks for it
+    turn0(r)
+    if calm[0]: r["game"]["watch"] = []
+S.sl_turn = sl_turn
 with S.CV:
     r, g = sl_room(4); assert g["n"] == 1 and g["turn"] == 1 and set(g["pos"].values()) == {1} and g["ends"] - clk[0] == 15000 and all(len(h) == 1 for h in g["hand"].values())
     tap = lambda p: S.play(r, r["players"][p], dict(uid=g["uid"] + "-0", do="tapped", turn=g["turn"])); do = lambda p, **k: S.play(r, r["players"][p], dict(uid=g["uid"] + "-0", turn=g["turn"], **k))
@@ -113,7 +117,10 @@ with S.CV:
     # a snake snaps at a star beside its head, but not always, and never carries anyone up
     bites = 0; S.SL_SNAP = snap
     for _ in range(300): S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); bites += "p00" in g["fight"]
-    assert 60 < bites < 150, bites; S.SL_SNAP = 1; S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert g["fight"]["p00"]["by"] == 95; skip(r); assert S.view(r, "tv", None, "")["game"]["fight"] == {"p00": [False, 95]}; skip(r); assert g["pos"]["p00"] == 70; S.SL_SNAP = 0; skip(r)
+    assert 20 < bites < 80, bites; S.SL_SNAP = 0
+    for sq, want in ((96, True), (85, False)): S.sl_turn(r); g["watch"] = [[95, sq, 86]]; g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); assert (S.sl_opts(g, 94, [2, 2])[0]["k"] == "bite") == want; set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert ("p00" in g["fight"]) == want, "a waiting snake always bites"
+    calm[0] = False; S.sl_turn(r); calm[0] = True; near = S.sl_board(g)[1]; assert len(g["watch"]) == 10 and all(set(w[1:]) <= near[w[0]] and len(w) <= 3 for w in g["watch"]) and S.view(r, "tv", None, "")["game"]["watch"] == g["watch"]
+    S.SL_SNAP = 1; S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert g["fight"]["p00"]["by"] == 95; skip(r); assert S.view(r, "tv", None, "")["game"]["fight"] == {"p00": [False, 95]}; skip(r); assert g["pos"]["p00"] == 70; S.SL_SNAP = 0; skip(r)
     # joining late, leaving, the finish
     g["fin"].clear(); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=97, p02=96, p03=11); m = set_dice(r, p01=[5], p02=[2], p00=[6], p03=[6]); assert m["p01"][:2] == [97, 97] and m["p00"][:2] == [94, 100] and g["fin"] == ["p00"], "too many: stay; exactly 100 is home"
     skip(r); skip(r); skip(r); assert g["stp"] == "roll"
@@ -124,10 +131,11 @@ with S.CV:
     assert g["turn"] and g["game_score"]["p00"] == 300 and g["game_score"]["p01"] == 200 and g["game_score"]["p02"] == at2 and r["teams"][0]["score"] == 300, g["game_score"]
     raw = json.dumps(S.view(r, "tv", None, "")); assert "Zz-0" in raw; S.ROOMS.pop(r["code"])
     r, g = sl_room(3); g["pos"].update(p00=97, p01=97, p02=5); set_dice(r, p01=[3], p00=[3]); assert g["fin"] == ["p01", "p00"], "together on 100: the faster choice first"; S.ROOMS.pop(r["code"])
-    # a game saved by the older version goes on
-    r, g = sl_room(2); [g.pop(k) for k in ("jumps", "gifts", "hand", "played", "fight", "got", "slide", "t_step")]; g.update(stp="move", roll={"p00": {"d": [3], "t": 5}}, move={"p00": [1, 4, 14, [3]]}, news=[dict(id="p00", a=4, b=14, t="x")], st={"p00": dict(bit=0, up=1, six=0, t=[])}); g["pos"]["p00"] = 55
-    S.sl_upgrade(r); assert g["stp"] == "roll" and g["pos"]["p00"] == 55 and S.view(r, "tv", None, "")["game"]["jumps"] and S.view(r, "player", r["players"]["p00"], ""); [skip(r) for _ in range(9)]; S.end_game(r); S.view(r, "tv", None, ""); S.ROOMS.pop(r["code"])
-    S.SL_SNAP = snap
+    # an unfinished game from an older version starts again on a new board; the points add up only where the host wants that
+    r, g = sl_room(2); g["pos"]["p00"] = 55; r["players"]["p00"]["score"] = 70; r["fresh"] = False; old = g["uid"]; S.sl_upgrade(r); assert r["game"] is g, "today's games go on as they were"
+    [g.pop(k) for k in ("watch", "jumps", "gifts", "hand", "played", "fight")]; S.sl_upgrade(r); g = r["game"]; assert g["uid"] != old and g["phase"] == "play" and g["stp"] == "roll" and set(g["pos"].values()) == {1} and len(g["jumps"]) == 18 and r["players"]["p00"]["score"] == 70
+    assert S.view(r, "tv", None, "")["app"] == S.APP_V and "app" not in S.view(r, "admin", None, ""); [skip(r) for _ in range(9)]; S.ROOMS.pop(r["code"])
+    S.SL_SNAP = snap; calm[0] = False
     for n in (1, 2, 5, 12, 30):
         ts = []
         for _ in range(12):
