@@ -76,6 +76,9 @@ function form() {
     }
     sum();
   });
+  const Q = new URLSearchParams(location.search), want = (Q.get("games") || "").split(",");   // from "What are you celebrating?" on the home page
+  if (Q.get("event")) rf.elements.event.value = Q.get("event").slice(0, 80);
+  for (const x of cards) if (want.includes(x.dataset.g)) { x.querySelector(".pick").checked = true; const m = x.querySelector(".mix"); if (m) m.checked = true }
   sum();
   const bad = (t, el) => { $("#serr").textContent = t; if (el) { el.focus(); el.scrollIntoView({ block: "center" }) } };
   rf.onsubmit = async e => {

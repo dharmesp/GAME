@@ -2234,6 +2234,7 @@ class H(BaseHTTPRequestHandler):
     def file(self, p, cache="no-cache"):
         data = p.read_bytes(); ct = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         if p.suffix in (".html", ".js", ".css"): ct = {"html": "text/html", "js": "text/javascript", "css": "text/css"}[p.suffix[1:]] + "; charset=utf-8"
+        if p.name == "index.html": data = data.replace(b"{BASE}", self.base().encode())   # link previews (WhatsApp) need the picture's full address
         m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         if m and int(m[1]) < len(data):
             a, b = int(m[1]), min(int(m[2] or len(data) - 1), len(data) - 1)

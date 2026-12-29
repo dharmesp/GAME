@@ -1,5 +1,5 @@
 """Plays every game with simulated players.  python tests/test_games.py"""
-import json, os, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json, os, random, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R)); PORT = 8765; B = f"http://127.0.0.1:{PORT}"
@@ -301,6 +301,13 @@ try:
     o = call("/api/open"); rm = next(x for x in o["rooms"] if x["code"] == code)
     assert rm["stars"] and all(set(s) == {"av", "on"} for s in rm["stars"]) and "Zz-Back" not in json.dumps(o), "room list: stars only, no names"
     print("ok home page room list")
+    page = urllib.request.urlopen(B + "/", timeout=30).read().decode(); pic = re.search(r'og:image" content="(https?://[^"]+/share\.jpg)"', page)
+    assert pic and "{BASE}" not in page, "the link preview needs a full address"
+    assert urllib.request.urlopen(B + "/share.jpg", timeout=30).read()[:2] == b"\xff\xd8"
+    ids = {g["id"] for g in call("/api/meta")["games"]}; ev = re.search(r"const EVENTS = (\[.*?\]);\n", page, re.S)[1]
+    evs = [re.findall(r'"(\w+)"', x) for x in re.findall(r'", (\[[^\[\]]*\])\]', ev)]
+    assert len(evs) == 6 and all(len(e) == 5 and set(e) <= ids and not set(e) & {"puran", "whoami"} for e in evs), "home page evenings: real games only, never Puran Pandit or Who Am I?"
+    print("ok home page preview and evenings")
     # customer rooms: the owner makes them and sets the expiry; the customer gets games only, in that one room, until it expires
     PINB = {"pin": "123456"}; soon = lambda ms: S.now() + ms
     err = lambda path, b, want: (lambda x: (_ for _ in ()).throw(AssertionError((path, b, x))) if want not in x.get("error", "") else None)(call(path, b))

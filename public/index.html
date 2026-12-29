@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil: family party games on your TV and phones</title>
 <meta name="description" content="Mehfil turns your TV into a family party game. Questions on the big screen, answers on everyone's phone. For weddings, birthdays, festivals and family nights.">
-<meta property="og:title" content="Mehfil: get the whole family playing"><meta property="og:description" content="Party games on your TV. Everyone plays on their own phone, from Dadi to the kids."><meta name="theme-color" content="#1c0716">
+<meta property="og:title" content="Mehfil: get the whole family playing"><meta property="og:description" content="Party games on your TV. Everyone plays on their own phone, from Dadi to the kids."><meta property="og:type" content="website"><meta property="og:url" content="{BASE}/"><meta property="og:image" content="{BASE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mehfil: a question on the TV, and phones answering it"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c0716">
 <link rel="stylesheet" href="/common.css"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:5rem}body{margin:0;overflow-x:clip;font-size:1.125rem;line-height:1.5}
@@ -37,10 +37,12 @@ h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;text-wrap:balance
 .tv{background:#0d0209;border:1.3cqw solid #3b1a30;border-radius:3cqw;aspect-ratio:16/10;padding:3cqw 3.4cqw;display:flex;flex-direction:column;gap:2cqw;box-shadow:0 3cqw 8cqw #0008}
 .tv .t{display:flex;justify-content:space-between;font-size:2.6cqw;font-weight:700;color:var(--dim)}.tv .q{font-family:var(--show);font-size:5.2cqw;line-height:1.15;text-align:center;margin:auto 0;color:var(--ink)}.tv .q small{display:block;font-family:var(--body);font-weight:500;font-size:3.1cqw;color:var(--dim);margin-top:.8cqw}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;padding-bottom:7.5cqw}.op span{display:flex;align-items:center;gap:1.4cqw;border-radius:1.6cqw;padding:1.3cqw 1.6cqw;font-size:2.75cqw;line-height:1.15;font-weight:700;background:var(--k);color:#fff;opacity:0;transform:translateY(1cqw);transition:opacity .3s,transform .3s,filter .3s}.op b{font-size:2.4cqw}
+.tv svg{flex:1;min-height:0;width:100%;margin-bottom:5cqw}.ph .do{display:grid;place-items:center;align-content:center;gap:.6cqw;border-radius:1.4cqw;background:#3a1530;font-size:2.3cqw;font-weight:800;line-height:1.1}.ph .do i{font-style:normal;font-size:5cqw;line-height:1.1}.done .ph .do{display:none}
+.eq{display:flex;gap:1.2cqw;justify-content:center;align-items:center;height:12cqw;margin-bottom:2cqw}.eq i{width:1.6cqw;height:100%;border-radius:1cqw;background:var(--gold);animation:eq .9s ease-in-out infinite alternate}.eq i:nth-child(3n){background:#ff6fa5;animation-duration:.6s}.eq i:nth-child(3n+1){background:#3fd0bb;animation-duration:.75s}@keyframes eq{from{transform:scaleY(.18)}}
 .op .on{opacity:1;transform:none}.done .op .on:not(.ok){opacity:.28;filter:grayscale(.7)}.done .op .ok{outline:.7cqw solid var(--gold);transform:scale(1.03)}
 .ph{position:absolute;bottom:0;width:17cqw;height:29cqw;background:var(--bg);border:.9cqw solid #6b3558;border-radius:3cqw;padding:1.6cqw;display:grid;grid-template-rows:auto 1fr;gap:1cqw;text-align:center;box-shadow:0 2cqw 4cqw #0009;transition:transform .3s}
 .ph:nth-of-type(2){left:8cqw;transform:rotate(-5deg)}.ph:nth-of-type(3){left:41.5cqw}.ph:nth-of-type(4){right:8cqw;transform:rotate(5deg)}
-.ph .n{font-size:2.2cqw;font-weight:800;line-height:1.2}.ph .n i{display:block;font-style:normal;font-size:4.6cqw}
+.ph .n{font-size:2cqw;font-weight:800;line-height:1.2}.ph .n i{display:block;font-style:normal;font-size:4.6cqw}
 .pd{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw}.pd span{border-radius:1.2cqw;background:var(--k);color:#fff;display:grid;place-items:center;font-weight:800;font-size:2.8cqw;transition:opacity .2s}
 .ph.hit .pd span:not(.me){opacity:.2}.ph .pt{display:none;place-items:center;font-size:3.4cqw;font-weight:800;border-radius:1.4cqw;background:#3a1530;color:var(--dim);line-height:1.1}
 .done .ph .pd{display:none}.done .ph .pt{display:grid}.done .ph .pt.y{background:var(--gold);color:#2a0a1f}
@@ -53,36 +55,54 @@ h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;text-wrap:balance
 .rm .st{color:var(--dim)}.rm .live{color:#4ade80;font-weight:700}.rm .fs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;min-height:2.4rem}.rm .fs .face{--s:2.3rem}.rm .fs .off{opacity:.35;filter:grayscale(1)}.rm .none{color:var(--dim)}
 .rm .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:.6rem}
 /* sections */
-section{padding:clamp(3.5rem,8vw,7rem) 0}
+section{padding:clamp(3rem,6.5vw,5.5rem) 0}
 .cream{background:#fff6e6;color:#2b0f24}.cream h2{color:#b3134f}
 .st3{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem);margin-top:clamp(2rem,4vw,3.5rem)}
 .st3 li{border-top:4px solid var(--k);padding-top:1.1rem}.st3 .n{font-family:var(--show);font-size:3.4rem;line-height:1;color:var(--k)}.st3 h3{font-size:1.5rem;line-height:1.2;margin:.5rem 0 .4rem}
-.secret{margin-top:clamp(2rem,4vw,3.5rem);background:#2b0f24;color:var(--ink);border-radius:26px;padding:clamp(1.4rem,4vw,2.6rem);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1rem,3vw,2.4rem);align-items:center}.secret i{font-style:normal;font-size:clamp(3rem,8vw,6rem);line-height:1}.secret h3{font-size:clamp(1.4rem,1.1rem + 1.2vw,2rem);line-height:1.2;color:var(--gold);margin-bottom:.4rem}
-@media (max-width:48rem){.st3{grid-template-columns:minmax(0,1fr)}.st3 li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:0 .6rem}.st3 .n{grid-row:1/span 2}.st3 h3{margin-top:.2rem}.st3 p{grid-column:2}.secret{grid-template-columns:minmax(0,1fr)}}
-#games h2{color:var(--gold)}#games .lead{margin-top:1rem;color:var(--dim)}
-#gl{columns:3 19rem;column-gap:1.2rem;margin:2.5rem 0}.gp{break-inside:avoid;background:var(--bg2);border-radius:22px;padding:1.3rem 1.3rem .7rem;margin-bottom:1.2rem}.gp h3{font-size:1.35rem;line-height:1.2;color:var(--gold);margin-bottom:.5rem}
-.gp div{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.7rem;padding:.6rem 0;border-top:1px solid var(--line);line-height:1.3}.gp i{font-style:normal;font-size:1.8rem;line-height:1.2;text-align:center}.gp b{display:block}.gp span{color:var(--dim);font-size:1.02rem}
-#why{background:#b3134f;color:#fff}#why h2{max-width:16ch}
-.wy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.6rem,4vw,3rem) clamp(2rem,6vw,5rem);margin-top:clamp(2rem,4vw,3.5rem)}.wy h3{font-size:1.5rem;line-height:1.2;color:#ffd98a;margin-bottom:.35rem}.wy p{max-width:34rem}
+@media (max-width:48rem){.st3{grid-template-columns:minmax(0,1fr)}.st3 li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:0 .6rem}.st3 .n{grid-row:1/span 2}.st3 h3{margin-top:.2rem}.st3 p{grid-column:2}}
+/* try it: three real questions, scored as in the game */
+#try{background:#0b6e61;color:#fff}#try h2{color:#ffd98a}.ty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.8rem,5vw,4.5rem);align-items:center}.ty .lead{margin-top:1rem}
+#tb{background:var(--bg);color:var(--ink);border-radius:28px;padding:clamp(1.1rem,3vw,2rem);min-height:27rem;display:grid;align-content:center;gap:1rem;box-shadow:0 1.4rem 3rem #0005}
+#tb h3{font-size:clamp(1.3rem,1rem + 1.4vw,1.8rem);line-height:1.25;text-align:center;text-wrap:balance}#tb h3 small{display:block;font-weight:500;font-size:1.15rem;color:var(--dim);margin-top:.3rem}#tb h3 .em{display:block;font-size:3rem;line-height:1.3}
+.sts,.an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.sts button,.an button{font:inherit;font-weight:800;border:3px solid transparent;border-radius:18px;color:#fff;cursor:pointer;padding:.7rem .8rem;line-height:1.2}
+.sts button{background:var(--bg2);border-color:var(--line)}.sts button:hover{border-color:var(--gold)}.sts i{display:block;font-style:normal;font-size:2.8rem;line-height:1.25}.an button{background:var(--k);min-height:4.4rem;transition:opacity .25s,transform .25s}.an button:hover:enabled{filter:brightness(1.12)}.an button:disabled{cursor:default}.an.x button{opacity:.35}.an.x .ok{opacity:1;border-color:var(--gold)}.an.x .me{opacity:1}
+.tt{display:flex;justify-content:space-between;gap:1rem;font-weight:800}.tm{height:.6rem;border-radius:1rem;background:#ffffff24;overflow:hidden}.tm i{display:block;height:100%;background:var(--gold);border-radius:1rem;transform-origin:left}
+#ts{text-align:center;min-height:3.2rem}#ts b{color:var(--gold);font-size:1.3rem}#tb>.b{justify-self:center}
+.win{text-align:center;display:grid;gap:.6rem;justify-items:center;position:relative}.win .big{font-size:6rem;line-height:1.1;animation:jump .7s cubic-bezier(.3,1.6,.5,1) 4 alternate}.win .p{font-family:var(--show);font-size:3rem;line-height:1.1;color:var(--gold)}@keyframes jump{from{transform:none}to{transform:translateY(-1.3rem) rotate(9deg) scale(1.08)}}
+/* the four moments: little films drawn in SVG */
+#mo h2{color:var(--gold)}.mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,4vw,3.4rem) clamp(1.2rem,3vw,2.4rem);margin-top:clamp(1.8rem,4vw,3rem)}.mv svg{display:block;width:100%;height:auto;border-radius:22px;border:6px solid #3b1a30;box-shadow:0 1rem 2.4rem #0007}.mv h3{font-size:1.5rem;line-height:1.2;margin:1rem 0 .3rem;color:#ffd98a}
+svg text{font-family:var(--body);font-weight:800;text-anchor:middle}svg .sh{font-family:var(--show);font-weight:400}
+/* games */
+#games{background:var(--bg2)}#games h2{color:var(--gold)}#games .lead{margin-top:1rem;color:var(--dim)}
+#g6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:2.2rem 0 1.4rem}#g6 div{background:var(--k);color:#fff;border-radius:22px;padding:1.2rem;line-height:1.3}#g6 i{display:block;font-style:normal;font-size:3rem;line-height:1.2}#g6 b{display:block;font-size:1.3rem;line-height:1.2;margin:.3rem 0}
+#gl h3{color:var(--gold);font-size:1.3rem;margin:1.6rem 0 .3rem}#gl .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2rem}#gl .gr div{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line);line-height:1.3}#gl .gr i{font-style:normal;font-size:1.6rem;line-height:1.2}#gl .gr b{display:block}#gl .gr span{color:var(--dim)}.mr{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+@media (max-width:52rem){.ty{grid-template-columns:minmax(0,1fr)}#g6,#gl .gr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:40rem){#gl .gr{grid-template-columns:minmax(0,1fr)}#tb{min-height:23rem}.mv{grid-template-columns:repeat(4,84%);gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.25rem;padding:0 1.25rem 1rem;scroll-padding-inline:1.25rem}.mv>div{scroll-snap-align:start}.mv svg{box-shadow:none}#events #ec{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1.25rem;padding:0 1.25rem .4rem}#ec button{flex:none}#g6{gap:.7rem}#g6 div{padding:.9rem;font-size:1rem}#g6 i{font-size:2.4rem}#g6 b{font-size:1.12rem}}
+#why{background:#b3134f;color:#fff}
+.wy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6rem clamp(1.4rem,3vw,2.6rem);margin-top:clamp(1.6rem,3vw,2.6rem)}.wy h3{font-size:1.35rem;line-height:1.2;color:#ffd98a;margin-bottom:.35rem}.wy p{max-width:34rem}
 #events{background:var(--gold);color:#2a0a1f}#events .lead{margin-top:1rem}
-.ev{list-style:none;padding:0;margin-top:clamp(1.6rem,3vw,2.6rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,6vw,5rem)}
-.ev li{border-top:2px solid #2a0a1f38;padding:1rem 0;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.8rem}.ev i{font-style:normal;font-size:2rem;line-height:1.2}.ev b{font-size:1.3rem;line-height:1.25;display:block}
-@media (max-width:46rem){.wy,.ev{grid-template-columns:minmax(0,1fr)}}
+#ec{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.8rem 0 1.2rem}#ec button{font:inherit;font-weight:800;min-height:3rem;padding:.4rem 1.1rem;border-radius:2rem;border:2px solid #2a0a1f;background:none;color:#2a0a1f;cursor:pointer}#ec button:hover{background:#2a0a1f1a}#ec [aria-pressed=true]{background:#2a0a1f;color:#ffd98a}
+#ev{background:var(--bg);color:var(--ink);border-radius:26px;padding:clamp(1.2rem,3vw,2.2rem);display:grid;gap:1.2rem;justify-items:start}#ev h3{font-size:1.6rem;line-height:1.2;color:var(--gold)}#ev ol{list-style:none;padding:0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem}#ev li{background:var(--bg2);border-radius:18px;padding:1rem;line-height:1.3}#ev li i{display:block;font-style:normal;font-size:2.3rem;line-height:1.25}#ev li b{display:block}#ev li span{color:var(--dim)}
+@media (max-width:62rem){#ev ol{grid-template-columns:minmax(0,1fr);gap:.5rem}#ev li{display:grid;grid-template-columns:2.8rem minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.6rem .9rem}#ev li i{font-size:1.9rem}}
+@media (max-width:62rem){.wy{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:40rem){.wy{grid-template-columns:minmax(0,1fr)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,5rem);align-items:start}.two h2+p{margin-top:1rem}
 .two ul{padding:0;list-style:none;margin-top:1.4rem;display:grid;gap:.9rem}.two ul li{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.6rem}
 details{border-bottom:1.5px solid #d9bfae}summary{cursor:pointer;font-weight:800;font-size:1.2rem;padding:.95rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.6rem;line-height:1;color:#b3134f}details[open] summary::after{content:"–"}details p{padding-bottom:1.1rem;max-width:36rem}
 @media (max-width:52rem){.two{grid-template-columns:minmax(0,1fr)}}
-#book{text-align:center}#book h2{color:var(--gold)}#book .lead{margin:1rem auto 1.8rem}.cta{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+#book{text-align:center}#book h2{color:var(--gold)}#book .lead{margin:1rem auto 1.8rem}.cta{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}.cta.l{justify-content:flex-start;margin-bottom:1.4rem}.cta.l .b{margin:0}
 footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:center}footer b{font-family:var(--show);font-weight:400;font-size:1.5rem;color:var(--gold);margin-right:auto}footer a{padding:.6rem 0;color:var(--dim)}footer a:hover{color:var(--ink)}
 @media (max-width:26rem){.jr .b{padding-inline:1rem}.cta .b{width:100%}}
+/* phones: the Request button stays in reach once the first one has scrolled away */
+#stick{display:none}@media (max-width:46rem){#stick{display:block;position:fixed;inset:auto 0 0;z-index:19;padding:.6rem 1.25rem calc(.6rem + env(safe-area-inset-bottom));background:#1c0716f2;border-top:1px solid var(--line);transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}#stick.up{transform:none;visibility:visible}#stick .b{width:100%}body:has(#c:focus) #stick{display:none}footer{padding-bottom:6rem}}
+@media (prefers-reduced-motion:reduce){.eq i,.win .big{animation:none}#stick{transition:none}}
 </style></head>
 <body>
-<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
+<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#try">Try it</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
 <main>
 <div id="hero"><div class="toran" aria-hidden="true"></div><div class="w">
   <div><h1>Get the whole family playing.</h1>
     <p class="lead">Mehfil turns your TV into a party game. Questions come up on the big screen, and everyone answers on their own phone, from Dadi to the kids.</p>
-    <a class="b g big" href="/request">🎉 Request a Game Night</a>
+    <div class="cta l"><a class="b g big" id="req" href="/request">🎉 Request a Game Night</a><a class="b o big" href="#try">▶ Try 3 questions</a></div>
     <form id="f"><label for="c">Got a room code? Join here</label>
       <div class="jr"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="err"><button class="b j">Join the game</button></div>
       <p id="err" role="alert"></p>
@@ -91,30 +111,31 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{displa
 </div></div>
 <div id="open" hidden><div class="w"><h2>Rooms open now</h2><div id="rooms" aria-live="polite"></div></div></div>
 
+<section id="try"><div class="w ty"><div><h2>Go on, try it</h2><p class="lead">Three real questions. Be right for points, be quick for more. Now imagine your whole family racing you.</p></div><div id="tb"></div></div></section>
+
 <section class="cream" id="how"><div class="w"><h2>Ready in the time it takes to make chai</h2>
   <ol class="st3">
     <li style="--k:#b3134f"><span class="n">1</span><h3>Put Mehfil on the TV</h3><p>Open it in the TV's browser, plug in a laptop, or cast it from Chrome. A big QR code appears.</p></li>
     <li style="--k:#a85a00"><span class="n">2</span><h3>Everyone scans</h3><p>Point the phone camera at the code, type a name and pick a funny character, like Disco Dadaji, Captain Pancake or Glycerine Devi. There is no app to install.</p></li>
-    <li style="--k:#0b7567"><span class="n">3</span><h3>Play together</h3><p>Watch the question on the TV and answer on the phone. The faster you are right, the more points you get.</p></li></ol>
-  <div class="secret"><i aria-hidden="true">🤫</i><div><h3>Your star is a secret</h3><p>The TV shows only the characters, never who is behind them. So who keeps beating Papa? Everyone guesses all night, and the real names come out at the end.</p></div></div></div></section>
+    <li style="--k:#0b7567"><span class="n">3</span><h3>Play together</h3><p>Watch the question on the TV and answer on the phone. The faster you are right, the more points you get.</p></li></ol></div></section>
 
-<section id="games"><div class="w"><h2><span id="gn">Lots of</span> games, one evening</h2><p class="lead">Quizzes, songs, proverbs, drawing, acting and old favourites. Pick the ones your family will love and play them in any order.</p>
-  <div id="gl"></div><a class="b g" href="/catalog">📋 See every game and category</a></div></section>
+<section id="mo"><div class="w"><h2>The bits everyone talks about later</h2><div class="mv">
+  <div><div class="f" data-m="snake"></div><h3>Snakes that really bite</h3><p>Shake your phone to roll. Everyone moves at once, and the snakes grab whoever stands too close.</p></div>
+  <div><div class="f" data-m="kite"></div><h3>Draw on your phone, see it on the TV</h3><p>One secret artist, 20 colours, and a whole room shouting guesses.</p></div>
+  <div><div class="f" data-m="ded"></div><h3>A song, just for Nani</h3><p>Guests dedicate a song from their phone. The message fills the TV, then the song plays between games.</p></div>
+  <div><div class="f" data-m="who"></div><h3>So who was Disco Dadaji?</h3><p>All night the TV shows only funny characters. The real names come out at the end.</p></div></div></div></section>
+
+<section id="games"><div class="w"><h2><span id="gn">Lots of</span> games, one evening</h2><p class="lead">Quizzes, songs, proverbs, drawing, acting and old favourites. Play the ones your family will love, in any order.</p>
+  <div id="g6"></div><div id="gl" hidden></div><div class="mr"><button class="b g" id="all" aria-expanded="false" aria-controls="gl">See all the games</button><a class="b o" href="/catalog">📋 Every category</a></div></div></section>
 
 <section id="why"><div class="w"><h2>Phones out, but everyone's together</h2><div class="wy">
-  <div><h3>Every age gets to be the expert</h3><p>Grandparents know the kahevat. Parents know the old songs. The kids know every cartoon. Nobody wins alone for long.</p></div>
-  <div><h3>Quiet cousins join in too</h3><p>With a secret star, no one is put on the spot. Shy people play as boldly as the loud ones.</p></div>
-  <div><h3>Stories come out</h3><p>A proverb, a film line or a song from 1975 starts the "in our time…" stories you will remember longer than the score.</p></div>
-  <div><h3>Fair for big and small teams</h3><p>Play alone or make teams, like bride's side against groom's side. Each team scores with its best answer, so uneven teams are fine.</p></div></div></div></section>
+  <div><h3>Every age is the expert</h3><p>Grandparents know the kahevat, parents the old songs, kids every cartoon.</p></div>
+  <div><h3>Quiet cousins join in</h3><p>With a secret star, shy people play as boldly as the loud ones.</p></div>
+  <div><h3>Stories come out</h3><p>One old song starts the "in our time…" stories you remember longer than the score.</p></div>
+  <div><h3>Fair for every team</h3><p>Bride's side against groom's side? The best answer in each team counts, so uneven teams are fine.</p></div></div></div></section>
 
-<section id="events"><div class="w"><h2>Made for every kind of get-together</h2><p class="lead">Some favourites to start with. You choose the games, the categories and how long it runs.</p>
-  <ul class="ev">
-    <li><i>💍</i><div><b>Weddings and sangeet</b>Gaana Pehchano (Guess the Song), Hum It!, Dumb Charades, and team against team</div></li>
-    <li><i>🎂</i><div><b>Birthdays and anniversaries</b>Who Is Most Likely To, Comedy Darbar, Emoji Cinema</div></li>
-    <li><i>🪔</i><div><b>Diwali, Navratri, Holi, Christmas</b>Tambola, Garba and festival songs, Puran Pandit</div></li>
-    <li><i>👨‍👩‍👧‍👦</i><div><b>Family reunions</b>Kahevat Ka Tadka, Antakshari Buzzer, Quiz Ka Maharaja</div></li>
-    <li><i>🎈</i><div><b>Kids' parties</b>World Tour, Snakes and Ladders, Chitrakaar</div></li>
-    <li><i>☕</i><div><b>Kitty parties, office and community days</b>Filmy Dialogue, Jhooth Bole Kauwa Kaate, Put in Order</div></li></ul></div></section>
+<section id="events"><div class="w"><h2>What are you celebrating?</h2><p class="lead">Tap one for an evening to start from. Change anything you like when you ask for it.</p>
+  <div id="ec" role="group" aria-label="Type of event"></div><div id="ev" aria-live="polite"></div></div></section>
 
 <section class="cream" id="faq"><div class="w two">
   <div><h2>What you need</h2><p>Things you already have at home or at the venue.</p><ul>
@@ -130,6 +151,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{displa
 
 <section id="book"><div class="w"><h2>Bring Mehfil to your event</h2><p class="lead">Tell us about your event and tick the games you like. We contact you to plan it together. You get your own private room and a code to run it, and you can try it as often as you like before the big day.</p>
   <div class="cta"><a class="b g" href="/request">🎉 Request a Game Night</a><a class="b o" href="/catalog">📄 PDF form</a><a class="b o" href="/login/host">🎤 I have an activation code</a></div></div></section>
+<div id="stick"><a class="b g" href="/request">🎉 Request a Game Night</a></div>
 </main>
 <footer><div class="w"><b>Mehfil</b><a href="/request">Request a Game Night</a><a href="/catalog">Available games</a><a href="/login/player">Player login</a><a href="/login/tv">TV login</a><a href="/login/host">Host login</a><a href="/login/admin">Admin login</a><a href="/legal">Privacy and credits</a></div></footer>
 <script src="/common.js"></script>
@@ -141,28 +163,120 @@ async function go(to) { const t = await goRoom(to, c.value); if (t) { err.textCo
 $("#f").onsubmit = e => { e.preventDefault(); go("j") };
 $("#tvb").onclick = () => go("tv");
 
-/* The demo: real questions, played on a loop. With reduced motion it shows one finished round. */
+/* Little films in SVG (400 x 250), on a loop. A() is one animation: values with the moments (0 to 1) they are reached. */
+const A = (at, v, t, dur, x = "") => `<animate attributeName="${at}" values="${v}" keyTimes="${t}" dur="${dur}s" repeatCount="indefinite" ${x}/>`;
+const T = (v, t, dur, type = "translate") => `<animateTransform attributeName="transform" type="${type}" values="${v}" keyTimes="${t}" dur="${dur}s" repeatCount="indefinite"/>`;
+const show = (a, b, dur) => A("opacity", "0;0;1;1;0;0", `0;${a};${Math.min(a + .02, 1)};${b - .02};${b};1`, dur);   // seen between a and b
+const line = (d, c, a, b, w = 7) => `<path d="${d}" pathLength="1" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.02" stroke-dashoffset="1.02">${A("stroke-dashoffset", "1.02;1.02;0;0", `0;${a};${b};1`, 8)}</path>`;
+const say = (x, y, t, a, b, c = "#ffc9dc", ink = "#2a0a1f") => `<g opacity="0">${show(a, b, 8)}<rect x="${x - 62}" y="${y - 19}" width="124" height="28" rx="14" fill="${c}"/><text x="${x}" y="${y}" font-size="15" fill="${ink}">${t}</text></g>`;
+const svg = (still, h) => `<svg viewBox="0 0 400 250" data-still="${still}" aria-hidden="true">${h}</svg>`;
+const FILM = {
+  snake() {
+    const D = 8, C = ["#f6c453", "#f08a5d", "#fff0cf", "#7cc6b2"], k = "0;.5;.55;.6;.68;1", lad = [0, 1, 2, 3, 4, 5].map(i => `<path d="M${64 + i * 9.5},${208 - i * 27} l24,8"/>`).join("");
+    let sq = ""; for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) sq += `<rect x="${c * 50}" y="${200 - r * 50}" width="50" height="50" fill="${C[(c + r * 3) % 4]}"/><text x="${c * 50 + 13}" y="${216 - r * 50}" font-size="11" fill="#5a2a1a">${r * 8 + (r % 2 ? 8 - c : c + 1)}</text>`;
+    const body = (x, y) => `M335,222 C250,232 390,168 300,150 S${x + 70},${y + 40} ${x},${y}`, bd = [[262, 58], [262, 58], [196, 74], [196, 74], [262, 58], [262, 58]], dv = bd.map(p => body(...p)).join(";");
+    return svg(3.2, `${sq}<rect x="150" y="50" width="50" height="50" fill="#d4143c">${A("opacity", ".95;.55;.95", "0;.5;1", 1)}</rect>
+      <g stroke="#7a3b12" stroke-width="6" stroke-linecap="round"><path d="M58,226 L118,54"/><path d="M84,234 L144,62"/>${lad}</g>
+      <g fill="none" stroke-linecap="round"><path d="${body(262, 58)}" stroke="#14532d" stroke-width="25">${A("d", dv, k, D)}</path><path d="${body(262, 58)}" stroke="#2fa35a" stroke-width="18">${A("d", dv, k, D)}</path><path d="${body(262, 58)}" stroke="#f7d154" stroke-width="7" stroke-dasharray="2 17">${A("d", dv, k, D)}</path></g>
+      <g transform="translate(25 232)">${T("25 232;75 232;75 232;125 88;125 88;175 88;175 88;300 158;335 226;335 226", "0;.08;.12;.32;.38;.44;.58;.7;.8;1", D)}<circle cy="-9" r="17" fill="#fff" stroke="#b3134f" stroke-width="3"/><text font-size="21" y="-1">🕺</text></g>
+      <g transform="translate(262 58)">${T(bd.map(p => p.join(" ")).join(";"), k, D)}<path d="M-20,2 l-17,3 m0,0 l-7,-5 m7,5 l-6,6" stroke="#d4143c" stroke-width="3" fill="none" stroke-linecap="round">${A("opacity", "0;1;0", "0;.5;1", .8)}</path><ellipse rx="24" ry="17" fill="#2fa35a" stroke="#14532d" stroke-width="4"/><circle cx="-7" cy="-8" r="6.5" fill="#fff"/><circle cx="7" cy="-8" r="6.5" fill="#fff"/><circle cx="-9" cy="-8" r="3" fill="#111"/><circle cx="5" cy="-8" r="3" fill="#111"/></g>
+      <g opacity="0">${show(.54, .72, D)}<text class="sh" x="215" y="135" font-size="46" fill="#d4143c" stroke="#fff" stroke-width="7" paint-order="stroke" transform="rotate(-8 215 135)">SNAP!</text></g>`);
+  },
+  kite: () => svg(6.6, `<rect width="400" height="250" fill="#fffaf0"/>${line("M340,45 m-22,0 a22,22 0 1 0 44,0 a22,22 0 1 0 -44,0", "#ffb000", .02, .1)}<path d="M200,30 L262,95 L200,170 L138,95 Z" fill="#ff5d8f" opacity="0">${A("opacity", "0;0;1;1", "0;.5;.52;1", 8)}</path>
+      ${line("M200,30 L262,95 L200,170 L138,95 Z", "#b3134f", .12, .3)}${line("M200,30 L200,170", "#1f6fd6", .32, .38, 5)}${line("M138,95 L262,95", "#1f6fd6", .39, .45, 5)}${line("M200,170 C160,195 235,205 195,240", "#0b7d6e", .53, .62, 5)}
+      ${say(80, 60, "🥞 A fish?", .3, .62)}${say(320, 150, "🛌 A diamond?", .44, .76, "#2a0a1f", "#fff")}${say(80, 200, "🕺 KITE! ✓", .68, 1, "#ffb21f")}`),
+  ice: () => svg(6.6, `<rect width="400" height="250" fill="#fffaf0"/>${line("M160,110 L200,215 L240,110", "#a85a00", .02, .16)}${line("M172,140 L228,140 M184,172 L216,172", "#a85a00", .17, .26, 4)}<path d="M150,110 C140,30 260,30 250,110 Z" fill="#ff9ec0" opacity="0">${A("opacity", "0;0;1;1", "0;.46;.48;1", 8)}</path>${line("M150,110 C140,30 260,30 250,110 Z", "#d81f5f", .27, .43)}${line("M200,40 m-9,-9 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0", "#d4143c", .5, .58)}
+      ${say(80, 70, "🥞 A carrot?", .16, .5)}${say(325, 120, "🕺 ICE CREAM! ✓", .6, 1, "#ffb21f")}`),
+  ded() {
+    const pet = [30, 75, 120, 170, 225, 270, 320, 370].map((x, i) => `<g>${T(`${x} -20;${x + (i % 2 ? 25 : -25)} 270`, "0;1", 4 + i % 3)}<ellipse rx="7" ry="4.5" fill="${i % 2 ? "#ffb21f" : "#ff6fa5"}" transform="rotate(${i * 40})"/></g>`).join("");
+    const bars = [...Array(17)].map((_, i) => `<rect x="${66 + i * 16}" width="9" rx="4" y="150" height="30" fill="${["#ffb21f", "#ff6fa5", "#3fd0bb"][i % 3]}">${A("height", "12;64;20;50;12", "0;.25;.5;.75;1", .8 + i % 4 * .17)}${A("y", "160;134;156;141;160", "0;.25;.5;.75;1", .8 + i % 4 * .17)}</rect>`).join("");
+    return svg(2.5, `<defs><radialGradient id="dg"><stop offset="0" stop-color="#8a1c5c"/><stop offset="1" stop-color="#1c0716"/></radialGradient></defs><rect width="400" height="250" fill="url(#dg)"/>${pet}
+      <g>${A("opacity", "0;1;1;0;0;0", "0;.06;.58;.62;.98;1", 8)}<text x="200" y="66" font-size="17" fill="#f3c9dd">A song for</text><text class="sh" x="200" y="128" font-size="62" fill="#ffc654">Nani</text><text x="200" y="168" font-size="21" fill="#fff">“Happy 70th! Come and dance.”</text><text x="200" y="204" font-size="16" fill="#f3c9dd">with love from Captain Pancake 🥞</text></g>
+      <g opacity="0">${show(.62, .99, 8)}<text x="200" y="66" font-size="17" fill="#f3c9dd">Now playing for</text><text class="sh" x="200" y="112" font-size="42" fill="#ffc654">Nani 💛</text>${bars}</g>`);
+  },
+  who() {
+    const con = [...Array(14)].map((_, i) => `<rect width="8" height="12" rx="2" fill="${["#ffb21f", "#3fd0bb", "#ff6fa5", "#fff"][i % 4]}" opacity="0">${A("opacity", "0;0;1;1;0", "0;.5;.52;.92;1", 6)}${A("x", `200;200;${15 + i * 28};${15 + i * 28}`, "0;.5;.72;1", 6)}${A("y", `120;120;${20 + i * 37 % 90};${225 + i % 3 * 12}`, "0;.5;.68;1", 6)}</rect>`).join(""), flip = v => T(v, "0;.44;.5;.56;1", 6, "scale");
+    return svg(4.4, `<defs><radialGradient id="wg"><stop offset="0" stop-color="#126b60"/><stop offset="1" stop-color="#1c0716"/></radialGradient></defs><rect width="400" height="250" fill="url(#wg)"/><text class="sh" x="200" y="40" font-size="25" fill="#ffc654">Who was Disco Dadaji?</text>
+      <g transform="translate(200 145)"><g>${flip("1 1;1 1;0 1;0 1;0 1")}<rect x="-85" y="-82" width="170" height="164" rx="20" fill="#3a1530" stroke="#ffb21f" stroke-width="4"/><text y="22" font-size="76">🕺</text><text y="60" font-size="18" fill="#fff">1st place</text></g>
+      <g transform="scale(0 1)">${flip("0 1;0 1;0 1;1 1;1 1")}<rect x="-85" y="-82" width="170" height="164" rx="20" fill="#ffb21f"/><text y="-30" font-size="18" fill="#2a0a1f">It was…</text><text class="sh" y="24" font-size="52" fill="#b3134f">Nani!</text><text y="62" font-size="30">👵🎉</text></g></g>${con}`);
+  }
+};
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const still = v => { v.pauseAnimations(); v.setCurrentTime(+v.dataset.still) };   // with reduced motion: one good picture, not moving
+const seen = new IntersectionObserver(es => es.forEach(e => { const v = $("svg", e.target); if (e.isIntersecting) { if (!v._on) { v._on = 1; v.setCurrentTime(0) } v.unpauseAnimations() } else v.pauseAnimations() }), { threshold: .3 });
+$$(".f").forEach(f => { f.innerHTML = FILM[f.dataset.m](); const v = $("svg", f); if (calm) still(v); else { v.pauseAnimations(); v.setCurrentTime(+v.dataset.still); seen.observe(f) } });
+
+/* The top picture: an evening on a loop. p = what each phone does: a letter, or [emoji, words]. */
+const K = ["#d81f5f", "#1f6fd6", "#0b7d6e", "#a85a00"], WHO = [["🕺", "Disco Dadaji"], ["🥞", "Captain Pancake"], ["🛌", "Queen of Naps"]], sc = $(".sc"), phs = $$(".ph");
 const DEMO = [
-  { g: "Kahevat Ka Tadka", q: "દૂધનો દાઝ્યો…", s: "Once burnt by milk…", o: ["he only eats ice cream", "he blows even on buttermilk", "he blocks the milkman", "he only drinks Thums Up"], a: 1, p: [1, 2, 1], w: [150, 0, 90] },
-  { g: "Kids & Everyone", q: "What is Harry Potter's owl called?", o: ["Hedwig", "Dobby", "Crookshanks", "Scabbers"], a: 0, p: [1, 0, 0], w: [0, 140, 110] },
-  { g: "World Tour", q: "🇯🇵", s: "Which country has this flag?", o: ["China", "South Korea", "Vietnam", "Japan"], a: 3, p: [3, 3, 1], w: [100, 145, 0] }];
-const K = ["#d81f5f", "#1f6fd6", "#0b7d6e", "#a85a00"], WHO = [["👑", "Star 1"], ["🕶️", "Star 2"], ["💃", "Star 3"]], sc = $(".sc"), phs = [...document.querySelectorAll(".ph")];
+  { g: "Kahevat Ka Tadka", n: "Question 4 of 10", q: "દૂધનો દાઝ્યો…", s: "Once burnt by milk…", o: ["he only eats ice cream", "he blows even on buttermilk", "he blocks the milkman", "he only drinks Thums Up"], a: 1, p: [1, 2, 1], w: [150, 0, 90] },
+  { g: "Gaana Pehchano", n: "Song 2 of 8", eq: 1, q: "Which film is this song from?", p: [2, 2, 0], w: [135, 210, 0] },
+  { g: "Chitrakaar", n: "Turn 3 of 6", film: "ice", p: [["💬", "Guessing"], ["💬", "Guessing"], ["🖍️", "Drawing"]], w: [120, 60, 80] },
+  { g: "World Tour", n: "Question 7 of 10", img: "/flags/jp.svg", q: "Whose flag is this?", o: ["China", "South Korea", "Vietnam", "Japan"], a: 3, p: [3, 3, 1], w: [100, 145, 0] },
+  { g: "Snakes and Ladders", n: "First to 100", film: "snake", p: [["👆", "Tap fast!"], ["🎲", "Shake!"], ["🪜", "Climb!"]], w: ["Ouch!", "+6", "+14"] }];
 function scene(d) {
   sc.classList.remove("done");
-  $(".tv").innerHTML = `<div class="t"><span>${esc(d.g)}</span><span>Question 4 of 10</span></div><div class="q">${esc(d.q)}${d.s ? `<small>${esc(d.s)}</small>` : ""}</div><div class="op">${d.o.map((o, i) => `<span style="--k:${K[i]}" class="${i === d.a ? "ok" : ""}"><b>${"ABCD"[i]}</b>${esc(o)}</span>`).join("")}</div>`;
-  phs.forEach((p, n) => { p.classList.remove("hit"); p.innerHTML = `<div class="n"><i>${WHO[n][0]}</i>${WHO[n][1]}</div><div class="pd">${K.map((k, i) => `<span style="--k:${k}" class="${i === d.p[n] ? "me" : ""}">${"ABCD"[i]}</span>`).join("")}</div><div class="pt ${d.w[n] ? "y" : ""}">${d.w[n] ? "+" + d.w[n] : "Oops!"}</div>` });
+  $(".tv").innerHTML = `<div class="t"><span>${esc(d.g)}</span><span>${d.n}</span></div>${d.film ? FILM[d.film]() : `<div class="q">${d.eq ? `<div class="eq">${"<i></i>".repeat(13)}</div>` : ""}${d.img ? `<img src="${d.img}" alt="" style="height:12cqw;border-radius:1cqw;display:block;margin:0 auto 1.4cqw">` : ""}${esc(d.q)}${d.s ? `<small>${esc(d.s)}</small>` : ""}</div>`}${d.o ? `<div class="op">${d.o.map((o, i) => `<span style="--k:${K[i]}" class="${i === d.a ? "ok" : ""}"><b>${"ABCD"[i]}</b>${esc(o)}</span>`).join("")}</div>` : ""}`;
+  phs.forEach((p, n) => { const w = d.w[n], x = d.p[n]; p.classList.remove("hit"); p.innerHTML = `<div class="n"><i>${WHO[n][0]}</i>${WHO[n][1]}</div>${Array.isArray(x) ? `<div class="do"><i>${x[0]}</i>${x[1]}</div>` : `<div class="pd">${K.map((k, i) => `<span style="--k:${k}" class="${i === x ? "me" : ""}">${"ABCD"[i]}</span>`).join("")}</div>`}<div class="pt ${w && w !== "Ouch!" ? "y" : ""}">${typeof w === "string" ? w : w ? "+" + w : "Oops!"}</div>` });
 }
 (async () => {
-  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   for (let i = 0; ; i = (i + 1) % DEMO.length) {
-    const d = DEMO[i]; scene(d); const os = [...document.querySelectorAll(".op span")];
+    const d = DEMO[i]; scene(d); const os = $$(".op span");
     if (calm) { os.forEach(o => o.classList.add("on")); sc.classList.add("done"); return }
-    await sleep(900); for (const o of os) { o.classList.add("on"); await sleep(280) }
-    for (const n of [i % 3, (i + 1) % 3, (i + 2) % 3]) { await sleep(480); phs[n].classList.add("hit") }
-    await sleep(900); sc.classList.add("done"); await sleep(3600);
-    while (document.hidden) await sleep(1000);
+    if (d.film) { await sleep(d.film === "snake" ? 4700 : 5200); sc.classList.add("done"); await sleep(2700) }
+    else {
+      await sleep(d.o ? 800 : 1800); for (const o of os) { o.classList.add("on"); await sleep(260) }
+      for (const n of [i % 3, (i + 1) % 3, (i + 2) % 3]) { await sleep(450); phs[n].classList.add("hit") }
+      await sleep(800); sc.classList.add("done"); await sleep(2700);
+    }
+    while (document.hidden || scrollY > innerHeight * 1.5) await sleep(700);
   }
 })();
+
+/* Try it: real questions from the game. Nothing is sent or saved. */
+const TRY = [
+  { g: "Kahevat Ka Tadka", h: "દૂધનો દાઝ્યો…<small>Once burnt by milk…</small>", o: ["he only eats ice cream", "he blows even on buttermilk", "he blocks the milkman", "he only drinks Thums Up"], a: 1, t: "Overcautious after one bad experience. Everyone has an uncle like this." },
+  { g: "Emoji Cinema", h: `<span class="em">🚂💑🌾🎸</span>Which film is this?`, o: ["Jab We Met", "Chennai Express", "Dilwale Dulhania Le Jayenge", "Swades"], a: 2, t: "1995, Raj and Simran, and that train." },
+  { g: "Quiz Ka Maharaja", h: "How many hearts does an octopus have?", o: ["One", "Two", "Eight, one per arm", "Three"], a: 3, t: "Its blood is blue, too." }];
+const STAR = [["🕺", "Disco Dadaji"], ["🥞", "Captain Pancake"], ["🛌", "Queen of Naps"], ["👮", "Inspector Idli"]], tb = $("#tb"); let me = 0, pts = 0, right = 0;
+function tryStart() {
+  pts = right = 0; tb.innerHTML = `<h3>First, pick your secret star</h3><div class="sts">${STAR.map(([e, n], i) => `<button data-i="${i}"><i aria-hidden="true">${e}</i>${n}</button>`).join("")}</div>`;
+  $(".sts").onclick = e => { const b = e.target.closest("button"); if (b) { me = +b.dataset.i; tryAsk(0) } };
+}
+function tryAsk(n) {
+  const q = TRY[n], SEC = 20;
+  tb.innerHTML = `<div class="tt"><span>${STAR[me][0]} ${pts} points</span><span>${n + 1} of ${TRY.length}</span></div><div class="tm"><i></i></div><h3 tabindex="-1">${q.h}</h3><div class="an">${q.o.map((o, i) => `<button data-i="${i}" style="--k:${K[i]}">${esc(o)}</button>`).join("")}</div><div id="ts" role="status"></div>`;
+  $("h3", tb).focus({ preventScroll: true }); $("h3", tb).style.outline = "none";
+  const t0 = performance.now(), run = $(".tm i").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: SEC * 1000, fill: "forwards" });
+  $(".an").onclick = e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return; const i = +b.dataset.i, ok = i === q.a, got = ok ? 100 + Math.round(50 * Math.max(0, 1 - (performance.now() - t0) / 1000 / SEC)) : 0;
+    run.pause(); pts += got; right += ok; $(".an").classList.add("x"); $$(".an button").forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add("ok") }); b.classList.add("me");
+    $("#ts").innerHTML = `<b>${ok ? `Right! +${got}` : "Oops! Fooled you."}</b><br>${esc(q.t)}`;
+    tb.insertAdjacentHTML("beforeend", `<button class="b g">${n + 1 < TRY.length ? "Next question" : "See my score"}</button>`); const nx = tb.lastElementChild; nx.onclick = () => n + 1 < TRY.length ? tryAsk(n + 1) : tryEnd(); nx.focus({ preventScroll: true });
+  };
+}
+function tryEnd() {
+  tb.innerHTML = `<div class="win"><span class="big" aria-hidden="true">${STAR[me][0]}</span><h3 tabindex="-1">${STAR[me][1]}</h3><div class="p">${pts} points</div><p>${["Bring your family. You will need them!", "One right. The kids would like a rematch.", "Two right. Papa should be worried.", "All three right! Somebody stop this star."][right]}</p><div class="cta"><a class="b g" href="/request">🎉 Play it with my family</a><button class="b o" id="tg">Try again</button></div></div>`;
+  $("#tg").onclick = tryStart; const h = $("h3", tb); h.style.outline = "none"; h.focus({ preventScroll: true });
+}
+tryStart();
+
+/* Pick your event: a ready-made evening that opens the request form with its games ticked. Never Puran Pandit or Who Am I? here: a host adds those on purpose. */
+const EVENTS = [["💍", "Wedding or sangeet", ["antakshari", "song", "charades", "likely", "emoji"]], ["🎂", "Birthday or anniversary", ["likely", "quip", "emoji", "draw", "snakes"]], ["🪔", "Diwali or another festival", ["tambola", "song", "kahevat", "kbc", "snakes"]],
+  ["👨‍👩‍👧‍👦", "Family reunion", ["kahevat", "antakshari", "kbc", "draw", "snakes"]], ["🎈", "Kids' party", ["world", "draw", "order", "emoji", "snakes"]], ["☕", "Office or kitty party", ["dialogue", "bluff", "order", "world", "tambola"]]];
+const secsOf = g => 29 + (g.kind === "tambola" || g.kind === "snakes" ? 1 : g.n) * g.per;
+function evening(i) {
+  const [e, t, ids] = EVENTS[i], gs = ids.map(id => META.games.find(g => g.id === id)).filter(Boolean);
+  $$("#ec button").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  $("#ev").innerHTML = `<h3>${e} ${esc(t)}: ${gs.length} games, about ${Math.round(gs.reduce((n, g) => n + secsOf(g), 0) / 60)} minutes</h3><ol>${gs.map(g => `<li><i aria-hidden="true">${g.icon}</i><p><b>${esc(g.name)}</b><span>${esc(g.tag || "")}</span></p><small>${Math.max(1, Math.round(secsOf(g) / 60))} min</small></li>`).join("")}</ol><a class="b g" href="/request?${new URLSearchParams({ event: t, games: gs.map(g => g.id).join(",") })}">🎉 Request this evening</a>`;
+}
+$("#ec").innerHTML = EVENTS.map(([e, t]) => `<button type="button" aria-pressed="false">${e} ${t}</button>`).join("");
+$("#ec").onclick = e => { const b = e.target.closest("button"); if (b && META) evening($$("#ec button").indexOf(b)) };
+
+/* Phones: the Request bar shows once the first button is above the screen, until the last one comes into view. */
+let past = false, end = false; const bar = () => $("#stick").classList.toggle("up", past && !end);
+new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.top < 0; bar() }).observe($("#req"));
+new IntersectionObserver(([e]) => { end = e.isIntersecting; bar() }).observe($("#book .cta"));
 
 /* Rooms list, on the home Wi-Fi only (the server sends none on the internet). Shows stars only, never real names. */
 function card(r) {
@@ -184,7 +298,12 @@ $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) 
 (async () => {
   await loadMeta();
   $("#gn").textContent = META.games.length;
-  $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<div class="gp"><h3>${t}</h3>${gs.map(g => `<div><i>${g.icon || "🎲"}</i><p><b>${esc(g.name)}${g.en ? ` <small>· ${esc(g.en)}</small>` : ""}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
+  const BEST = ["snakes", "song", "kahevat", "draw", "bluff", "kbc"], C6 = ["#0b7d6e", "#c2185b", "#a85a00", "#1f6fd6", "#7b3fb5", "#b8371f"], G = id => META.games.find(g => g.id === id);
+  $("#g6").innerHTML = BEST.map(G).filter(Boolean).map((g, i) => `<div style="--k:${C6[i]}"><i aria-hidden="true">${g.icon}</i><b>${esc(g.name)}</b>${esc(g.tag || "")}</div>`).join("");
+  $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<h3>${t}</h3><div class="gr">${gs.map(g => `<div><i aria-hidden="true">${g.icon || "🎲"}</i><p><b>${esc(g.name)}${g.en ? ` <small>· ${esc(g.en)}</small>` : ""}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
+  const all = $("#all"), lab = () => { const o = !$("#gl").hidden; all.textContent = o ? "Show fewer" : `See all ${META.games.length} games`; all.setAttribute("aria-expanded", o) };
+  all.onclick = () => { $("#gl").hidden = !$("#gl").hidden; lab(); if ($("#gl").hidden) $("#games").scrollIntoView() }; lab();
+  evening(0);
   rooms();
 })();
 </script></body></html>
