@@ -165,8 +165,8 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 #dbox{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55rem}
 .dlist{flex:1;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:0;overscroll-behavior:contain}
 .dfull{margin:0;text-align:center}
-#dsh{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#dsh[hidden]{display:none}@keyframes dshf{from{opacity:0}}
-.dshb{width:100%;max-width:34rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1.1rem 1.1rem max(1.1rem,env(safe-area-inset-bottom));display:grid;gap:.6rem;box-shadow:0 -1rem 3rem #0008;animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}@keyframes dshu{from{transform:translateY(100%)}}
+#dsh{position:fixed;inset:0;z-index:70;background:#0009;box-shadow:0 0 0 100vmax #0009;display:flex;align-items:flex-start;justify-content:center;animation:dshf .15s}#dsh[hidden]{display:none}@keyframes dshf{from{opacity:0}}
+.dshb{width:100%;max-width:34rem;max-height:100%;overflow-y:auto;background:var(--bg);border-radius:0 0 22px 22px;padding:max(1rem,env(safe-area-inset-top)) 1.1rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem;box-shadow:0 1rem 3rem #0008;animation:dshd .22s cubic-bezier(.2,1.2,.4,1)}@keyframes dshd{from{transform:translateY(-100%)}}@keyframes dshu{from{transform:translateY(100%)}}
 .dshb .dsong{margin:0;display:grid;font-size:1.25rem}.dshb .dsong small{color:var(--dim);font-size:.9rem}.dshb label{font-weight:700}.dshb .row{display:flex;gap:.6rem}.dshb .row button{flex:1}.dshb .row .go{flex:2}
 #dmsg{margin:0;color:var(--red);font-weight:700;min-height:1.2em;font-size:.95rem}
 .dlist button{text-align:left}.dlist button[data-dk]:not(.yt){display:flex;align-items:center;gap:.7rem;min-height:2.8rem;padding:.3rem .3rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;font-size:1.02rem;line-height:1.2}.dlist [data-dk]:not(.yt) span{flex:0 1 auto;min-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist [data-dk]:not(.yt) small{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist [data-dk]:not(.yt)::after{content:"💌";flex:none;font-size:1.15rem}.dlist [data-dk]:disabled::after{content:"✓"}.dlist button small{color:var(--dim);font-size:.85rem;font-weight:500}.dlist .yt{margin-top:.35rem}.dlist p{margin:.6rem 0 0}
@@ -291,8 +291,11 @@ function dsheet(x) {
   let o = $("#dsh"); if (!o) { o = document.createElement("div"); o.id = "dsh"; document.body.append(o); o.addEventListener("click", e => { if (e.target === o) dsheet0() }) }
   dpick = x;
   o.innerHTML = `<div class="dshb" role="dialog" aria-modal="true" aria-label="Dedicate ${esc(x.a)}"><p class="dsong"><b>💌 ${esc(x.a)}</b>${x.film ? `<small>${x.k[0] === "y" ? "▶️" : "🎬"} ${esc(x.film)}</small>` : ""}</p><label for="dto">Who is it for?</label><input id="dto" maxlength="24" placeholder="Type their name" autocomplete="off" enterkeyhint="send" value="${esc(store.get("dto") || "")}"><div class="who">${["Everyone", "Mum and Dad", "Grandma", "Grandpa", "My love", "Birthday star"].map(w => `<button data-who="${w}">${w}</button>`).join("")}</div><p id="dmsg" role="alert"></p><div class="row"><button data-x="dsh0">Cancel</button><button class="go" data-x="dsend">💌 Send to the TV</button></div></div>`;
-  o.hidden = false; const i = $("#dto"); i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("[data-x=dsend]").click() } }; i.focus(); i.select();
+  o.hidden = false; dfit(); const i = $("#dto"); i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("[data-x=dsend]").click() } }; i.focus(); i.select();
 }
+/* The window sits at the top and never reaches under the keyboard: an iPhone doesn't shrink the page for it, it only says how much is still visible */
+function dfit() { const o = $("#dsh"), v = window.visualViewport; if (o && !o.hidden && v) { o.style.top = v.offsetTop + "px"; o.style.bottom = "auto"; o.style.height = v.height + "px" } }
+if (window.visualViewport) for (const e of ["resize", "scroll"]) visualViewport.addEventListener(e, dfit);
 function dsheet0() { const o = $("#dsh"); if (o) { o.hidden = true; o.innerHTML = "" } dpick = null }
 function dlist() {
   const box = DBOX, dl = box && box.querySelector("#dl"); if (!DS || !dl || !S.ded) return;
