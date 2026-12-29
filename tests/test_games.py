@@ -420,7 +420,7 @@ try:
     v = S.view(dr, "player", ps[2], ""); assert "src" not in json.dumps(v["ded"]) and "Zz-D" not in json.dumps(v["ded"]), "phones see stars, never names or links"
     assert S.view(dr, "tv", None, "")["ded"]["q"][0]["src"].startswith("vid")
     with S.CV: S.ded_tick(dr)
-    n = dr["dnow"]; assert n["pid"] == "d0" and n["ends"] - n["t0"] == S.DED_CAP, "a full song runs until the TV says it ended"
+    n = dr["dnow"]; assert n["pid"] == "d0" and n["ends"] - n["t0"] == S.DED_CAP, "a full song runs until the TV says it ended"; assert n["mo"] and 6000 < n["t0"] - S.now() <= S.DED_MO and S.view(dr, "tv", None, "")["ded"]["now"]["mo"] == 1, "the message comes first, then the song"
     S.ded_report({"room": dr["code"], "k": n["k"], "t0": n["t0"], "dur": 245.5, "at": 10}); assert n["ends"] == n["p0"] + 247000 and n["real"] and abs(S.now() - 10000 - n["p0"]) < 1000
     S.ded_report({"room": dr["code"], "k": "nope", "t0": n["t0"], "done": 1}); assert dr["dnow"] is n, "a stale TV report is ignored"
     S.ded_report({"room": dr["code"], "k": n["k"], "t0": n["t0"], "done": 1}); assert dr["dnow"] is None
@@ -434,7 +434,7 @@ try:
     with S.CV: dr["game"]["phase"] = "end"; dr["game"]["t_end"] = S.now(); dr["game"]["ends"] = None; S.ded_tick(dr)
     assert dr["dnow"] is None and dr.get("dhold"), "the podium has its moment first"
     with S.CV: dr["game"]["t_end"] = S.now() - 13000; S.ded_tick(dr)
-    m = dr["dnow"]; assert m["to"] == "Dadi" and m["real"] and abs((m["t0"] - m["p0"]) - 60000) < 1000 and m["ends"] - m["p0"] == 200000 and not dr.get("dhold"), "then it carries on from where it stopped"
+    m = dr["dnow"]; assert m["to"] == "Dadi" and m["real"] and abs((m["t0"] - m["p0"]) - 60000) < 1000 and m["ends"] - m["p0"] == 200000 and not dr.get("dhold") and "mo" not in m and m["t0"] - S.now() < 3000, "then it carries on from where it stopped, without the message again"
     with S.CV: S.start_game(dr, "kbc", None, 3); S.ded_tick(dr); S.admin(dr, {"do": "dskip"})
     assert not dr.get("dhold"), "skip during a game drops the paused song"
     with S.CV: dr["game"] = None

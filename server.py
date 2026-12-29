@@ -791,12 +791,13 @@ def dedicate(b):
         if it["k"].startswith("y"): yt_keep(it)
         touch(r)
         return {"ok": 1, "msg": "💌 Sent! " + ("It plays next." if i == 0 and not r.get("dnow") else f"It's #{i + 1 + bool(r.get('dnow'))} in the queue.")}
+DED_MO = 7500   # ms the dedication message has the TV to itself
 def ded_tick(r):
     """Play the queue only between games. A game starting pauses the song; once the game is over it carries on from where it stopped."""
     g, dn = r["game"], r.get("dnow")
     if g and g["phase"] != "end":
         if dn:
-            h = {k: v for k, v in dn.items() if k not in ("t0", "ends", "p0", "fail", "real")}
+            h = {k: v for k, v in dn.items() if k not in ("t0", "ends", "p0", "fail", "real", "mo")}
             if dn.get("real") and now() > dn["p0"]: h.update(pos=now() - dn["p0"], dur=dn["ends"] - dn["p0"])   # how far the TV got, and how long the song is
             if not h.get("pos") or h["pos"] < h["dur"] - 8000: r["dhold"] = h; dlog(r, f'paused "{dn["a"]}" for the game')
             r["dnow"] = None; touch(r)
@@ -822,7 +823,8 @@ def ded_tick(r):
         if not e: return
     e.setdefault("kind", "clip"); e.setdefault("src", e.get("audio"))
     if e["kind"] == "clip": touch(r); return   # an old 30-second clip left in a saved queue: skip it, whole songs only
-    e["t0"] = now() + 2500; e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r); dlog(r, f'now playing "{e["a"]}"')
+    if e.get("to") and not e.get("pl") and not e.get("tries"): e["mo"] = 1   # "For Mummy, with love from..." fills the TV first; the song waits for it
+    e["t0"] = now() + (DED_MO if e.get("mo") else 2500); e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r); dlog(r, f'now playing "{e["a"]}"')
 PL_ALL, PL_MINE = "🔀 Mix of everything", "▶️ Added by players"
 def pl_songs():
     """Songs a playlist can use: only ones that play in full without a YouTube search (saved videos and own mp3s)."""
@@ -862,7 +864,7 @@ def ded_retry(r, dn, by_ip=False):
     if dn.get("pl"): dlog(r, f'playlist: skipped "{dn["a"]}", it would not play'); return   # a playlist just moves on to its next song
     k, src = dn["k"], dn["src"]; tries = dn.get("tries", 0) + 1; seen = dn.get("seen", []) + [src]
     def again(v):
-        e = {x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail")}; e.update(src=v, tries=tries, seen=seen)
+        e = {x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail", "mo")}; e.update(src=v, tries=tries, seen=seen)
         r.setdefault("ded", []).insert(0, e); touch(r); dlog(r, f'trying another upload of "{e["a"]}" ({v})')
     if not by_ip:
         YTFAIL[src] = YTFAIL.get(src, 0) + 1
@@ -904,6 +906,7 @@ def ded_view(r, role):
     def pub(d):
         o = {k: d[k] for k in ("k", "a", "film", "to", "pid")}
         if d.get("pl"): o["pl"] = 1
+        if d.get("mo"): o["mo"] = 1
         if "t0" in d: o.update(t0=d["t0"], p0=d.get("p0", d["t0"]), ends=d["ends"], real=d.get("real", d.get("kind", "clip") == "clip"))
         if role == "tv": o.update(kind=d.get("kind", "clip"), src=d.get("src", d.get("audio")))
         return o
