@@ -71,8 +71,8 @@ GAMES = [
       rules="A letter appears. Buzz first, then sing a song that starts with it. The admin judges."),
  dict(id="tambola", en="Bingo", icon="🎱", name="Tambola", tag="Housie, numbers called aloud", kind="tambola", file=None, secs=7, n=1,
       rules="Your ticket is on your phone. Tap numbers as they are called and claim your prizes before anyone else."),
- dict(id="snakes", icon="🐍", name="Snakes and Ladders", tag="Shake your phone to roll", kind="snakes", file=None, secs=7, n=1,
-      rules="Everyone rolls together: shake your phone, or tap. Climb the ladders, dodge the snakes and land exactly on 100. A 6 rolls again!"),
+ dict(id="snakes", icon="🐍", name="Snakes and Ladders", tag="Shake, choose, fight the snakes", kind="snakes", file=None, secs=7, n=1,
+      rules="Shake for two dice and choose one. Tap fast to fight the snakes and climb the ladders. Throw a banana at the leader! Land exactly on 100."),
 ]
 G = {g["id"]: g for g in GAMES}
 SONG_EN = ["English Party Hits", "Hollywood Movie Songs"]
@@ -1396,7 +1396,7 @@ def begin_game(r, gid, pack, n):
         nums = list(range(1, 91)); random.shuffle(nums)
         g.update(items=[dict(q="Tambola", a="")], pool=nums, called=[], tickets={}, claims={}, paused=False); touch(r); return
     if gid == "snakes":
-        g.update(n=1, items=[dict(q="Snakes and Ladders", a="")], pos={}, fin=[], turn=0, stp="roll", roll={}, move={}, news=[], paused=False)
+        g.update(n=1, items=[dict(q="Snakes and Ladders", a="")], pos={}, fin=[], turn=0, stp="roll", roll={}, move={}, news=[], paused=False, hand={}, played={}, fight={}, got={}, slide={}, quick=False, t_step=0); g["jumps"], g["gifts"] = sl_deal()
         set_intro_timer(r, g); touch(r); return
     used = set(r["used"].get(gid, []))
     if gid == "antakshari" and len([x for x in pool if x["key"] not in used]) < n: r["used"][gid] = []; used = set()   # letters come round again
@@ -1685,51 +1685,140 @@ def has_prize(t, prize, called):
     return sum(x in s for x in al) >= 5 if prize == "early5" else all(x in s for x in need[prize])
 
 # ---------------------------------------------------------------- snakes and ladders
-"""Everyone rolls at once, then every star moves together. Two steps take turns inside the "play" phase (g["stp"]): "roll" and "move".
-   The server picks every dice; the TV only draws g["move"]. Everyone starts on square 1 and must land exactly on 100."""
+"""Everyone plays at once. The steps inside the "play" phase (g["stp"]): "roll" (two dice, choose one; play a card first if you like),
+   "cards" (bananas and swaps land; only when there are any), "move" (the stars walk), then "fight" (tap to beat the snake or climb the ladder)
+   and "slide" when someone stopped on one. The server decides everything; the TV only draws it. Start on 1, land exactly on 100."""
 LADDERS = {4: (14, "Touched Dadi's feet"), 9: (31, "Papa said yes the first time"), 21: (42, "Helped Mummy in the kitchen"), 28: (49, "Got the window seat"), 36: (44, "Found ₹500 in old jeans"),
            51: (67, "No line at the shaadi buffet"), 71: (91, "Rishta approved by everybody"), 80: (98, "Dada's blessing and ₹101 shagun")}
 SNAKES = {17: (7, "Ate the mithai kept for guests"), 26: (6, "Told Mummy the daal has no salt"), 39: (20, "Said 5 minutes, came in an hour"), 47: (27, "Sharmaji's son scored more"), 56: (34, "Spilled chutney on a white kurta"),
           64: (43, "Wrong message in the family group"), 73: (52, "Nazar lag gayi!"), 87: (58, "Mummy picked up the chappal"), 95: (70, "Phone died at 1%"), 99: (60, "Fufaji got upset")}
-SL_JUMP = {**LADDERS, **SNAKES}
-SL_HOP, SL_SLIDE, SL_ROLL, SL_MAX = 210, 1500, 7, 600   # ms per square, ms on a snake or ladder, seconds to roll, seconds for the whole game
+SL_HOP, SL_SLIDE, SL_ROLL, SL_MAX = 180, 1500, 10, 600   # ms per square, ms on a snake or ladder, seconds to roll and choose, seconds for the whole game
+SL_FIGHT, SL_UP, SL_DN = 4.5, 6, 12   # seconds to tap, taps to climb a ladder, taps to beat a snake (4 more after each win, up to 24)
+SL_CARDS = dict(banana=4, rocket=3, shield=2, swap=2)   # how often each card turns up
 SL_PTS = (300, 200, 150, 120)   # 1st, 2nd, 3rd, anyone else who gets home; the rest score their square
-SL_AWARDS = [("🐍", "Snake Charmer", "Bitten {n} times and still smiling", "bit", 2), ("🪜", "Ladder Lover", "Climbed {n} ladders", "up", 2), ("🎲", "Lucky Sixes", "Rolled {n} sixes", "six", 2)]
+SL_AWARDS = [("🐍", "Snake Charmer", "Bitten {n} times and still smiling", "bit", 2), ("🪜", "Ladder Lover", "Climbed {n} ladders", "up", 2), ("💪", "Snake Wrestler", "Fought off {n} snakes", "esc", 2), ("🍌", "Banana Bandit", "Hit {n} stars with a banana", "ban", 1), ("🎲", "Double Trouble", "Rolled {n} doubles", "dbl", 2)]
+
+def sl_xy(n): y, x = divmod(n - 1, 10); return (9 - x if y % 2 else x, y)
+def sl_gap(a, b): (x, y), (p, q) = sl_xy(a), sl_xy(b); return max(abs(x - p), abs(y - q))   # squares between two squares, corners count as one
+def sl_line(a, b): (x, y), (p, q) = sl_xy(a), sl_xy(b); return [(x + (p - x) * i / 8, y + (q - y) * i / 8) for i in range(9)]
+def sl_deal():
+    """A new board for every game: 8 ladders, 10 snakes and 15 presents in random places. No square is used twice, a slide never ends on another one,
+       snake heads keep apart, and snakes and ladders keep as clear of each other as they can, so the board stays readable."""
+    while True:
+        up, dn = [w for _, w in LADDERS.values()], [w for _, w in SNAKES.values()]; random.shuffle(up); random.shuffle(dn); jumps, used, lines, tries = [], {1, 100}, [], 0
+        # the last row always has two snakes; the rest go one to each part of the board, and the ladders start all over it
+        want = [("s", 95, 99), ("s", 91, 94)] + [("s", 14 + i * 9, 24 + i * 9) for i in range(8)] + [("l", 2 + i * 10, 11 + i * 10) for i in range(8)]
+        while want and tries < 1500:
+            tries += 1; kd, lo, hi = want[0]; a = random.randint(lo, hi); b = a + random.randint(9, 26) if kd == "l" else a - random.randint(9, 34)
+            if not 2 <= b <= 98 or a in used or b in used or sl_xy(a)[1] == sl_xy(b)[1] or abs(sl_xy(a)[0] - sl_xy(b)[0]) > 5: continue
+            if kd == "s" and any(sl_gap(a, h) < 2 for h, t, _ in jumps if t < h): continue
+            ln = sl_line(a, b); room = min(((x - p) ** 2 + (y - q) ** 2 for l in lines for x, y in ln for p, q in l), default=9)
+            if room < (1 if tries < 700 else .35 if tries < 1200 else 0): continue
+            used |= {a, b}; lines.append(ln); jumps.append([a, b, (up if kd == "l" else dn).pop()]); want.pop(0)
+        if want: continue
+        gifts, free = [], [n for n in range(4, 98) if n not in used]; random.shuffle(free)
+        for gap in (2, 1):
+            for n in free:
+                if len(gifts) < 15 and n not in gifts and all(sl_gap(n, x) >= gap for x in gifts): gifts.append(n)
+        return jumps, sorted(gifts)
+def sl_board(g):
+    """(jumps: square -> (to, why), near: snake's head -> the squares it can reach, presents)"""
+    J = {a: (b, why) for a, b, why in g["jumps"]}
+    return J, {h: {n for n in range(t + 1, 100) if n not in J and sl_gap(n, h) == 1} for h, (t, _) in J.items() if t < h}, set(g["gifts"])
+SL_SNAP = .35   # how often a snake with someone in reach goes for them (two snakes a turn at most)
+SL_SNAPS = ("Stood too close to the snake", "The snake was hungry", "Tried to pat the snake", "Thought it was a garden hose")
 
 def sl_join(r, g):
-    """Someone who joins in the middle starts level with the last star, not from the bottom."""
+    """Someone who joins in the middle starts level with the last star, not from the bottom. Everyone starts with one card."""
     new = [p for p in r["players"] if p not in g["pos"]]
     if new:
         at = min([g["pos"][p["id"]] for p in active(r) if g["pos"].get(p["id"], 100) < 100], default=1)
-        for p in new: g["pos"][p] = at
-def sl_dice(at):
-    """One dice; a 6 rolls again, unless that would go past 100."""
-    d = [random.randint(1, 6)]
-    if d[0] == 6 and at + 6 < 100:
-        x = random.randint(1, 6)
-        if at + 6 + x <= 100: d.append(x)
-    return d
+        for p in new: g["pos"][p] = at; g["hand"][p] = [sl_card(r)]
+def sl_card(r):
+    c = {k: n for k, n in SL_CARDS.items() if len(active(r)) > 1 or k in ("rocket", "shield")}; return random.choices(list(c), list(c.values()))[0]
+def sl_opts(g, at, two, rocket=False):
+    """What the two dice allow: either one, or both together. A move past 100 has no square."""
+    out, (J, near, gifts) = [], sl_board(g)
+    for d in ([two[:1], two] if two[0] == two[1] else [two[:1], two[1:], two]):
+        n = sum(d) + (5 if rocket and at + sum(d) + 5 <= 100 else 0); to = at + n if at + n <= 100 else None
+        out.append(dict(d=d, n=n, to=to, k="" if to is None else "home" if to == 100 else ("up" if J[to][0] > to else "dn") if to in J else "near" if any(to in x for x in near.values()) else "card" if to in gifts else ""))
+    return out
+def sl_stat(g, pid): return g.setdefault("st", {}).setdefault(pid, dict(bit=0, up=0, dbl=0, esc=0, ban=0, t=[]))
+def sl_step(g, stp, ms, **k): g.update(stp=stp, t_step=now(), ends=now() + ms, **k)
+def sl_upgrade(r):
+    """A game saved by an older version, with one dice and no cards: everyone keeps their square and goes on with the new rules."""
+    g = r.get("game")
+    if not g or g.get("kind") != "snakes" or "jumps" in g: return
+    g["jumps"], g["gifts"] = [[a, b, w] for a, (b, w) in {**LADDERS, **SNAKES}.items()], []; g["st"] = {}
+    g["hand"] = {p: [sl_card(r)] for p in g["pos"]}; g.update(roll={}, move={}, played={}, fight={}, got={}, slide={}, news=[], quick=False, t_step=0)
+    if g["phase"] == "play": sl_turn(r)
 def sl_turn(r):
-    g = r["game"]; sl_join(r, g); g["turn"] += 1; g["dur"] = secs(r, SL_ROLL + (3 if g["turn"] == 1 else 0))
-    g.update(stp="roll", roll={}, move={}, quick=False, t_roll=now(), ends=now() + g["dur"])
-def sl_waiting(r, g): return [p["id"] for p in active(r) if g["pos"].get(p["id"], 1) < 100 and p["id"] not in g["roll"]]
+    g = r["game"]; sl_join(r, g); g["turn"] += 1; g["dur"] = secs(r, SL_ROLL + (5 if g["turn"] == 1 else 0))
+    sl_step(g, "roll", g["dur"], roll={}, move={}, played={}, news=[], fight={}, got={}, slide={}, quick=False)
+def sl_waiting(r, g): return [p["id"] for p in active(r) if g["pos"].get(p["id"], 1) < 100 and (g["roll"].get(p["id"]) or {}).get("o") is None]
+def sl_quick(r, g):
+    if not sl_waiting(r, g) and not g["quick"]: g["quick"] = True; g["ends"] = min(g["ends"], now() + 900)
+def sl_play_card(r, g, pid, c, to):
+    """Use a card during the "roll" step, before choosing a dice. One a turn. Returns why not, or nothing."""
+    pos, hand = g["pos"], g["hand"].get(pid, [])
+    if c not in hand or c not in ("banana", "swap", "rocket") or pid in g["played"] or pid not in sl_waiting(r, g): return "You can't use that now."
+    if c == "rocket":
+        if pos[pid] > 94: return "Too close to 100 for a rocket!"
+        to = None
+    else:
+        if to not in r["players"] or to == pid or to not in pos or pos[to] >= 100: return "Pick another star."
+        if c == "banana" and pos[to] < 2: return "That star is still at the start. Pick another!"
+        if any(x["to"] == to for x in g["played"].values()): return "Someone is already after that star. Pick another!"
+    hand.remove(c); g["played"][pid] = dict(c=c, to=to)
 def sl_move(r):
-    """Time is up, or everyone has rolled: whoever hasn't is rolled for, and all the stars move."""
-    g = r["game"]; sl_join(r, g); st = g.setdefault("st", {}); mv, hits, longest = {}, [], 0
-    for pid in sl_waiting(r, g): g["roll"][pid] = dict(d=sl_dice(g["pos"][pid]), t=10**9, auto=True)
-    for pid, x in sorted(g["roll"].items(), key=lambda z: z[1]["t"]):   # two stars reach 100 together: the faster shake is placed first
-        if pid not in r["players"] or g["pos"][pid] >= 100: continue
-        a = g["pos"][pid]; b = a + sum(x["d"]); b = a if b > 100 else b; c, why = SL_JUMP.get(b, (b, ""))
-        g["pos"][pid] = c; mv[pid] = [a, b, c, x["d"]]; longest = max(longest, (b - a) * SL_HOP + (SL_SLIDE if c != b else 0))
-        s = st.setdefault(pid, dict(bit=0, up=0, six=0, t=[])); s["bit"] += c < b; s["up"] += c > b; s["six"] += x["d"][0] == 6
-        if c != b: hits.append(dict(id=pid, a=b, b=c, t=why))
-        if c == 100: g["fin"].append(pid)
-    hits.sort(key=lambda h: -abs(h["b"] - h["a"]))
-    g.update(stp="move", move=mv, news=hits[:3], more=max(0, len(hits) - 3), t_move=now(), ends=now() + 500 + longest + (2200 if hits else 1300)); touch(r)
+    """Time is up, or everyone has chosen. Bananas and swaps land first, then the stars walk."""
+    g = r["game"]; sl_join(r, g); pos, news = g["pos"], []
+    for pid, x in g["played"].items():
+        to = x["to"]
+        if not to or not all(p in r["players"] and pos[p] < 100 for p in (pid, to)): continue
+        if "shield" in g["hand"].get(to, []): g["hand"][to].remove("shield"); news.append(dict(i="🛡️", id=to, by=pid, up=True, n=pos[to], t="Shield up! Nothing happened")); continue
+        if x["c"] == "banana": pos[to] = max(1, pos[to] - 3); sl_stat(g, pid)["ban"] += 1; news.append(dict(i="🍌", id=to, by=pid, up=False, n=pos[to], t="Slipped on a banana!"))
+        else: pos[pid], pos[to] = pos[to], pos[pid]; news.append(dict(i="🔄", id=pid, by=to, up=True, n=pos[pid], t="Swapped places!"))
+    if not news: return sl_walk(r)
+    sl_step(g, "cards", 3000, news=news); touch(r)
+def sl_walk(r):
+    g = r["game"]; pos, mv, news, longest = g["pos"], {}, [], 0; J, near, gifts = sl_board(g)
+    for pid in sl_waiting(r, g):   # whoever didn't roll or choose: the app does it for them
+        x = g["roll"].setdefault(pid, dict(two=[random.randint(1, 6), random.randint(1, 6)])); ok = [i for i, o in enumerate(sl_opts(g, pos[pid], x["two"])) if o["to"]]
+        x.update(o=random.choice(ok or [0]), t=10**9)
+    for pid, x in sorted(g["roll"].items(), key=lambda z: z[1].get("t", 10**9)):   # two stars reach 100 together: the faster choice is placed first
+        if pid not in r["players"] or pos[pid] >= 100 or x.get("o") is None: continue
+        a, o, st = pos[pid], sl_opts(g, pos[pid], x["two"], g["played"].get(pid, {}).get("c") == "rocket")[x["o"]], sl_stat(g, pid); b = o["to"] or a
+        pos[pid] = b; mv[pid] = [a, b, o["d"]]; longest = max(longest, (b - a) * SL_HOP); st["dbl"] += x["two"][0] == x["two"][1]
+        if b == 100: g["fin"].append(pid)
+        if b == a: continue
+        hand = g["hand"].setdefault(pid, [])
+        if b in gifts and len(hand) < 2: hand.append(sl_card(r)); g["got"][pid] = hand[-1]
+        if b in J and J[b][0] < b and "shield" in hand: hand.remove("shield"); news.append(dict(i="🛡️", id=pid, up=True, n=b, t="The shield stopped the snake!"))
+        elif b in J: up = J[b][0] > b; g["fight"][pid] = dict(up=up, need=SL_UP if up else min(24, SL_DN + 4 * st["esc"]), won=False, to=J[b][0], why=J[b][1])
+    here = {p["id"] for p in active(r)}; hungry = [(h, [p for p in here if pos[p] in sq and p not in g["fight"]]) for h, sq in near.items()]; random.shuffle(hungry)
+    for h, who in [x for x in hungry if x[1] and random.random() < SL_SNAP][:2]:   # a snake snaps at a star resting beside its head
+        pid = random.choice([p for p in who if p not in g["fight"]] or [None]); hand = g["hand"].get(pid, [])
+        if not pid: continue
+        if "shield" in hand: hand.remove("shield"); news.append(dict(i="🛡️", id=pid, up=True, n=pos[pid], t="The shield stopped the snake!"))
+        else: g["fight"][pid] = dict(up=False, need=min(24, SL_DN + 4 * sl_stat(g, pid)["esc"]), won=False, to=J[h][0], why=random.choice(SL_SNAPS), by=h)
+    sl_step(g, "move", 300 + longest + (2200 if news else 500 if g["fight"] else 1100), move=mv, news=news); touch(r)
+def sl_slide(r):
+    """The tapping is over: up the ladder, down the snake, or neither."""
+    g = r["game"]; news, sl = [], {}
+    for pid, f in g["fight"].items():
+        if pid not in r["players"]: continue
+        a = g["pos"][pid]; c, why, st = f["to"], f["why"], sl_stat(g, pid)
+        if f["up"] == f["won"]: g["pos"][pid] = c; sl[pid] = [a, c]; st["up" if f["up"] else "bit"] += 1; news.append(dict(i="🪜" if f["up"] else "🐍", id=pid, up=f["up"], n=c, t=why))
+        else: st["esc"] += f["won"]; news.append(dict(i="💪", id=pid, up=True, n=a, t="Fought off the snake!") if f["won"] else dict(i="🐌", id=pid, up=False, n=a, t="Too slow for the ladder"))
+    news.sort(key=lambda h: -abs(h["n"] - sl.get(h["id"], [h["n"]])[0])); sl_step(g, "slide", 300 + (SL_SLIDE if sl else 0) + 1500, slide=sl, news=news); touch(r)
 def sl_tick(r):
     g = r["game"]
     if g["paused"] or now() < g["ends"]: return
     if g["stp"] == "roll": return sl_move(r)
+    if g["stp"] == "cards": return sl_walk(r)
+    if g["stp"] == "move" and g["fight"]: g["dur"] = secs(r, SL_FIGHT); sl_step(g, "fight", g["dur"], quick=False); return touch(r)
+    if g["stp"] == "fight": return sl_slide(r)
     fin = [p for p in g["fin"] if p in r["players"]]; left = [p for p in active(r) if g["pos"].get(p["id"], 1) < 100]; n = len(fin) + len(left)
     if len(fin) >= (1 if n < 3 else 2 if n < 6 else 3) or (fin and not left) or now() - g["t0"] > secs(r, SL_MAX): return end_game(r)
     sl_turn(r); touch(r)
@@ -1817,13 +1906,30 @@ def play(r, p, b):
                 if tm["id"] == p["team"]: tm["score"] += PRIZES[z][1]
             if z == "house": end_game(r)
             touch(r); return {"ok": 1}
-        elif do == "roll" and k == "snakes":
+        elif do in ("roll", "choose", "card", "tapped") and k == "snakes":
             if g["paused"]: return {"msg": "Paused. One moment…"}
             sl_join(r, g)
-            if g["stp"] != "roll" or b.get("turn") != g["turn"] or pid in g["roll"] or g["pos"][pid] >= 100: return {}
-            g["roll"][pid] = dict(d=sl_dice(g["pos"][pid]), t=now() - g["t_roll"])
-            if not sl_waiting(r, g) and not g["quick"]: g["quick"] = True; g["ends"] = min(g["ends"], now() + 1300)   # long enough to see your own dice
-            touch(r); return {"dice": g["roll"][pid]["d"]}
+            if b.get("turn") != g["turn"]: return {}
+            if do == "tapped":   # the phone counts the taps and says when there are enough
+                f = g["fight"].get(pid)
+                if g["stp"] != "fight" or not f or f["won"] or now() - g["t_step"] < f["need"] * 40: return {}
+                f["won"] = True
+                if all(x["won"] for p2, x in g["fight"].items() if p2 in r["players"]) and not g["quick"]: g["quick"] = True; g["ends"] = min(g["ends"], now() + 700)
+                touch(r); return {"ok": 1}
+            if g["stp"] != "roll" or g["pos"][pid] >= 100: return {}
+            x = g["roll"].get(pid)
+            if do == "roll":
+                if x: return {}
+                x = g["roll"][pid] = dict(two=[random.randint(1, 6), random.randint(1, 6)], o=None)
+                if not any(o["to"] for o in sl_opts(g, g["pos"][pid], x["two"])): x.update(o=0, t=now() - g["t_step"]); sl_quick(r, g)   # both go past 100
+                touch(r); return {"dice": x["two"]}
+            if do == "card":
+                no = sl_play_card(r, g, pid, b.get("c"), b.get("to"))
+                if no: return {"msg": no}
+                touch(r); return {"ok": 1}
+            o = b.get("o")
+            if not x or x["o"] is not None or type(o) is not int or o not in range(len(sl_opts(g, 1, x["two"]))) or not sl_opts(g, g["pos"][pid], x["two"])[o]["to"]: return {}
+            x.update(o=o, t=now() - g["t_step"]); sl_quick(r, g); touch(r); return {"ok": 1}
     elif g["phase"] == "vote" and do == "pick" and pid not in g["ans"]:
         o = next((o for o in g["opts"] if o["id"] == b.get("o")), None)
         if o and pid not in o["by"]: g["ans"][pid] = o["id"]; touch(r); maybe_done(r)
@@ -1879,7 +1985,7 @@ def admin(r, b):
     elif do == "pause" and g and g["kind"] == "tambola": g["paused"] = not g["paused"]; g["ends"] = now() + 3000
     elif do == "pause" and g and g["kind"] == "snakes" and g["phase"] == "play":
         g["paused"] = not g["paused"]
-        if not g["paused"]: g["ends"] = now() + (g["dur"] if g["stp"] == "roll" else 1500)
+        if not g["paused"]: g["ends"] = now() + (g["dur"] if g["stp"] in ("roll", "fight") else 1500)
     elif do == "judge" and g and g["phase"] == "buzzed":
         pid = g["buzzed"]
         if b.get("ok"): g["order"], g["first"] = [pid], pid; award(r, pid, g.get("pts") or 100); reveal(r)
@@ -1981,12 +2087,18 @@ def view(r, role, me, base):
         if ck and ck in VC["ms"]: o["callv"] = f"/voice/{ck}.mp3"
         return s
     if k == "snakes":
-        sl_join(r, g); rolling = g["stp"] == "roll"
-        o.update(stp=g["stp"], turn=g["turn"], paused=g["paused"], fin=g["fin"], pos=g["pos"], done=list(g["roll"]) if rolling else [], news=g["news"], more=g.get("more", 0),
-                 mv0=g.get("t_move"), hop=SL_HOP, slide=SL_SLIDE)
-        if not rolling and (role != "player" or not me): o["move"] = g["move"]
-        if me: o["mine"] = (g["roll"].get(pid) or {}).get("d"); o["mv"] = None if rolling else g["move"].get(pid); o["why"] = SL_JUMP[o["mv"][1]][1] if o["mv"] and o["mv"][1] != o["mv"][2] else ""
-        if role == "tv": o["jumps"] = [[a, b, why] for a, (b, why) in SL_JUMP.items()]
+        sl_join(r, g); stp = g["stp"]; wait = set(sl_waiting(r, g))
+        o.update(stp=stp, turn=g["turn"], paused=g["paused"], fin=g["fin"], pos=g["pos"], done=[p for p in g["roll"] if p not in wait] if stp == "roll" else [p for p, f in g["fight"].items() if f["won"]] if stp == "fight" else [],
+                 news=g["news"], mv0=g["t_step"], hop=SL_HOP, slide=SL_SLIDE)
+        if role != "player" or not me:   # which card or dice somebody has stays on their own phone
+            if stp == "move": o["move"] = g["move"]
+            if stp == "fight": o["fight"] = {p: [f["up"], f.get("by") or (0 if f["up"] else g["pos"].get(p))] for p, f in g["fight"].items()}
+            if stp == "slide": o["slid"] = g["slide"]
+        if me:
+            x = g["roll"].get(pid); at = g["pos"][pid]; pc = g["played"].get(pid)
+            o.update(hand=g["hand"].get(pid, []), played=pc, got=g["got"].get(pid), mv=g["move"].get(pid) if stp not in ("roll", "cards") else None, fight=g["fight"].get(pid) if stp == "fight" else None,
+                     mine=dict(o=x["o"], opts=sl_opts(g, at, x["two"], bool(pc) and pc["c"] == "rocket")) if x and stp == "roll" else None)
+        if role == "tv": o["jumps"], o["gifts"] = g["jumps"], g["gifts"]
         return s
     o["done"] = list(g["text"]) if k == "write" and ph == "play" else g["order"] if k in ("type", "perform") else list(g["ans"])
     if k != "perform" or actor or rv or role == "admin": o["q"] = it["q"]
@@ -2277,7 +2389,7 @@ if __name__ == "__main__":
             for c, r in json.loads(_rooms_f.read_text("utf8")).items():
                 if r.get("cust") or now() - r["v"] < 14 * 86400000:   # customer rooms stay until the owner deletes them
                     if r.get("cust") and not r.get("ded_std"): r["ded_on"] = r["ded_std"] = True   # song dedications are now standard in customer rooms (the owner can still switch them off)
-                    fix_stars(r); r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]; cust_line(r)   # drop games that were removed
+                    fix_stars(r); sl_upgrade(r); r["v"] = now(); ROOMS[c] = r; r["queue"] = [q for q in r.get("queue", []) if q.get("id") in G]; cust_line(r)   # drop games that were removed
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)

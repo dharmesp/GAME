@@ -90,7 +90,9 @@ form input{font-size:1.3rem;padding:.8em .9em}
 .big{border-radius:16px;font-size:1.15rem;padding:.85em 1em}
 /* snakes and ladders */
 .dies{display:flex;gap:1.2rem;justify-content:center}.die{width:7rem;height:7rem;border-radius:1.4rem;background:#fff;border:3px solid #e6dfe8;border-bottom-width:9px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.9rem;place-items:center;animation:dieroll .7s cubic-bezier(.2,1.3,.4,1)}.die+.die{animation-delay:.35s;animation-fill-mode:backwards}.die i{width:1.25rem;height:1.25rem;border-radius:50%;background:#c4174f}.die i.o{visibility:hidden}@keyframes dieroll{from{transform:translateY(-9rem) rotate(-540deg) scale(.4);opacity:0}}
-.shk{font-size:6.5rem;line-height:1;animation:shk .5s infinite}@keyframes shk{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}.slat{font-size:1.1rem}.slat b{font-size:1.5rem}
+.dopt{display:grid;gap:.6rem;width:100%}.dopt button{display:flex;align-items:center;gap:.8rem;text-align:left;font-size:1.2rem;padding:.55rem .9rem;border-radius:18px;width:100%}.dopt span.t{flex:1;line-height:1.2}.dopt small,.crds small,.tgt small{display:block;color:var(--dim);font-weight:600}.dopt .die,.dsm .die{width:3.3rem;height:3.3rem;border-radius:.8rem;border-width:2px;border-bottom-width:5px;padding:.4rem;flex:none}.dopt .die i{width:.6rem;height:.6rem}.dopt .up{border-color:var(--ok)}.dopt .dn{border-color:var(--red)}
+.crds,.tgt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%}.crds>*{display:flex;gap:.5rem;align-items:center;text-align:left;padding:.5rem .7rem;border-radius:16px;font-size:1.02rem;line-height:1.15}.crds div{border:2px dashed var(--line)}.crds i{font-style:normal;font-size:1.9rem;flex:none}.tgt button{display:flex;gap:.5rem;align-items:center;text-align:left;padding:.4rem .5rem;border-radius:16px;font-size:.98rem;line-height:1.15;min-width:0}.tgt span:not(.face){min-width:0;overflow-wrap:anywhere}.tgt .face{flex:none}
+.tapb{width:min(17rem,70vw);height:min(17rem,70vw);border-radius:50%!important;font-size:2rem;line-height:1.1;touch-action:manipulation;user-select:none;-webkit-user-select:none}.tapb:active{transform:scale(.93)}.tapb b{display:block;font-size:3.4rem}.tapbar{width:min(20rem,85vw);height:1.1rem;border-radius:99px;background:var(--line);overflow:hidden}.tapbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .08s}.shk{font-size:6.5rem;line-height:1;animation:shk .5s infinite}@keyframes shk{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}.slat{font-size:1.1rem}.slat b{font-size:1.5rem}
 /* stars, tools, tambola, buzzer on a light page */
 .stars button{border:0;background:none}.stars button:active{transform:scale(.95)}
 .tools [data-c]{border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
@@ -367,7 +369,7 @@ const MO = { ask: isSecureContext && typeof DeviceMotionEvent !== "undefined" &&
 const slCan = g => g && g.kind === "snakes" && g.phase === "play" && g.stp === "roll" && !g.paused && !g.mine && g.pos[S.me.id] < 100 && MO.sent !== g.uid + g.turn;
 async function rollDice() {
   const g = S && S.me && S.game; if (!slCan(g)) return; const k = MO.sent = g.uid + g.turn; buzzy([40, 40, 40, 40, 80]);
-  const r = await send({ do: "roll", turn: g.turn }); if (!r.dice && MO.sent === k) MO.sent = ""; else if (r.dice && S.game && S.game.uid + S.game.turn === k && !S.game.mine) { S.game.mine = r.dice; draw() }
+  const r = await send({ do: "roll", turn: g.turn }); if (!r.dice && MO.sent === k) MO.sent = ""; 
 }
 function motion(e) {   // three hard changes of direction within a second is a shake
   const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
@@ -388,23 +390,45 @@ async function stayAwake(on) {   // shaking isn't touching, so the screen would 
   try { const l = MO.lock = await navigator.wakeLock.request("screen"); l.addEventListener("release", () => { if (MO.lock === l) MO.lock = null }) } catch { setTimeout(() => { if (MO.lock && !MO.lock.release) MO.lock = null }, 5000) }
 }
 const die = n => `<span class="die" role="img" aria-label="${n}">${["000010000", "100000001", "100010001", "101000101", "101010101", "101101101"][n - 1].replace(/./g, c => `<i class="${+c ? "" : "o"}"></i>`)}</span>`;
+const SLP = { aim: "", n: 0, sent: false };   // the card being aimed, and the taps in a fight
+const CARD = { banana: ["🍌", "Banana", "Send a star back 3"], rocket: ["🚀", "Rocket", "5 extra squares"], swap: ["🔄", "Swap", "Change places"], shield: ["🛡️", "Shield", "Works by itself"] };
+function slTap() {   // counted here, so a slow connection doesn't lose taps
+  const g = S && S.game, f = g && g.fight; if (!f || f.won || g.paused || SLP.sent) return;
+  const n = ++SLP.n, b = $(".tapb b"), i = $(".tapbar i"); if (b) b.textContent = Math.max(0, f.need - n); if (i) i.style.width = Math.min(100, n / f.need * 100) + "%"; navigator.vibrate && navigator.vibrate(12);
+  if (n >= f.need) { SLP.sent = true; const t = g.turn, go = async k => { const r = await send({ do: "tapped", turn: t }); if (!r.ok && k && S.game && S.game.turn === t && S.game.fight && !S.game.fight.won) setTimeout(() => go(k - 1), 350) }; go(4) }
+}
+document.addEventListener("pointerdown", e => { if (e.target.closest(".tapb")) { e.preventDefault(); slTap() } });   // every finger counts
+document.addEventListener("click", e => { if (e.detail === 0 && e.target.closest(".tapb")) slTap() });   // keyboard
 function snakes(s, g) {
-  const me = s.me, at = g.pos[me.id] || 1, fin = g.fin.indexOf(me.id), d = g.mine, sum = d ? d.reduce((a, b) => a + b, 0) : 0, m = g.mv;
-  const there = m ? g.mv0 + 250 + (m[1] - m[0]) * g.hop + (m[2] !== m[1] ? g.slide : 0) : 0, moving = m && serverNow() < there;
-  if (moving) { clearTimeout(MO.t); MO.t = setTimeout(() => { if (S && S.me) { draw(); const g2 = S.game; if (g2 && g2.mv && g2.turn === g.turn && m[2] !== m[1]) buzzy(m[2] > m[1] ? [30, 40, 30, 40, 30, 40, 90] : [300, 80, 300]) } }, there - serverNow() + 30) }
-  const where = n => `<p class="slat">You're on square <b>${n}</b>${n < 100 ? ` · ${100 - n} to go` : ""}</p>`;
+  const me = s.me, at = g.pos[me.id] || 1, fin = g.fin.indexOf(me.id), d = g.mine, m = g.mv, pc = g.played, A = id => esc(avOf((s.players.find(p => p.id === id) || { av: "" }).av).name);
+  const there = m && g.stp === "move" ? g.mv0 + 250 + (m[1] - m[0]) * g.hop : 0, moving = serverNow() < there;
+  if (moving) { clearTimeout(MO.t); MO.t = setTimeout(() => S && S.me && draw(), there - serverNow() + 30) }
+  const where = n => `<p class="slat">You're on square <b>${n}</b>${n < 100 ? ` · ${100 - n} to go` : ""}</p>`, dies = x => `<div class="dies">${x.map(die).join("")}</div>`;
   if (g.paused) return mid("⏸️", "Paused", "Back in a moment.");
   if (fin >= 0 && !moving) return mid(["🏆", "🥈", "🥉"][fin] || "🏠", fin ? `You came #${fin + 1}!` : "You won!", "You reached 100. Watch who comes next!");
-  const dies = d ? `<div class="dies">${d.map(die).join("")}</div>` : "";
-  if (m && !moving) {
-    const [a, b, c] = m;
-    if (c > b) return `<div class="mid"><div class="huge">🪜</div><h1>${esc(g.why)}</h1><p>Up you go: ${b} → ${c}</p>${where(c)}</div>`;
-    if (c < b) return `<div class="mid"><div class="huge">🐍</div><h1>${esc(g.why)}</h1><p>Down you slide: ${b} → ${c}</p>${where(c)}</div>`;
-    return `<div class="mid">${dies}<h1>${a === b ? "Too many!" : `You moved ${sum}`}</h1>${a === b ? `<p>You need ${100 - a} or less to land on 100.</p>` : ""}${where(c)}</div>`;
+  if (g.stp === "fight" && g.fight) {
+    const f = g.fight; if (f.won) return mid(f.up ? "🪜" : "💪", f.up ? "Up you go!" : "You beat the snake!", "Look at the TV!");
+    return `<div class="mid"><h1>${f.up ? "🪜 Climb the ladder!" : f.by ? "🐍 It's biting! Get away!" : "🐍 Fight the snake!"}</h1><button class="go tapb">TAP FAST!<b>${f.need}</b></button><div class="tapbar"><i></i></div></div>`;
   }
-  if (d) return `<div class="mid">${dies}<h1>${d.length > 1 ? `A 6! Bonus roll: ${sum} in all` : `You rolled ${sum}`}</h1><p class="dim">Look at the TV!</p></div>`;
-  if (g.stp !== "roll") return mid("👀", "Look at the TV", "You roll in the next turn.");
-  return `<div class="mid"><div class="shk">📱</div><h1>${MO.ok ? "Shake your phone!" : "Roll the dice!"}</h1>${where(at)}${MO.ask ? `<button class="big" data-x="shake">📳 Allow shaking</button>` : ""}<button class="go big" data-x="roll" style="font-size:1.6rem">🎲 Tap to roll</button></div>`;
+  const h = ["cards", "slide", "move"].includes(g.stp) && !moving && g.news.find(x => x.id === me.id || x.by === me.id);
+  if (h) return `<div class="mid"><div class="huge">${h.i}</div><h1>${esc(h.t)}</h1>${h.by ? `<p>${h.i === "🔄" ? `${A(h.id)} ⇄ ${A(h.by)}` : h.id === me.id ? `It came from ${A(h.by)}` : `You aimed at ${A(h.id)}`}</p>` : ""}${where(at)}</div>`;
+  if (g.stp === "move" && m) {
+    if (moving) return `<div class="mid">${dies(m[2])}<h1>You move ${m[1] - m[0]}</h1><p class="dim">Look at the TV!</p></div>`;
+    if (g.got) return `<div class="mid"><div class="huge">${CARD[g.got][0]}</div><h1>You got a card: ${CARD[g.got][1]}!</h1><p>${CARD[g.got][2]}</p>${where(at)}</div>`;
+    return `<div class="mid">${dies(m[2])}<h1>${m[0] === m[1] ? "Too many!" : `You moved ${m[1] - m[0]}`}</h1>${where(at)}</div>`;
+  }
+  if (g.stp !== "roll") return mid("👀", "Look at the TV", g.stp === "fight" ? "Somebody is in trouble!" : "Your next turn comes soon.");
+  if (d && d.o != null) { const o = d.opts[d.o]; return `<div class="mid">${dies(o.d)}<h1>${o.to ? `To square ${o.to}!` : "Too many!"}</h1><p class="dim">${o.to ? "Waiting for the others…" : `You need ${100 - at} or less to land on 100.`}</p></div>` }
+  if (SLP.aim && !pc && g.hand.includes(SLP.aim)) {
+    const L = s.players.filter(p => p.id !== me.id && g.pos[p.id] < 100 && (g.pos[p.id] > 1 || SLP.aim === "swap")).sort((a, b) => g.pos[b.id] - g.pos[a.id]).slice(0, 8);
+    return `<h1 style="font-size:1.5rem;text-align:center">${SLP.aim === "swap" ? "🔄 Change places with…" : "🍌 Throw it at…"}</h1><div class="tgt">${L.map(p => `<button data-sl="to:${p.id}">${face(p.av, "2.5rem")}<span>${esc(avOf(p.av).name)}<small>Square ${g.pos[p.id]}</small></span></button>`).join("") || `<p>Nobody to pick yet. Try again next turn.</p>`}</div><button class="big" data-sl="x:">← Back</button>`;
+  }
+  const cards = pc ? `<p class="slat">${CARD[pc.c][0]} ${pc.c === "rocket" ? "Rocket on: 5 extra squares!" : `${pc.c === "swap" ? "Swapping with" : "Flying at"} ${A(pc.to)}!`}</p>` : "", hand = g.hand.length && (!pc || g.hand.includes("shield")) ? `<div class="crds">${g.hand.filter(c => !pc || c === "shield").map(c => { const [i, n, t] = CARD[c], x = `<i>${i}</i><span>${n}<small>${t}</small></span>`; return c === "shield" ? `<div>${x}</div>` : `<button data-sl="c:${c}">${x}</button>` }).join("")}</div>` : "";
+  if (d) {
+    const T = { up: "🪜 A ladder!", dn: "🐍 A snake!", home: "🏆 Home!", card: "🎁 A free card", near: "👀 A snake is close by" };
+    return `<div class="mid"><h1 style="font-size:1.6rem">Choose your move</h1><div class="dopt">${d.opts.map((o, i) => `<button data-sl="o:${i}" class="${o.k}" ${o.to ? "" : "disabled"}>${o.d.map(die).join("")}<span class="t">${o.to ? `Square ${o.to}` : "Too many"}<small>${o.to ? T[o.k] || `Move ${o.n}` : `Needs ${100 - at} or less`}</small></span></button>`).join("")}</div>${cards}${hand}</div>`;
+  }
+  return `<div class="mid"><div class="shk">📱</div><h1>${MO.ok ? "Shake your phone!" : "Roll the dice!"}</h1>${where(at)}${MO.ask ? `<button class="big" data-x="shake">📳 Allow shaking</button>` : ""}<button class="go big" data-x="roll" style="font-size:1.6rem">🎲 Tap to roll</button>${cards}${hand}</div>`;
 }
 function tambola(s, g) {
   const key = "tk:" + g.uid, m = new Set(JSON.parse(store.get(key) || "[]")), last = g.called[g.called.length - 1];
@@ -435,7 +459,7 @@ function draw() {
     if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
   }
   const sn = g && g.kind === "snakes" && g.phase === "play" ? g : null, tk = sn ? sn.uid + sn.turn + sn.stp : "";
-  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
+  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; SLP.aim = ""; buzzy([50, 60, 50]) } else if (sn && sn.stp === "fight" && sn.fight) { SLP.n = 0; SLP.sent = false; buzzy([90, 40, 90, 40, 90]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
   $("#top").hidden = false; $("#react").hidden = !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
@@ -448,7 +472,7 @@ function draw() {
   fitM();
 }
 setInterval(() => {
-  const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && !(g.kind === "snakes" && (g.stp !== "roll" || g.paused)); b.hidden = !on;
+  const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && !(g.kind === "snakes" && (!["roll", "fight"].includes(g.stp) || g.paused)); b.hidden = !on;
   if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur))); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
 }, 150);
 /* ---- drawing pad ---- */
@@ -510,6 +534,12 @@ document.addEventListener("click", async e => {
   if (d.ord != null) { const i = +d.ord, at = ORD.seq.indexOf(i); if (at >= 0) ORD.seq.splice(at); else ORD.seq.push(i); navigator.vibrate && navigator.vibrate(15); return draw() }
   if (d.x === "ord0") { ORD.seq = []; return draw() }
   if (d.x === "roll") return rollDice();
+  if (d.sl) {   // snakes and ladders: a dice, a card or who to throw it at
+    const g = S.game, [k, v] = d.sl.split(":"); buzzy(25);
+    if (k === "o") { SLP.aim = ""; return send({ do: "choose", o: +v, turn: g.turn }) }
+    if (k === "c" && v !== "rocket") { SLP.aim = v; return draw() }
+    const c = k === "c" ? v : SLP.aim; if (k !== "x") { const r = await send({ do: "card", c, to: k === "to" ? v : null, turn: g.turn }); if (!r.ok) return } SLP.aim = ""; return draw();
+  }
   if (d.x === "shake") return allowShake();
   if (d.x === "fs") return goFull();
   if (d.x === "home0") { store.set("home0", "1"); return draw() }

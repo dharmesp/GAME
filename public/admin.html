@@ -285,7 +285,7 @@ async function share(url, name) {   // the phone's share sheet where it works (h
 const P = id => S.players.find(p => p.id === id) || {}, nm = id => esc(avOf(P(id).av).name);
 const NEXT = { read: "Skip reading ⏭", intro: "Start ▶", play: "Finish round ⏭", vote: "Show results ⏭", buzzed: "Skip and show answer", reveal: "Next ▶", end: "Done ▶", error: "Back", loading: "Loading…" };
 /* ---- once more: the game that just ended, or everything played, from 0 points. It says first whether the questions are new */
-const NEWEACH = { tambola: "Everyone gets a new ticket.", snakes: "New dice, same snakes.", antakshari: "The letters come in a new order." };
+const NEWEACH = { tambola: "Everyone gets a new ticket.", snakes: "A brand new board, with the snakes and ladders in new places.", antakshari: "The letters come in a new order." };
 function againBtns(s) {
   const g = s.game, L = s.played || [], x = L.find(y => g && y.id === g.id && (y.pack || "Mix") === g.pack) || (!g && L[L.length - 1]); if (!L.length || g && g.phase !== "end" && g.phase !== "error") return "";
   const nm = x && esc((META.games.find(y => y.id === x.id) || {}).name || "it");

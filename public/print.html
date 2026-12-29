@@ -49,7 +49,7 @@ function secs(s, x) { return ONE.includes(x.id) ? 9 + (s.per[x.id] || 420) + 20 
 const WHAT = {   // what players do, in a few plain words
   bluff: "Write a fake answer that sounds true, then find the real one.", choice: "Tap the right answer on your phone. Faster = more points.", type: "Type the answer on your phone. Close spelling is OK!",
   buzz: "Be first to buzz, then say the answer out loud.", write: "Write a funny answer, then vote for the best one.",
-  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!", snakes: "Or tap the button. Climb the ladders, dodge the snakes, and be first to land on 100." };
+  likely: "Vote for who in the room fits best. Just for fun!", perform: "One person draws or acts, everyone else guesses.", order: "Tap the 4 things in the right order. Fast and right wins!", tambola: "Mark the numbers on your phone ticket. Shout when you win!", snakes: "Or tap the button. Choose your dice, tap fast to beat the snakes, and be first to land on 100." };
 function page(s, tv, all) {
   const G = id => META.games.find(g => g.id === id) || {};
   const list = all ? [] : s.queue, menu = all ? (s.clips ? META.games : custGames()).map(g => ({ id: g.id })) : list;   // the line-up, or the full catalogue when asked for

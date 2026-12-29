@@ -255,7 +255,7 @@ body.sl{grid-template-rows:minmax(0,1fr)}body.sl header,body.sl #tbar,body.sl #s
 .slt{position:absolute;inset:0}.tok{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transition:transform .2s ease-out,width .3s,height .3s;filter:drop-shadow(0 .2rem .25rem #0008)}
 .tok .face{display:grid;transition:width .3s,height .3s}.tok.mvg{z-index:5}.tok.hp .face{animation:slhop .2s ease-out}@keyframes slhop{50%{transform:translateY(-45%) scale(1.12)}}
 .tok.up{transition:transform 1.2s cubic-bezier(.4,0,.3,1)}.tok.dn{transition:transform 1.3s cubic-bezier(.6,0,.6,1)}.tok.dn .face{animation:slspin 1.3s ease-in}@keyframes slspin{to{transform:rotate(-720deg)}}
-.tok.off{opacity:.4}
+.tok.off{opacity:.4}.tok.ft{z-index:6}.tok.ft .face{animation:slft .22s infinite;border-radius:50%;box-shadow:0 0 0 .3rem var(--red)}.tok.ft.lad .face{box-shadow:0 0 0 .3rem var(--teal)}.tok.ft.wn .face{animation:none;box-shadow:0 0 0 .35rem #35d07f}@keyframes slft{25%{transform:translate(-7%,4%) rotate(-9deg)}75%{transform:translate(7%,-4%) rotate(9deg)}}
 .slx{display:flex;flex-direction:column;gap:1rem;min-width:0;min-height:0;color:var(--ink)}
 .slh{display:flex;align-items:center;gap:1rem}.slh h2{flex:1;min-width:0;font-size:2.5rem;line-height:1.05;color:var(--gold)}.slh img{width:6.2rem;height:6.2rem;border-radius:.7rem;background:#fff}.slh span{font-size:1.2rem;line-height:1.2;color:var(--dim);text-align:center}.slh span b{color:var(--gold);font-size:1.6rem}
 .slc{display:flex;align-items:center;gap:1.2rem;background:var(--bg2);border:.25rem solid #ffb41f55;border-radius:1.6rem;padding:.9rem 1.2rem}.slc>i{font-style:normal;font-size:4rem;line-height:1}.slc.rl>i{animation:slshk .5s infinite}@keyframes slshk{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
@@ -443,7 +443,7 @@ function stage(s) {
   if (g.phase === "error") return `<div><h1>Hmm…</h1><p class="lead">${esc(g.error)}</p></div>`;
   if (g.phase === "intro") return `<div><div style="font-size:11rem;line-height:1.1">${g.icon}</div><h1>${esc(g.name)}${gEn(g)}</h1><p class="lead">${esc(g.rules)}</p></div>`;
   if (g.phase === "end") return podium(g.rank, s.unmask ? "And behind the stars…" : `${esc(g.name)}: winners`, g.awards);
-  if (g.kind === "snakes") return `<div class="sl" data-u="${esc(g.uid)}"><div class="slb">${slBoard(g.jumps)}<div class="slt"></div></div><aside class="slx"><div class="slh"><h2>🐍 Snakes and Ladders</h2><img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span></div><div class="slc"></div><div class="sln"></div><div class="sll"></div></aside></div>`;   // only its parts change, so the stars can walk
+  if (g.kind === "snakes") return `<div class="sl" data-u="${esc(g.uid)}"><div class="slb">${slBoard(g.jumps, g.gifts)}<div class="slt"></div></div><aside class="slx"><div class="slh"><h2>🐍 Snakes and Ladders</h2><img src="/api/qr?room=${s.code}" alt=""><span>Join<br><b>${s.code}</b></span></div><div class="slc"></div><div class="sln"></div><div class="sll"></div></aside></div>`;   // only its parts change, so the stars can walk
   if (g.kind === "tambola") { const c = new Set(g.called), last = g.called[g.called.length - 1]; return `<div style="flex-direction:row;gap:4rem"><section style="display:grid;gap:1rem;justify-items:center"><div class="ball">${last ?? "?"}</div><p class="lead">${g.paused ? "Paused" : g.called.length + " called"}</p></section><section><div class="board">${Array.from({ length: 90 }, (_, i) => `<i class="${i + 1 === last ? "last" : c.has(i + 1) ? "on" : ""}">${i + 1}</i>`).join("")}</div><div class="rest" style="margin-top:1.8rem">${g.prizes.map(p => `<span class="r">${p.by ? F(p.by, "3.6rem") : "🎁"} ${p.name} · ${p.pts}</span>`).join("")}</div></section></div>` }
   const rv = g.phase === "reveal";
   const eq = `<div class="eq">${[.1, .5, .25, .65, .4, .15, .55].map(d => `<i style="animation-delay:-${d}s"></i>`).join("")}</div>`;
@@ -520,19 +520,40 @@ function strip(s, fresh) {
 }
 /* ---- snakes and ladders: the server says where every star goes, this walks them there ---- */
 const slXY = n => { const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) * 10 + 5, 95 - r * 10] };
-function slSnake(a, b, i) {   // a wavy body from head to tail
-  const [x1, y1] = slXY(a), [x2, y2] = slXY(b), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, n = Math.max(2, Math.round(L / 11)), w = i % 2 ? 3 : -3, C = [["#1f9d55", "#0c5a2e"], ["#d6336c", "#7a0f3c"], ["#7048e8", "#3b1f99"], ["#e8590c", "#8f3306"], ["#1c7ed6", "#0b4680"]][i % 5];
-  let d = `M${x1} ${y1}`; for (let k = 0; k < n; k++) { const t = L * (k + .5) / n, e = L * (k + 1) / n, s = k % 2 ? -w : w; d += ` Q${(x1 + ux * t - uy * s * 1.6).toFixed(2)} ${(y1 + uy * t + ux * s * 1.6).toFixed(2)} ${(x1 + ux * e).toFixed(2)} ${(y1 + uy * e).toFixed(2)}` }
-  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${C[1]}" stroke-width="2.5"/><path d="${d}" stroke="${C[0]}" stroke-width="1.8"/><path d="${d}" stroke="#ffffff88" stroke-width=".5" stroke-dasharray=".2 2.2"/><path d="M${x1 - ux * 2} ${y1 - uy * 2}l${-ux * 1.6 - uy * .7} ${-uy * 1.6 + ux * .7}M${x1 - ux * 2} ${y1 - uy * 2}l${-ux * 1.6 + uy * .7} ${-uy * 1.6 - ux * .7}" stroke="#e02424" stroke-width=".45"/></g><circle cx="${x1}" cy="${y1}" r="2.3" fill="${C[0]}" stroke="${C[1]}" stroke-width=".4"/>${[-1, 1].map(k => `<circle cx="${x1 - uy * k * .95 - ux * .5}" cy="${y1 + ux * k * .95 - uy * .5}" r=".72" fill="#fff"/><circle cx="${x1 - uy * k * .95 - ux * .75}" cy="${y1 + ux * k * .95 - uy * .75}" r=".34" fill="#111"/>`).join("")}`;
+const SNC = [["#1f9d55", "#0c5a2e"], ["#d6336c", "#7a0f3c"], ["#7048e8", "#3b1f99"], ["#e8590c", "#8f3306"], ["#1c7ed6", "#0b4680"]];
+const slSnake = (a, b, i) => { const C = SNC[i % 5]; return `<g class="snk" data-a="${a}" data-b="${b}" data-i="${i}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="${C[1]}" stroke-width="2.5"/><path stroke="${C[0]}" stroke-width="1.8"/><path stroke="#ffffff88" stroke-width=".5" stroke-dasharray=".2 2.2"/></g></g>` };
+const slHead = i => { const C = SNC[i % 5]; return `<g class="hd"><path class="tg" d="M2 0h2.2l1-.7M4.2 0l1 .7" fill="none" stroke="#e02424" stroke-width=".45" stroke-linecap="round"/><ellipse rx="2.9" ry="2.35" fill="${C[0]}" stroke="${C[1]}" stroke-width=".4"/><g class="mo"><ellipse cx="1.5" rx="1.6" ry="1.75" fill="#5c0015"/><path d="M1.2-1.65l.5 1 .55-.85zM1.2 1.65l.5-1 .55.85z" fill="#fff"/></g><circle cx="-.3" cy="-1.25" r=".85" fill="#fff"/><circle cx="-.3" cy="1.25" r=".85" fill="#fff"/><circle cx="0" cy="-1.25" r=".42" fill="#111"/><circle cx="0" cy="1.25" r=".42" fill="#111"/></g>` };
+/* The snakes are alive: the body ripples, the head looks at the nearest star, leans at one within reach and lunges in a fight. */
+function slSnakes(t, still) {
+  const g = S && S.game, on = g && g.pos;
+  for (const n of SL.sn) {
+    const { a, b, i } = n, [x1, y1] = slXY(a), [x2, y2] = slXY(b), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; let best = null, bd = 32, bite = false;
+    if (on) for (const id in SL.tok) {
+      const f = g.stp === "fight" && g.fight && g.fight[id], mine = f && !f[0] && f[1] === a, [x, y] = slXY(SL.at[id] || 1), d = Math.hypot(x - x1, y - y1);
+      if (mine) { best = [x, y, d]; bite = !g.done.includes(id); break } if (d < bd && (SL.at[id] || 1) < 100) { bd = d; best = [x, y, d] }
+    }
+    const near = best && best[2] < 15, sway = Math.sin(t * 1.1 + i * 2.1), own = bite && best[2] < 1, chomp = Math.abs(Math.sin(t * 7)), wantA = own ? (y1 < 10 ? 0 : Math.atan2(uy, ux)) : best ? Math.atan2(best[1] - y1, best[0] - x1) || 0 : Math.atan2(-uy, -ux) + sway * .7;
+    let lean = own ? -7.5 + 2.5 * chomp : bite ? Math.max(0, best[2] - 8) + 3 * chomp : near ? 2.2 + 2.4 * Math.max(0, Math.sin(t * 2.3 + i)) ** 6 * 1.6 : best ? 1.6 : 1; if (best && best[2] < 1 && !bite) lean = 0;
+    const da = Math.atan2(Math.sin(wantA - n.r), Math.cos(wantA - n.r)); n.r += still ? da : da * .16; n.l += still ? lean - n.l : (lean - n.l) * (bite ? .5 : .16);
+    const hx = Math.cos(n.r) * n.l, hy = Math.sin(n.r) * n.l, k = Math.max(2, Math.round(L / 11)), N = k * 5, p = [];
+    for (let j = 0; j <= N; j++) { const q = j / N, w = Math.sin(q * Math.PI * k + t * 2.2 + i) * 2.3 * Math.min(1, q * 5, (1 - q) * 5), e = (1 - q) ** 4; p.push([x1 + ux * L * q - uy * w + hx * e, y1 + uy * L * q + ux * w + hy * e]) }
+    let d = `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`; for (let j = 1; j < N; j++) d += `Q${p[j][0].toFixed(2)} ${p[j][1].toFixed(2)} ${((p[j][0] + p[j + 1][0]) / 2).toFixed(2)} ${((p[j][1] + p[j + 1][1]) / 2).toFixed(2)}`; d += `L${p[N][0].toFixed(2)} ${p[N][1].toFixed(2)}`;
+    n.p.forEach(e => e.setAttribute("d", d)); n.h.setAttribute("transform", `translate(${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}) rotate(${(n.r * 57.2958).toFixed(1)}) scale(${bite ? 1.35 : near ? 1.12 : 1})`);
+    n.m.style.opacity = bite || near && Math.sin(t * 2.3 + i) > .55 ? 1 : 0; n.t.style.opacity = !bite && Math.sin(t * 3 + i * 1.7) > (near ? -.2 : .5) ? 1 : 0;
+  }
 }
+let snT = 0;
+function snLoop(t) { if (!SL.uid || !SL.sn.length) { SL.run = false; return } requestAnimationFrame(snLoop); if (t - snT < 45 || document.hidden) return; snT = t; slSnakes(t / 1000, false) }   // about 20 pictures a second: kind to slow TV sticks
+function slWake(root) { const H = root.querySelectorAll(".hd"); SL.sn = [...root.querySelectorAll(".snk")].map((e, j) => ({ a: +e.dataset.a, b: +e.dataset.b, i: +e.dataset.i, p: e.querySelectorAll("g:first-child > path"), h: H[j], m: H[j].querySelector(".mo"), t: H[j].querySelector(".tg"), r: 0, l: 1 })); slSnakes(0, true); if (!SL.run) { SL.run = true; requestAnimationFrame(snLoop) } }
+const slHiss = () => { for (let i = 0; i < 7; i++) tone(2600 + Math.random() * 1800, i * .05, .09, "sawtooth", .035); tone(110, 0, .35, "sawtooth", .12) };
 function slLadder(a, b) {
   const [x1, y1] = slXY(a), [x2, y2] = slXY(b), L = Math.hypot(x2 - x1, y2 - y1), px = -(y2 - y1) / L * 1.7, py = (x2 - x1) / L * 1.7, n = Math.max(3, Math.round(L / 3.4)); let d = "";
   for (let k = 1; k < n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; d += `M${(x - px).toFixed(2)} ${(y - py).toFixed(2)}L${(x + px).toFixed(2)} ${(y + py).toFixed(2)}` }
   const r = `M${x1 - px} ${y1 - py}L${x2 - px} ${y2 - py}M${x1 + px} ${y1 + py}L${x2 + px} ${y2 + py}`;
   return `<g stroke-linecap="round" fill="none"><path d="${r}${d}" stroke="#5b3208" stroke-width="1.5"/><path d="${d}" stroke="#ffc65c" stroke-width=".8"/><path d="${r}" stroke="#e89a2b" stroke-width=".9"/></g>`;
 }
-const slBoard = J => `<svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 100 }, (_, i) => { const n = i + 1, [x, y] = slXY(n), r = Math.floor(i / 10); return `<rect x="${x - 5}" y="${y - 5}" width="10.05" height="10.05" fill="${n === 100 ? "#ffb41f" : ["#fff1cf", "#ffd98a", "#ffc9d6", "#c9efe4"][(i + (r % 2) * 2) % 4]}"/><text x="${x - 4.4}" y="${y - 2.4}">${n}</text>` }).join("")}<text x="${slXY(100)[0] - 2.6}" y="${slXY(100)[1] + 3.4}" style="font-size:5px;opacity:1">🏠</text>${(J || []).filter(j => j[1] > j[0]).map(j => slLadder(j[0], j[1])).join("")}${(J || []).filter(j => j[1] < j[0]).map((j, i) => slSnake(j[0], j[1], i)).join("")}</svg>`;
-const SL = { uid: "", key: "", at: {}, T: [], tok: {} };
+const slBoard = (J, G) => `<svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 100 }, (_, i) => { const n = i + 1, [x, y] = slXY(n), r = Math.floor(i / 10); return `<rect x="${x - 5}" y="${y - 5}" width="10.05" height="10.05" fill="${n === 100 ? "#ffb41f" : ["#fff1cf", "#ffd98a", "#ffc9d6", "#c9efe4"][(i + (r % 2) * 2) % 4]}"/><text x="${x - 4.4}" y="${y - 2.4}">${n}</text>${(G || []).includes(n) ? `<text x="${x - 2.2}" y="${y + 3}" style="font-size:4.4px;opacity:.9">🎁</text>` : ""}` }).join("")}<text x="${slXY(100)[0] - 2.6}" y="${slXY(100)[1] + 3.4}" style="font-size:5px;opacity:1">🏠</text>${(J || []).filter(j => j[1] > j[0]).map(j => slLadder(j[0], j[1])).join("")}${(J || []).filter(j => j[1] < j[0]).map((j, i) => slSnake(j[0], j[1], i)).join("")}${(J || []).filter(j => j[1] < j[0]).map((j, i) => slHead(i)).join("")}</svg>`;
+const SL = { uid: "", key: "", at: {}, T: [], tok: {}, sn: [] };
 const slLater = (f, ms) => SL.T.push(setTimeout(f, ms));
 function slPut(id, x, y, w) { const e = SL.tok[id]; if (!e) return; const b = e.parentNode.clientWidth / 100; e.style.setProperty("--s", w * b + "px"); e.style.transform = `translate(${(Math.max(0, Math.min(100 - w, x - w / 2)) * b).toFixed(1)}px,${(Math.max(0, Math.min(100 - w, y - w / 2)) * b).toFixed(1)}px)` }
 function slLay(skip) {   // stars sharing a square sit side by side and get smaller
@@ -583,51 +604,58 @@ function slTone(up) {
 }
 function slWalk(s, g) {
   const late = serverNow() - g.mv0, mv = Object.entries(g.move || {}).filter(([id]) => SL.tok[id]);
-  if (late > 1500) { for (const [id, m] of mv) SL.at[id] = m[2]; slLay(); return slSide(s, g, true) }   // this TV came back halfway: show where everyone is
+  if (late > 1500) { for (const id in SL.tok) SL.at[id] = g.pos[id]; slLay(); return slSide(s, g, true) }   // this TV came back halfway: show where everyone is
   for (const [id, m] of mv) SL.at[id] = m[0];
-  const going = new Set(mv.filter(([, m]) => m[1] !== m[0]).map(([id]) => id)); let last = 0, noise = -9999;
+  const going = new Set(mv.filter(([, m]) => m[1] !== m[0]).map(([id]) => id)); let last = 0;
   for (const id of going) {
-    const [a, b, c] = g.move[id], e = SL.tok[id], ox = (parseInt(id.slice(-2), 36) % 5 - 2) * .9; e.classList.add("mvg");
-    for (let n = a + 1; n <= b; n++) slLater(() => { const [x, y] = slXY(n); slPut(id, x + ox, y, 6); e.classList.remove("hp"); void e.offsetWidth; e.classList.add("hp") }, 200 + (n - a - 1) * g.hop);
-    const end = 200 + (b - a) * g.hop; last = Math.max(last, end + (c !== b ? g.slide : 0));
-    if (c !== b) { const up = c > b; slLater(() => { e.classList.add(up ? "up" : "dn"); const [x, y] = slXY(c); slPut(id, x, y, 6); if (performance.now() - noise > 650) { noise = performance.now(); slTone(up) } }, end + 60) }   // stars that slide together share one noise
-    slLater(() => { SL.at[id] = c; e.classList.remove("mvg", "hp", "up", "dn"); going.delete(id); slLay(going); if (c === 100) { sfx.win(); confetti(120) } }, end + (c !== b ? g.slide : 60));
+    const [a, b] = g.move[id], e = SL.tok[id], ox = (parseInt(id.slice(-2), 36) % 5 - 2) * .9; e.classList.add("mvg");
+    for (let n = a + 1; n <= b; n++) slLater(() => { const [x, y] = slXY(n); SL.at[id] = n; slPut(id, x + ox, y, 6); e.classList.remove("hp"); void e.offsetWidth; e.classList.add("hp") }, 200 + (n - a - 1) * g.hop);
+    const end = 200 + (b - a) * g.hop; last = Math.max(last, end);
+    slLater(() => { SL.at[id] = b; e.classList.remove("mvg", "hp"); going.delete(id); slLay(going); if (b === 100) { sfx.win(); confetti(120) } }, end + 60);
   }
   const most = Math.max(0, ...mv.map(([, m]) => m[1] - m[0])); for (let i = 0; i < most; i++) slLater(() => tone(520 + i * 35, 0, .06, "triangle", .12), 200 + i * g.hop);
   slLay(going); slLater(() => slSide(S, S.game, true), last + 80);
 }
+function slSlide(s, g) {   // up the ladders and down the snakes, all together; stars that slide together share one noise
+  const mv = Object.entries(g.slid || {}).filter(([id]) => SL.tok[id]), going = new Set(mv.map(([id]) => id)); for (const id in SL.tok) SL.at[id] = g.pos[id];
+  for (const [id, m] of mv) SL.at[id] = m[0]; slLay();
+  [1, 0].forEach(up => { const k = mv.filter(([, m]) => (m[1] > m[0]) == up); if (k.length) slLater(() => { slTone(!!up); for (const [id, m] of k) { const [x, y] = slXY(m[1]); SL.tok[id].classList.add(up ? "up" : "dn"); slPut(id, x, y, 6) } }, up ? 100 : 350) });
+  slLater(() => { for (const [id, m] of mv) { SL.at[id] = m[1]; SL.tok[id].classList.remove("up", "dn") } slLay(); slSide(S, S.game, true) }, mv.length ? 1750 : 150);
+}
 function slSide(s, g, settled) {   // the panel beside the board; its order changes only after the stars have moved
   const root = $("#stage .sl"); if (!root || !g || g.kind !== "snakes" || !g.pos) return;
-  const roll = g.stp === "roll", rd = new Set(g.done), ps = s.players.filter(p => g.pos[p.id] != null), can = ps.filter(p => p.on && g.pos[p.id] < 100);
-  const c = $(".slc", root); c.classList.toggle("rl", roll && !g.paused);
-  zone(c, `<i>${g.paused ? "⏸️" : roll ? "📱" : "🎲"}</i><div><b>${g.paused ? "Paused" : roll ? "Shake your phone!" : "Off they go!"}</b><small>Turn ${g.turn}${roll ? ` · ${rd.size} of ${rd.size + can.filter(p => !rd.has(p.id)).length} rolled` : ""}</small></div><u></u>`);
-  if (settled) SL.news = g.news.length ? g.news.slice(0, ps.length > 16 ? 2 : 3).map((h, i) => `<p class="${h.b > h.a ? "u" : "d"}" style="animation-delay:${i * .15}s">${F(h.id, "2.6rem")}<span>${esc(h.t)}<small>${starName(h.id)}</small></span><b>${h.b > h.a ? "🪜" : "🐍"} ${h.b}</b></p>`).join("") + ((k => k > 0 ? `<em>and ${k} more on snakes and ladders</em>` : "")(g.more + Math.max(0, g.news.length - (ps.length > 16 ? 2 : 3)))) : "";
-  zone($(".sln", root), SL.news || `<p class="u"><span>🪜 Climb the ladders<small>A 6 rolls again</small></span></p><p><span>🐍 Dodge the snakes<small>Land exactly on 100 to win</small></span></p>`);
+  const roll = g.stp === "roll", rd = new Set(roll ? g.done : []), ps = s.players.filter(p => g.pos[p.id] != null), can = ps.filter(p => p.on && g.pos[p.id] < 100), fn = Object.keys(g.fight || {}).length;
+  const c = $(".slc", root), [ic, big, small] = g.paused ? ["⏸️", "Paused", ""] : roll ? ["📱", "Shake and choose!", ` · ${rd.size} of ${rd.size + can.filter(p => !rd.has(p.id)).length} ready`] : g.stp === "cards" ? ["🃏", "Look out!", ""] : g.stp === "fight" ? ["👆", "Tap! Tap! Tap!", ` · ${g.done.length} of ${fn} made it`] : g.stp === "slide" ? ["😮", "Who made it?", ""] : ["🎲", "Off they go!", ""];
+  c.classList.toggle("rl", (roll || g.stp === "fight") && !g.paused); zone(c, `<i>${ic}</i><div><b>${big}</b><small>Turn ${g.turn}${small}</small></div><u></u>`);
+  const most = ps.length > 16 ? 2 : 3, who = h => h.i === "🔄" ? `${starName(h.id)} ⇄ ${starName(h.by)}` : h.by ? `${starName(h.id)} · from ${starName(h.by)}` : starName(h.id);
+  if (settled) SL.news = g.news.slice(0, most).map((h, i) => `<p class="${h.up ? "u" : "d"}" style="animation-delay:${i * .15}s">${F(h.id, "2.6rem")}<span>${esc(h.t)}<small>${who(h)}</small></span><b>${h.i} ${h.n}</b></p>`).join("") + (g.news.length > most ? `<em>and ${g.news.length - most} more</em>` : "");
+  zone($(".sln", root), SL.news || `<p class="u"><span>🎁 Land on a present<small>and you get a card to play</small></span></p><p><span>🐍 Don't stop near a snake<small>It might bite! Tap fast to get away</small></span></p>`);
   const f = id => { const i = g.fin.indexOf(id); return i < 0 || (SL.at[id] || 0) < 100 ? 99 : i }, L = [...ps].sort((a, b) => f(a.id) - f(b.id) || (SL.at[b.id] || 0) - (SL.at[a.id] || 0) || (a.id < b.id ? -1 : 1)), n = L.length, cols = n <= 6 ? 1 : n <= 16 ? 2 : 3, rw = Math.ceil(n / cols), box = $(".sll", root), fz = [1.9, 1.4, 1.05][cols - 1];
   box.style.setProperty("--rw", Math.max(1, rw)); box.style.setProperty("--fs", fz + "rem");
   zone(box, L.map(p => `<div class="${rd.has(p.id) ? "rd" : ""}${p.on ? "" : " off"}">${F(p.id, fz * 1.65 + "rem")}<span>${starName(p.id)}</span><b>${f(p.id) < 99 ? ["🥇", "🥈", "🥉"][f(p.id)] || "🏠" : SL.at[p.id] || 1}</b></div>`).join(""));
 }
 function slDraw(s) {
   const g = s.game, root = $("#stage .sl"), on = !!root && !!g && g.kind === "snakes" && !!g.pos;
-  if (!on) { SL.T.forEach(clearTimeout); SL.T = []; SL.uid = SL.key = ""; SL.news = ""; return }
-  if (SL.uid !== g.uid || SL.root !== root) { SL.T.forEach(clearTimeout); Object.assign(SL, { uid: g.uid, root, key: "", at: {}, T: [], tok: {}, news: "" }) }
+  if (!on) { SL.T.forEach(clearTimeout); SL.T = []; SL.uid = SL.key = ""; SL.news = ""; SL.sn = []; return }
+  if (SL.uid !== g.uid || SL.root !== root) { SL.T.forEach(clearTimeout); Object.assign(SL, { uid: g.uid, root, key: "", at: {}, T: [], tok: {}, news: "" }); slWake(root) }
   const box = $(".slt", root); let fresh = false;
   for (const p of s.players) {
     if (g.pos[p.id] == null) continue;
-    if (!SL.tok[p.id]) { const e = SL.tok[p.id] = document.createElement("div"); e.className = "tok"; box.append(e); SL.at[p.id] = g.move && g.move[p.id] ? g.move[p.id][0] : g.pos[p.id]; fresh = true }
-    zone(SL.tok[p.id], F(p.id, "var(--s)")); SL.tok[p.id].classList.toggle("off", !p.on);
+    if (!SL.tok[p.id]) { const e = SL.tok[p.id] = document.createElement("div"); e.className = "tok"; box.append(e); SL.at[p.id] = g.pos[p.id]; fresh = true }
+    zone(SL.tok[p.id], F(p.id, "var(--s)")); const ft = g.stp === "fight" && g.fight && g.fight[p.id]; SL.tok[p.id].classList.toggle("ft", !!ft); SL.tok[p.id].classList.toggle("lad", !!ft && ft[0]); SL.tok[p.id].classList.toggle("wn", !!ft && g.done.includes(p.id)); SL.tok[p.id].classList.toggle("off", !p.on);
   }
   for (const id in SL.tok) if (!s.players.some(p => p.id === id)) { SL.tok[id].remove(); delete SL.tok[id]; fresh = true }
   const key = g.turn + g.stp;
   if (key !== SL.key) {
     const first = !SL.key; SL.key = key; SL.T.forEach(clearTimeout); SL.T = []; for (const id in SL.tok) SL.tok[id].classList.remove("mvg", "hp", "up", "dn");
-    if (g.stp === "move") slWalk(s, g); else { for (const id in SL.tok) SL.at[id] = g.pos[id]; slLay(); if (!first) sfx.up() }
-  } else if (fresh && g.stp === "roll") slLay();
+    if (g.stp === "move") slWalk(s, g); else if (g.stp === "slide" && serverNow() - g.mv0 < 1500) slSlide(s, g);
+    else { for (const id in SL.tok) SL.at[id] = g.pos[id]; slLay(); if (g.stp === "cards" || g.stp === "slide") slSide(s, g, true); if (!first) { if (g.stp === "cards") glide([300, 1400, 200], 0, .5, "sine", .2); else if (g.stp === "fight") slHiss(); else sfx.up() } }
+  } else if (fresh && g.stp !== "move" && g.stp !== "slide") slLay();
   slSide(s, g);
 }
 addEventListener("resize", () => { if (SL.uid && S && S.game && S.game.pos) requestAnimationFrame(() => { SL.T.forEach(clearTimeout); SL.T = []; for (const id in SL.tok) { SL.at[id] = S.game.pos[id]; SL.tok[id].classList.remove("mvg", "hp", "up", "dn") } slLay(); slSide(S, S.game, true) }) });
 let slSec = -1; setInterval(() => {
-  const u = $("#stage .slc u"), g = S && S.game; if (!u) return; const n = g && g.stp === "roll" && !g.paused && g.ends ? Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)) : "";
+  const u = $("#stage .slc u"), g = S && S.game; if (!u) return; const n = g && ["roll", "fight"].includes(g.stp) && !g.paused && g.ends ? Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)) : "";
   if (u.textContent !== String(n)) { u.textContent = n; u.className = n !== "" && n <= 3 ? "hot" : ""; if (n && n <= 3 && n !== slSec) sfx.tick(); slSec = n }
 }, 100);
 /* ---- lobby sneak peeks: a small window opens out of each game card in turn and plays a made-up sample round.
@@ -654,7 +682,7 @@ const DEMO = {
   charades: { k: "act", how: "🎭 Act out a film, an animal, a job or a cartoon, no talking · everyone else guesses" },
   antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
   tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
-  snakes: { k: "snakes", how: "📱 Shake your phone to roll · everyone moves together · land exactly on 100" }
+  snakes: { k: "snakes", how: "📱 Shake, choose your dice · tap fast to beat the snakes · throw bananas · land exactly on 100" }
 };
 function pkBody(d) {
   const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
