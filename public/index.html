@@ -109,7 +109,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{displa
 
 <section id="events"><div class="w"><h2>Made for every kind of get-together</h2><p class="lead">Some favourites to start with. You choose the games, the categories and how long it runs.</p>
   <ul class="ev">
-    <li><i>💍</i><div><b>Weddings and sangeet</b>Hum It!, Dumb Charades, and team against team</div></li>
+    <li><i>💍</i><div><b>Weddings and sangeet</b>Guess the Song, Hum It!, Dumb Charades, and team against team</div></li>
     <li><i>🎂</i><div><b>Birthdays and anniversaries</b>Who Is Most Likely To, Comedy Darbar, Emoji Cinema</div></li>
     <li><i>🪔</i><div><b>Diwali, Navratri, Holi, Christmas</b>Tambola, Garba and festival songs, Puran Pandit</div></li>
     <li><i>👨‍👩‍👧‍👦</i><div><b>Family reunions</b>Kahevat Ka Tadka, Antakshari Buzzer, Quiz Ka Maharaja</div></li>
@@ -183,7 +183,7 @@ async function rooms() {
 $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) store.set("lastroom", a.dataset.code) };
 (async () => {
   await loadMeta();
-  $("#gn").textContent = custGames().length;
+  $("#gn").textContent = META.games.length;
   $("#gl").innerHTML = gameGroups().map(([t, gs]) => `<div class="gp"><h3>${t}</h3>${gs.map(g => `<div><i>${g.icon || "🎲"}</i><p><b>${esc(g.name)}${g.en ? ` <small>· ${esc(g.en)}</small>` : ""}</b><span>${esc(g.tag || "")}</span></p></div>`).join("")}</div>`).join("");
   rooms();
 })();

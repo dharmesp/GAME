@@ -97,7 +97,7 @@ function form() {
 }
 (async () => {
   await loadMeta();
-  const q = custGames().reduce((t, g) => t + Object.values(g.packs || {}).reduce((a, b) => a + b, 0), 0);
+  const q = META.games.filter(g => g.id !== "hum").reduce((t, g) => t + Object.values(g.packs || {}).reduce((a, b) => a + b, 0), 0);
   const day = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), inp = (k, t, a = "", w = "") => `<label class="${w}">${t}<input name="${k}" ${a}></label>`;
   const fields = FORM ? inp("name", "Your name (needed)", `required maxlength="80" autocomplete="name"`, "w") + inp("event", "Event name", `maxlength="80" placeholder="e.g. Shah Wedding"`, "w") + inp("email", "Email", `type="email" maxlength="120" autocomplete="email"`, "w") + inp("phone", "Phone, with country code", `type="tel" maxlength="25" autocomplete="tel" placeholder="e.g. +1 555 123 4567"`, "w")
     + inp("date", "Event date", `type="date" min="${day(new Date())}"`, "w") + inp("time", "Start time", `type="time"`, "w") + inp("hours", "Hours for games", `type="number" inputmode="decimal" min="0.5" max="24" step="0.5"`) + inp("adults", "Adults", `type="number" inputmode="numeric" min="0" max="5000"`) + inp("kids", "Kids", `type="number" inputmode="numeric" min="0" max="5000"`) + `<div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>`
@@ -105,7 +105,7 @@ function form() {
   const how = FORM ? `<b>How it works:</b> 1. Tell us about your event. 2. Tick the games you like, with their categories. Not sure? Leave them all empty and we will suggest some. 3. Press "Send my request". We then contact you by email or phone. <b>Good to know:</b> about 10 games fill an hour. One round is one question or one turn.`
     : `<b>How to fill this in:</b> 1. Tick the big box next to each game you want. 2. Choose "Mix of all", or "Only these" and tick one or more categories. 3. Write how many rounds you want, or leave it empty for the usual number. One round is one question or one turn. <b>Good to know:</b> about 10 games fill an hour.`;
   document.body.classList.toggle("form", FORM);
-  const html = `<div class="hd"><span>🎉</span><div><h1>${FORM ? "Request a Game Night" : "Choose your games"}</h1><p>Mehfil · family game night on your TV and phones</p></div><b><span>${custGames().length} games<br></span><span>${q.toLocaleString("en-US")} questions</span></b></div>
+  const html = `<div class="hd"><span>🎉</span><div><h1>${FORM ? "Request a Game Night" : "Choose your games"}</h1><p>Mehfil · family game night on your TV and phones</p></div><b><span>${META.games.length} games<br></span><span>${q.toLocaleString("en-US")} questions</span></b></div>
     <div class="f">${fields}</div><div class="how">${how}</div>`
     + gameGroups().map(([t, gs]) => `<section${gs.length < 3 ? ` class="end"` : ""}><h2>${t}</h2>${gs.map(card).join("")}</section>`).join("")
     + `<div class="end"><h2>✏️ Anything else?</h2><p>Favourite game to finish with, family names, songs you love, topics to avoid…</p>${FORM ? `<textarea name="notes" rows="5" maxlength="2000" aria-label="Anything else?"></textarea><p class="ft">We use these details only to contact you about your event.</p>` : `${`<div class="nt"></div>`.repeat(8)}<p class="ft">Please send this form back and we will set up everything for you. 🎊<br><a href="mailto:dharmesp83@gmail.com">dharmesp83@gmail.com</a> · <a href="tel:+19493047180">949-304-7180</a></p>`}</div>`;

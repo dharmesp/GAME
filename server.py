@@ -87,9 +87,9 @@ def eng_pack(g):
     L = ENGLISH.get(g["id"]); return None if L is None else "" if not L else " + ".join(k for k in L if k in packs_cached(g)) or None
 SONGY = ("song", "hum")   # both use songs.txt, and Hindi songs unless a category is chosen
 def cust_game(r, gid):
-    """Apple's clips are not for paid events, so customer rooms get Hum It! in place of Guess the Song, unless the owner switched it on for that room."""
+    """Guess the Song is on in every room (the owner's decision). Where the owner switched it off for a customer room, Hum It! takes its place."""
     return "hum" if gid == "song" and not clips_on(r) else gid
-def clips_on(r): return not r.get("cust") or bool(r.get("clips"))
+def clips_on(r): return not r.get("cust") or bool(r.get("clips", True))
 def acting(g): return G[g["id"]]["kind"] == "perform"   # one player draws, acts or hums; in Hum It! the others pick from four films
 def cust_line(r):
     """A saved customer room: the same swap in its line-up and in what it has played."""
@@ -1229,9 +1229,8 @@ try: REQS = json.loads(_req_f.read_text("utf8"))
 except (OSError, ValueError): REQS = []
 REQ_LOCK, REQ_ONE, REQ_ALL = threading.Lock(), Tries(5, 3600), Tries(200, 86400)   # per visitor an hour, and for everybody together a day
 REQ_STATUS = ("new", "contacted", "booked", "closed")
-for _q in REQS:   # older requests: today's game names, and Hum It! where Guess the Song was asked for
+for _q in REQS:   # older requests: today's game names
     for _x in _q.get("games", []):
-        if _x.get("id") == "song": _x["id"] = "hum"
         if _x.get("id") in G: _x["name"] = G[_x["id"]]["name"]
 def req_save(L):
     """Written in full before it replaces the old file, and only then used: a full disk can't lose what is there."""
@@ -1265,7 +1264,7 @@ def new_request(b, who):
     q["hours"], q["adults"], q["kids"] = num("hours", .5, 24, "hours"), num("adults", 0, 5000, "number of adults"), num("kids", 0, 5000, "number of kids")
     games = {}
     for x in b["games"][:len(GAMES)] if isinstance(b.get("games"), list) else []:
-        g = G.get("hum" if x["id"] == "song" else x["id"]) if isinstance(x, dict) and isinstance(x.get("id"), str) else None   # requests are for customer rooms
+        g = G.get(x["id"]) if isinstance(x, dict) and isinstance(x.get("id"), str) else None
         if not g or g["id"] in games: continue
         n = x.get("n"); one = g["kind"] in ("tambola", "snakes"); own = x.get("packs") if isinstance(x.get("packs"), list) else []
         games[g["id"]] = dict(id=g["id"], name=g["name"], packs=[k for k in load_packs(g) if k in own], idea=line(x.get("idea"), 120),

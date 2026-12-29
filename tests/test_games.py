@@ -331,7 +331,7 @@ try:
     w = hs(); assert w["qleft"]["kbc"]["left"] == w["qleft"]["kbc"]["total"] and not w["players"] and w["queue"] == q0 and call(f"/api/state?room={cr}&token={ct}").get("left") == 1, "reset for the real event"
     Hd("clearq"); Hd("queuemany", games=[{"id": x, "n": 3} for x in ("kbc", "emoji", "world")]); order = lambda: [q["id"] for q in hs()["queue"]]
     Hd("move", i=2, to=0); assert order() == ["world", "kbc", "emoji"]; Hd("move", i=0, to=1); assert order() == ["kbc", "world", "emoji"]; Hd("move", i=1, to=9); Hd("move", i=2, n=-1); assert order() == ["kbc", "emoji", "world"], "drag and arrows"
-    Hd("queue", game="kbc"); assert [x["id"] for x in call(f"/api/state?room={cr}")["games"]] == ["kbc", "emoji", "world"], "the TV lobby shows the lined-up games"; q9 = hs()["queue"]; Hd("clearq"); assert len(call(f"/api/state?room={cr}")["games"]) == len(S.GAMES) - 1
+    Hd("queue", game="kbc"); assert [x["id"] for x in call(f"/api/state?room={cr}")["games"]] == ["kbc", "emoji", "world"], "the TV lobby shows the lined-up games"; q9 = hs()["queue"]; Hd("clearq"); assert len(call(f"/api/state?room={cr}")["games"]) == len(S.GAMES), "every game, Guess the Song too"
     call("/api/customer", {**PINB, "room": cr, "do": "code"}); assert "log in" in hs()["error"], "a new code logs the old one out"; err("/api/login", {"email": "guest@example.com", "code": ac}, "match")
     for _ in range(12): x = call("/api/login", {"email": "guest@example.com", "code": "AAAA"})
     assert "Too many" in x["error"] and call("/api/login", {"email": "other@example.com", "code": info(c2)["code"]})["room"] == c2, "guessing is slowed, for that email only"
@@ -594,9 +594,12 @@ try:
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
-    # Hum It!: takes the place of Guess the Song in customer rooms, whatever is asked for
+    # Guess the Song is on in customer rooms; where the owner switches it off, Hum It! takes its place, whatever is asked for
     with S.CV:
         hr = S.new_customer({"email": "hum@x.yz", "exp": soon(9e6)}); own = S.new_room("Own"); hr["fresh"] = False
+        S.admin(hr, {"do": "queue", "game": "song", "n": 3}); assert S.clips_on(hr) and [x["id"] for x in hr["queue"]] == ["song"] and "song" in [x["id"] for x in S.view(hr, "admin", None, "")["queue"]], "on from the start"
+        S.host_admin(hr, {"host": hr["cust"]["key"], "do": "set", "clips": False}); assert S.clips_on(hr), "not the customer's to switch"
+        S.admin(hr, {"do": "clearq"}); S.admin(hr, {"do": "set", "clips": False})
         for i in range(3): hr["players"][f"h{i}"] = dict(id=f"h{i}", token=f"ht{i}", name=f"Zz-H{i}", av=f"v{i}", score=0, team=None, seen=S.now(), fifty=True)
         S.admin(hr, {"do": "queue", "game": "song", "n": 3}); S.admin(hr, {"do": "queuemany", "games": [{"id": "song", "n": 4}]}); assert [x["id"] for x in hr["queue"]] == ["hum", "hum"], hr["queue"]
         S.admin(hr, {"do": "clearq"}); S.admin(hr, {"do": "queueall"}); assert "song" not in [x["id"] for x in hr["queue"]] and "hum" in [x["id"] for x in hr["queue"]]
@@ -613,7 +616,7 @@ try:
         assert play(A_, "swap") == {"ok": 1} and see(A_)["q"] != first["q"] and hg["phase"] == "play" and len(set(see(O_[0])["opts"])) == 4 and play(A_, "swap") == {"ok": 1} and "No more" in play(A_, "swap")["msg"], "two swaps a turn"
         it1 = hg["items"][0]; ri = it1["opts"].index(it1["a"]); play(A_, "pick", o=ri); assert A_["id"] not in hg["ans"]; play(O_[0], "pick", o=ri); assert "already answered" in play(A_, "swap")["msg"]
         play(O_[1], "pick", o=(ri + 1) % 4); assert hg["allin"], "everyone but the hummer has answered"; S.reveal(hr); assert hg["gain"][O_[0]["id"]] == 120 and hg["gain"][A_["id"]] > 0 and O_[1]["id"] not in hg["gain"] and hg["first"] == O_[0]["id"], hg["gain"]
-        # the owner can allow Guess the Song in one customer room; the customer can't
+        # the owner can switch it on again; the customer can't
         S.host_admin(hr, {"host": hr["cust"]["key"], "do": "set", "clips": True}); assert not S.clips_on(hr) and not S.view(hr, "admin", None, "")["clips"], "not the customer's to switch on"
         hr["game"] = None; S.admin(hr, {"do": "set", "clips": True}); S.admin(hr, {"do": "queue", "game": "song", "n": 3}); assert [x["id"] for x in hr["queue"]] == ["song"] and S.view(hr, "tv", None, "")["games"][0]["id"] == "song"
         hr["game"] = dict(id="song"); S.admin(hr, {"do": "set", "clips": False}); assert hr["queue"][0]["id"] == "hum" and hr["game"] is None, "switched off again: straight away"
@@ -629,7 +632,7 @@ try:
     assert S.eng_pack(S.G["world"]) == "" and S.eng_pack(S.G["puran"]) is None and S.eng_pack(S.G["quip"]) == "Party Comedy"
     with S.CV:
         er = S.new_customer({"email": "eng@x.yz", "exp": soon(9e6)}); S.admin(er, {"do": "queuemany", "games": [{"id": "song", "n": 5, "pack": S.eng_pack(S.G["song"])}, {"id": "kbc", "n": 9, "pack": S.eng_pack(S.G["kbc"])}, {"id": "world", "n": 3, "pack": "made up"}]})
-        assert [(x["id"], x["pack"], x["n"]) for x in er["queue"]] == [("hum", " + ".join(S.SONG_EN), 5), ("kbc", S.eng_pack(S.G["kbc"]), 9), ("world", None, 3)], er["queue"]
+        assert [(x["id"], x["pack"], x["n"]) for x in er["queue"]] == [("song", " + ".join(S.SONG_EN), 5), ("kbc", S.eng_pack(S.G["kbc"]), 9), ("world", None, 3)], er["queue"]
         er["players"]["e"] = dict(id="e", token="et", name="Zz", av="v", score=0, team=None, seen=S.now(), fifty=True); S.start_game(er, "kbc", S.eng_pack(S.G["kbc"]), 9); assert {x["pack"] for x in er["game"]["items"]} == set(S.ENGLISH["kbc"]); S.ROOMS.pop(er["code"])
     for d in S.GAMES:   # every question line is whole and appears once in its game
         if d["file"] and d["id"] != "hum":
@@ -682,7 +685,7 @@ try:
     assert "reach you" in call("/api/request", {**R0, "email": "", "phone": ""})["error"] and call("/api/request", {**R0, "website": "spam"}) == {"ok": 1} and call("/api/requests", PINB)["requests"] == [], "nothing bad is kept"
     assert call("/api/request", R0) == {"ok": 1} and call("/api/request", {"name": "Only Phone", "phone": "(555) 123-4567", "games": "x"}) == {"ok": 1}; L = call("/api/requests", PINB)["requests"]; q = L[1]
     assert L[0]["name"] == "Only Phone" and L[0]["games"] == [] and q["name"] == "Asha Shah" and q["email"] == "asha@example.com" and q["status"] == "new" and q["note"] == "", "the sender can't set the owner's fields"
-    assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("hum", 0, None, "")], q["games"]
+    assert [(x["id"], len(x["packs"]), x["n"], x["idea"]) for x in q["games"]] == [("kbc", 1, 12, "Space"), ("snakes", 0, None, ""), ("song", 0, None, "")], q["games"]
     RA = lambda **k: call("/api/requests", {**PINB, "id": q["id"], **k}); assert RA(do="status", status="contacted")["requests"][1]["status"] == "contacted" and "error" in RA(do="status", status="zz") and RA(do="note", note=" called ")["requests"][1]["note"] == "called"
     assert len(json.loads((Path(os.environ["DATA_DIR"]) / "requests.json").read_text("utf8"))) == 2 and len(RA(do="del")["requests"]) == 1 and "gone" in RA(do="note", note="x")["error"], "kept on disk; deleting removes it"
     with S.CV:   # a request turns into a room with its games lined up; several categories in one game are asked in equal parts

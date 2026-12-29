@@ -50,7 +50,7 @@ Then in the admin page, **Room tab → 🔊 Voice & Gujarati**: paste the key, *
 Open the TV page in Chrome and tap 📡, or use Chrome's menu → **Cast, save, and share → Cast**.
 
 ## Good to know
-- Customer rooms have **Hum It!** in place of Guess the Song: one guest hums, the others pick the film from four. You can allow Guess the Song for one room: open it → ⚙️ Room → the switch at the top of the game settings. Apple's clips are not for paid events.
+- **Guess the Song** (hear a clip, pick the film) is on in customer rooms, next to **Hum It!** (one guest hums, the others pick the film). To switch it off for one room: open it → Settings → 🎮 How games run. Apple's terms don't allow its clips for paid events.
 - Built-in songs are 30-second previews from Apple's public search, so they need internet and often start mid-song.
 - Rooms and scores are saved in `data/`, so a restart does not lose the game.
 - Admin PIN: shown in the server window, stored in `data/admin_pin.txt`.
