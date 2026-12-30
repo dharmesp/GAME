@@ -2450,6 +2450,16 @@ def lan_ip():
     finally: s.close()
 LAN = lan_ip()
 PAGES = {"": "index.html", "admin": "admin.html", "tv": "tv.html", "j": "play.html", "print": "print.html", "catalog": "catalog.html", "request": "catalog.html", "login": "login.html", "legal": "legal.html", "host": "admin.html", "cast": "cast.html"}
+FOUND = ("", "request", "catalog", "login", "legal")   # pages search engines may list; rooms, TVs and the admin pages never
+CATALOG = {   # title and description of the two pages made from catalog.html
+ "request": ("Request a Game Night - Dhabadhabi", "Planning a wedding, birthday, Diwali party or family night? Pick the party games you like and tell us about your event. We contact you to plan it."),
+ "catalog": ("Party Game List: All Games and Categories | Dhabadhabi", "Every Dhabadhabi party game with its categories and number of questions: Bollywood, Antakshari, Tambola, kahevat, quizzes, drawing and more. Print it or fill it in.")}
+def page_fill(data, base, first):
+    """Fills in the {…} parts of a public page. The games are in the page itself, so search engines read them without running any script."""
+    e = lambda s: html.escape(str(s or "")); t, d = CATALOG.get(first, ("", ""))
+    games = lambda: '<div class="gr">' + "".join(f'<div><i aria-hidden="true">{g["icon"]}</i><p><b>{e(g["name"])}{" <small>· " + e(g["en"]) + "</small>" if g.get("en") else ""}</b><span>{e(g["tag"])}</span></p></div>' for g in GAMES) + "</div>"
+    for k, v in {"{BASE}": e(base), "{CANON}": e(f"{base}/{first}"), "{TITLE}": e(t), "{DESC}": e(d), "{NG}": str(len(GAMES)), "{GAMES}": games()}.items(): data = data.replace(k.encode(), v.encode())
+    return data
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"; timeout = 65
@@ -2477,12 +2487,14 @@ class H(BaseHTTPRequestHandler):
     def file(self, p, cache="no-cache"):
         data = p.read_bytes(); ct = bgm.CT.get(p.suffix) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         if p.suffix in (".html", ".js", ".css"): ct = {"html": "text/html", "js": "text/javascript", "css": "text/css"}[p.suffix[1:]] + "; charset=utf-8"
-        if p.name == "index.html": data = data.replace(b"{BASE}", self.base().encode())   # link previews (WhatsApp) need the picture's full address
+        first = urllib.parse.urlsplit(self.path).path.strip("/").split("/")[0]; robots = []
+        if p.suffix == ".html" and first in FOUND: data = page_fill(data, self.base(), first)   # link previews (WhatsApp) and search engines need full addresses
+        elif p.suffix == ".html": robots = [("X-Robots-Tag", "noindex")]
         m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         if m and int(m[1]) < len(data):
             a, b = int(m[1]), min(int(m[2] or len(data) - 1), len(data) - 1)
             return self.send(206, data[a:b + 1], ct, [("Content-Range", f"bytes {a}-{b}/{len(data)}"), ("Accept-Ranges", "bytes")])
-        self.send(200, data, ct, [("Accept-Ranges", "bytes"), ("Cache-Control", cache)])
+        self.send(200, data, ct, [("Accept-Ranges", "bytes"), ("Cache-Control", cache), *robots])
     def who(self):
         """The visitor's internet address, for slowing down guessing. Fly sets Fly-Client-IP itself, so a visitor can't fake it there."""
         return (self.headers.get("Fly-Client-IP") if os.environ.get("FLY_APP_NAME") else None) or self.client_address[0]
@@ -2517,6 +2529,8 @@ class H(BaseHTTPRequestHandler):
             if no: saw(self.who(), parts[0] if parts[0] in ("tv", "host") else "phone" if parts[0] == "j" else "try", parts[1].upper() if len(parts) > 1 and parts[1].upper() in ROOMS else ""); return self.send(403, (PUBLIC / "blocked.html").read_bytes().replace(b"{WHY}", no.encode()), "text/html; charset=utf-8")
         if parts == [""] and self.command == "GET": saw(self.who(), "web")
         if parts[0] != "api":
+            if parts == ["robots.txt"]: return self.send(200, f"User-agent: *\nAllow: /\n\nSitemap: {self.base()}/sitemap.xml\n".encode(), "text/plain; charset=utf-8")   # nothing is shut out here: a robot has to open a page to see its "noindex"
+            if parts == ["sitemap.xml"]: return self.send(200, ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{html.escape(self.base())}/{x}</loc></url>" for x in FOUND) + "</urlset>\n").encode(), "application/xml; charset=utf-8")
             if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
             if parts[0] == "qimg" and len(parts) == 2:
                 f = IMG.get(parts[1].removesuffix(".svg")); return self.file(f, "max-age=3600") if f else self.missing()
@@ -2535,7 +2549,7 @@ class H(BaseHTTPRequestHandler):
                 return self.file(SONGS / f, "no-store") if f else self.missing()
             try: p = (PUBLIC / "/".join(parts)).resolve(); ok = PUBLIC in p.parents and p.is_file()
             except (OSError, ValueError): ok = False   # a nonsense address: too long, or with characters no file can have
-            if ok: return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp") else "no-cache")
+            if ok: return self.file(p, "max-age=86400" if p.suffix in (".jpg", ".png", ".webp", ".woff2") else "no-cache")
             return self.missing()
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "en", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g), "eng": eng_pack(g)} for g in GAMES]))

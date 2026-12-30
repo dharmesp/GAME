@@ -309,6 +309,16 @@ try:
         h = http.client.HTTPConnection(B.split("//")[1], timeout=30); h.request("GET", path, headers={"Host": host}); r = h.getresponse(); r.read(); h.close(); return r.status, r.getheader("Location")
     assert www("www.dhabadhabi.fun", "/tv/ABCD") == (301, "https://dhabadhabi.fun/tv/ABCD") and www("dhabadhabi.fun", "/") == (200, None), "www goes to the plain address"
     assert www("www.dhabadhabi.fun", "//evil.example/")[1].startswith("https://dhabadhabi.fun/"), "www never sends anyone to another site"
+    get = lambda p: urllib.request.urlopen(B + p, timeout=30)
+    for p in ("/", "/request", "/catalog", "/login/player", "/legal"):
+        r = get(p); t = r.read().decode(); can = re.search(r'rel="canonical" href="(http[^"]+)"', t)
+        assert can and not r.headers.get("X-Robots-Tag") and not re.search(r"\{(BASE|CANON|TITLE|DESC|NG|GAMES)\}", t), f"{p}: search engines need its own full address"
+    for p in ("/admin", "/host", "/tv/ABCD", "/j/ABCD", "/print/ABCD", "/cast/ABCD"): assert get(p).headers.get("X-Robots-Tag") == "noindex", f"{p} must stay out of search engines"
+    assert "Sitemap: http" in get("/robots.txt").read().decode(); sm = get("/sitemap.xml").read().decode(); assert sm.count("<loc>") == 5 and "/admin" not in sm
+    import html as H
+    assert all(H.escape(g["name"]) in page for g in call("/api/meta")["games"]), "every game is in the home page itself"
+    assert json.loads(re.search(r'ld\+json">(.*?)</script>', page)[1])["@graph"][0]["name"] == "Dhabadhabi"
+    print("ok search engines")
     ids = {g["id"] for g in call("/api/meta")["games"]}; ev = re.search(r"const EVENTS = (\[.*?\]);\n", page, re.S)[1]
     evs = [re.findall(r'"(\w+)"', x) for x in re.findall(r'", (\[[^\[\]]*\])\]', ev)]
     assert len(evs) == 6 and all(len(e) == 5 and set(e) <= ids and not set(e) & {"puran", "whoami"} for e in evs), "home page evenings: real games only, never Puran Pandit or Who Am I?"
