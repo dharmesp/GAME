@@ -398,6 +398,11 @@ try:
     assert MU(do="song", list=ml["id"], f=n3[1]["f"], name="My Song b")["lists"][0]["songs"][2]["name"] == "My Song b (2)" and MU(do="song", list=ml["id"], f=n3[0]["f"], name="My Song B")["lists"][0]["songs"][1]["name"] == "My Song B", "a taken name gets a number"
     for x in n3: MU(do="delsong", list=ml["id"], f=x["f"])
     assert MU(do="get")["use"][ml["id"]] == [w["room"]] and MU(do="song", list=ml["id"], f=s1["f"], name="Garba")["lists"][0]["songs"][0]["name"] == "Garba" and "error" in MU(do="new", name=" ")
+    one = ml["id"] + "/" + s1["f"]; tv1 = lambda: call(f"/api/state?room={cr}"); n5 = up(song, name="Two.mp3", list=ml["id"])[1]["lists"][0]["songs"][-1]; assert len(tv1()["tracks"]) == 2
+    for bad in (ml["id"] + "/nope.mp3", "u_x/" + s1["f"], one + "/x", ["u_x"], 5): A2(do="set", music=bad)
+    A2(do="set", music=ml["id"] + "/" + n5["f"]); assert tv1()["tracks"] == [f"/music/{ml['id']}/{n5['f']}"] and MU(do="get")["use"][ml["id"]] == [w["room"]], "one song only"
+    MU(do="delsong", list=ml["id"], f=n5["f"]); assert tv1()["tracks"] == [mu] and call(f"/api/state?room={cr}&role=admin&pin=123456")["music"] == ml["id"], "its song deleted: the rest of the playlist"
+    A2(do="set", music=one); assert tv1()["tracks"] == [mu]; A2(do="set", music=ml["id"])
     n4 = up(song, name="Ad.mp3", list=ml["id"])[1]["lists"][0]["songs"][-1]; hm = lambda: call("/api/homesong"); assert hm() == {}, "nothing until the owner chooses"
     MU(do="home", list=ml["id"], f=s1["f"]); assert hm() == {"url": mu, "name": "Garba"}; MU(do="home", list=ml["id"], f=n4["f"]); assert hm()["name"] == "Ad" and sum("home" in x for x in MU(do="get")["lists"][0]["songs"]) == 1
     MU(do="home", list=ml["id"], f=n4["f"]); assert hm() == {}; MU(do="home", list=ml["id"], f=n4["f"]); MU(do="delsong", list=ml["id"], f=n4["f"]); assert hm() == {}, "gone with the song"

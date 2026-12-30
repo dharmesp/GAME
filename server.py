@@ -246,10 +246,11 @@ def music_view(changed):
     """The owner's playlists, and which rooms use them. A room whose playlist changed tells its TV; one whose playlist is gone goes back to built-in music."""
     with CV:
         for r in ROOMS.values():
-            if r.get("music") in changed:
-                if not bgm.get(r["music"]): r["music"] = "bollywood"
+            i = r.get("music", "").split("/")[0]
+            if i in changed:
+                if not bgm.pick(r["music"]): r["music"] = i if bgm.get(i) else "bollywood"   # its one song was deleted: the rest of that playlist
                 touch(r)
-        use = {x["id"]: [r["name"] for r in ROOMS.values() if r.get("music") == x["id"]] for x in bgm.L}
+        use = {x["id"]: [r["name"] for r in ROOMS.values() if r.get("music", "").split("/")[0] == x["id"]] for x in bgm.L}
     return dict(bgm.view(), use=use)
 def voice_api(b):
     do = b.get("do")
@@ -2289,7 +2290,7 @@ def admin(r, b):
                 if r["brk"] and not g["ends"]: g["ends"] = now() + 10000
                 elif not r["brk"] and not r["auto"]: g["ends"] = None
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
-        if b.get("music") in THEMES or bgm.get(b.get("music")): r["music"] = b["music"]
+        if b.get("music") in THEMES or bgm.pick(b.get("music")): r["music"] = b["music"]
         if b.get("look") in ("dark", "light"): r["look"] = b["look"]
         if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]

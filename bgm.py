@@ -1,5 +1,6 @@
 """The owner's own background music: playlists of uploaded songs, kept in DATA_DIR/bgm so an update never removes them.
-A room can use a playlist instead of a built-in theme; its id ("u_…") then stands in the room's "music" setting."""
+A room can use a playlist instead of a built-in theme; its id ("u_…") then stands in the room's "music" setting,
+or "u_…/file" for one song of it, which plays on repeat."""
 import json, os, re, secrets, shutil, threading
 MAX = 25 << 20      # one song
 SPARE = 150 << 20   # always left free: rooms and voices live on the same disk
@@ -16,14 +17,19 @@ def start(folder):
 def save():
     t = DIR / "lists.tmp"; t.write_text(json.dumps(L, ensure_ascii=False), "utf8"); os.replace(t, DIR / "lists.json")
 def get(i): return next((x for x in L if x["id"] == i), None)
-def urls(i):
-    x = get(i); return [f"/music/{i}/{s['f']}" for s in x["songs"]] if x else []
+def pick(v):
+    """A room's choice, if it still exists: (playlist, its songs to play). A whole playlist, or one song."""
+    if not isinstance(v, str): return None
+    i, _, f = v.partition("/"); x = get(i); L1 = [s for s in x["songs"] if not f or s["f"] == f] if x else []
+    return (x, L1) if x and (L1 or not f) else None
+def urls(v):
+    p = pick(v); return [f"/music/{p[0]['id']}/{s['f']}" for s in p[1]] if p else []
 def path(i, f):
     x = get(i); return DIR / f if x and any(s["f"] == f for s in x["songs"]) else None
 def home():
     """The one song visitors can play on the home page, if the owner chose one."""
     return next((dict(url=f"/music/{x['id']}/{s['f']}", name=s["name"]) for x in L for s in x["songs"] if s.get("home")), {})
-def names(): return [dict(id=x["id"], name=x["name"], n=len(x["songs"])) for x in L]
+def names(): return [dict(id=x["id"], name=x["name"], n=len(x["songs"]), songs=[dict(f=s["f"], name=s["name"]) for s in x["songs"]]) for x in L]
 def clean(s, d=""): return re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f<>]", " ", str(s or ""))).strip()[:80] or d
 def free_name(x, name, me=None):
     """A name no other song in the playlist has: "Garba", then "Garba (2)", "Garba (3)"."""
