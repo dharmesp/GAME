@@ -295,11 +295,12 @@ async function rooms() {
   try { const { rooms } = await api("/api/open"); n = rooms.length; $("#open").hidden = !n; zone($("#rooms"), rooms.map(card).join("")) } catch { }
   setTimeout(function again() { document.hidden ? setTimeout(again, 3000) : rooms() }, n ? 3000 : 20000);
 }
-/* the owner's song: softly, round and round. Browsers allow sound only after a tap, so there is a button; nothing is loaded before that */
+/* the owner's song: softly, and once per tap. Browsers allow sound only after a tap, so there is a button; nothing is loaded before that */
 api("/api/homesong").then(h => {
-  if (!h.url) return; const b = $("#hs"), a = new Audio(); let on = false; a.loop = true; a.volume = .45; b.hidden = false; b.title = h.name;
+  if (!h.url) return; const b = $("#hs"), a = new Audio(); let on = false; a.volume = .45; b.hidden = false; b.title = h.name;
   const set = v => { on = v; b.setAttribute("aria-pressed", v); b.querySelector("span").textContent = v ? "Stop music" : "Play music" }, go = () => a.play().catch(() => set(false));
   b.onclick = () => { if (on) { a.pause(); return set(false) } if (!a.src) a.src = h.url; set(true); go() };
+  a.onended = () => set(false);
   a.onerror = () => { set(false); b.hidden = true };
   document.addEventListener("visibilitychange", () => { if (on) document.hidden ? a.pause() : go() });
 }).catch(() => { });
