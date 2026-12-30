@@ -13,6 +13,7 @@ kill_timeout = "10s"
   DATA_DIR = "/data"
   NO_BROWSER = "1"
   SEED_DATA = "1"
+  PUBLIC_URL = "https://dhabadhabi.fun"   # links and QR codes always use this address
 
 # Stopped when nobody is using it; the first visit starts it again in a few seconds.
 [http_service]

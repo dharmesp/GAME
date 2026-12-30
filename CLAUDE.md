@@ -52,7 +52,7 @@ Python standard library only, plus `segno` (QR codes) bundled in `vendor/`. No b
 ## Deploying
 - The live site runs on Fly.io (`fly.toml`), from the GitHub branch `game-night-updates`. Pushing does not deploy. After the tests pass: `git push origin customer-logins:game-night-updates`, then `flyctl deploy -a mehfil-family-night --remote-only --ha=false --yes`. `main` is an older version.
 - TVs and phones that are open reload themselves when `public/` changed (`APP_V`, `follow()`); the admin page doesn't. A TV then needs one click again for sound and full screen.
-- Address: `dhabadhabi.fun` (GoDaddy DNS, certificates on Fly). `www.` page visits are sent to it (`SITE`, `_get()`), so a login is only ever on one address. The app was called Mehfil before: the Fly app `mehfil-family-night`, its volume `mehfil_data`, the old `.fly.dev` address and the phone theme id `mehfil` keep that name on purpose (renaming them loses data, printed QR codes or people's settings). Never show the old name to anyone.
+- Address: `dhabadhabi.fun` (GoDaddy DNS, certificates on Fly), set as `PUBLIC_URL` in `fly.toml` so links and QR codes always use it. `www.` page visits are sent to it (`SITE`, `_get()`), so a login is only ever on one address. The app was called Mehfil before: the Fly app `mehfil-family-night`, its volume `mehfil_data`, the old `.fly.dev` address and the phone theme id `mehfil` keep that name on purpose (renaming them loses data, printed QR codes or people's settings). Never show the old name to anyone.
 - One machine only: rooms live in its memory and on the `/data` volume. A deploy restarts it (rooms are kept), so avoid deploying during an event.
 
 ## Checking the TV page
