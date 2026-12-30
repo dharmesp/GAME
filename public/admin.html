@@ -75,7 +75,7 @@ details.set{background:var(--bg2);border-radius:16px;padding:.8rem 1rem}details.
 #reqs{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}.rqf button[aria-pressed=true]{background:var(--ink);color:#2a0a1f}
 .rqw{overflow-x:auto;background:var(--bg2);border-radius:16px}.rqt{width:100%;border-collapse:collapse;text-align:left}.rqt th{color:var(--dim);font-weight:600;font-size:.95rem}.rqt th,.rqt td{padding:.55rem .8rem;border-bottom:1px solid var(--line);overflow-wrap:break-word}.rqt td:nth-child(2){overflow-wrap:anywhere}.rqt tbody tr{cursor:pointer}.rqt tbody tr:hover{background:#ffffff0f}.rqt tbody tr:last-child td{border:0}.rqd{background:none;padding:.3rem .5rem;min-height:2.75rem;min-width:2.75rem}.rqd:hover{background:#ffffff1c}.rqn{background:none;padding:.3rem 0;text-align:left;text-decoration:underline;text-underline-offset:.2em}
 @media (max-width:48rem){.rqt .o{display:none}.rqt th,.rqt td{padding:.5rem .55rem}}
-.askb.rqb{max-width:42rem;max-height:calc(100dvh - 2rem);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;text-align:left}.rqb h3{display:block}.rqb h3 small{font-family:var(--body);font-weight:500;font-size:1rem}.rqb .row{justify-content:flex-start}.rqb .row>*{flex:0 0 auto}.rqb .row>h3{flex:1 1 0}.rqb .row :is(a,button):not(.go):not(.no):not([aria-pressed=true]){background:#ffffff1c}.rqb h4{margin:.3rem 0 -.4rem;color:var(--gold);font-size:1.1rem}.rqb dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.5rem 1.2rem}.rqb dt{color:var(--dim);font-size:.95rem}.rqb dd{margin:0;font-weight:700;overflow-wrap:anywhere}.rqg{list-style:none;margin:0;padding:0}.rqg li{padding:.5rem 0;border-top:1px solid var(--line)}.rqg li>*{display:block;overflow-wrap:anywhere}.rqg li>span{color:var(--dim)}.rqg span b{color:var(--ink)}.rqm{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.askb.rqb{max-width:42rem;max-height:calc(100dvh - 2rem);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;text-align:left}#ml .row button{white-space:normal;max-width:100%}.rqb h3{display:block}.rqb h3 small{font-family:var(--body);font-weight:500;font-size:1rem}.rqb .row{justify-content:flex-start}.rqb .row>*{flex:0 0 auto}.rqb .row>h3{flex:1 1 0}.rqb .row :is(a,button):not(.go):not(.no):not([aria-pressed=true]){background:#ffffff1c}.rqb h4{margin:.3rem 0 -.4rem;color:var(--gold);font-size:1.1rem}.rqb dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.5rem 1.2rem}.rqb dt{color:var(--dim);font-size:.95rem}.rqb dd{margin:0;font-weight:700;overflow-wrap:anywhere}.rqg{list-style:none;margin:0;padding:0}.rqg li{padding:.5rem 0;border-top:1px solid var(--line)}.rqg li>*{display:block;overflow-wrap:anywhere}.rqg li>span{color:var(--dim)}.rqg span b{color:var(--ink)}.rqm{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .folds{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}.fold{min-width:0;background:var(--bg2);border-radius:16px;padding:0 1rem}.fold[hidden]{display:none}.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.8rem;padding:.75rem 0;min-height:3.2rem}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary>i{font-style:normal;font-size:1.5rem;width:2rem;text-align:center}.fold>summary>span{flex:1;min-width:0;font-weight:800;font-size:1.1rem}.fold>summary small{display:block;font-weight:500;font-size:.9rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fold>summary::after{content:"▾";color:var(--gold);font-size:1.3rem;transition:transform .2s}.fold[open]>summary::after{transform:rotate(180deg)}.fold>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;padding:.2rem 0 1rem}.fold .card{background:none;padding:0}.fold button:not(.go):not(.no),.fold a.btn{background:#ffffff1c}
@@ -194,25 +194,83 @@ let CUST = {};
 const when = t => new Date(t).toLocaleString([], { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const lasts = t => { const h = (t - serverNow()) / 36e5; return h <= 0 ? "Expired" : h < 1 ? `${Math.ceil(h * 60)} min left` : h < 48 ? `${Math.floor(h)} h left` : `${Math.floor(h / 24)} days left` };
 const forInput = t => { const d = new Date(t); return new Date(t - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) };
-const custMsg = x => `Your Dhabadhabi game room "${x.name}" is ready!\n\n1. Open ${x.login}\n2. Email: ${x.cust.email}\n3. Activation code: ${x.cust.code}\n\nTry the games as often as you like until ${when(x.cust.exp)}.\n\nOn the TV, open ${x.tv}`;
+/* The email to a customer: one list of steps, made into a formatted email (inline styles, as Gmail and Outlook throw away the rest) and into plain text for WhatsApp. Keep it in step with the host page and /cast. */
+function custMail(x) {
+  const c = x.cust, site = x.login.replace(/\/host$/, ""), a = (u, t) => `<a href="${esc(u)}" style="color:#b3134f;font-weight:bold">${t || esc(u.replace(/^https?:\/\//, ""))}</a>`;
+  const until = new Date(c.exp).toLocaleString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const parts = [
+    ["🎤 Step 1: Log in", "Use your phone or a computer. This is your remote control for the party.", [`Open ${a(x.login)}`, `Email: <b>${esc(c.email)}</b>`, `Activation code: <b>${esc(c.code)}</b>`]],
+    ["🎲 Step 2: Choose your games", "", ["Pick the kind of party, like Mix, Funny or English.", "Pick how long you want to play.", "Press <b>Use these games</b>. That's it!"]],
+    ["📺 Step 3: Put it on the TV", `Pick <b>one</b> way below. They all show this page on your TV: ${a(x.tv)}`, []],
+    ["Way A: Laptop and HDMI cable (easiest, works best)", "", ["Plug the cable into the laptop and the TV.", "On the TV remote, press <b>Input</b> or <b>Source</b> and pick that HDMI.", `On the laptop, open ${a(x.tv)}`, "No picture on the TV? On Windows, hold the <b>Windows key</b> and press <b>P</b>, then pick <b>Duplicate</b>."], 1],
+    ["Way B: Laptop, no cable (Chromecast or Google TV)", "", ["Put the laptop and the TV on the same Wi-Fi.", `In the Chrome browser, open ${a(x.tv)}`, "Click the three dots <b>⋮</b> at the top right.", "Click <b>Cast, save, and share</b>, then <b>Cast</b>.", "Pick your TV. Keep that tab open."], 1],
+    ["Way C: Laptop, no cable (other smart TVs)", "", ["Put the laptop and the TV on the same Wi-Fi.", "<b>Windows:</b> hold the <b>Windows key</b> and press <b>K</b>, then pick your TV.", "<b>Mac:</b> click <b>Control Center</b> at the top right, then <b>Screen Mirroring</b>, then pick your TV.", `Open ${a(x.tv)}`], 1],
+    ["Way D: Android phone or tablet", "", ["Put the phone and the TV on the same Wi-Fi.", "Swipe down from the top of the phone. Tap <b>Smart View</b>, <b>Cast</b> or <b>Screen Cast</b>. The name depends on the phone.", "Pick your TV.", `Open ${a(x.tv)} and turn the phone sideways.`, "Leave this phone alone while you play. Use another phone to answer."], 1],
+    ["Way E: iPhone or iPad (Apple TV or a TV with AirPlay)", "", ["Put the phone and the TV on the same Wi-Fi.", "Swipe down from the top right corner.", "Tap <b>Screen Mirroring</b> (two rectangles) and pick your TV.", `Open ${a(x.tv)} and turn the phone sideways.`, "Leave this phone alone while you play. Use another phone to answer."], 1],
+    ["Way F: Only the TV (if it has a web browser)", "", ["Open the web browser on the TV.", `Go to ${a(site)}`, `Type the room code <b>${esc(x.code)}</b> and press <b>Show it on this TV</b>.`], 1],
+    ["🔊 On every TV", "", ["Click <b>Turn on sound and full screen</b>.", "Turn up the TV volume.", "You will see a big QR code. The TV is ready!"]],
+    ["📱 Step 4: Players join with their phones", "Nothing to install.", ["Open the phone's camera and point it at the QR code on the TV.", "Tap the link that pops up.", "Type your name and pick a funny star. Keep it secret!", "Watch the TV and answer on your phone. Right and fast gets the most points.", "Phone went to sleep? Scan the code again. Your points are safe."]],
+    ["", `Someone can't scan? Send them this link: ${a(x.join)}`, []],
+    ["▶️ Step 5: Start the party", "", ["On your own page, press <b>Start the party</b>.", "The games then run by themselves, one after another."]],
+    ["✅ Before the big day", "", ["Try it once at home or at the venue, with the same TV.", "Keep the laptop or phone plugged in, so it doesn't go to sleep.", "After trying, press <b>Reset for the real event</b>. The questions are fresh again."]]];
+  const P = `margin:0 0 10px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#2b0f24`, li = L => L.length ? `<ol style="margin:0 0 6px;padding-left:24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#2b0f24">${L.map(t => `<li style="margin:0 0 6px">${t}</li>`).join("")}</ol>` : "";
+  const btn = (u, t, bg, ink) => `<a href="${esc(u)}" style="display:inline-block;background:${bg};color:${ink};font:bold 16px Arial,Helvetica,sans-serif;text-decoration:none;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">${t}</a>`;
+  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;border-collapse:collapse;background:#ffffff"><tr><td bgcolor="#3a1530" style="background:#3a1530;padding:22px 24px"><div style="font:bold 28px Georgia,serif;color:#ffb21f">Dhabadhabi</div><div style="font:18px Arial,Helvetica,sans-serif;color:#ffffff;margin-top:4px">Your game room is ready: <b>${esc(x.name)}</b></div></td></tr><tr><td style="padding:20px 24px;overflow-wrap:anywhere">
+<p style="${P}">Hello! Here is everything you need, step by step. Try the games as often as you like until <b>${esc(until)}</b>.</p><p style="margin:0">${btn(x.login, "🎤 Log in and choose games", "#ffb21f", "#2a0a1f")}${btn(x.tv, "📺 Open the TV page", "#b3134f", "#ffffff")}</p>
+${parts.map(([h, t, L, sub]) => (h ? sub ? `<h3 style="font:bold 16px Arial,Helvetica,sans-serif;color:#7a3b00;margin:16px 0 6px">${h}</h3>` : `<h2 style="font:bold 21px Georgia,serif;color:#b3134f;margin:26px 0 8px;border-top:1px solid #eadfe6;padding-top:18px">${h}</h2>` : "") + (t ? `<p style="${P}">${t}</p>` : "") + li(L)).join("\n")}
+<p style="${P};margin-top:22px">Stuck? Just reply to this email.<br>Have a great party! 🎉</p></td></tr></table>`;
+  const flat = t => { const d = new DOMParser().parseFromString(t.replace(/<a href="([^"]*)"[^>]*>.*?<\/a>/g, "$1"), "text/html"); return d.body.textContent };
+  const text = `Your Dhabadhabi game room "${x.name}" is ready! 🎉\nTry the games as often as you like until ${until}.\n\n` + parts.map(([h, t, L]) => [h, t && flat(t), ...L.map((y, i) => `${i + 1}. ${flat(y)}`)].filter(Boolean).join("\n")).join("\n\n") + "\n\nStuck? Just reply to this message. Have a great party! 🎉";
+  return { subj: `Your Dhabadhabi game room: ${x.name}`, html, text };
+}
+function mailShow(x) {
+  mailClose(); const m = custMail(x), d = document.createElement("div"); d.id = "ml"; d.className = "ask"; d.dataset.room = x.code;
+  d.innerHTML = `<div class="askb rqb" role="dialog" aria-modal="true" aria-label="Email to ${esc(x.cust.email)}"><div class="row" style="flex-wrap:nowrap;align-items:start"><h3 style="flex:1;min-width:0;overflow-wrap:anywhere">✉️ Email to the customer<br><small class="dim">${esc(x.cust.email)}</small></h3><button data-ml="x" aria-label="Close">✕</button></div>
+    <p><b>1.</b> Press a button. It copies the email below and opens a new message.<br><b>2.</b> Click in the empty message and paste: <b>Ctrl+V</b> (Mac: ⌘V. Phone: hold, then Paste).</p>
+    <div class="row"><button class="go" data-ml="gmail">✉️ Copy and open Gmail</button><button data-ml="app">📧 Copy and open my email app</button></div>
+    <iframe title="The email" sandbox="allow-same-origin" style="width:100%;height:min(24rem,45vh);border:0;border-radius:12px;background:#fff"></iframe>
+    <div class="row"><button data-ml="copy">📋 Only copy it</button><button data-ml="text">💬 Copy as plain text (WhatsApp)</button></div></div>`;
+  document.body.append(d); $("iframe", d).srcdoc = `<!doctype html><meta charset="utf-8"><base target="_blank"><body style="margin:0">${m.html}</body>`; $("[data-ml=gmail]", d).focus();
+}
+function mailClose() { const d = $("#ml"); if (d) d.remove() }
+async function mailCopy(m, plain) {   // true when it is on the clipboard
+  try {
+    if (plain) await navigator.clipboard.writeText(m.text);
+    else await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([m.html], { type: "text/html" }), "text/plain": new Blob([m.text], { type: "text/plain" }) })]);
+    return true;
+  } catch { }
+  if (plain) { prompt("Copy this message:", m.text); return false }
+  const w = $("#ml iframe").contentWindow, r = w.document.createRange(); w.focus(); r.selectNodeContents(w.document.body); w.getSelection().removeAllRanges(); w.getSelection().addRange(r);   // the old way, where the browser has no clipboard for pages
+  try { if (w.document.execCommand("copy")) return true } catch { }
+  toast("Couldn't copy by itself: the email is selected, press Ctrl+C"); return false;
+}
+document.addEventListener("click", async e => {
+  if (e.target.id === "ml") return mailClose(); const b = e.target.closest("[data-ml]"); if (!b) return;
+  const k = b.dataset.ml, x = CUST[$("#ml").dataset.room]; if (k === "x" || !x) return mailClose();
+  const m = custMail(x), q = encodeURIComponent; if (!await mailCopy(m, k === "text")) return;
+  toast(k === "text" ? "Copied: paste it into WhatsApp" : k === "copy" ? "Copied: paste it into your email" : "Copied: now paste it into the empty message");
+  if (k === "gmail") window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${q(x.cust.email)}&su=${q(m.subj)}`, "_blank", "noopener");
+  if (k === "app") location.href = `mailto:${q(x.cust.email)}?subject=${q(m.subj)}`;
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#ml")) mailClose() });
 function custCard(x) {
   CUST[x.code] = x; const c = x.cust, off = c.exp <= serverNow();
   return `<div class="card"><h2>${esc(x.name)}</h2><span>${esc(c.email)}</span><span>Code <code>${esc(c.code)}</code> · room <code>${x.code}</code></span><span class="tag" style="justify-self:start;background:var(${off ? "--red" : "--teal"})">${lasts(c.exp)}</span><span class="dim">${x.game ? "🎮 Playing " + esc(x.game) + " · " : ""}${x.online} of ${x.players} online</span>
     <div class="lks">${lk("📺", "TV screen", x.tv, `<a class="btn" href="/cast/${x.code}" target="_blank" rel="noopener" title="Cast to a TV" aria-label="Cast to a TV">📡</a>`)}${lk("📱", "Guests join", x.join, `<button data-qr="${x.code}" title="Show the QR code to join" aria-label="Show the QR code to join" aria-expanded="false">${QRI}</button>`)}${lk("🎛️", "Customer login", x.login, "")}</div><div class="qrb" data-qrb="${x.code}" hidden></div>
     <label>Expires<span class="exr"><input type="datetime-local" data-cexp="${x.code}" value="${forInput(c.exp)}"><button class="go" data-c="exp" data-room="${x.code}" title="Save the new expiry" aria-label="Save the new expiry">💾</button></span></label>
-    <div class="ics">${ic("⚙️", "Games", "Games and all settings", `data-open="${x.code}"`)}${ic("📋", "Message", "Copy the message for the customer", `data-c="copy" data-room="${x.code}"`)}<a class="btn" title="Email the customer" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Your Dhabadhabi game room")}&body=${encodeURIComponent(custMsg(x))}"><i>✉️</i>Email</a>${ic("🔑", "New code", "Make a new activation code", `data-c="code" data-room="${x.code}"`)}${off ? "" : ic("⏰", "End now", "Expire this room now", `data-c="expire" data-room="${x.code}"`)}${ic("🗑️", "Delete", `Delete room ${esc(x.name)}`, `class="no" data-del="${x.code}" data-name="${esc(x.name)}"`)}</div></div>`;
+    <div class="ics">${ic("⚙️", "Games", "Games and all settings", `data-open="${x.code}"`)}${ic("✉️", "Email", "Send the customer their login and all the steps", `data-c="mail" data-room="${x.code}"`)}${ic("🔑", "New code", "Make a new activation code", `data-c="code" data-room="${x.code}"`)}${off ? "" : ic("⏰", "End now", "Expire this room now", `data-c="expire" data-room="${x.code}"`)}${ic("🗑️", "Delete", `Delete room ${esc(x.name)}`, `class="no" data-del="${x.code}" data-name="${esc(x.name)}"`)}</div></div>`;
 }
 const ic = (i, t, tip, a) => `<button ${a} title="${tip}"><i>${i}</i>${t}</button>`;   // an icon with one small word: touch screens have no hover to explain it
 const lk = (i, t, url, more) => `<div><a href="${esc(url)}" target="_blank" rel="noopener" title="Open ${esc(url)}"><i>${i}</i><span>${t}<small>${esc(url.replace(/^https?:\/\/[^/]+/, ""))}</small></span></a>${more}<button data-copy="${esc(url)}" title="Copy the link" aria-label="Copy the ${t} link">🔗</button></div>`;
 const QRI = `<svg viewBox="0 0 7 7" width="18" height="18" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M0 0h3v3H0zM.7.7v1.6h1.6V.7zM4 0h3v3H4zM4.7.7v1.6h1.6V.7zM0 4h3v3H0zM.7 4.7v1.6h1.6V4.7zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z"/></svg>`;
 async function custAct(d) {
   const x = CUST[d.room];
-  if (d.c === "copy") { try { await navigator.clipboard.writeText(custMsg(x)); toast("Message copied: paste it to your customer") } catch { prompt("Copy this message:", custMsg(x)) } return }
+  if (d.c === "mail") return mailShow(x);
   if (d.c === "expire" && !await ask(`Expire "${x.name}" now? Any game stops and everyone is sent out. You can give it more time later.`)) return;
   if (d.c === "code" && !await ask(`Make a new code for ${x.cust.email}? The old code stops working and anyone using it is logged out.`)) return;
   const b = { room: d.room, do: d.c };
   if (d.c === "exp") { b.exp = new Date($(`[data-cexp="${d.room}"]`).value).getTime(); if (!b.exp) return toast("Choose a date and time.") }
-  if (await act(b, "/api/customer")) { toast(d.c === "exp" ? "Expiry saved" : d.c === "code" ? "New code made: send it to the customer" : "Room expired"); route() }
+  if (await act(b, "/api/customer")) { toast(d.c === "exp" ? "Expiry saved" : d.c === "code" ? "New code made: press Email to send it" : "Room expired"); route() }
 }
 /* ---- game night requests sent from /request: a table, one click for everything about one */
 let RQL = false, RQ = [], rqF = "open", rqOn = null;
