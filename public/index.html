@@ -17,8 +17,7 @@ h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;text-wrap:balance
 #nav a{text-decoration:none;font-weight:700}#nav a:not(.b):hover{color:var(--gold)}
 #nav .lg{font-family:var(--show);font-weight:400;font-size:1.9rem;color:var(--gold);margin-right:auto}
 #nav .b{min-height:2.75rem;padding:.3rem 1rem}
-#hs{flex:none;min-height:2.75rem;padding:.3rem .9rem;border-radius:99px;border:2px solid var(--gold);background:none;color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}#hs i{font-style:normal;display:inline-block}#hs[aria-pressed=true]{background:var(--gold);color:#2a0a1f}#hs[aria-pressed=true] i{animation:hs .9s infinite alternate ease-in-out}@keyframes hs{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.15)}}@media (prefers-reduced-motion:reduce){#hs i{animation:none!important}}
-@media (max-width:62rem){#nav .hide{display:none}}@media (max-width:23rem){#hs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:62rem){#nav .hide{display:none}}
 /* hero */
 #hero{background:radial-gradient(60rem 34rem at 78% 40%,#5b1444,transparent 70%),var(--bg);padding-bottom:clamp(3rem,6vw,6rem)}
 .toran{height:5.5rem;background:url("/toran.svg") center top/10rem 5.5rem repeat-x}
@@ -94,11 +93,13 @@ details{border-bottom:1.5px solid #d9bfae}summary{cursor:pointer;font-weight:800
 footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:center}footer b{font-family:var(--show);font-weight:400;font-size:1.5rem;color:var(--gold);margin-right:auto}footer a{padding:.6rem 0;color:var(--dim)}footer a:hover{color:var(--ink)}
 @media (max-width:26rem){.jr .b{padding-inline:1rem}.cta .b{width:100%}}
 /* phones: the Request button stays in reach once the first one has scrolled away */
+/* the music button, floating in the corner like a chat bubble */
+#hs{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:18;display:flex;align-items:center;gap:.55rem;min-height:3.5rem;padding:.4rem 1.2rem .4rem .95rem;border-radius:99px;border:2px solid var(--gold);background:var(--bg2);color:var(--ink);font-weight:700;cursor:pointer;box-shadow:0 .6rem 1.8rem #000a;transition:bottom .25s}#hs i{font-style:normal;font-size:1.5rem;line-height:1}#hs[aria-pressed=true]{background:var(--gold);color:#2a0a1f}#hs[aria-pressed=true] i{animation:hs .9s infinite alternate ease-in-out}@keyframes hs{from{transform:rotate(-12deg)}to{transform:rotate(12deg) scale(1.12)}}@media (max-width:46rem){body:has(#stick.up) #hs{bottom:calc(5.6rem + env(safe-area-inset-bottom));width:3.1rem;padding:0;justify-content:center}body:has(#stick.up) #hs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#hs{padding:.4rem 1rem .4rem .8rem;min-height:3.1rem;font-size:.95rem}body:has(#c:focus) #hs{display:none}}@media (prefers-reduced-motion:reduce){#hs i{animation:none!important}}
 #stick{display:none}@media (max-width:46rem){#stick{display:block;position:fixed;inset:auto 0 0;z-index:19;padding:.6rem 1.25rem calc(.6rem + env(safe-area-inset-bottom));background:#1c0716f2;border-top:1px solid var(--line);transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}#stick.up{transform:none;visibility:visible}#stick .b{width:100%}body:has(#c:focus) #stick{display:none}footer{padding-bottom:6rem}}
 @media (prefers-reduced-motion:reduce){.eq i,.win .big{animation:none}#stick{transition:none}}
 </style></head>
 <body>
-<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#try">Try it</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><button id="hs" aria-pressed="false" hidden><i aria-hidden="true">🎵</i> <span>Play music</span></button><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
+<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#try">Try it</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
 <main>
 <div id="hero"><div class="toran" aria-hidden="true"></div><div class="w">
   <div><h1>Get the whole family playing.</h1>
@@ -155,6 +156,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{displa
 <div id="stick"><a class="b g" href="/request">🎉 Request a Game Night</a></div>
 </main>
 <footer><div class="w"><b>Mehfil</b><a href="/request">Request a Game Night</a><a href="/catalog">Available games</a><a href="/login/player">Player login</a><a href="/login/tv">TV login</a><a href="/login/host">Host login</a><a href="/login/admin">Admin login</a><a href="/legal">Privacy and credits</a></div></footer>
+<button id="hs" aria-pressed="false" hidden><i aria-hidden="true">🎵</i><span>Play music</span></button>
 <script src="/common.js"></script>
 <script>
 const c = $("#c"), err = $("#err"), last = store.get("lastroom") || "";
@@ -295,14 +297,19 @@ async function rooms() {
   try { const { rooms } = await api("/api/open"); n = rooms.length; $("#open").hidden = !n; zone($("#rooms"), rooms.map(card).join("")) } catch { }
   setTimeout(function again() { document.hidden ? setTimeout(again, 3000) : rooms() }, n ? 3000 : 20000);
 }
-/* the owner's song: softly, and once per tap. Browsers allow sound only after a tap, so there is a button; nothing is loaded before that */
+/* the owner's song: starts with the page and plays once. Most browsers refuse sound before the first tap or key, so then it starts with that one.
+   Somebody who turns it off isn't played to again on this device until they turn it on. Taps on links and on the room code box don't start it. */
 api("/api/homesong").then(h => {
-  if (!h.url) return; const b = $("#hs"), a = new Audio(); let on = false; a.volume = .45; b.hidden = false; b.title = h.name;
-  const set = v => { on = v; b.setAttribute("aria-pressed", v); b.querySelector("span").textContent = v ? "Stop music" : "Play music" }, go = () => a.play().catch(() => set(false));
-  b.onclick = () => { if (on) { a.pause(); return set(false) } if (!a.src) a.src = h.url; set(true); go() };
+  if (!h.url) return; const b = $("#hs"), a = new Audio(); let on = false, wait = false; a.preload = "none"; a.src = h.url; a.volume = .45; b.hidden = false; b.title = h.name;
+  const set = v => { on = v; b.setAttribute("aria-pressed", v); b.querySelector("i").textContent = v ? "🔊" : "🎵"; b.querySelector("span").textContent = v ? "Turn music off" : "Play music" };
+  const go = () => { wait = false; set(true); return a.play().catch(e => { if (e.name === "AbortError") return; set(false); wait = e.name === "NotAllowedError" }) };
+  const first = e => { if (!wait || !e.target.closest || e.target.closest("#hs,#f,input,select,textarea,a[href]:not([href^='#'])") || e.type === "keydown" && !/^(Enter| |Arrow|Page)/.test(e.key)) return; go() };
+  for (const t of ["click", "keydown"]) document.addEventListener(t, first);
+  b.onclick = () => { if (on) { a.pause(); set(false); store.set("hs", "off") } else { store.set("hs", null); go() } };
   a.onended = () => set(false);
-  a.onerror = () => { set(false); b.hidden = true };
+  a.onerror = () => { wait = false; set(false); b.hidden = true };
   document.addEventListener("visibilitychange", () => { if (on) document.hidden ? a.pause() : go() });
+  if (store.get("hs") !== "off") go();
 }).catch(() => { });
 $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) store.set("lastroom", a.dataset.code) };
 (async () => {
