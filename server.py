@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
-import ai, usage, geo, bgm
+import ai, usage, geo, bgm, mailer
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -1093,7 +1093,7 @@ def load_songs(r, g, cand, pool=()):
    Everything is fetched once by the admin's "Prepare" button and kept in data/voice/, so the game never waits on the internet."""
 VOICE = DATA / "voice"; VOICE.mkdir(exist_ok=True)
 _set_f, _vc_f = DATA / "settings.json", VOICE / "index.json"
-SET = dict(google_key="", tts=True, native=True, voice_gu="", voice_hi="", voice_en="", rate=0.9, wifi_ssid="", wifi_pass="", claude_key="", ai_spend={})
+SET = dict(google_key="", tts=True, native=True, voice_gu="", voice_hi="", voice_en="", rate=0.9, wifi_ssid="", wifi_pass="", claude_key="", ai_spend={}, mail_addr="", mail_key="")
 try: SET.update({k: v for k, v in json.loads(_set_f.read_text("utf8")).items() if k in SET})
 except Exception: pass
 ENV_KEY = os.environ.get("GOOGLE_API_KEY", "")
@@ -1519,9 +1519,33 @@ def edit_customer(r, b):
     if not c: raise Oops("That is not a customer room.")
     if b.get("do") == "exp": c["exp"] = exp_ok(b.get("exp"))
     elif b.get("do") == "expire": c["exp"] = now()
-    elif b.get("do") == "code": c.update(code=new_code(), key=secrets.token_urlsafe(24))   # whoever used the old code is logged out
+    elif b.get("do") == "code": c.update(code=new_code(), key=secrets.token_urlsafe(24)); c.pop("mailed", None)   # whoever used the old code is logged out
     else: raise Oops("Unknown request")
     touch(r); return {}
+MAILS = Tries(100, 86400)
+def mail_api(b):
+    """Email from the owner's own Google account: set up in Settings, and a customer's room details sent to that customer, nobody else."""
+    do = b.get("do")
+    try:
+        if do == "save":
+            addr, key = mailer.clean(b.get("addr"), b.get("key")); mailer.check(addr, key); SET.update(mail_addr=addr, mail_key=key); save_settings()
+        elif do == "clear": SET.update(mail_addr="", mail_key=""); save_settings()
+        elif do == "send":
+            if not SET["mail_key"]: raise Oops("Add your Google account first: Settings, Email.")
+            subj, text, page = (str(b.get(k) or "").strip() for k in ("subj", "text", "html"))
+            if not (subj and text and page): raise Oops("The email is empty.")
+            with CV:
+                r = ROOMS.get(str(b.get("room", "")).upper()); c = r and r.get("cust")
+                if not c: raise Oops("That is not a customer room.")
+                to, code = SET["mail_addr"] if b.get("me") else c["email"], c["code"]
+            if MAILS.full("all"): raise Oops("That is 100 emails today, enough for one day.")
+            MAILS.miss("all"); mailer.send(SET["mail_addr"], SET["mail_key"], to, subj, text, page)   # outside the lock: Google may take a few seconds
+            with CV:
+                if not b.get("me") and c["code"] == code: c["mailed"] = now(); touch(r)
+            return dict(ok=1, to=to)
+        elif do != "get": raise Oops("Unknown request")
+    except mailer.MailErr as e: raise Oops(str(e))
+    return dict(on=bool(SET["mail_key"]), addr=SET["mail_addr"])
 def host_login(b):
     email, code = str(b.get("email") or "").strip().lower()[:120], re.sub(r"[^A-Z0-9]", "", str(b.get("code") or "").upper())
     if LOGIN_FAILS.full(email): raise Oops("Too many tries. Wait a minute.")
@@ -2639,8 +2663,9 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen", "/api/bgm") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen", "/api/bgm", "/api/mail") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         elif no_entry(self.who()): return self.send(403, {"error": NOENTRY[no_entry(self.who())], "gone": 1, "blocked": 1})
+        if a == "/api/mail": return self.send(200, mail_api(b))
         if a == "/api/seen": return self.send(200, seen_api(b, self.who()))
         if a == "/api/bgm":
             try: return self.send(200, music_view(bgm.api(b)))
@@ -2667,7 +2692,7 @@ class H(BaseHTTPRequestHandler):
             elif a == "/api/login": out = host_login(b)
             elif a == "/api/customer" and b.get("do") == "new": out = {"code": new_customer(b)["code"]}
             elif a == "/api/rooms": out = {"rooms": [dict(code=r["code"], name=r["name"], players=len(r["players"]), online=len(active(r)), game=r["game"] and G[r["game"]["id"]]["name"], tv=f'{self.base()}/tv/{r["code"]}', join=f'{self.base()}/j/{r["code"]}',
-                                                               **(dict(cust={k: r["cust"][k] for k in ("email", "code", "exp")}, login=f"{self.base()}/host") if r.get("cust") else {})) for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
+                                                               **(dict(cust={k: r["cust"].get(k) for k in ("email", "code", "exp", "mailed")}, login=f"{self.base()}/host") if r.get("cust") else {})) for r in sorted(ROOMS.values(), key=lambda r: -r["created"])]}
             else:
                 if ROOM_FAILS.full(self.who()): return self.send(429, {"error": "Too many wrong room codes. Wait a minute."})   # 429: screens in a game just retry
                 r = ROOMS.get(str(b.get("room", "")).upper())
