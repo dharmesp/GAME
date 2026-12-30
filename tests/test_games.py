@@ -557,6 +557,32 @@ try:
     finally: S.urllib.request.urlopen = real_open
     S.ROOMS.pop(lr["code"])
     print("ok youtube links")
+    # the owner's song table: hide, move, rename, new source, remove and bring back, guests' songs waiting for an OK
+    keep = (list(S.YTKEEP), dict(S.YT)); S.urllib.request.urlopen = lambda rq, timeout=0: io.BytesIO(json.dumps({"title": "Nice Song", "author_name": "Channel"}).encode())
+    A = lambda do=None, **k: S.songs_api({"do": do, **k}); row = lambda k: next((x for x in A()["songs"] if x["k"] == k), None); names = lambda: [x["k"] for x in S.ded_songs() + S.yt_mine()]
+    def no2(why, *a, **k):
+        try: A(*a, **k); raise AssertionError(why)
+        except S.Oops: pass
+    try:
+        lib = [x for x in S.ded_songs() if not x.get("file")]; k1, k2, p1 = lib[0]["k"], lib[1]["k"], lib[0]["pack"]; kv = S.YTKV[0]
+        A("set", ks=[k1], w="hide"); assert k1 not in names() and row(k1)["hide"] and S.YTKV[0] > kv; A("set", ks=[k1], w="show"); assert k1 in names()
+        A("set", ks=[k1, k2], w="del"); assert k1 not in names() and row(k2)["del"]; A("set", ks=[k1, k2], w="back"); assert {k1, k2} <= set(names())
+        A("edit", k=k1, a="New Name", film="New Film", pack="Our own", url="https://youtu.be/AAAAAAAAAA1"); x = next(x for x in S.ded_songs() if x["k"] == k1)
+        assert (x["a"], x["film"], x["pack"]) == ("New Name", "New Film", "Our own") and S.ded_audio(x) == ("yt", "AAAAAAAAAA1") and json.loads(S._sed_f.read_text("utf8"))["songs"][k1]["a"] == "New Name"
+        A("pack", p=p1, name="Renamed"); assert any(x["pack"] == "Renamed" for x in S.ded_songs()) and not any(x["pack"] == p1 for x in S.ded_songs()); no2("two with one name", "pack", p=p1, name="Our own")
+        A("pack", p=p1, hide=True); assert k2 not in names(); A("pack", p=p1, hide=False); assert k2 in names()
+        A("add", url="https://youtu.be/BBBBBBBBBB2", pack="Our own"); assert row("yBBBBBBBBBB2") == dict(k="yBBBBBBBBBB2", a="Nice Song", film="Channel", pack="Our own", v="BBBBBBBBBB2", by="own", bad=False), row("yBBBBBBBBBB2")
+        no2("twice", "add", url="https://youtu.be/BBBBBBBBBB2"); no2("no link", "add", a="X"); no2("not a link", "add", url="https://example.com"); no2("unknown", "zap"); no2("unknown", "set", ks=[k1], w="zap")
+        A("guests", ok=True)
+        with S.CV: S.yt_keep(dict(k="yCCCCCCCCCC3", a="Guest", film=""))
+        assert row("yCCCCCCCCCC3")["wait"] and "yCCCCCCCCCC3" not in names()
+        A("set", ks=["yCCCCCCCCCC3"], w="ok"); assert "yCCCCCCCCCC3" in names(); A("edit", k="yCCCCCCCCCC3", a="Fixed", url="https://youtu.be/DDDDDDDDDD4"); assert row("yDDDDDDDDDD4")["a"] == "Fixed" and not row("yCCCCCCCCCC3")
+        with S.CV: S.yt_keep(dict(k="yDDDDDDDDDD4", a="Old title", film=""))
+        assert row("yDDDDDDDDDD4")["a"] == "Fixed", "the owner's name stays when it is dedicated again"
+        A("set", ks=["yDDDDDDDDDD4"], w="hide"); assert S.yt_off("yDDDDDDDDDD4"); A("set", ks=["yDDDDDDDDDD4"], w="del"); assert not row("yDDDDDDDDDD4") and not S.yt_off("yDDDDDDDDDD4")
+    finally:
+        S.urllib.request.urlopen = real_open; S.YTKEEP = keep[0]; S.YT.clear(); S.YT.update(keep[1]); S.SED.update(songs={}, packs={}, ok=False); S.ytk_save(); S.yt_save(); S._sed_f.unlink(missing_ok=True)
+    print("ok song table")
     # the admin's playlist between games: plays by itself, players' dedications go first
     lib = S.ded_songs()[:3]
     for i, x in enumerate(lib): S.YT[x["k"]] = f"pl{i}"
@@ -713,6 +739,7 @@ try:
         S.ROOMS.pop(cb["code"])
     for _ in range(4): x = call("/api/request", R0)
     assert "several requests" in x["error"] and len(call("/api/requests", PINB)["requests"]) == 4, "five an hour from one visitor"
+    ss = call("/api/songs", PINB); assert len(ss["songs"]) > 50 and ss["packs"][0][0] == S.PL_MINE and {x["name"] for x in call("/api/dsongs")["packs"]} <= {p[1] for p in ss["packs"]}
     n0 = call("/api/requests", PINB)["requests"]; a0, b0 = n0[0]["id"], n0[1]["id"]; [call("/api/requests", {**PINB, "id": x, "do": "status", "status": s}) for x, s in ((a0, "closed"), (b0, "new"))]
     assert len(call("/api/requests", {**PINB, "do": "clear", "ids": "x"})["requests"]) == len(n0), "needs a list"
     assert [x["id"] for x in call("/api/requests", {**PINB, "do": "clear", "ids": [a0, b0]})["requests"]] == [x["id"] for x in n0 if x["id"] != a0], "only closed requests are cleared"

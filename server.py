@@ -588,8 +588,17 @@ def song_choices(got, pool):
 
 # ---------------------------------------------------------------- song dedications (in the lobby, between games)
 DMISS = {}   # song key -> when Apple had no recording of it
+_sed_f = DATA / "song_edits.json"   # the owner's changes to the dedication songs, laid over content/dedicate.txt so new songs in an update still arrive
+SED = {"songs": {}, "packs": {}, "ok": False}   # song key -> what changed (a, film, pack, hide, del); category -> name, hide; ok: guests' songs wait for the owner
+try: SED.update({k: v for k, v in json.loads(_sed_f.read_text("utf8")).items() if k in SED and type(v) is type(SED[k])})
+except Exception: pass
+def pk_name(p): return SED["packs"].get(p, {}).get("name") or p
+def pk_hid(p): return bool(SED["packs"].get(p, {}).get("hide"))
 def ded_songs():
-    """The dedication library (content/dedicate.txt) plus the admin's own mp3s in songs/."""
+    """The dedication songs guests may pick from: the library and the owner's mp3s, without hidden or removed ones."""
+    return [x for x in ded_all() if not (x.get("hide") or x.get("del") or pk_hid(x["pb"]))]
+def ded_all():
+    """The dedication library (content/dedicate.txt) plus the admin's own mp3s in songs/, with the owner's changes. pb: the category's first name, pack: its name now."""
     out, cur = [], "Songs"
     for line in (CONTENT / "dedicate.txt").read_text("utf-8-sig").splitlines():
         line = line.strip()
@@ -605,6 +614,7 @@ def ded_songs():
         if f.suffix.lower() in AUDIO:
             n = f.stem.split(" - ")
             out.append(dict(a=n[0].strip(), alt=[], artist=" - ".join(n[1:]).strip(), film="", pack="My songs folder", file=f.name, k="f" + hashlib.sha1(f.name.encode()).hexdigest()[:9]))
+    for x in out: x.update(SED["songs"].get(x["k"], {})); x["pb"] = x["pack"]; x["pack"] = pk_name(x["pb"])
     return out
 def ded_ok(it): m = DMISS.get(it["k"]); return bool(it.get("file")) or not m or time.time() - m > 6 * 3600
 DED_MAX = 5          # songs one player may have waiting at once
@@ -659,14 +669,25 @@ except Exception: YTKEEP = []
 def yt_keep(it):
     """Remember a YouTube song a player dedicated, so it shows in everyone's list from now on."""
     global YTKEEP
-    new = it["k"] not in {x["k"] for x in YTKEEP}
-    YTKEEP = [dict(k=it["k"], a=it["a"], film=it.get("film", ""))] + [x for x in YTKEEP if x["k"] != it["k"]][:299]
-    if new:   # every phone, in every room, gets the new song in its list straight away
-        YTKV[0] += 1
-        for r in ROOMS.values(): touch(r)
+    old = next((x for x in YTKEEP if x["k"] == it["k"]), None)   # the owner's changes to it stay
+    L = [old or dict(k=it["k"], a=it["a"], film=it.get("film", ""), **({"wait": 1} if SED["ok"] else {}))] + [x for x in YTKEEP if x["k"] != it["k"]]
+    loose = [x["k"] for x in L if not (x.get("own") or x.get("pack") or x.get("hide"))][300:]   # only guests' songs the owner never touched are dropped
+    YTKEEP = [x for x in L if x["k"] not in loose]
+    if not old: songs_new()
+    ytk_save()
+def ytk_save():
     try: _ytk_f.write_text(json.dumps(YTKEEP, ensure_ascii=False), "utf8")
     except Exception: pass
-YTKV = [len(YTKEEP)]   # changes whenever a song is added, so phones fetch the list again
+def songs_new():
+    """The song list changed: every phone, in every room, fetches it again."""
+    YTKV[0] += 1; PLMAP["t"] = 0
+    for r in ROOMS.values(): touch(r)
+def yt_mine():
+    """YouTube songs from guests and the owner that everyone may pick."""
+    return [dict(k=x["k"], a=x["a"], film=x["film"], pb=x.get("pack") or PL_MINE, pack=pk_name(x.get("pack") or PL_MINE)) for x in YTKEEP
+            if x["k"][1:] not in YTBAD and not (x.get("hide") or x.get("wait") or pk_hid(x.get("pack") or PL_MINE))]
+def yt_off(k): return any(x["k"] == k and x.get("hide") for x in YTKEEP)   # hidden by the owner: not even a pasted link plays it
+YTKV = [int(time.time())]   # changes whenever the list changes, so phones fetch it again
 YTV = {x["k"]: x for x in YTKEEP}   # videos phones may dedicate: ones offered in a search or pasted, plus saved ones
 YTQ = {}   # recent searches, so the same words don't spend the key's daily searches twice
 def yt_call(params):
@@ -704,34 +725,39 @@ def yt_search(b):
         hit = []
         for x in items:
             vid, sn = x["id"].get("videoId"), x["snippet"]
-            if not vid or vid in YTBAD or bad.search(sn.get("title", "")) or sn.get("liveBroadcastContent", "none") != "none": continue
+            if not vid or vid in YTBAD or yt_off("y" + vid) or bad.search(sn.get("title", "")) or sn.get("liveBroadcastContent", "none") != "none": continue
             hit.append(dict(k="y" + vid, a=yt_clean(sn["title"]), film=yt_clean(sn.get("channelTitle", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"))
         hit = hit[:6]; YTQ[key] = hit
         if len(YTQ) > 300: YTQ.pop(next(iter(YTQ)))
     for x in hit: YTV[x["k"]] = x
-    return {"items": hit}
+    return {"items": [x for x in hit if not yt_off(x["k"])]}
 YT_ID = re.compile(r"(?:youtu\.be/|[?&]v=|/shorts/|/embed/|/live/|/v/)([A-Za-z0-9_-]{11})")
+def yt_vid(t):
+    t = str(t or "").strip()[:300]; m = YT_ID.search(t) or re.fullmatch(r"([A-Za-z0-9_-]{11})", t)
+    if not m or (not re.fullmatch(r"[A-Za-z0-9_-]{11}", t) and "youtu" not in t.lower()): raise Oops("That isn't a YouTube link. In the YouTube app tap Share → Copy link, then paste it here.")
+    return m.group(1)
+def yt_look(vid):
+    """The video's title and channel from YouTube's public link preview, or why it can't be used."""
+    u = "https://www.youtube.com/oembed?" + urllib.parse.urlencode(dict(format="json", url="https://www.youtube.com/watch?v=" + vid))
+    try: j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))
+    except urllib.error.HTTPError as e:
+        raise Oops("That video's owner doesn't let it play outside YouTube. Try another upload of the song." if e.code in (401, 403) else "That video wasn't found. Check the link.")
+    except Exception: raise Oops("Couldn't reach YouTube. Try again.")
+    return dict(k="y" + vid, a=yt_clean(j.get("title")) or "YouTube video", film=yt_clean(j.get("author_name", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg")
 def yt_link(b):
     """A player pastes a YouTube link (YouTube app → Share → Copy link). Checked with YouTube's public link preview (oEmbed):
     no key and no daily limit, and it refuses videos whose owner doesn't allow playing them on other sites."""
-    t = str(b.get("url", "")).strip()[:300]
-    m = YT_ID.search(t) or re.fullmatch(r"([A-Za-z0-9_-]{11})", t)
-    if not m or (not re.fullmatch(r"[A-Za-z0-9_-]{11}", t) and "youtu" not in t.lower()): raise Oops("That isn't a YouTube link. In the YouTube app tap Share → Copy link, then paste it here.")
-    vid = m.group(1)
+    vid = yt_vid(b.get("url"))
     with CV:
         r, p = ded_who(b.get("room"), b.get("token"))
         if not r.get("ded_on", True): raise Oops("Song dedications are switched off.")
         hit = YTQ.get("link:" + vid)
         if not hit and time.time() - YT_LAST.get(p["id"], 0) < 2: raise Oops("One moment… try again in a few seconds.")
         if not hit: YT_LAST[p["id"]] = time.time()
+    if yt_off("y" + vid): raise Oops("That song is switched off here. Please pick another one!")
     if vid in YTBAD: raise Oops("That video won't play on the TV. Try another upload of the song.")
     if not hit:
-        u = "https://www.youtube.com/oembed?" + urllib.parse.urlencode(dict(format="json", url="https://www.youtube.com/watch?v=" + vid))
-        try: j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=8))
-        except urllib.error.HTTPError as e:
-            raise Oops("That video's owner doesn't let it play outside YouTube. Try another upload of the song." if e.code in (401, 403) else "That video wasn't found. Check the link.")
-        except Exception: raise Oops("Couldn't reach YouTube. Try again.")
-        hit = dict(k="y" + vid, a=yt_clean(j.get("title")) or "YouTube video", film=yt_clean(j.get("author_name", "")).removesuffix(" - Topic"), img=f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg")
+        hit = yt_look(vid)
         YTQ["link:" + vid] = hit
         if len(YTQ) > 300: YTQ.pop(next(iter(YTQ)))
     YTV[hit["k"]] = hit
@@ -767,7 +793,7 @@ def dedicate(b):
         return {"ok": 1, "msg": "Removed from the queue."}
     to = re.sub(r"\s+", " ", str(b.get("to", ""))).strip()[:24]
     sk = str(b.get("song", ""))
-    it = YTV.get(sk) if sk.startswith("y") else next((x for x in ded_songs() if x["k"] == sk), None)
+    it = (None if yt_off(sk) else next((x for x in YTKEEP if x["k"] == sk), None) or YTV.get(sk)) if sk.startswith("y") else next((x for x in ded_songs() if x["k"] == sk), None)
     if not it: raise Oops("Pick a song first.")
     if not to: raise Oops("Who is this song for? Type a name.")
     with CV:
@@ -823,7 +849,7 @@ PL_ALL, PL_MINE = "🔀 Mix of everything", "▶️ Added by players"
 def pl_songs():
     """Songs a playlist can use: only ones that play in full without a YouTube search (saved videos and own mp3s)."""
     out = [dict(k=x["k"], a=x["a"], film=x["film"] or x["artist"], pack=x["pack"], file=x.get("file")) for x in ded_songs() if ded_full(x)]
-    return out + [dict(k=x["k"], a=x["a"], film=x["film"], pack=PL_MINE) for x in YTKEEP if x["k"][1:] not in YTBAD]
+    return out + yt_mine()
 def pl_options():
     c = {}
     for x in pl_songs(): c[x["pack"]] = c.get(x["pack"], 0) + 1
@@ -850,6 +876,75 @@ def pl_next(r):
         if not src[1] or src[1] in YTBAD: continue
         return dict(k=k, a=x["a"], film=x["film"], to="", pid=None, kind=src[0], src=src[1], pl=1)
     return None
+def songs_api(b):
+    """The owner's song table (admin home page): every dedication song, with where it plays from; add, change, hide, move, remove, and OK guests' songs."""
+    global YTKEEP
+    do, txt = b.get("do"), lambda k, n=70: re.sub(r"\s+", " ", str(b.get(k) or "")).strip()[:n]
+    if do == "look": x = yt_look(yt_vid(b.get("url"))); return dict(a=x["a"], film=x["film"])
+    vid = yt_vid(b["url"]) if do in ("add", "edit") and b.get("url") else None
+    got = yt_look(vid) if vid else None   # asks YouTube: never while holding the lock
+    with CV:
+        lib = {x["k"]: x for x in ded_all()}; mine = {x["k"]: x for x in YTKEEP}
+        def packs(): return list(dict.fromkeys([PL_MINE] + [x["pb"] for x in ded_all()] + [x["pack"] for x in YTKEEP if x.get("pack")]))
+        def base(n): return next((p for p in packs() if pk_name(p) == n), n)   # a new name makes a new category
+        def put(x):
+            for k, v in (("a", txt("a")), ("film", txt("film"))):
+                if k in b and (v or k == "film"): x[k] = v
+            if txt("pack", 40): x["pack"] = base(txt("pack", 40))
+            return x
+        def use(v):
+            YTBAD.discard(v); YTFAIL.pop(v, None)   # the owner chose it: give it a fresh chance
+        if do == "add":
+            if not vid: raise Oops("Paste the song's YouTube link.")
+            if got["k"] in mine: raise Oops(f'That video is in the list already: "{mine[got["k"]]["a"]}".')
+            use(vid); x = put(dict(k=got["k"], a=got["a"], film=got["film"], own=1)); YTKEEP = [x] + YTKEEP; YTV[x["k"]] = x
+        elif do == "edit":
+            k = b.get("k")
+            if k in mine:
+                x = put(dict(mine[k]))
+                if vid and got["k"] != k:
+                    if got["k"] in mine: raise Oops(f'That video is in the list already: "{mine[got["k"]]["a"]}".')
+                    use(vid); x["k"] = got["k"]
+                YTKEEP = [x if y["k"] == k else y for y in YTKEEP]; YTV.pop(k, None); YTV[x["k"]] = x
+            elif k in lib:
+                e = put(dict(SED["songs"].get(k, {}))); SED["songs"][k] = e
+                if vid and not lib[k].get("file"): use(vid); YT[k] = vid; YTALT[k] = [v for v in YTALT.get(k, []) if v != vid]
+            else: raise Oops("That song is gone.")
+        elif do == "set":
+            ks = {k for k in b.get("ks") if isinstance(k, str)} if isinstance(b.get("ks"), list) else set(); w = b.get("w")
+            if w not in ("hide", "show", "del", "back", "ok", "pack"): raise Oops("Unknown change")
+            p = base(txt("pack", 40)) if w == "pack" else ""
+            if w == "pack" and not p: raise Oops("Type a category name.")
+            def ch(x):
+                if w == "hide": x["hide"] = 1
+                elif w == "show": x.pop("hide", None)
+                elif w == "del": x["del"] = 1
+                elif w == "back": x.pop("del", None)
+                elif w == "pack": x["pack"] = p
+                if w in ("ok", "show"): x.pop("wait", None)
+                return x
+            for k in ks & set(lib): SED["songs"][k] = ch(dict(SED["songs"].get(k, {})))
+            YTKEEP = [ch(dict(x)) if x["k"] in ks else x for x in YTKEEP if not (w == "del" and x["k"] in ks)]   # a removed guest song is really gone; one from the library can come back
+            for k in ks & set(mine): YTV.pop(k, None)
+            YTV.update({x["k"]: x for x in YTKEEP if x["k"] in ks})
+        elif do == "pack":
+            p, n = b.get("p"), txt("name", 40)
+            if p not in packs(): raise Oops("That category is gone.")
+            e = SED["packs"].setdefault(p, {})
+            if n and n != pk_name(p):
+                if n in map(pk_name, packs()): raise Oops("There is a category with that name already.")
+                e["name"] = n
+            if "hide" in b: e["hide"] = bool(b["hide"])
+        elif do == "guests": SED["ok"] = bool(b.get("ok"))
+        elif do: raise Oops("Unknown change")
+        if do:
+            SED["songs"] = {k: v for k, v in SED["songs"].items() if v}
+            try: _sed_f.write_text(json.dumps(SED, ensure_ascii=False), "utf8")
+            except OSError: raise Oops("Couldn't save. Is the disk full?")
+            ytk_save(); yt_save(); songs_new()
+        def row(x, v, by): return dict(k=x["k"], a=x["a"], film=x.get("film") or x.get("artist", ""), pack=pk_name(x.get("pb") or x.get("pack") or PL_MINE), v=v, by=by, bad=v in YTBAD, **{f: 1 for f in ("hide", "del", "wait") if x.get(f)})
+        return dict(songs=[row(x, x["k"][1:], "own" if x.get("own") else "guest") for x in YTKEEP] + [row(x, "" if x.get("file") else YT.get(x["k"], ""), "file" if x.get("file") else "list") for x in ded_all()],
+                    packs=[[p, pk_name(p), pk_hid(p)] for p in packs()], ok=SED["ok"], key=bool(gkey()))
 YTFAIL = {}   # video -> times a TV opened by name could not play it; twice means its owner really blocks it
 def ded_retry(r, dn, by_ip=False):
     """Its video would not play (blocked outside YouTube, or gone): try another upload of the same song, straight away, at the front of the queue.
@@ -2292,13 +2387,16 @@ class H(BaseHTTPRequestHandler):
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "en", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g), "eng": eng_pack(g)} for g in GAMES]))
         if a == "dsongs":
-            packs = {}
+            packs, mine = {}, yt_mine(); put = lambda x: packs.setdefault(x["pack"], []).append(dict(k=x["k"], a=x["a"], film=x["film"] or x.get("artist", "")))
+            for x in mine:
+                if x["pb"] == PL_MINE: put(x)
             for x in ded_songs():
                 # offer only songs that will play in full: own mp3s, songs already found on YouTube, or ones YouTube can still look up today
                 ok = ded_full(x) or (yt_live() and x["k"] not in YT)
-                if ok: packs.setdefault(x["pack"], []).append(dict(k=x["k"], a=x["a"], film=x["film"] or x["artist"]))
-            mine = [dict(k=x["k"], a=x["a"], film=x["film"]) for x in YTKEEP if x["k"][1:] not in YTBAD]
-            return self.send(200, {"packs": ([dict(name="▶️ Added by players", songs=mine)] if mine else []) + [dict(name=k, songs=v) for k, v in packs.items()]})
+                if ok: put(x)
+            for x in mine:
+                if x["pb"] != PL_MINE: put(x)   # the owner moved it to another category
+            return self.send(200, {"packs": [dict(name=k, songs=v) for k, v in packs.items()]})
         if a == "host":   # this computer's network name: YouTube lets labels' songs play on a page opened by name, not by a bare number address
             n = re.sub(r"[^a-z0-9-]", "", socket.gethostname().lower())
             return self.send(200, {"name": n + ".local" if n else ""})
@@ -2352,8 +2450,9 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         if a == "/api/request": return self.send(200, new_request(b, self.who()))
+        if a == "/api/songs": return self.send(200, songs_api(b))
         if a == "/api/usage": return self.send(200, usage.api(b))
         if a == "/api/requests": return self.send(200, requests_api(b))
         if a == "/api/voice": return self.send(200, voice_api(b))
