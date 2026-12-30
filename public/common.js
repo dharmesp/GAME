@@ -80,6 +80,7 @@ function follow(query, onState, onGone) {
       ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
       try {
         const r = await fetch(`/api/state?${query()}&v=${v}`, { signal: ctl.signal }), j = await r.json();
+        if (j.blocked) { stop = true; location.reload(); break }   // the owner blocked this connection: the page itself says so
         if (!r.ok) { if (j.gone || r.status === 400) { stop = true; onGone(j.error); break } throw 0 }
         net(false); clockOff = j.now ? j.now - Date.now() : clockOff;
         if (j.left) { stop = true; onGone("left"); break }

@@ -335,6 +335,25 @@ try:
     assert w["pace"] == 1 and w["reveal"] == "game" and w["ded"]["on"] and w["music"] == FAILW["music"] and w["xnames"] == ["Dadi"], "settings are the owner's"
     ct = call("/api/join", {"room": cr, "name": "Zz-Guest", "av": S.load_avatars()[3]["id"]})["token"]
     for again in range(2): assert Hd("start", game="kbc", n=2) == {} and hs()["game"]["id"] == "kbc" and Hd("stop") == {}, "play as often as they like"
+    # who is using the app: only the owner sees it; a blocked connection or place is shut out, and the owner never is
+    for ip, net in (("8.8.4.4", "8.8.4.4"), ("::ffff:8.8.4.4", "8.8.4.4"), ("2001:db8:1:2:3::9", "2001:db8:1:2::/64"), ("x", None), (None, None)): assert S.net_of(ip) == net, ip
+    WHO = lambda **b: call("/api/seen", {**PINB, **b}); tvp = f"/api/state?room={cr}&tv=tvA"; assert call(tvp)["code"] == cr
+    w = WHO(); t = next(t for t in w["seen"] if t["what"] == "tv"); assert (t["ip"], t["on"], t["me"], t["code"], t["cc"], t["n"]) == ("127.0.0.1", True, True, cr, None, 1) and w["blocked"] == [] and not w["ready"], w
+    assert "Zz-" not in json.dumps(w) and not any("who" in t for t in w["seen"]), "never who is who"
+    for b in ({"host": hk, "room": cr}, {}):   # from another address: wrong PINs are counted per address
+        h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=("127.0.0.2", 0)); h2.request("POST", "/api/seen", json.dumps(b)); x = h2.getresponse(); assert x.status == 400 and b"PIN" in x.read(); h2.close()
+    assert "you are on now" in WHO(do="block", ip="127.0.0.1")["error"] and "not an IP" in WHO(do="block", ip="x")["error"]
+    assert "127.0.0.1" not in json.dumps(hs()) + json.dumps(call(f"/api/state?room={cr}")), "addresses stay with the owner"
+    assert WHO(do="block", ip="8.8.4.4")["blocked"][0]["ip"] == "8.8.4.4" and call(tvp)["code"] == cr; assert WHO(do="unblock", ip="8.8.4.4")["blocked"] == []
+    assert "at least one place" in WHO(do="places", on=True)["error"]; w = WHO(do="places", on=True, allow=[["US", "California"], ["US", "California"], ["IN", ""], ["x", ""], "IN", [1, 2]]); assert w["places"] == {"on": True, "allow": [["US", "California"], ["IN", ""]]} and call(tvp)["code"] == cr, "a home address is always let in"
+    assert WHO(do="places", on=False, allow=[])["places"] == {"on": False, "allow": []}
+    P0, L0 = dict(S.GEOR), S.geo.look
+    try:
+        S.geo.look = lambda ip: {"1": dict(cc="US", region="california"), "2": dict(cc="US", region="Texas"), "3": dict(cc="IN", region="Goa")}.get(ip); S.GEOR.update(on=True, allow=[["US", "California"], ["IN", ""]])
+        assert [S.no_entry(x) for x in "1234"] == [None, "region", None, None]; S.GEOR["on"] = False; assert S.no_entry("2") is None
+        S.BLOCK["9.9.9.9"] = {}; assert S.no_entry("9.9.9.9") == S.no_entry("::ffff:9.9.9.9") == "blocked" and S.no_entry("9.9.9.8") is None
+    finally: S.GEOR.update(P0); S.geo.look = L0; S.BLOCK.pop("9.9.9.9", None)
+    assert hs()["geo"] is True and Hd("set", geo=False) == {} and hs()["geo"] is True, "the town switch is the owner's"
     assert "Zz-Guest" not in json.dumps(hs()), "names stay secret from the customer too"
     Hd("start", game="kbc", n=2); assert call("/api/customer", {**PINB, "room": cr, "do": "exp", "exp": soon(1500)}) == {}; time.sleep(2.2)
     for x in (hs(), Hd("start", game="kbc"), call("/api/login", {"email": "guest@example.com", "code": ac}), call(f"/api/state?room={cr}"), call(f"/api/state?room={cr}&token={ct}"),

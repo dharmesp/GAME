@@ -1,7 +1,7 @@
 """Mehfil: family game night server. Needs only Python 3.9+, nothing to install.
    python server.py            then open the admin page it prints.
 Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
-import collections, difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata
+import collections, difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata, ipaddress
 import html, urllib.error, urllib.parse, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
-import ai, usage
+import ai, usage, geo
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -1352,6 +1352,63 @@ class Tries:
     def miss(self, k):
         with self.lock: self.d.setdefault(k, []).append(time.time())
 LOGIN_FAILS, PIN_FAILS, ROOM_FAILS = Tries(10, 60), Tries(10, 600), Tries(120, 60)
+# ---------------------------------------------------------------- who is using the app, blocked connections and allowed places (the owner only)
+SEEN = {}   # (address, what, room) -> first and last seen, and which screens. Only in memory, a day at most. Never which star or player: that stays secret from the owner too
+_blk_f, _geo_f = DATA / "blocked.json", DATA / "geo_rule.json"
+try: BLOCK = {k: v for k, v in json.loads(_blk_f.read_text("utf8")).items() if isinstance(v, dict)}   # address -> when, town
+except Exception: BLOCK = {}
+GEOR = {"on": False, "allow": []}   # the places the app may be opened from: [country, state] ("" = the whole country)
+try: GEOR.update({k: v for k, v in json.loads(_geo_f.read_text("utf8")).items() if k in GEOR and type(v) is type(GEOR[k])})
+except Exception: pass
+NOENTRY = dict(blocked="Admin has blocked your viewing access.", region="Mehfil isn't available in your area.")
+def net_of(ip):
+    """What gets blocked: the address itself, or for the long new ones (IPv6) the household's part, as the rest changes by itself."""
+    a = geo.address(ip)
+    return None if not a else str(a) if a.version == 4 else str(ipaddress.ip_network((a, 64), strict=False))
+def place_ok(x): return any(c == x["cc"] and (not s or s.casefold() == x["region"].casefold()) for c, s in GEOR["allow"])
+def no_entry(ip):
+    """Why this address may not come in ("blocked" or "region"), or None. An address whose place isn't known is let in: a party must not stop because of a gap in the database."""
+    if BLOCK and net_of(ip) in BLOCK: return "blocked"
+    if GEOR["on"] and GEOR["allow"]:
+        x = geo.look(ip)
+        if x and not place_ok(x): return "region"
+def saw(ip, what, room="", who=""):
+    k = (ip, what, room); t = SEEN.get(k); n = now()
+    if not t or n - t["seen"] > 600000: t = SEEN[k] = dict(since=n, who={})
+    t["seen"] = n; t["who"][str(who)[:16]] = n
+    if len(t["who"]) > 60: t["who"].pop(next(iter(t["who"])))
+    if len(SEEN) > 1500:   # website visitors (often robots) go first
+        for x in sorted(SEEN, key=lambda x: (x[1] in ("tv", "phone", "host"), SEEN[x]["seen"]))[:300]: del SEEN[x]
+def seen_api(b, me):
+    """The owner's "Who is using Mehfil": the list for the table and the map, blocking, and the allowed places."""
+    do = b.get("do")
+    with CV:
+        if do == "block":
+            net = net_of(b.get("ip"))
+            if not net: raise Oops("That is not an IP address.")
+            if net == net_of(me): raise Oops("That is the internet connection you are on now, so it can't be blocked from here.")
+            BLOCK[net] = dict(at=now()); files = _blk_f, BLOCK
+        elif do == "unblock": BLOCK.pop(str(b.get("ip")), None); files = _blk_f, BLOCK
+        elif do == "places":
+            L = b.get("allow"); L = L if isinstance(L, list) else GEOR["allow"]
+            L = [[x[0], re.sub(r"\s+", " ", x[1]).strip()[:60]] for x in L if isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) for y in x) and re.fullmatch(r"[A-Z]{2}", x[0])][:100]
+            on = b.get("on") if isinstance(b.get("on"), bool) else GEOR["on"]
+            if on and not L: raise Oops("Choose at least one place first.") if not GEOR["on"] else Oops("Switch the limit off first, or keep one place.")
+            GEOR.update(on=on, allow=[x for i, x in enumerate(L) if x not in L[:i]]); files = _geo_f, GEOR
+        elif do: raise Oops("Unknown request")
+        if do:
+            try: files[0].write_text(json.dumps(files[1], ensure_ascii=False), "utf8")
+            except OSError: raise Oops("Couldn't save. Is the disk full?")
+            CV.notify_all()   # open screens find out at once
+        n = now(); out = []
+        for k in [k for k, t in SEEN.items() if n - t["seen"] > 86400000]: del SEEN[k]
+        for (ip, what, room), t in sorted(SEEN.items(), key=lambda x: -x[1]["seen"]):
+            x = geo.look(ip) or {}; no = no_entry(ip); no = None if what in ("web", "admin") else no   # the home page and the admin page stay open for everyone
+            out.append(dict(ip=ip, what=what, code=room, room=ROOMS[room]["name"] if room in ROOMS else "", since=t["since"], seen=t["seen"], on=not no and what not in ("web", "try") and n - t["seen"] < 45000,
+                            n=sum(n - y < 45000 for y in t["who"].values()) or len(t["who"]), no=no, me=net_of(ip) == net_of(me), **{y: x.get(y) for y in ("cc", "country", "region", "city", "lat", "lon")}))
+        out.sort(key=lambda t: not t["on"]); h = geo.look(me)
+        return dict(now=n, seen=out[:400], places=GEOR, ready=bool(geo.DB), here=h and [h["cc"], h["region"]], here_ok=not h or not GEOR["allow"] or place_ok(h),
+                    blocked=[dict(ip=k, at=v.get("at", 0), **{y: (geo.look(k.split("/")[0]) or {}).get(y) for y in ("cc", "country", "region", "city")}) for k, v in sorted(BLOCK.items(), key=lambda x: -x[1].get("at", 0))])
 def expired(r): return bool(r and r.get("cust")) and now() >= r["cust"]["exp"]
 def new_code():
     c = "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(8)); return c[:4] + "-" + c[4:]
@@ -2213,7 +2270,7 @@ def admin(r, b):
         if "ded_on" in b:
             r["ded_on"] = bool(b["ded_on"])
             if not r["ded_on"]: r["dnow"] = None
-        for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale"):
+        for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale", "geo"):
             if k in b: r[k] = bool(b[k])
         if isinstance(b.get("brk"), (int, float)) and 0 <= b["brk"] <= 60:   # minutes between two games, 0 for none; a break that is on now stays as it is
             r["brk"] = int(b["brk"] * 60000)
@@ -2249,7 +2306,7 @@ def view(r, role, me, base):
     if r.get("rest") and not g and q: x = r["rest"]; s["rest"] = dict(ends=x["ends"], left=x.get("left"), **{k: G[q["id"]].get(k) for k in ("id", "icon", "name", "en")})
     if r.get("cust"): s["exp"] = r["cust"]["exp"]
     if role != "admin": s["app"] = APP_V   # open TVs and phones load themselves again after an update
-    s["clips"] = clips_on(r)
+    s["clips"] = clips_on(r); s["geo"] = r.get("geo", True)
     if role == "admin":
         s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
@@ -2440,6 +2497,10 @@ class H(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
     def _get(self):
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
+        if parts[0] in ("tv", "cast", "j", "print", "host", "request") or parts == ["login", "host"]:
+            no = no_entry(self.who())
+            if no: saw(self.who(), parts[0] if parts[0] in ("tv", "host") else "phone" if parts[0] == "j" else "try", parts[1].upper() if len(parts) > 1 and parts[1].upper() in ROOMS else ""); return self.send(403, (PUBLIC / "blocked.html").read_bytes().replace(b"{WHY}", no.encode()), "text/html; charset=utf-8")
+        if parts == [""] and self.command == "GET": saw(self.who(), "web")
         if parts[0] != "api":
             if parts[0] in PAGES and len(parts) <= 2: return self.file(PUBLIC / PAGES[parts[0]])
             if parts[0] == "qimg" and len(parts) == 2:
@@ -2501,6 +2562,8 @@ class H(BaseHTTPRequestHandler):
             end = time.time() + 20
             with CV:
                 while True:
+                    no = None if admin_role and not host else no_entry(self.who())
+                    if no: return_code = 403, {"error": NOENTRY[no], "gone": 1, "blocked": 1}; break   # checked on every turn, so an open TV closes at once
                     r = ROOMS.get(q.get("room", "").upper())
                     if not r:
                         if a == "state": self.room_miss()   # a TV left on for a deleted room keeps asking /live: not guessing
@@ -2514,8 +2577,12 @@ class H(BaseHTTPRequestHandler):
                         me = next((p for p in r["players"].values() if q.get("token") and p["token"] == q["token"]), None)
                         if q.get("token") and not me: return_code = 200, dict(left=1, v=0); break
                         if me: me["seen"] = now()
+                        saw(self.who(), "phone" if me else "host" if host else "admin" if admin_role else "tv" if q.get("tv") else "phone", r["code"], me["id"] if me else q.get("tv", ""))
                         if str(r["v"]) != q.get("v") or time.time() >= end: return_code = 200, view(r, "admin" if admin_role else "tv" if not me else "player", me, self.base()); break
                     CV.wait(max(.05, end - time.time()))
+            if q.get("tv") and return_code[0] == 200 and a == "state" and r.get("geo", True):   # the TV shows the town it is in (never its address)
+                x = geo.look(self.who())
+                if x and x["city"]: return_code[1]["town"] = [", ".join(dict.fromkeys(y for y in (x["city"], x["region"] or x["country"]) if y))[:60], x["cc"].lower()]
             if host and return_code[0] == 200 and a == "state": return_code[1].pop("mfiles", None); return_code[1].pop("mtracks", None)
             return self.send(*return_code)
         self.missing()
@@ -2525,7 +2592,9 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        elif no_entry(self.who()): return self.send(403, {"error": NOENTRY[no_entry(self.who())], "gone": 1, "blocked": 1})
+        if a == "/api/seen": return self.send(200, seen_api(b, self.who()))
         if a == "/api/request": return self.send(200, new_request(b, self.who()))
         if a == "/api/songs": return self.send(200, songs_api(b))
         if a == "/api/usage": return self.send(200, usage.api(b))
@@ -2600,6 +2669,7 @@ if __name__ == "__main__":
                     if r["game"] and r["game"]["phase"] == "loading": r["game"] = None
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
+    if ONLINE or os.environ.get("GEO_FILE"): geo.start(DATA)   # at home every address is a local one
     srv = Server(("0.0.0.0", PORT), H); threading.Thread(target=ticker, daemon=True).start()
     if not os.environ.get("NO_WARM"):
         threading.Thread(target=warm_songs, daemon=True).start()
