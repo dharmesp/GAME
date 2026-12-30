@@ -368,6 +368,12 @@ try:
         assert [S.no_entry(x) for x in "1234"] == [None, "region", None, None]; S.GEOR["on"] = False; assert S.no_entry("2") is None
         S.BLOCK["9.9.9.9"] = {}; assert S.no_entry("9.9.9.9") == S.no_entry("::ffff:9.9.9.9") == "blocked" and S.no_entry("9.9.9.8") is None
     finally: S.GEOR.update(P0); S.geo.look = L0; S.BLOCK.pop("9.9.9.9", None)
+    def away(p, ip="127.0.0.2"):
+        h = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=(ip, 0)); h.request("GET", p); x = h.getresponse(); t = x.read(); h.close(); return x.status, b"viewing access" in t
+    WHO(do="block", ip="127.0.0.2")
+    for p in ("/", "/?code=ABCD", "/index.html", "/tv.html", "/catalog", "/request", "/login", "/login/player", "/login/host", "/host", f"/tv/{cr}", f"/j/{cr}"): assert away(p) == (403, True) and away(p, "127.0.0.1")[0] == 200, f"blocked: {p}"
+    for p in ("/admin", "/login/admin", "/legal", "/common.css"): assert away(p)[0] == 200, f"always open: {p}"
+    assert any(t["what"] == "web" and t["no"] == "blocked" for t in WHO()["seen"]); WHO(do="unblock", ip="127.0.0.2"); assert away("/")[0] == 200
     assert hs()["geo"] is True and Hd("set", geo=False) == {} and hs()["geo"] is True, "the town switch is the owner's"
     assert "Zz-Guest" not in json.dumps(hs()), "names stay secret from the customer too"
     Hd("start", game="kbc", n=2); assert call("/api/customer", {**PINB, "room": cr, "do": "exp", "exp": soon(1500)}) == {}; time.sleep(2.2)

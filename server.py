@@ -1416,7 +1416,7 @@ def seen_api(b, me):
         n = now(); out = []
         for k in [k for k, t in SEEN.items() if n - t["seen"] > 86400000]: del SEEN[k]
         for (ip, what, room), t in sorted(SEEN.items(), key=lambda x: -x[1]["seen"]):
-            x = geo.look(ip) or {}; no = no_entry(ip); no = None if what in ("web", "admin") else no   # the home page and the admin page stay open for everyone
+            x = geo.look(ip) or {}; no = no_entry(ip); no = None if what == "admin" else no   # the admin page stays open for everyone
             out.append(dict(ip=ip, what=what, code=room, room=ROOMS[room]["name"] if room in ROOMS else "", since=t["since"], seen=t["seen"], on=not no and what not in ("web", "try") and n - t["seen"] < 45000,
                             n=sum(n - y < 45000 for y in t["who"].values()) or len(t["who"]), no=no, me=net_of(ip) == net_of(me), **{y: x.get(y) for y in ("cc", "country", "region", "city", "lat", "lon")}))
         out.sort(key=lambda t: not t["on"]); h = geo.look(me)
@@ -2524,9 +2524,9 @@ class H(BaseHTTPRequestHandler):
         if self.headers.get("Host", "").lower() == "www." + SITE and self.path.startswith("/") and self.command in ("GET", "HEAD"):   # one address for everybody, or a login on one isn't known on the other
             return self.send(301, b"", "text/plain", [("Location", f"https://{SITE}{self.path}")])
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
-        if parts[0] in ("tv", "cast", "j", "print", "host", "request") or parts == ["login", "host"]:
+        if (parts[0] in PAGES or parts[-1].endswith(".html")) and parts[0] not in ("admin", "legal") and parts != ["login", "admin"]:   # the home page too (the owner's wish). The owner can always get in, from anywhere, and the terms can always be read
             no = no_entry(self.who())
-            if no: saw(self.who(), parts[0] if parts[0] in ("tv", "host") else "phone" if parts[0] == "j" else "try", parts[1].upper() if len(parts) > 1 and parts[1].upper() in ROOMS else ""); return self.send(403, (PUBLIC / "blocked.html").read_bytes().replace(b"{WHY}", no.encode()), "text/html; charset=utf-8")
+            if no: saw(self.who(), parts[0] if parts[0] in ("tv", "host") else "phone" if parts[0] == "j" else "web" if parts == [""] else "try", parts[1].upper() if len(parts) > 1 and parts[1].upper() in ROOMS else ""); return self.send(403, (PUBLIC / "blocked.html").read_bytes().replace(b"{WHY}", no.encode()), "text/html; charset=utf-8")
         if parts == [""] and self.command == "GET": saw(self.who(), "web")
         if parts[0] != "api":
             if parts == ["robots.txt"]: return self.send(200, f"User-agent: *\nAllow: /\n\nSitemap: {self.base()}/sitemap.xml\n".encode(), "text/plain; charset=utf-8")   # nothing is shut out here: a robot has to open a page to see its "noindex"

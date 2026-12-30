@@ -517,7 +517,7 @@ function wtMap(L) {   // dots: green is open now, red was refused, grey was here
 }
 function wtPlaces() {
   const p = WT.places, st = WORLD.states[wtC], out = p.allow.length && !WT.here_ok;
-  return `<div class="card wtg"><div><label class="t"><input type="checkbox" data-wton ${p.on ? "checked" : ""}><b>🌍 Only allow these places</b></label><p class="dim">Rooms, TVs and phones open only from the places below. Everyone else sees "Dhabadhabi isn't available in your area". Your admin page always works.</p></div>
+  return `<div class="card wtg"><div><label class="t"><input type="checkbox" data-wton ${p.on ? "checked" : ""}><b>🌍 Only allow these places</b></label><p class="dim">The whole site, the home page too, opens only from the places below. Everyone else sees "Dhabadhabi isn't available in your area". Your admin page always works.</p></div>
     <div class="row">${p.allow.map(([c, s], i) => `<span class="tag wtt">${wtFlag(c)} ${esc(s ? `${s}, ${wtName(c)}` : wtName(c))} <button data-wtx="${i}" aria-label="Remove ${esc(s || wtName(c))}">✕</button></span>`).join("") || `<span class="dim">No places chosen yet.</span>`}</div>
     <div class="row"><select id="wtc" aria-label="Country"><option value="">Choose a country…</option>${WORLD.names.map(([c, n]) => `<option value="${c}" ${c === wtC ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${st ? `<select id="wtr" aria-label="State or region"><option value="">Whole country</option>${st.map(n => `<option>${esc(n)}</option>`).join("")}</select>` : ""}<button class="go" data-wta ${wtC ? "" : "disabled"}>＋ Add</button></div>
     ${out ? `<p class="wtw">⚠️ You are in ${esc([WT.here[1], wtName(WT.here[0])].filter(Boolean).join(", "))}, which isn't in the list. TVs and phones on your own internet ${p.on ? "are" : "would be"} refused.</p>` : ""}
@@ -545,7 +545,7 @@ document.addEventListener("click", async e => {
   if (d.wtx != null) return wtGet({ do: "places", allow: WT.places.allow.filter((x, i) => i !== +d.wtx) });
   if (d.wta != null) { if (wtC) { const x = [wtC, ($("#wtr") || {}).value || ""]; wtC = ""; await wtGet({ do: "places", allow: [...WT.places.allow, x] }) } return }
   if (d.wtu) { if (await wtGet({ do: "unblock", ip: d.wtu })) toast("Unblocked: they can open Dhabadhabi again"); return }
-  if (await ask(`Block ${d.t || "this connection"} (${d.wtb})? Every TV and phone on that internet connection is shut out of all rooms at once, guests at the same party too. They see "Admin has blocked your viewing access". You can unblock it here.`) && await wtGet({ do: "block", ip: d.wtb })) toast("🚫 Blocked");
+  if (await ask(`Block ${d.t || "this connection"} (${d.wtb})? Every TV and phone on that internet connection is shut out of all rooms at once, guests at the same party too, and the home page closes for them. They see "Admin has blocked your viewing access". You can unblock it here.`) && await wtGet({ do: "block", ip: d.wtb })) toast("🚫 Blocked");
 });
 setInterval(() => { if (!HOST && pin && !document.hidden && ($("#wts") || $("#ov"))) wtGet() }, 10000);
 async function usGet(b = {}) { const r = await act({ month: US && US.month, ...b }, "/api/usage"); if (r) { US = r; usDraw() } return r }
