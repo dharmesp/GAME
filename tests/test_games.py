@@ -304,6 +304,11 @@ try:
     page = urllib.request.urlopen(B + "/", timeout=30).read().decode(); pic = re.search(r'og:image" content="(https?://[^"]+/share\.jpg)"', page)
     assert pic and "{BASE}" not in page, "the link preview needs a full address"
     assert urllib.request.urlopen(B + "/share.jpg", timeout=30).read()[:2] == b"\xff\xd8"
+    import http.client
+    def www(host, path):
+        h = http.client.HTTPConnection(B.split("//")[1], timeout=30); h.request("GET", path, headers={"Host": host}); r = h.getresponse(); r.read(); h.close(); return r.status, r.getheader("Location")
+    assert www("www.dhabadhabi.fun", "/tv/ABCD") == (301, "https://dhabadhabi.fun/tv/ABCD") and www("dhabadhabi.fun", "/") == (200, None), "www goes to the plain address"
+    assert www("www.dhabadhabi.fun", "//evil.example/")[1].startswith("https://dhabadhabi.fun/"), "www never sends anyone to another site"
     ids = {g["id"] for g in call("/api/meta")["games"]}; ev = re.search(r"const EVENTS = (\[.*?\]);\n", page, re.S)[1]
     evs = [re.findall(r'"(\w+)"', x) for x in re.findall(r'", (\[[^\[\]]*\])\]', ev)]
     assert len(evs) == 6 and all(len(e) == 5 and set(e) <= ids and not set(e) & {"puran", "whoami"} for e in evs), "home page evenings: real games only, never Puran Pandit or Who Am I?"

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehfil Admin</title><link rel="stylesheet" href="/common.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dhabadhabi Admin</title><link rel="stylesheet" href="/common.css">
 <style>
 a.btn{display:inline-block;cursor:pointer;border-radius:14px;background:var(--bg2);padding:.55em 1em;font-weight:700;color:inherit;text-decoration:none}
 .ask{position:fixed;inset:0;z-index:200;background:#0a0108b8;display:grid;place-items:center;padding:1rem;animation:askf .15s}@keyframes askf{from{opacity:0}}.askb{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:1.4rem 1.5rem 1.2rem;max-width:27rem;width:100%;display:grid;gap:1.1rem;box-shadow:0 1.5rem 4rem #000c;animation:askp .2s cubic-bezier(.2,1.3,.4,1)}@keyframes askp{from{transform:scale(.9);opacity:0}}.askb h3{font-size:1.25rem;display:flex;gap:.5rem;align-items:center}.askb p{color:var(--dim);line-height:1.45;margin:0}.askb .row{justify-content:flex-end}.askb button{min-width:7rem}.askb button.bad{background:var(--red);color:#2a0a1f}
@@ -130,7 +130,7 @@ function ask(msg) {   // the app's own "are you sure?" box (Enter = yes, Esc or 
   });
 }
 const HOST = location.pathname.startsWith("/host");   // the same page for a customer: one room, games only (the server enforces it)
-if (HOST) { document.title = "Mehfil Host"; document.body.classList.add("host") }
+if (HOST) { document.title = "Dhabadhabi Host"; document.body.classList.add("host") }
 let hkey = HOST ? store.get("hkey") : null;
 const app = $("#app"); let pin = HOST ? null : store.get("pin"), room = null, S = null, stop = null, showA = "", tmr = 0;
 const hp = !HOST && location.hash.match(/pin=(\d+)/); if (hp) { pin = hp[1]; store.set("pin", pin); history.replaceState(null, "", "/admin") }
@@ -194,13 +194,13 @@ let CUST = {};
 const when = t => new Date(t).toLocaleString([], { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const lasts = t => { const h = (t - serverNow()) / 36e5; return h <= 0 ? "Expired" : h < 1 ? `${Math.ceil(h * 60)} min left` : h < 48 ? `${Math.floor(h)} h left` : `${Math.floor(h / 24)} days left` };
 const forInput = t => { const d = new Date(t); return new Date(t - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) };
-const custMsg = x => `Your Mehfil game room "${x.name}" is ready!\n\n1. Open ${x.login}\n2. Email: ${x.cust.email}\n3. Activation code: ${x.cust.code}\n\nTry the games as often as you like until ${when(x.cust.exp)}.\n\nOn the TV, open ${x.tv}`;
+const custMsg = x => `Your Dhabadhabi game room "${x.name}" is ready!\n\n1. Open ${x.login}\n2. Email: ${x.cust.email}\n3. Activation code: ${x.cust.code}\n\nTry the games as often as you like until ${when(x.cust.exp)}.\n\nOn the TV, open ${x.tv}`;
 function custCard(x) {
   CUST[x.code] = x; const c = x.cust, off = c.exp <= serverNow();
   return `<div class="card"><h2>${esc(x.name)}</h2><span>${esc(c.email)}</span><span>Code <code>${esc(c.code)}</code> · room <code>${x.code}</code></span><span class="tag" style="justify-self:start;background:var(${off ? "--red" : "--teal"})">${lasts(c.exp)}</span><span class="dim">${x.game ? "🎮 Playing " + esc(x.game) + " · " : ""}${x.online} of ${x.players} online</span>
     <div class="lks">${lk("📺", "TV screen", x.tv, `<a class="btn" href="/cast/${x.code}" target="_blank" rel="noopener" title="Cast to a TV" aria-label="Cast to a TV">📡</a>`)}${lk("📱", "Guests join", x.join, `<button data-qr="${x.code}" title="Show the QR code to join" aria-label="Show the QR code to join" aria-expanded="false">${QRI}</button>`)}${lk("🎛️", "Customer login", x.login, "")}</div><div class="qrb" data-qrb="${x.code}" hidden></div>
     <label>Expires<span class="exr"><input type="datetime-local" data-cexp="${x.code}" value="${forInput(c.exp)}"><button class="go" data-c="exp" data-room="${x.code}" title="Save the new expiry" aria-label="Save the new expiry">💾</button></span></label>
-    <div class="ics">${ic("⚙️", "Games", "Games and all settings", `data-open="${x.code}"`)}${ic("📋", "Message", "Copy the message for the customer", `data-c="copy" data-room="${x.code}"`)}<a class="btn" title="Email the customer" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Your Mehfil game room")}&body=${encodeURIComponent(custMsg(x))}"><i>✉️</i>Email</a>${ic("🔑", "New code", "Make a new activation code", `data-c="code" data-room="${x.code}"`)}${off ? "" : ic("⏰", "End now", "Expire this room now", `data-c="expire" data-room="${x.code}"`)}${ic("🗑️", "Delete", `Delete room ${esc(x.name)}`, `class="no" data-del="${x.code}" data-name="${esc(x.name)}"`)}</div></div>`;
+    <div class="ics">${ic("⚙️", "Games", "Games and all settings", `data-open="${x.code}"`)}${ic("📋", "Message", "Copy the message for the customer", `data-c="copy" data-room="${x.code}"`)}<a class="btn" title="Email the customer" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Your Dhabadhabi game room")}&body=${encodeURIComponent(custMsg(x))}"><i>✉️</i>Email</a>${ic("🔑", "New code", "Make a new activation code", `data-c="code" data-room="${x.code}"`)}${off ? "" : ic("⏰", "End now", "Expire this room now", `data-c="expire" data-room="${x.code}"`)}${ic("🗑️", "Delete", `Delete room ${esc(x.name)}`, `class="no" data-del="${x.code}" data-name="${esc(x.name)}"`)}</div></div>`;
 }
 const ic = (i, t, tip, a) => `<button ${a} title="${tip}"><i>${i}</i>${t}</button>`;   // an icon with one small word: touch screens have no hover to explain it
 const lk = (i, t, url, more) => `<div><a href="${esc(url)}" target="_blank" rel="noopener" title="Open ${esc(url)}"><i>${i}</i><span>${t}<small>${esc(url.replace(/^https?:\/\/[^/]+/, ""))}</small></span></a>${more}<button data-copy="${esc(url)}" title="Copy the link" aria-label="Copy the ${t} link">🔗</button></div>`;
@@ -234,7 +234,7 @@ function rqShow(id) {
   const q = RQ.find(x => x.id === id); let d = $("#rq"); if (!q) return rqClose(); rqOn = id;
   if (!d) { d = document.createElement("div"); d.id = "rq"; d.className = "ask"; document.body.append(d) }
   const draft = $("#rqnote") && d.dataset.id === id ? $("#rqnote").value : q.note, first = d.dataset.id !== id; d.dataset.id = id;
-  const g = x => (META.games.find(y => y.id === x.id) || {}).icon || "🎲", row = (t, v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`, subj = `Your Mehfil game night${q.event ? ": " + q.event : ""}`, tel = q.phone.replace(/[^\d+]/g, "");
+  const g = x => (META.games.find(y => y.id === x.id) || {}).icon || "🎲", row = (t, v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`, subj = `Your Dhabadhabi game night${q.event ? ": " + q.event : ""}`, tel = q.phone.replace(/[^\d+]/g, "");
   d.innerHTML = `<div class="askb rqb" role="dialog" aria-modal="true" aria-label="Request from ${esc(q.name)}"><div class="row" style="flex-wrap:nowrap;align-items:start"><h3 style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(q.name)}<br><small class="dim">Received ${when(q.at)}</small></h3><button data-rqx aria-label="Close">✕</button></div>
     <div class="row">${q.email ? `<a class="btn" href="mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent(subj)}">✉️ Email</a>` : ""}${tel ? `<a class="btn" href="tel:${tel}">📞 Call</a>` : ""}${tel[0] === "+" ? `<a class="btn" href="https://wa.me/${tel.slice(1)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>` : ""}${q.room && CUST[q.room] ? `<button data-open="${q.room}">⚙️ Open their room</button>` : `<button data-rqroom>＋ Make their room</button>`}</div>
     <dl>${q.email ? row("Email", esc(q.email)) : ""}${q.phone ? row("Phone", esc(q.phone)) : ""}${row("Event", esc(q.event || "Not said"))}${row("When", `${rqDay(q)}${q.time ? ", " + rqTime(q) : ""}`)}${row("Hours for games", q.hours ?? "Not said")}${row("Guests", rqPpl(q))}</dl>
@@ -285,18 +285,18 @@ async function route() {
   cur = h; document.body.classList.remove("menu");
   if (rm) { if (room === a && stop) showTab(b); else openRoom(a, b); return }
   leaveRoom(); rqClose(); if (at !== p) scrollTo(0, 0); at = p; if (p !== "questions") { backTo = ""; ED = null } const my = ++nav; menu();
-  if (["overview", "customers", "rooms"].includes(p)) { const r = await act({}, "/api/rooms"); if (my !== nav) return; if (!r) { if (pin) app.innerHTML = head("Can't reach Mehfil", "Check the internet connection.", `<button class="go" data-x="redo">🔄 Try again</button>`); return } RM = r.rooms }
+  if (["overview", "customers", "rooms"].includes(p)) { const r = await act({}, "/api/rooms"); if (my !== nav) return; if (!r) { if (pin) app.innerHTML = head("Can't reach Dhabadhabi", "Check the internet connection.", `<button class="go" data-x="redo">🔄 Try again</button>`); return } RM = r.rooms }
   PAGE[p](a);
 }
 addEventListener("hashchange", () => { const m = location.hash.match(/pin=(\d+)/); if (m && !HOST) { pin = m[1]; store.set("pin", pin) } route() });
 function leaveRoom() { closeSheet(); pvStop(); muOn = ""; stop && stop(); stop = null; room = null; S = null; document.body.classList.remove("has-acts"); delete document.body.dataset.tab }
 function menu() {   // the menu itself; inside a room it shows that room's pages
-  if (!$("#side")) { document.body.classList.add("own"); app.insertAdjacentHTML("beforebegin", `<header id="bar"><button data-x="menu" aria-label="Open the menu" aria-controls="side">☰<em class="nb" data-nb="all" hidden></em></button><b>Mehfil</b><span id="barl"></span></header><nav id="side" aria-label="Main menu"></nav><div id="nshade"></div>`) }
+  if (!$("#side")) { document.body.classList.add("own"); app.insertAdjacentHTML("beforebegin", `<header id="bar"><button data-x="menu" aria-label="Open the menu" aria-controls="side">☰<em class="nb" data-nb="all" hidden></em></button><b>Dhabadhabi</b><span id="barl"></span></header><nav id="side" aria-label="Main menu"></nav><div id="nshade"></div>`) }
   const a = (h, i, t, on, b = "") => `<a href="#${h}"${on ? ` aria-current="page"` : ""}><i>${i}</i><span>${t}</span>${b}</a>`;
-  zone($("#side"), "<b>Mehfil</b>" + (room ? a(S && S.exp ? "customers" : "rooms", "←", S && S.exp ? "All customers" : "All rooms") + `<h2>${esc(S ? S.room : "Room")} · ${room}</h2>` + RTABS.map(([k, i, t]) => a(`room/${room}/${k}`, i, t, k === document.body.dataset.tab, `<em class="nb q" data-rb="${k}" hidden></em>`)).join("") + `<h2>Open</h2><a href="/tv/${room}" target="_blank" rel="noopener"><i>📺</i><span>TV screen</span></a><a href="/cast/${room}" target="_blank" rel="noopener"><i>📡</i><span>Cast to a TV</span></a>`
+  zone($("#side"), "<b>Dhabadhabi</b>" + (room ? a(S && S.exp ? "customers" : "rooms", "←", S && S.exp ? "All customers" : "All rooms") + `<h2>${esc(S ? S.room : "Room")} · ${room}</h2>` + RTABS.map(([k, i, t]) => a(`room/${room}/${k}`, i, t, k === document.body.dataset.tab, `<em class="nb q" data-rb="${k}" hidden></em>`)).join("") + `<h2>Open</h2><a href="/tv/${room}" target="_blank" rel="noopener"><i>📺</i><span>TV screen</span></a><a href="/cast/${room}" target="_blank" rel="noopener"><i>📡</i><span>Cast to a TV</span></a>`
     : MENU.map(([h, L]) => (h ? `<h2>${h}</h2>` : "") + L.map(([k, i, t]) => a(k, i, t, k === at, `<em class="nb" data-nb="${k}" hidden></em>`)).join("")).join("")) + `<div class="end"><button data-x="logout"><i>🚪</i><span>Log out</span></button></div>`);
   zone($("#barl"), room ? `<a href="#${S && S.exp ? "customers" : "rooms"}">← ${S && S.exp ? "Customers" : "All rooms"}</a>` : "");
-  if (!room) document.title = ([].concat(...MENU.map(x => x[1])).find(x => x[0] === at) || ["", "", "Admin"])[2] + " · Mehfil Admin"; side();
+  if (!room) document.title = ([].concat(...MENU.map(x => x[1])).find(x => x[0] === at) || ["", "", "Admin"])[2] + " · Dhabadhabi Admin"; side();
 }
 const roomNums = () => { if (S) for (const [k, n] of [["line", S.queue.length], ["people", S.players.filter(p => p.on).length]]) for (const e of document.querySelectorAll(`#badge-${k},[data-rb=${k}]`)) { e.hidden = !n; e.textContent = n } };
 function side() {   // the little numbers in the menu: only things that wait for the owner
@@ -322,7 +322,7 @@ const PAGE = {
     const g = FIELDS[a] ? a : FIELDS[store.get("aedit")] ? store.get("aedit") : "kbc"; if (!same || ED.game !== g) return edLoad(g);
   },
   songs() { sgPick.clear(); app.innerHTML = head("Dedication songs", `<span id="sgsum"></span>`) + `<div class="pg"><div id="sgs"></div></div>`; if (SG) sgDraw(); sgGet() },
-  who() { app.innerHTML = head("Who is using Mehfil", `<span id="wtsum"></span>`) + `<div class="pg"><div id="wts"></div></div>`; if (WT) wtDraw(); wtGet() },
+  who() { app.innerHTML = head("Who is using Dhabadhabi", `<span id="wtsum"></span>`) + `<div class="pg"><div id="wts"></div></div>`; if (WT) wtDraw(); wtGet() },
   costs() { app.innerHTML = head("API use and costs", `<span id="ussum"></span>`) + `<div class="pg"><div id="use"></div></div>`; if (US) usDraw(); usGet() },
   settings(a) {
     const k = SETS.some(x => x[0] === a) ? a : "ai", box = (n, h) => `<div data-sp="${n}" style="display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;max-width:52rem" ${n === k ? "" : "hidden"}>${h}</div>`;
@@ -357,7 +357,7 @@ function openRoom(code, k) {
   app.innerHTML = `<div class="row"><h1 id="ttl" style="flex:1 1 auto"></h1><span id="expb" class="dim"></span><a class="btn" data-x="print" href="/print/${room}#${HOST ? "host" : "pin=" + encodeURIComponent(pin || "")}" target="_blank" rel="noopener">📄 Download summary</a>${HOST ? `<button data-x="logout">Log out</button>` : ""}</div><div id="now"></div>${HOST ? `<div data-pane="setup" class="wz"><div class="two"><div class="st" id="wz1"></div><div class="st" id="wz2"></div><div class="st" id="wz3"></div><div class="st" id="wz4"></div></div></div>` : ""}<nav id="tabs">${[...(HOST ? [["setup", "🎉", "Set up"]] : []), ["games", "🎮", "Games"], ["line", "📋", "Line-up"], ["people", "👥", HOST ? "Guests" : "Players"], ["room", "⚙️", "Room"]].filter(x => !HOST || !["room", "line"].includes(x[0])).map(([k, i, l]) => `<button data-tab="${k}"><b>${i}</b>${l}<i id="badge-${k}" hidden></i></button>`).join("")}</nav><div class="cols"><section><div data-pane="games" style="display:grid;gap:.8rem">${HOST ? "" : `<h2>⚡ Ready-made nights</h2>`}<div id="pre1" class="pres"${HOST ? " hidden" : ""}></div><div class="games-hd"><h2>Choose a game</h2><button id="freshb" data-do="reuseall" data-sure="Fresh start for this room? Every question in every game can come up again, including ones already played. Players and scores stay." hidden>↺ Fresh start: reuse all questions</button></div><div class="chips">${CATS.map(([k, l]) => `<button data-cat="${k}" class="${k === catSel ? "on" : ""}">${l}</button>`).join("")}</div><div class="games">${META.games.map(g => `<div class="card" data-g="${g.id}" data-k="${CAT[g.id] || ""}"${catSel && !(CAT[g.id] || "").split(" ").includes(catSel) ? " hidden" : ""}><div class="gr"><span class="gi">${g.icon}</span><span class="gt"><b>${esc(g.name)}${gEn(g)}</b><small class="lft dim"></small></span><button class="plus" data-queue data-q1 aria-label="Add ${esc(g.name)} to the line-up">＋</button></div><div class="gx"><p>${esc(g.rules)}</p>${ONE.includes(g.id) ? "" : `<div class="f">${Object.keys(g.packs).length ? `<select aria-label="Pack"><option value="">${HINDI(g.id) ? "All Hindi songs" : "Mix of everything"}</option>${Object.entries(g.packs).map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("")}</select>` : "<span></span>"}<span class="stp"><button data-step="-1" aria-label="Fewer rounds">−</button><input type="number" min="1" max="30" value="${g.n}" aria-label="Number of rounds" title="Rounds"><button data-step="1" aria-label="More rounds">＋</button></span></div>`}<div class="row"><button class="go" data-start>▶ Start now</button><button data-queue>➕ Add to line-up</button>${g.file && !HOST ? `<button data-edit>✏️ Questions</button>` : ""}<button data-reuse hidden>↺ Reuse questions</button></div></div></div>`).join("")}</div>
 </div></section>
   <section>${HOST ? "" : `<div data-pane="line" style="display:grid;gap:.8rem"><div id="line"></div></div>`}<div data-pane="people" style="display:grid;gap:.8rem"><h2>Teams</h2><div id="teams"></div><form id="tf" class="row"><input id="tn" maxlength="24" placeholder="Team name" aria-label="Team name"><button class="go">Add team</button></form><h2>Players</h2><p class="dim">Even you can't see who is who.</p><div id="pls"></div></div><div data-pane="${HOST ? "people" : "room"}" style="display:grid;gap:.8rem"><div id="links"${HOST ? " hidden" : ""}></div><h2>${HOST ? "Extras" : "Settings"}</h2><div class="folds">${HOST ? "" : fold("play", "🎮", "How games run", `<div id="set1"></div>`) + fold("look", "📺", "TV look and music", `<div id="set2"></div>`) + fold("voice", "🔊", "Reading aloud and Gujarati", `<div id="set3"></div><div id="vox" class="card" style="gap:.8rem"></div>`)}${fold("ded", "💌", "Song dedications", `<div id="dedad" class="card" style="gap:.6rem"></div>`)}${fold("names", "👀", "Most Likely To: extra names", `<p class="dim">Family in the room without a phone? Add their names (one per line) and they can be voted for too. Players are always included.</p><textarea id="xn" rows="4" aria-label="Extra names" placeholder="Dadi&#10;Nana&#10;Chintu"></textarea><button data-x="xn">Save names</button>`)}${HOST ? "" : fold("qr", "📱", "Admin login QR", adminQR()) + fold("del", "🗑️", "Reset scores or delete room", `<div class="row"><button data-do="zero" data-sure="Set every score to zero?">Reset scores</button><button class="no" data-x="delroom">🗑️ Delete room</button></div>`)}</div></div></section></div>`;
-  if (HOST) tab("setup"); else { document.title = `${code} · Mehfil Admin`; showTab(k); voxLoad() }
+  if (HOST) tab("setup"); else { document.title = `${code} · Dhabadhabi Admin`; showTab(k); voxLoad() }
   let xnFirst = true;
   stop = follow(() => `room=${code}&role=admin&${HOST ? "host=" + encodeURIComponent(hkey) : "pin=" + encodeURIComponent(pin)}`, s => { S = s; if (xnFirst) { $("#xn").value = (s.xnames || []).join("\n"); xnFirst = false } draw() }, m => { if (HOST) return login(m); toast(m); /PIN/.test(m) ? login() : go("rooms", true) });
 }
@@ -382,8 +382,8 @@ const presetSecs = (s, list) => list.reduce((t, [id, n]) => t + gameSecs(s, id, 
 const presets = s => PRESETS.map(([ic, name, sub, l0], i) => [ic, name, sub, l0.map(([id, n]) => [!s.clips && id === "song" ? "hum" : id, n]), i]).map(([ic, name, sub, list, i]) => `<button class="pre" data-pre="${i}"><i>${list.map(([id]) => (META.games.find(g => g.id === id) || {}).icon || "").join("")}</i><b>${ic} ${name}</b><small>${sub}</small><span>${list.length} games · about ${dur(presetSecs(s, list))}</span></button>`).join("");
 function closeSheet() { for (const c of document.querySelectorAll(".card.open")) c.classList.remove("open"); document.body.classList.remove("sheet") }
 async function share(url, name) {   // the phone's share sheet where it works (https); otherwise straight to WhatsApp
-  const text = `Join "${name}" on Mehfil 🎉 Open this on your phone (same Wi-Fi):`;
-  if (navigator.share) { try { await navigator.share({ title: "Mehfil", text, url }) } catch { } return }
+  const text = `Join "${name}" on Dhabadhabi 🎉 Open this on your phone (same Wi-Fi):`;
+  if (navigator.share) { try { await navigator.share({ title: "Dhabadhabi", text, url }) } catch { } return }
   location.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + url);
 }
 const P = id => S.players.find(p => p.id === id) || {}, nm = id => esc(avOf(P(id).av).name);
@@ -405,7 +405,7 @@ async function again(k) {
   const r = await act({ do: "again", ...(all ? { all: 1 } : { game: L[0].id, pack: L[0].pack }), reuse: out.length ? 1 : 0 }); if (r && all) toast("Ready: everyone is on 0. Press Start!");
 }
 function draw() {
-  const s = S, g = s.game; if ($("#ttl").textContent !== s.room) { $("#ttl").textContent = s.room; if (!HOST) { document.title = s.room + " · Mehfil Admin"; menu() } } $("#expb").textContent = s.exp ? `⏳ ${s.exp > serverNow() ? "Open until " + when(s.exp) : "Expired: give it more time to play"}` : "";
+  const s = S, g = s.game; if ($("#ttl").textContent !== s.room) { $("#ttl").textContent = s.room; if (!HOST) { document.title = s.room + " · Dhabadhabi Admin"; menu() } } $("#expb").textContent = s.exp ? `⏳ ${s.exp > serverNow() ? "Open until " + when(s.exp) : "Expired: give it more time to play"}` : "";
   let h; const q = s.queue[0], gn = id => (META.games.find(x => x.id === id) || {}).name;
   if (!g && s.rest) h = `<div class="row"><b style="flex:1 1 12rem;font-size:1.15rem">☕ Break. Next game in <span class="rt"></span></b><span class="dim">${s.rest.icon} ${esc(s.rest.name)}</span></div><div class="row acts" style="margin-top:.6rem"><button class="go next" data-do="next">▶ Start now: ${esc(s.rest.name)}</button><button data-do="rest" data-w="add">+1 min</button><button data-do="rest" data-w="${s.rest.left != null ? "go" : "pause"}">${s.rest.left != null ? "▶ Go on" : "⏸ Pause"}</button></div>`;
   else if (!g) h = `<div class="row"><b style="flex:1">${s.players.length ? s.players.length + " players in the room." : "Waiting for players to scan the QR code."}</b>${!HOST || s.finale || s.players.some(p => p.score) ? `<button data-x="fin">${s.finale ? "Close finale" : "🏆 Grand finale"}</button>` : ""}</div>${q ? `<div class="row acts" style="margin-top:.6rem"><button class="go next" data-do="next">▶ Start: ${esc(gn(q.id))}${s.queue.length > 1 ? ` <small style="font-weight:600">+${s.queue.length - 1} more</small>` : ""}</button></div>` : againBtns(s) ? `<div class="row acts" style="margin-top:.6rem">${againBtns(s)}</div>` : ""}`;
@@ -496,7 +496,7 @@ const USV = {
   ch: ["Google letters", "Letters sent to Google voice and translation per day", [["Letters", "--c2", d => usG(d, s => s !== "claude", "ch")]], usn],
   yt: ["YouTube searches", "YouTube searches per day", [["Searches", "--c2", d => usG(d, s => s === "yt", "n")]], usn, "yt_limit"]
 };
-/* Who is using Mehfil: a world map and a table of TVs, phones, hosts and website visitors, blocked connections, and the places the app may be opened from. Only the owner sees this */
+/* Who is using Dhabadhabi: a world map and a table of TVs, phones, hosts and website visitors, blocked connections, and the places the app may be opened from. Only the owner sees this */
 let WT = null, WORLD = null, wtF = "all", wtP = "", wtC = "";
 const WTK = { tv: "📺 TV", phone: "📱 Phone", host: "🎛️ Host", admin: "🔑 Admin", web: "🌐 Website", try: "🚪 Other page" };
 const wtAgo = t => { const m = Math.round((WT.now - t) / 6e4); return m < 1 ? "just now" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` };
@@ -512,12 +512,12 @@ async function wtGet(b) {
 function wtMap(L) {   // dots: green is open now, red was refused, grey was here in the last day
   const D = {}; for (const t of L) if (t.lat != null) { const d = D[wtSpot(t)] ||= { x: (t.lon + 180) / .36, y: (84 - t.lat) / .36, n: 0, on: 0, no: 0, t, R: new Set() }; d.n += t.n; if (t.room) d.R.add(t.room); if (t.on) d.on += t.n; if (t.no) d.no++ }
   const A = WT.places.on ? new Set(WT.places.allow.map(x => x[0])) : null, k = Object.entries(D).sort((a, b) => a[1].on - b[1].on);
-  return `<svg class="wtm" viewBox="0 0 1000 395" role="img" aria-label="World map of who is using Mehfil"><g class="land">${Object.entries(WORLD.shapes).map(([c, d]) => `<path d="${d}"${A && A.has(c) ? ` class="ok"` : ""}/>`).join("")}</g>${k.map(([p, d]) => `<g class="dot ${d.on ? "on" : d.no ? "no" : ""}${wtP === p ? " sel" : ""}" data-wtp="${p}" tabindex="0" role="button" aria-label="${esc(d.t.city || d.t.country)}: ${d.n}"><title>${esc([d.t.city, d.t.region, d.t.country].filter(Boolean).join(", "))}: ${d.on ? d.on + " open now" : d.no ? "refused" : "earlier today"}${d.R.size ? "\nRooms: " + esc([...d.R].join(", ")) : ""}</title><circle class="h" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="18"/>${d.on ? `<circle class="p" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${6 + Math.min(8, d.on)}"/>` : ""}<circle class="c" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${4 + Math.min(6, Math.sqrt(d.n))}"/></g>`).join("")}</svg>
+  return `<svg class="wtm" viewBox="0 0 1000 395" role="img" aria-label="World map of who is using Dhabadhabi"><g class="land">${Object.entries(WORLD.shapes).map(([c, d]) => `<path d="${d}"${A && A.has(c) ? ` class="ok"` : ""}/>`).join("")}</g>${k.map(([p, d]) => `<g class="dot ${d.on ? "on" : d.no ? "no" : ""}${wtP === p ? " sel" : ""}" data-wtp="${p}" tabindex="0" role="button" aria-label="${esc(d.t.city || d.t.country)}: ${d.n}"><title>${esc([d.t.city, d.t.region, d.t.country].filter(Boolean).join(", "))}: ${d.on ? d.on + " open now" : d.no ? "refused" : "earlier today"}${d.R.size ? "\nRooms: " + esc([...d.R].join(", ")) : ""}</title><circle class="h" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="18"/>${d.on ? `<circle class="p" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${6 + Math.min(8, d.on)}"/>` : ""}<circle class="c" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${4 + Math.min(6, Math.sqrt(d.n))}"/></g>`).join("")}</svg>
   <p class="wtk"><span><i class="on"></i>Open now</span><span><i></i>In the last day</span><span><i class="no"></i>Refused</span>${A ? `<span><i class="ok"></i>Allowed places</span>` : ""}<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></p>`;
 }
 function wtPlaces() {
   const p = WT.places, st = WORLD.states[wtC], out = p.allow.length && !WT.here_ok;
-  return `<div class="card wtg"><div><label class="t"><input type="checkbox" data-wton ${p.on ? "checked" : ""}><b>🌍 Only allow these places</b></label><p class="dim">Rooms, TVs and phones open only from the places below. Everyone else sees "Mehfil isn't available in your area". Your admin page always works.</p></div>
+  return `<div class="card wtg"><div><label class="t"><input type="checkbox" data-wton ${p.on ? "checked" : ""}><b>🌍 Only allow these places</b></label><p class="dim">Rooms, TVs and phones open only from the places below. Everyone else sees "Dhabadhabi isn't available in your area". Your admin page always works.</p></div>
     <div class="row">${p.allow.map(([c, s], i) => `<span class="tag wtt">${wtFlag(c)} ${esc(s ? `${s}, ${wtName(c)}` : wtName(c))} <button data-wtx="${i}" aria-label="Remove ${esc(s || wtName(c))}">✕</button></span>`).join("") || `<span class="dim">No places chosen yet.</span>`}</div>
     <div class="row"><select id="wtc" aria-label="Country"><option value="">Choose a country…</option>${WORLD.names.map(([c, n]) => `<option value="${c}" ${c === wtC ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${st ? `<select id="wtr" aria-label="State or region"><option value="">Whole country</option>${st.map(n => `<option>${esc(n)}</option>`).join("")}</select>` : ""}<button class="go" data-wta ${wtC ? "" : "disabled"}>＋ Add</button></div>
     ${out ? `<p class="wtw">⚠️ You are in ${esc([WT.here[1], wtName(WT.here[0])].filter(Boolean).join(", "))}, which isn't in the list. TVs and phones on your own internet ${p.on ? "are" : "would be"} refused.</p>` : ""}
@@ -536,7 +536,7 @@ function wtDraw() {
 }
 document.addEventListener("change", async e => {
   if (e.target.id === "wtc") { wtC = e.target.value; e.target.blur(); wtDraw() }
-  if (e.target.dataset.wton != null) { const on = e.target.checked; if (on && WT.places.allow.length && !await ask(`Only allow ${WT.places.allow.length} place${WT.places.allow.length === 1 ? "" : "s"}? TVs and phones anywhere else are shut out at once, also in a game that is on now.`)) { e.target.checked = false; return } const r = await wtGet({ do: "places", on }); if (!r) { $("#wt3")._h = null; wtDraw() } else toast(on ? "🌍 Only your places can open Mehfil now" : "Mehfil opens from everywhere again") }
+  if (e.target.dataset.wton != null) { const on = e.target.checked; if (on && WT.places.allow.length && !await ask(`Only allow ${WT.places.allow.length} place${WT.places.allow.length === 1 ? "" : "s"}? TVs and phones anywhere else are shut out at once, also in a game that is on now.`)) { e.target.checked = false; return } const r = await wtGet({ do: "places", on }); if (!r) { $("#wt3")._h = null; wtDraw() } else toast(on ? "🌍 Only your places can open Dhabadhabi now" : "Dhabadhabi opens from everywhere again") }
 });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-wtb],[data-wtu],[data-wtf],[data-wtp],[data-wta],[data-wtx]"); if (!b) return; const d = b.dataset;
@@ -544,7 +544,7 @@ document.addEventListener("click", async e => {
   if (d.wtp != null) { wtP = d.wtp === wtP ? "" : d.wtp; return wtDraw() }
   if (d.wtx != null) return wtGet({ do: "places", allow: WT.places.allow.filter((x, i) => i !== +d.wtx) });
   if (d.wta != null) { if (wtC) { const x = [wtC, ($("#wtr") || {}).value || ""]; wtC = ""; await wtGet({ do: "places", allow: [...WT.places.allow, x] }) } return }
-  if (d.wtu) { if (await wtGet({ do: "unblock", ip: d.wtu })) toast("Unblocked: they can open Mehfil again"); return }
+  if (d.wtu) { if (await wtGet({ do: "unblock", ip: d.wtu })) toast("Unblocked: they can open Dhabadhabi again"); return }
   if (await ask(`Block ${d.t || "this connection"} (${d.wtb})? Every TV and phone on that internet connection is shut out of all rooms at once, guests at the same party too. They see "Admin has blocked your viewing access". You can unblock it here.`) && await wtGet({ do: "block", ip: d.wtb })) toast("🚫 Blocked");
 });
 setInterval(() => { if (!HOST && pin && !document.hidden && ($("#wts") || $("#ov"))) wtGet() }, 10000);
@@ -598,7 +598,7 @@ document.addEventListener("click", async e => {
   if (d.usv) { usV = d.usv; store.set("usv", usV); document.querySelectorAll("[data-usv]").forEach(x => x.setAttribute("aria-pressed", x.dataset.usv === usV)); return usChart() }
   b.disabled = true;
   if (d.us === "check") { b.textContent = "Checking…"; const r = await usGet({ do: "check" }); if (r) toast(r.bad.length ? "Some price pages could not be read" : "Prices are up to date"); b.textContent = "🔄 Check prices now" }
-  else { const r = await act({ do: "csv" }, "/api/usage"); if (r) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + r.csv], { type: "text/csv" })); a.download = `mehfil-api-costs-${US.today}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) } }
+  else { const r = await act({ do: "csv" }, "/api/usage"); if (r) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + r.csv], { type: "text/csv" })); a.download = `dhabadhabi-api-costs-${US.today}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) } }
   b.disabled = false;
 });
 document.addEventListener("change", e => { if (e.target.id === "usmo") usGet({ month: e.target.value }) });
@@ -672,7 +672,7 @@ document.addEventListener("change", e => {
 let VX = null, VOICES = null, vxPoll = 0;
 const HELP = `<details><summary><b>How to get the Google API key (about 10 minutes, once)</b></summary><ol style="display:grid;gap:.45rem;padding-left:1.3rem;margin-top:.6rem">
 <li>Open <code>console.cloud.google.com</code> and sign in with a Google account.</li>
-<li>Top bar: <b>Select a project → New project</b>. Name it <i>Mehfil</i> and create it.</li>
+<li>Top bar: <b>Select a project → New project</b>. Name it <i>Dhabadhabi</i> and create it.</li>
 <li>Menu <b>☰ → Billing</b>: link a billing account (a card is required, even though the free monthly allowance easily covers this game).</li>
 <li>Menu <b>☰ → APIs &amp; Services → Library</b>: search <b>Cloud Text-to-Speech API</b> and click <b>Enable</b>.</li>
 <li>Optional, for better language detection: also enable <b>Cloud Translation API</b>.</li>

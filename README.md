@@ -1,4 +1,4 @@
-# Mehfil: family game night
+# Dhabadhabi: family game night
 
 ## Set up a new PC
 1. Install [Python 3.9 or newer](https://www.python.org/downloads/) and tick **Add python.exe to PATH**.
@@ -31,7 +31,7 @@ With a Google API key, the TV reads every question aloud (Gujarati questions in 
 
 Get the key (about 10 minutes, once):
 1. Open [console.cloud.google.com](https://console.cloud.google.com) and sign in.
-2. **Select a project → New project**, name it *Mehfil*, create it.
+2. **Select a project → New project**, name it *Dhabadhabi*, create it.
 3. **☰ → Billing**: link a billing account. Google needs a card even though the game stays far inside the free monthly allowance (the whole game is about 40,000 characters; see [Text-to-Speech pricing](https://cloud.google.com/text-to-speech/pricing)).
 4. **☰ → APIs & Services → Library**: enable **Cloud Text-to-Speech API**. Optional: also enable **Cloud Translation API** for better language detection.
 5. **APIs & Services → Credentials → Create credentials → API key**. Copy it.
@@ -56,5 +56,5 @@ Open the TV page in Chrome and tap 📡, or use Chrome's menu → **Cast, save, 
 - Built-in songs are 30-second previews from Apple's public search, so they need internet and often start mid-song.
 - Rooms and scores are saved in `data/`, so a restart does not lose the game.
 - Admin PIN: shown in the server window, stored in `data/admin_pin.txt`.
-- Online hosting: `docker build -t mehfil .` then `docker run -p 8000:8000 -v mehfil:/data -e ADMIN_PIN=choose-one -e PUBLIC_URL=https://your-address mehfil`. Any host that runs `python server.py` also works.
+- Online hosting: `docker build -t dhabadhabi .` then `docker run -p 8000:8000 -v dhabadhabi:/data -e ADMIN_PIN=choose-one -e PUBLIC_URL=https://your-address dhabadhabi`. Any host that runs `python server.py` also works.
 - Tests: `python tests/test_games.py`

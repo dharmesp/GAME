@@ -1,4 +1,4 @@
-"""Mehfil: family game night server. Needs only Python 3.9+, nothing to install.
+"""Dhabadhabi: family game night server. Needs only Python 3.9+, nothing to install.
    python server.py            then open the admin page it prints.
 Env: PORT, PUBLIC_URL (when hosted online), ADMIN_PIN, NO_BROWSER=1"""
 import collections, difflib, hashlib, hmac, io, json, mimetypes, os, random, re, secrets, socket, sys, threading, time, unicodedata, ipaddress
@@ -25,6 +25,7 @@ if os.environ.get("SEED_DATA"):   # hosted (Fly.io): a new, empty data volume st
     for f in (ROOT / "seed").glob("*.json"):
         if not (DATA / f.name).exists(): (DATA / f.name).write_bytes(f.read_bytes())
 PORT = int(os.environ.get("PORT", 8000))
+SITE = "dhabadhabi.fun"   # the site's own address; www.… sends people here
 AUDIO = {".mp3", ".m4a", ".ogg", ".wav"}
 now = lambda: int(time.time() * 1000)
 ALLIN_WAIT = 2000  # everyone has answered: the answer shows this soon
@@ -275,7 +276,7 @@ def voice_api(b):
         except GErr as e: raise Oops(f"Google says {e}")
     if do == "sample":
         l = b.get("lang") if b.get("lang") in LANG else "gu"
-        text = {"gu": "નમસ્તે! મહેફિલમાં તમારું સ્વાગત છે. ચાલો રમીએ!", "hi": "नमस्ते! महफ़िल में आपका स्वागत है।", "en": "Welcome to Mehfil! Here is your first question."}[l]
+        text = {"gu": "નમસ્તે! ધબાધબીમાં તમારું સ્વાગત છે. ચાલો રમીએ!", "hi": "नमस्ते! धबाधबी में आपका स्वागत है।", "en": "Welcome to Dhabadhabi! Here is your first question."}[l]
         try: return {"url": f"/voice/{synth(text, l)}.mp3"}
         except GErr as e: raise Oops(f"Google says {e}")
     if do == "prepare":
@@ -1372,7 +1373,7 @@ except Exception: BLOCK = {}
 GEOR = {"on": False, "allow": []}   # the places the app may be opened from: [country, state] ("" = the whole country)
 try: GEOR.update({k: v for k, v in json.loads(_geo_f.read_text("utf8")).items() if k in GEOR and type(v) is type(GEOR[k])})
 except Exception: pass
-NOENTRY = dict(blocked="Admin has blocked your viewing access.", region="Mehfil isn't available in your area.")
+NOENTRY = dict(blocked="Admin has blocked your viewing access.", region="Dhabadhabi isn't available in your area.")
 def net_of(ip):
     """What gets blocked: the address itself, or for the long new ones (IPv6) the household's part, as the rest changes by itself."""
     a = geo.address(ip)
@@ -1392,7 +1393,7 @@ def saw(ip, what, room="", who=""):
     if len(SEEN) > 1500:   # website visitors (often robots) go first
         for x in sorted(SEEN, key=lambda x: (x[1] in ("tv", "phone", "host"), SEEN[x]["seen"]))[:300]: del SEEN[x]
 def seen_api(b, me):
-    """The owner's "Who is using Mehfil": the list for the table and the map, blocking, and the allowed places."""
+    """The owner's "Who is using Dhabadhabi": the list for the table and the map, blocking, and the allowed places."""
     do = b.get("do")
     with CV:
         if do == "block":
@@ -2508,6 +2509,8 @@ class H(BaseHTTPRequestHandler):
         if "text/html" in self.headers.get("Accept", ""): return self.send(302, b"", "text/html; charset=utf-8", [("Location", "/")])
         self.send(404, {"error": "not found"})
     def _get(self):
+        if self.headers.get("Host", "").lower() == "www." + SITE and self.path.startswith("/") and self.command in ("GET", "HEAD"):   # one address for everybody, or a login on one isn't known on the other
+            return self.send(301, b"", "text/plain", [("Location", f"https://{SITE}{self.path}")])
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query)); parts = urllib.parse.unquote(u.path).strip("/").split("/")
         if parts[0] in ("tv", "cast", "j", "print", "host", "request") or parts == ["login", "host"]:
             no = no_entry(self.who())
@@ -2708,8 +2711,8 @@ if __name__ == "__main__":
         threading.Thread(target=warm_songs, daemon=True).start()
         threading.Thread(target=warm_yt, daemon=True).start()
         threading.Thread(target=usage.weekly, daemon=True).start()
-    if os.environ.get("FLY_APP_NAME"): print(f"\n  MEHFIL is running on Fly.io: https://{os.environ['FLY_APP_NAME']}.fly.dev/admin" + ("" if PIN_ENV else f"\n  Admin PIN: {PIN}  (set the ADMIN_PIN secret to choose your own)") + "\n", flush=True)
-    else: print(f"\n  MEHFIL is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
+    if os.environ.get("FLY_APP_NAME"): print(f"\n  DHABADHABI is running on Fly.io: https://{os.environ['FLY_APP_NAME']}.fly.dev/admin" + ("" if PIN_ENV else f"\n  Admin PIN: {PIN}  (set the ADMIN_PIN secret to choose your own)") + "\n", flush=True)
+    else: print(f"\n  DHABADHABI is running\n\n  Admin (this computer):  http://localhost:{PORT}/admin\n  Admin (phone):          http://{LAN}:{PORT}/admin\n  Admin PIN:              {PIN}\n\n  Phones must be on the same Wi-Fi. Press Ctrl+C to stop.\n", flush=True)
     if not os.environ.get("NO_BROWSER"): webbrowser.open(f"http://localhost:{PORT}/admin#pin={PIN}")
     import signal; signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))   # Fly (and Docker) stop the app with a signal
     try: srv.serve_forever()

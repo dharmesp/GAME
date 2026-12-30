@@ -68,7 +68,7 @@ def schema(gid):
 
 def prompt(g, packs, text, before=None, flags=()):
     gd = GUIDE[g["id"]]
-    system = f"""You write questions for Mehfil, a party game played on a TV by Indian (mostly Gujarati) families, from children to grandparents.
+    system = f"""You write questions for Dhabadhabi, a party game played on a TV by Indian (mostly Gujarati) families, from children to grandparents.
 
 The game: {g["name"]}. {g["rules"]}
 What its questions are like: {gd["about"]}

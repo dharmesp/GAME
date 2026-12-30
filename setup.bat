@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Mehfil setup
+title Dhabadhabi setup
 echo.
-echo   Setting up Mehfil...
+echo   Setting up Dhabadhabi...
 echo.
 set "PY="
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 9))" >nul 2>nul && set "PY=py -3"

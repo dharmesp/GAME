@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in - Mehfil</title><meta name="theme-color" content="#1c0716">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in - Dhabadhabi</title><meta name="theme-color" content="#1c0716">
 <link rel="stylesheet" href="/common.css"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
 body{margin:0;min-height:100dvh;overflow-x:clip;font-size:1.125rem;line-height:1.45;background:radial-gradient(60rem 40rem at 50% 30%,var(--glow,#5b1444),transparent 75%),var(--bg);transition:background .3s}
@@ -23,7 +23,7 @@ h1{font-family:var(--show);font-weight:400;font-size:clamp(2.1rem,1.4rem + 3vw,3
 @media (max-width:46rem){#roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#roles a{padding:.7rem .4rem .6rem}#roles i{font-size:2.2rem}#box{grid-template-columns:minmax(0,1fr)}#links{border-left:0;border-top:2px dashed #e3c9a8;padding:1rem 0 0}h1{margin:.5rem 0 1rem}.toran{height:3.6rem;background-size:6.6rem 3.6rem}}
 </style></head>
 <body><div class="toran" aria-hidden="true"></div><main>
-<div class="top"><a class="lg" href="/">Mehfil</a><a href="/">← Home page</a></div>
+<div class="top"><a class="lg" href="/">Dhabadhabi</a><a href="/">← Home page</a></div>
 <h1>Come on in!</h1>
 <nav id="roles" aria-label="Who is logging in?">
 <a data-r="player" href="/login/player"><i aria-hidden="true">📱</i><b>Player</b><span>Join the game</span></a>
@@ -52,13 +52,13 @@ const VIEW = {
   },
   admin: () => store.get("pin") ? [`<div class="in"><h2>Welcome back!</h2><p>You are signed in on this device.</p><a class="b" href="/admin">🛠️ Open admin</a></div>`,
       link("/catalog#pdf", "📋", "Game catalogue PDF", `target="_blank" rel="noopener"`) + link("/request", "🎉", "The request form customers see") + btn("aout", "🚪", "Log out")]
-    : [`<h2>Admin</h2><label>Admin PIN<input id="p" type="password" inputmode="numeric" autocomplete="off" required></label><p id="err" role="alert"></p><button class="b">🛠️ Sign in</button><p>For the owner of Mehfil only.</p>`,
+    : [`<h2>Admin</h2><label>Admin PIN<input id="p" type="password" inputmode="numeric" autocomplete="off" required></label><p id="err" role="alert"></p><button class="b">🛠️ Sign in</button><p>For the owner of Dhabadhabi only.</p>`,
       link("/login/host", "🎤", "I have an activation code") + link("/", "🏠", "Home page")],
 };
 let role = "player";
 function show(focus) {
   const p = location.pathname.split("/")[2]; role = VIEW[p] ? p : "player"; const [main, links] = VIEW[role]();
-  document.body.style.setProperty("--glow", GLOW[role]); document.title = `${{ player: "Player", tv: "TV", host: "Host", admin: "Admin" }[role]} login - Mehfil`;
+  document.body.style.setProperty("--glow", GLOW[role]); document.title = `${{ player: "Player", tv: "TV", host: "Host", admin: "Admin" }[role]} login - Dhabadhabi`;
   for (const a of document.querySelectorAll("#roles a")) a.dataset.r === role ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   box.innerHTML = `${main.startsWith("<div") ? main : `<form novalidate>${main}</form>`}<div id="links"><h3>Quick links</h3>${links}</div>`;
   if (why && $("#err")) { $("#err").textContent = why; why = "" }

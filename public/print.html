@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=860"><title>Mehfil summary</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=860"><title>Dhabadhabi summary</title>
 <link rel="stylesheet" href="/common.css">
 <style>
 @page{size:letter portrait;margin:0}
@@ -60,12 +60,12 @@ function page(s, tv, all) {
   steps.push({ c: "#c2185b", ic: "📷", h: "Scan to join the game", body: `<img src="/api/qr?room=${room}" alt="QR code to join room ${room}"><p>Or open<br><span class="big" style="font-size:.82em;word-break:normal;white-space:nowrap">${esc(s.join.replace(/^https?:\/\//, ""))}</span></p>` });
   steps.push({ c: "#f08c00", ic: "⭐", h: "Pick a name and a secret star", body: `<p style="font-size:2em;line-height:1">🙋 → 🌟</p><p>Type your name, then choose a funny star. That star is <b>you</b> on the TV.</p><p><b>🤫 Keep it a secret!</b> Names are shown only at the end.</p>` });
   steps.push({ c: "#12b5a0", ic: "📺", h: "Watch the TV, play on your phone", body: `<p style="font-size:1.6em;line-height:1;white-space:nowrap">📺 → 📱 → 🏆</p><p>The question shows on the TV. Answer on your phone when the options appear.</p><p><b>Right + fast = more points!</b></p>` });
-  return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Mehfil · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
+  return `<div class="hd"><span class="logo">🎉</span><div><h1>${esc(s.room)}</h1><p>Dhabadhabi · family game night · ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p></div><div class="room"><small>Room code</small><b>${room}</b></div></div>
   <div class="steps" style="--n:${steps.length}">${steps.map((t, i) => `<div class="st" style="--c:${t.c}"><span class="no">${i + 1}</span><span class="ic">${t.ic}</span><h3>${t.h}</h3>${t.body}</div>`).join("")}</div>
   <div class="gh"><h2>🎮 ${list.length ? "Tonight's games" : "All our games"}</h2>${list.length ? `<span class="dim">${list.length} game${list.length === 1 ? "" : "s"}, in this order</span><span class="tot">⏱ about ${dur(total)} in all</span>` : `<span class="dim">${menu.length} games to choose from</span>`}</div>
   <div class="gms">${menu.map((x, i) => { const g = G(x.id), r = rounds(s, x); return `<div class="gm"><span class="i">${g.icon || "🎲"}</span><h3>${list.length ? i + 1 + ". " : ""}${esc(g.name)}${g.en ? ` <small>· ${esc(g.en)}</small>` : ""}</h3><p>${esc(g.tag || "")}${g.tag ? (/[.!?…]$/.test(g.tag) ? " " : ". ") : ""}${esc((WHAT[g.id] || WHAT[g.mcq ? "choice" : g.kind]) || "")}</p>${cats(x) ? `<p class="ct">🗂 ${esc(cats(x))}</p>` : ""}<div class="ch">${ONE.includes(x.id) ? `<i>${x.id === "snakes" ? "First to 100 wins" : "Full house wins"}</i>` : `<i>${r} round${r === 1 ? "" : "s"}</i>`}<i class="t">⏱ ~${dur(secs(s, x))}</i></div></div>` }).join("")}</div>
   <div class="tips"><div class="tip"><b>🔄</b><span>Phone went to sleep or the page closed? Just scan again. You go straight back in, with your points.</span></div><div class="tip"><b>👆</b><span>Wait for all the options to appear on the TV, then tap your answer.</span></div><div class="tip"><b>🧒👵</b><span>Everyone can play: kids, parents and grandparents. Ask a neighbour for help!</span></div><div class="tip"><b>🚪</b><span>Need to go? Tap 🚪 at the top of your phone to log out.</span></div></div>
-  <p class="ft">Have fun! 🎊 Hosted with Mehfil</p>`;
+  <p class="ft">Have fun! 🎊 Hosted with Dhabadhabi</p>`;
 }
 function fitPage() {   // shrink everything a little until it fits on one sheet
   const pg = $("#pg"), inn = $("#in"); let s = 1.15;

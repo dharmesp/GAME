@@ -1,4 +1,4 @@
-# Mehfil on Fly.io. Deployed from GitHub (Fly dashboard → your app → GitHub).
+# Dhabadhabi on Fly.io. Deployed from GitHub (Fly dashboard → your app → GitHub).
 # One machine only: rooms live in its memory and on its volume, so never scale above 1.
 app = "mehfil-family-night"
 primary_region = "sjc"
