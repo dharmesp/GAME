@@ -398,6 +398,10 @@ try:
     assert MU(do="song", list=ml["id"], f=n3[1]["f"], name="My Song b")["lists"][0]["songs"][2]["name"] == "My Song b (2)" and MU(do="song", list=ml["id"], f=n3[0]["f"], name="My Song B")["lists"][0]["songs"][1]["name"] == "My Song B", "a taken name gets a number"
     for x in n3: MU(do="delsong", list=ml["id"], f=x["f"])
     assert MU(do="get")["use"][ml["id"]] == [w["room"]] and MU(do="song", list=ml["id"], f=s1["f"], name="Garba")["lists"][0]["songs"][0]["name"] == "Garba" and "error" in MU(do="new", name=" ")
+    n4 = up(song, name="Ad.mp3", list=ml["id"])[1]["lists"][0]["songs"][-1]; hm = lambda: call("/api/homesong"); assert hm() == {}, "nothing until the owner chooses"
+    MU(do="home", list=ml["id"], f=s1["f"]); assert hm() == {"url": mu, "name": "Garba"}; MU(do="home", list=ml["id"], f=n4["f"]); assert hm()["name"] == "Ad" and sum("home" in x for x in MU(do="get")["lists"][0]["songs"]) == 1
+    MU(do="home", list=ml["id"], f=n4["f"]); assert hm() == {}; MU(do="home", list=ml["id"], f=n4["f"]); MU(do="delsong", list=ml["id"], f=n4["f"]); assert hm() == {}, "gone with the song"
+    hu = [up(song, name=n, list="home")[1]["lists"][-1] for n in ("Ad one.mp3", "Ad two.mp3")]; assert hu[1]["name"] == "Home page" and hu[1]["id"] == hu[0]["id"] != ml["id"] and hm()["name"] == "Ad two" and len(hu[1]["songs"]) == 2, hu; MU(do="del", list=hu[1]["id"]); assert hm() == {}
     assert MU(do="delsong", list=ml["id"], f=s1["f"])["lists"][0]["songs"] == [] and call(f"/api/state?room={cr}")["tracks"] == [] and visit(mu)[0] != 200
     assert MU(do="del", list=ml["id"])["lists"] == [] and call(f"/api/state?room={cr}&role=admin&pin=123456")["music"] == "bollywood" and [f.name for f in (Path(os.environ["DATA_DIR"]) / "bgm").iterdir()] == ["lists.json"], "nothing left behind"
     print("ok own background music")

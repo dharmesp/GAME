@@ -17,7 +17,8 @@ h1,h2{font-family:var(--show);font-weight:400;line-height:1.05;text-wrap:balance
 #nav a{text-decoration:none;font-weight:700}#nav a:not(.b):hover{color:var(--gold)}
 #nav .lg{font-family:var(--show);font-weight:400;font-size:1.9rem;color:var(--gold);margin-right:auto}
 #nav .b{min-height:2.75rem;padding:.3rem 1rem}
-@media (max-width:62rem){#nav .hide{display:none}}
+#hs{flex:none;min-height:2.75rem;padding:.3rem .9rem;border-radius:99px;border:2px solid var(--gold);background:none;color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}#hs i{font-style:normal;display:inline-block}#hs[aria-pressed=true]{background:var(--gold);color:#2a0a1f}#hs[aria-pressed=true] i{animation:hs .9s infinite alternate ease-in-out}@keyframes hs{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.15)}}@media (prefers-reduced-motion:reduce){#hs i{animation:none!important}}
+@media (max-width:62rem){#nav .hide{display:none}}@media (max-width:23rem){#hs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* hero */
 #hero{background:radial-gradient(60rem 34rem at 78% 40%,#5b1444,transparent 70%),var(--bg);padding-bottom:clamp(3rem,6vw,6rem)}
 .toran{height:5.5rem;background:url("/toran.svg") center top/10rem 5.5rem repeat-x}
@@ -97,7 +98,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem}footer .w{displa
 @media (prefers-reduced-motion:reduce){.eq i,.win .big{animation:none}#stick{transition:none}}
 </style></head>
 <body>
-<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#try">Try it</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
+<header id="nav"><div class="w"><a class="lg" href="/">Mehfil</a><a class="hide" href="#try">Try it</a><a class="hide" href="#how">How to play</a><a class="hide" href="#games">Games</a><a class="hide" href="#events">Events</a><a class="hide" href="#faq">FAQ</a><button id="hs" aria-pressed="false" hidden><i aria-hidden="true">🎵</i> <span>Play music</span></button><a href="/login">Log in</a><a class="b g hide" href="/request">Request a Game Night</a></div></header>
 <main>
 <div id="hero"><div class="toran" aria-hidden="true"></div><div class="w">
   <div><h1>Get the whole family playing.</h1>
@@ -294,6 +295,14 @@ async function rooms() {
   try { const { rooms } = await api("/api/open"); n = rooms.length; $("#open").hidden = !n; zone($("#rooms"), rooms.map(card).join("")) } catch { }
   setTimeout(function again() { document.hidden ? setTimeout(again, 3000) : rooms() }, n ? 3000 : 20000);
 }
+/* the owner's song: softly, round and round. Browsers allow sound only after a tap, so there is a button; nothing is loaded before that */
+api("/api/homesong").then(h => {
+  if (!h.url) return; const b = $("#hs"), a = new Audio(); let on = false; a.loop = true; a.volume = .45; b.hidden = false; b.title = h.name;
+  const set = v => { on = v; b.setAttribute("aria-pressed", v); b.querySelector("span").textContent = v ? "Stop music" : "Play music" }, go = () => a.play().catch(() => set(false));
+  b.onclick = () => { if (on) { a.pause(); return set(false) } if (!a.src) a.src = h.url; set(true); go() };
+  a.onerror = () => { set(false); b.hidden = true };
+  document.addEventListener("visibilitychange", () => { if (on) document.hidden ? a.pause() : go() });
+}).catch(() => { });
 $("#rooms").onclick = e => { const a = e.target.closest("a[data-code]"); if (a) store.set("lastroom", a.dataset.code) };
 (async () => {
   await loadMeta();

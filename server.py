@@ -2535,6 +2535,7 @@ class H(BaseHTTPRequestHandler):
             return self.missing()
         a = parts[1] if len(parts) > 1 else ""
         if a == "meta": return self.send(200, dict(avatars=load_avatars(), games=[{**{k: g.get(k) for k in ("id", "en", "icon", "name", "tag", "secs", "n", "rules", "min", "kind", "file", "mcq")}, "packs": {k: len(v) for k, v in load_packs(g).items()}, "per": round_secs(dict(pace=1), g), "eng": eng_pack(g)} for g in GAMES]))
+        if a == "homesong": return self.send(200, bgm.home())
         if a == "dsongs":
             packs, mine = {}, yt_mine(); put = lambda x: packs.setdefault(x["pack"], []).append(dict(k=x["k"], a=x["a"], film=x["film"] or x.get("artist", "")))
             for x in mine:

@@ -20,6 +20,9 @@ def urls(i):
     x = get(i); return [f"/music/{i}/{s['f']}" for s in x["songs"]] if x else []
 def path(i, f):
     x = get(i); return DIR / f if x and any(s["f"] == f for s in x["songs"]) else None
+def home():
+    """The one song visitors can play on the home page, if the owner chose one."""
+    return next((dict(url=f"/music/{x['id']}/{s['f']}", name=s["name"]) for x in L for s in x["songs"] if s.get("home")), {})
 def names(): return [dict(id=x["id"], name=x["name"], n=len(x["songs"])) for x in L]
 def clean(s, d=""): return re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f<>]", " ", str(s or ""))).strip()[:80] or d
 def free_name(x, name, me=None):
@@ -37,12 +40,19 @@ def kind(h):
     if h[:4] == b"OggS": return ".ogg"
     if h[:4] == b"RIFF" and h[8:12] == b"WAVE": return ".wav"
 
+def set_home(s):
+    for y in L:
+        for t in y["songs"]: t.pop("home", None)
+    if s: s["home"] = 1
+
 def new(name):
     if len(L) >= 30: raise Bad("30 playlists is the most. Delete one first.")
     x = dict(id="u_" + secrets.token_hex(6), name=clean(name, "My music")[:40], songs=[]); L.append(x); return x
 
 def upload(i, name, secs, size, read):
-    """One song, straight to the disk piece by piece. read(n) gives the next bytes."""
+    """One song, straight to the disk piece by piece. read(n) gives the next bytes. i = "home": the home page song, kept in a playlist of its own."""
+    ad = i == "home"
+    if ad: i = next((x["id"] for x in L if x["name"] == "Home page"), None)
     if not 0 < size <= MAX: raise Bad(f"This file is too big: {MAX >> 20} MB is the most for one song.")
     if size > room_left(): raise Bad("No space left on the server. Delete some songs first.")
     with LOCK:
@@ -59,10 +69,12 @@ def upload(i, name, secs, size, read):
                     if not ext: raise Bad("Not a music file this app can play. Use MP3 or M4A.")
                 fh.write(b); todo -= len(b)
         with LOCK:
-            x = get(i) if i else (L[0] if L else new("My music"))
+            x = get(i) if i else new("Home page") if ad else (L[0] if L else new("My music"))
             if not x: raise Bad("That playlist was deleted.")
             os.replace(part, DIR / (f + ext))
-            x["songs"].append(dict(f=f + ext, name=free_name(x, clean(re.sub(r"\.(mp3|m4a|mp4|ogg|wav)$", "", str(name), flags=re.I).replace("_", " "), "Song")), size=size, secs=max(0, min(36000, int(secs or 0))))); save()
+            x["songs"].append(dict(f=f + ext, name=free_name(x, clean(re.sub(r"\.(mp3|m4a|mp4|ogg|wav)$", "", str(name), flags=re.I).replace("_", " "), "Song")), size=size, secs=max(0, min(36000, int(secs or 0)))))
+            if ad: set_home(x["songs"][-1])
+            save()
             return x["id"]
     finally: part.unlink(missing_ok=True)
 
@@ -80,10 +92,13 @@ def api(b):
             L.remove(x); save()
             for s in x["songs"]: (DIR / s["f"]).unlink(missing_ok=True)
             return [x["id"]]
-        elif do in ("song", "delsong"):
+        elif do in ("song", "delsong", "home"):
             s = next((s for s in x["songs"] if s["f"] == b.get("f")), None)
             if not s: raise Bad("That song was deleted.")
             if do == "song": s["name"] = free_name(x, clean(b.get("name"), s["name"]), s)
+            elif do == "home":   # one at a time; the same song again takes it off
+                on = not s.get("home")
+                set_home(s if on else None); save(); return []
             else: x["songs"].remove(s); save(); (DIR / s["f"]).unlink(missing_ok=True)
         else: raise Bad("Unknown request")
         save(); return [x["id"]]
