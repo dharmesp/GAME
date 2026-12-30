@@ -301,7 +301,7 @@ try:
     o = call("/api/open"); rm = next(x for x in o["rooms"] if x["code"] == code)
     assert rm["stars"] and all(set(s) == {"av", "on"} for s in rm["stars"]) and "Zz-Back" not in json.dumps(o), "room list: stars only, no names"
     print("ok home page room list")
-    page = urllib.request.urlopen(B + "/", timeout=30).read().decode(); pic = re.search(r'og:image" content="(https?://[^"]+/share\.jpg)"', page)
+    page = urllib.request.urlopen(B + "/", timeout=30).read().decode(); pic = re.search(r'og:image" content="(https?://[^"]+/share\.jpg)\?v=\d+"', page)
     assert pic and "{BASE}" not in page, "the link preview needs a full address"
     assert urllib.request.urlopen(B + "/share.jpg", timeout=30).read()[:2] == b"\xff\xd8"
     import http.client
@@ -318,7 +318,13 @@ try:
     import html as H
     assert all(H.escape(g["name"]) in page for g in call("/api/meta")["games"]), "every game is in the home page itself"
     assert json.loads(re.search(r'ld\+json">(.*?)</script>', page)[1])["@graph"][0]["name"] == "Dhabadhabi"
-    print("ok search engines")
+    og = lambda p: dict(re.findall(r'property="og:([\w:]+)" content="([^"]*)"', get(p).read().decode()))
+    pn = call("/api/create", {"pin": "123456", "name": 'Zz "Usha" & <Raj>'})["code"]; o = og(f"/j/{pn}")
+    assert H.unescape(o["title"]) == '🎉 You\'re invited: Zz "Usha" & <Raj>' and o["image"].endswith("/invite.jpg?v=2") and o["url"].endswith(f"/j/{pn}") and "Zz" in og(f"/tv/{pn.lower()}")["title"], o
+    assert og("/j/ZZZZ")["title"].endswith("invited to play!") and all(og(x)["image"].endswith(f"/{y}.jpg?v=2") for x, y in (("/", "share"), ("/legal", "share"), ("/admin", "share"), ("/login", "share"), ("/request", "share-request"), ("/catalog", "share-games"), ("/host", "share-host"), ("/login/host", "share-host"), ("/login/tv", "share-tv"), ("/login/player", "invite"), (f"/tv/{pn}", "share-tv"), (f"/print/{pn}", "share-plan"))), "each link has its own picture"
+    for x in S.SHARE: b = get(f"/{x}.jpg").read(); assert b[:2] == b"\xff\xd8" and len(b) < 300000, x   # WhatsApp skips big pictures
+    call("/api/admin", {"pin": "123456", "room": pn, "do": "close"})
+    print("ok search engines and shared links")
     ids = {g["id"] for g in call("/api/meta")["games"]}; ev = re.search(r"const EVENTS = (\[.*?\]);\n", page, re.S)[1]
     evs = [re.findall(r'"(\w+)"', x) for x in re.findall(r'", (\[[^\[\]]*\])\]', ev)]
     assert len(evs) == 6 and all(len(e) == 5 and set(e) <= ids and not set(e) & {"puran", "whoami"} for e in evs), "home page evenings: real games only, never Puran Pandit or Who Am I?"

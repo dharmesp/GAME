@@ -2478,6 +2478,28 @@ FOUND = ("", "request", "catalog", "login", "legal")   # pages search engines ma
 CATALOG = {   # title and description of the two pages made from catalog.html
  "request": ("Request a Game Night - Dhabadhabi", "Planning a wedding, birthday, Diwali party or family night? Pick the party games you like and tell us about your event. We contact you to plan it."),
  "catalog": ("Party Game List: All Games and Categories | Dhabadhabi", "Every Dhabadhabi party game with its categories and number of questions: Bollywood, Antakshari, Tambola, kahevat, quizzes, drawing and more. Print it or fill it in.")}
+SHARE = {   # each kind of link has its own picture (public/….jpg, 1200 x 630) and what it says
+ "invite": "You're invited! Tap to join the game", "share-tv": "Put it on the TV", "share-host": "Run your party: choose games, put it on the TV, guests join, start",
+ "share-request": "Plan your party: request a Game Night", "share-games": "All our games", "share-plan": "Party plan: the games, how long, and how to join", "share": "Dhabadhabi: party games for the whole family, on your TV and your phones"}
+def preview(data, base, parts, who):
+    """The picture, title and line WhatsApp and others show for a shared link. The home page has its own. A room's name is shown only for a real, open room, and guessing codes is slowed down as everywhere else."""
+    first, code = parts[0], parts[1].upper() if len(parts) > 1 else ""; name = ""
+    way = code.lower() if first == "login" and code else first
+    pic = {"j": "invite", "player": "invite", "tv": "share-tv", "cast": "share-tv", "host": "share-host", "request": "share-request", "catalog": "share-games", "print": "share-plan"}.get(way, "share")
+    if first in ("j", "tv", "cast", "print") and code and not ROOM_FAILS.full(who):
+        with CV: r = ROOMS.get(code); name = r["name"] if r and not expired(r) else ""
+        if not r: ROOM_FAILS.miss(who)
+    if first == "j": t, d = f"🎉 You're invited: {name}" if name else "🎉 You're invited to play!", "Tap to join on your phone. Type your name, pick a secret star and play along on the TV. Nothing to install."
+    elif first in ("tv", "cast"): t, d = f"📺 TV screen: {name}" if name else "📺 Dhabadhabi TV screen", "Open this on the TV or the laptop connected to it. Guests scan the QR code to join."
+    elif first == "print": t, d = f"📄 Party plan: {name}" if name else "📄 Party plan", "The games, how long they take, and the QR code to join."
+    elif first == "request": t, d = "🎉 Request a Game Night", "Pick the games you like and tell us about your party. We contact you to plan it."
+    elif first == "catalog": t, d = "🎲 All our party games", CATALOG["catalog"][1]
+    elif first == "host": t, d = "🎤 Run your party", "Log in with your email and activation code, choose your games and start."
+    elif first == "login": t, d = {"player": "📱 Join the game", "tv": "📺 Show the game on your TV", "host": "🎤 Run your party"}.get(code.lower(), "Dhabadhabi: log in"), "Party games on your TV. Everyone plays on their phone."
+    else: t, d = "Dhabadhabi", "Party games on your TV. Everyone plays on their phone."
+    e = html.escape; m = lambda k, v: f'<meta property="og:{k}" content="{e(v)}">'
+    tags = m("title", t) + m("description", d) + m("type", "website") + m("site_name", "Dhabadhabi") + m("url", f"{base}/{'/'.join(urllib.parse.quote(x) for x in parts)}") + m("image", f"{base}/{pic}.jpg?v=2") + m("image:width", "1200") + m("image:height", "630") + m("image:alt", SHARE[pic]) + '<meta name="twitter:card" content="summary_large_image">'
+    return data.replace(b"</title>", b"</title>" + tags.encode(), 1)
 def page_fill(data, base, first):
     """Fills in the {…} parts of a public page. The games are in the page itself, so search engines read them without running any script."""
     e = lambda s: html.escape(str(s or "")); t, d = CATALOG.get(first, ("", ""))
@@ -2511,7 +2533,8 @@ class H(BaseHTTPRequestHandler):
     def file(self, p, cache="no-cache"):
         data = p.read_bytes(); ct = bgm.CT.get(p.suffix) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         if p.suffix in (".html", ".js", ".css"): ct = {"html": "text/html", "js": "text/javascript", "css": "text/css"}[p.suffix[1:]] + "; charset=utf-8"
-        first = urllib.parse.urlsplit(self.path).path.strip("/").split("/")[0]; robots = []
+        way = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).strip("/").split("/"); first = way[0]; robots = []
+        if p.suffix == ".html" and first in PAGES and first: data = preview(data, self.base(), way, self.who())
         if p.suffix == ".html" and first in FOUND: data = page_fill(data, self.base(), first)   # link previews (WhatsApp) and search engines need full addresses
         elif p.suffix == ".html": robots = [("X-Robots-Tag", "noindex")]
         m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
