@@ -818,6 +818,16 @@ def dedicate(b):
         touch(r)
         return {"ok": 1, "msg": "💌 Sent! " + ("It plays next." if i == 0 and not r.get("dnow") else f"It's #{i + 1 + bool(r.get('dnow'))} in the queue.")}
 DED_MO = 7500   # ms the dedication message has the TV to itself
+def ded_bare(d): return {k: v for k, v in d.items() if k not in ("t0", "ends", "p0", "fail", "real", "mo", "tvs", "tries", "seen")}
+def ded_go(r):
+    """The song is over: start the next one in the same breath, so no TV ever shows the plain lobby in between."""
+    if not r.get("dnow"): ded_tick(r)
+def ded_move(r, way):
+    """A swipe on the TV: the next song, or the one before (then this one again). Nothing before it: this one from the start."""
+    if way < 0:
+        h = r.setdefault("dhist", []); back = [h.pop() for _ in range(min(2, len(h)))][::-1]
+        r["dfwd"] = [{**d, "again": 1} for d in back] + r.get("dfwd", [])
+    dlog(r, "TV swipe: " + ("the song before" if way < 0 else "next song")); r["dnow"] = None; touch(r); ded_go(r)
 def ded_tick(r):
     """Play the queue only between games. A game starting pauses the song; once the game is over it carries on from where it stopped."""
     g, dn = r["game"], r.get("dnow")
@@ -836,20 +846,24 @@ def ded_tick(r):
             return
         if now() >= dn["ends"]: r["dnow"] = None; touch(r)
         return
-    if not r.get("ded_on", True) or not (r.get("ded") or r.get("pl") or r.get("dhold")): return
+    if not r.get("ded_on", True) or not (r.get("ded") or r.get("pl") or r.get("dhold") or r.get("dfwd")): return
     if g and (now() - g.get("t_end", 0) < 12000 or g.get("ends")): return   # let the podium have its moment; no song if the next game is about to start
     if r.get("dhold"):   # the song a game paused comes back first, from where it stopped
         e = r.pop("dhold"); pos, dur = e.pop("pos", 0), e.pop("dur", 0)
         if pos:
             e.update(t0=now() + 2500, real=True); e["p0"] = e["t0"] - pos; e["ends"] = e["p0"] + dur; r["dnow"] = e; touch(r)
             dlog(r, f'resumed "{e["a"]}" at {pos // 1000}s'); return
+    elif r.get("dfwd"): e = r["dfwd"].pop(0)   # swiped back: that song, then the one it interrupted
     elif r.get("ded"): e = r["ded"].pop(0)   # players' dedications always come before the admin's playlist
     else:
         e = pl_next(r)
         if not e: return
     e.setdefault("kind", "clip"); e.setdefault("src", e.get("audio"))
     if e["kind"] == "clip": touch(r); return   # an old 30-second clip left in a saved queue: skip it, whole songs only
-    if e.get("to") and not e.get("pl") and not e.get("tries"): e["mo"] = 1   # "For Mummy, with love from..." fills the TV first; the song waits for it
+    if e.get("to") and not e.get("pl") and not e.get("tries") and not e.get("again"): e["mo"] = 1   # "For Mummy, with love from..." fills the TV first; the song waits for it
+    h = r.setdefault("dhist", [])   # what has played, this one last
+    if h and h[-1]["k"] == e["k"]: h.pop()
+    h.append(ded_bare(e)); del h[:-20]
     e["t0"] = now() + (DED_MO if e.get("mo") else 2500); e["ends"] = e["t0"] + (31000 if e["kind"] == "clip" else DED_CAP); r["dnow"] = e; touch(r); dlog(r, f'now playing "{e["a"]}"')
 PL_ALL, PL_MINE = "🔀 Mix of everything", "▶️ Added by players"
 def pl_songs():
@@ -994,6 +1008,7 @@ def ded_report(b):
         if b.get("done"):
             err = str(b.get("err") or "")
             dlog(r, f'TV ({b.get("_from", "?")}) says "{dn["a"]}" ' + (f'could not play (YouTube error {err})' if err else "ended"))
+            if b.get("move") in (1, -1): ded_move(r, b["move"]); return {}
             if not err:
                 r["dnow"] = None; touch(r)
                 if b.get("short") and dn.get("kind") == "yt" and not dn["k"].startswith("y") and SED["songs"].get(dn["k"], {}).get("v") != dn["src"]: ded_short(r, dn)   # not a video the owner or a guest chose
@@ -2146,20 +2161,21 @@ def admin(r, b):
         ps = list(r["players"].values()); random.shuffle(ps)
         for i, p in enumerate(ps): p["team"] = r["teams"][i % len(r["teams"])]["id"]
     elif do == "dskip":
-        if r.get("dnow"): r["dnow"] = None
+        if r.get("dnow"): r["dnow"] = None; ded_go(r)
         else: r.pop("dhold", None)   # skipping during a game: the paused song won't come back
     elif do == "plist":   # the admin's playlist between games: players' dedications still play first
         name = str(b.get("id") or "")
         if not name:
             r["pl"] = None
             if (r.get("dnow") or {}).get("pl"): r["dnow"] = None
+            r["dfwd"] = [d for d in r.get("dfwd", []) if not d.get("pl")]
             if (r.get("dhold") or {}).get("pl"): r.pop("dhold", None)
         else:
             keys = [x["k"] for x in pl_songs() if name == PL_ALL or x["pack"] == name]
             if not keys: raise Oops("No songs in that playlist can play yet.")
             random.shuffle(keys); r["pl"] = dict(name=name, keys=keys, i=0)
     elif do == "ddel": r["ded"] = [d for j, d in enumerate(r.get("ded", [])) if j != b.get("i")]
-    elif do == "dclear": r["ded"] = []; r["dnow"] = None; r.pop("dhold", None)
+    elif do == "dclear": r["ded"] = []; r["dfwd"] = []; r["dnow"] = None; r.pop("dhold", None)
     elif do == "set":
         if isinstance(b.get("xnames"), str):   # Most Likely To: extra people to vote for (one per line or comma)
             xs = {}
@@ -2181,7 +2197,7 @@ def admin(r, b):
         if b.get("auto") is False and g and g["phase"] in ("intro", "reveal", "end"): g["ends"] = None
     elif do == "again": play_again(r, b)
     elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
-        r.update(game=None, players={}, used={}, played=[], ded=[], dnow=None, finale=False); r.pop("dhold", None)
+        r.update(game=None, players={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False); r.pop("dhold", None)
         for t in r["teams"]: t["score"] = 0
     elif do == "zero":
         for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
@@ -2293,7 +2309,7 @@ def ticker():
                 on = tuple(p["id"] for p in active(r))
                 if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
                 g = r["game"]
-                try: ded_tick(r)
+                try: ded_tick(r); ded_go(r)
                 except Exception as e: print("dedication:", repr(e)); r["dnow"] = None
                 if not g: continue
                 try:
@@ -2481,7 +2497,12 @@ class H(BaseHTTPRequestHandler):
         if a == "/api/content": return self.send(200, content_api(b))
         if a == "/api/ai": return self.send(200, ai_api(b))
         if a == "/api/dedicate": return self.send(200, dedicate(b))
-        if a == "/api/dedtv": b["_from"] = self.ip(); return self.send(200, ded_report(b))
+        if a == "/api/dedtv":
+            b["_from"] = self.ip()
+            with CV:
+                out = ded_report(b); r = ROOMS.get(str(b.get("room", "")).upper())
+                if r and not expired(r): ded_go(r)
+            return self.send(200, out)
         if a == "/api/ytsearch": return self.send(200, yt_search(b))
         if a == "/api/ytlink": return self.send(200, yt_link(b))
         cookie = None

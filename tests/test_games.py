@@ -641,6 +641,21 @@ try:
     with S.CV: S.SED["songs"][k] = {"v": "s2"}; S.ded_tick(br); n = br["dnow"]
     say(tv="B", done=1, short=1); assert br["dnow"] is None and br["ded"] == [] and S.YT[k] == "s2", "the owner's own choice stays"
     S.SED["songs"].pop(k)
+    # swiping on the TV: next, back, and never a moment without a song in between
+    with S.CV:
+        L = S.ded_songs()[4:7]
+        for i, x in enumerate(L): S.YT[x["k"]] = f"sw{i}"
+        br["dhist"] = []; br["ded"] = [dict(k=x["k"], a=x["a"], film="", to="Ma", pid="b0", kind="yt", src=f"sw{i}") for i, x in enumerate(L)]; S.ded_tick(br)
+    cur = lambda: br["dnow"]["src"]
+    def swipe(way): n = br["dnow"]; S.ded_report({"room": br["code"], "k": n["k"], "t0": n["t0"], "tv": "B", "done": 1, "move": way})
+    seen = []
+    for way in (1, -1, -1, 1, 1): old = br["dnow"]; swipe(way); seen.append(cur()); assert br["dnow"] is not old; old["t0"] -= 1; br["dnow"]["t0"] -= 50
+    assert seen == ["sw1", "sw0", "sw0", "sw1", "sw2"] and br["ded"] == [] and not br["dfwd"], seen
+    swipe(-1); assert cur() == "sw1" and not br["dnow"].get("mo"), "the message is not shown twice"
+    with S.CV: S.admin(br, {"do": "dskip"}); assert cur() == "sw2"
+    swipe(1); assert br["dnow"] is None, "nothing left"
+    S.ded_report({"room": br["code"], "k": "x", "t0": 1, "done": 1, "move": 1})
+    for x in L: S.YT.pop(x["k"])
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
     # Guess the Song is on in customer rooms; where the owner switches it off, Hum It! takes its place, whatever is asked for
