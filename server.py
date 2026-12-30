@@ -635,9 +635,10 @@ try: YTBAD = set(json.loads(_ytb_f.read_text("utf8")))   # videos whose owner bl
 except Exception: YTBAD = set()
 YTFULL = {   # songs whose saved video was only a short clip: that clip, then full versions to use instead
     "1a16f08a00": ["4PVgP0nQ4es", "mQiiw7uRngk", "WMAYDl6uWEs"], "61a452645b": ["JaSQZx1EjBc", "8v-TWxPWIWc", "jIqRbFQl-ds"], "1deece353d": ["o-McLipSQOM", "bjfKyIAlsZs"],
-    "2775ace68e": ["zY3f51OiAC0", "ln3meCI0LFM", "hM_cLcRsdc8"], "3de0853308": ["XU9RkRj5CP8", "yh6G0nqtLY0", "jhQDQnIdBGI"]}
+    "2775ace68e": ["zY3f51OiAC0", "ln3meCI0LFM", "hM_cLcRsdc8"],
+    "98c4565e9e": ["", "vUHWmOkYk_I"]}   # "": it had none
 for _k, (_o, _n, *_a) in YTFULL.items():
-    if YT.get(_k) == _o: YT[_k] = _n; YTALT[_k] = _a
+    if (YT.get(_k) or "") == _o and _n not in YTBAD: YT[_k] = _n; YTALT[_k] = _a
 def yt_save():
     for f, v in ((_yt_f, dict(YT)), (_yta_f, dict(YTALT)), (_ytb_f, sorted(YTBAD))):
         try: f.write_text(json.dumps(v), "utf8")
