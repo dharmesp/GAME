@@ -4,6 +4,10 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch { } } };
 let META = null, AV = {}, clockOff = 0;
 const serverNow = () => Date.now() + clockOff;
+/* The break between two games: every .rt on the page counts down to the next one */
+const restLeft = s => { const r = s && s.rest; return r ? Math.max(0, Math.ceil((r.left ?? r.ends - serverNow()) / 1000)) : 0 };
+const restText = s => { const n = restLeft(s); return (s.rest.left != null ? "⏸ " : "") + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") };
+function restDraw(s) { if (s && s.rest) { const t = restText(s); for (const e of document.querySelectorAll(".rt")) if (e.textContent !== t) e.textContent = t } }
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({ error: "No answer from the server." }));

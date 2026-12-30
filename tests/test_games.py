@@ -641,6 +641,31 @@ try:
     with S.CV: S.SED["songs"][k] = {"v": "s2"}; S.ded_tick(br); n = br["dnow"]
     say(tv="B", done=1, short=1); assert br["dnow"] is None and br["ded"] == [] and S.YT[k] == "s2", "the owner's own choice stays"
     S.SED["songs"].pop(k)
+    # a break between two games: winners, then songs and a countdown, then the next game by itself
+    import copy
+    with S.CV:
+        bk = S.new_room("Break"); bk["players"]["b0"] = copy.deepcopy(br["players"]["b0"]); A = lambda **b: S.admin(bk, b); T = lambda: S.view(bk, "tv", None, "")
+        assert T()["brk"] == 0 and "rest" not in T(); A(do="set", brk=3); A(do="set", brk=99); A(do="set", brk="x"); assert T()["brk"] == 3
+        def finish(): S.start_game(bk, "kbc", None, 2); S.end_game(bk)
+        A(do="set", auto=False); finish(); assert bk["game"]["ends"] is None, "last game: no break"
+        A(do="queue", game="emoji", n=2); finish(); assert 14000 < bk["game"]["ends"] - S.now() < 26000, "also without autopilot"
+        k = S.ded_songs()[0]["k"]; S.YT[k] = "brk"; bk["ded"] = [dict(k=k, a="Song", film="", to="Ma", pid="b0", kind="yt", src="brk")]
+        A(do="rest", w="start"); t = T(); assert bk["game"] is None and t["rest"]["id"] == "emoji" and 178000 < t["rest"]["ends"] - S.now() <= 180000 and t["ded"]["now"]["a"] == "Song", "the song starts with the break"
+        A(do="rest", w="add"); assert S.rest_left(bk) > 238000; A(do="rest", w="pause"); a = S.rest_left(bk); time.sleep(.05); assert S.rest_left(bk) == a and T()["rest"]["left"] == a; bk["rest"]["ends"] = 0; S.rest_tick(bk); assert bk["rest"], "paused"
+        A(do="rest", w="add"); assert S.rest_left(bk) == a + 60000; A(do="rest", w="go"); assert T()["rest"]["left"] is None and abs(S.rest_left(bk) - a - 60000) < 1000
+        for _ in range(80): A(do="rest", w="add")
+        assert S.rest_left(bk) <= 3600000, "an hour at most"
+        n = bk["dnow"]; n.update(real=True, p0=S.now() - 60000, ends=S.now() + 140000); bk["rest"]["ends"] = S.now() - 1
+        S.rest_tick(bk); S.ded_tick(bk); assert bk["game"]["id"] == "emoji" and not bk["rest"] and bk["dhold"]["a"] == "Song" and not bk["queue"], "time is up: the game starts, the song waits for the next break"
+        A(do="queue", game="kbc", n=2); S.end_game(bk); S.start_rest(bk); assert bk["dnow"]["a"] == "Song" and bk["dnow"]["p0"] < S.now() - 50000, "and carries on"
+        bk["dnow"] = None; bk["ded"] = [dict(k=k, a="Late", film="", to="Ma", pid="b0", kind="yt", src="brk")]; bk["rest"]["ends"] = S.now() + 9000; S.ded_tick(bk); assert bk["dnow"] is None, "no new song in the last seconds"
+        A(do="set", finale=True); S.rest_tick(bk); assert T()["rest"]["left"], "the finale holds the break"; A(do="set", finale=False); A(do="rest", w="go")
+        A(do="clearq"); S.rest_tick(bk); assert not bk["rest"] and "rest" not in T(), "nothing to wait for"
+        A(do="queue", game="kbc", n=2); finish(); S.start_rest(bk); A(do="start", game="emoji", n=2); assert bk["game"] and not bk["rest"], "starting a game ends the break"
+        A(do="set", brk=0); S.end_game(bk); assert bk["game"]["ends"] is None; A(do="set", brk=2); assert bk["game"]["ends"]; A(do="rest", w="start"); A(do="next"); assert bk["game"]["id"] == "kbc" and not bk["rest"], "start now"
+        assert "brk" in S.HOST_SET and "rest" in S.HOST_DO; S.YT.pop(k); S.ROOMS.pop(bk["code"])
+    print("ok break between games")
+    k = br["dhist"][-1]["k"]
     # swiping on the TV: next, back, and never a moment without a song in between
     with S.CV:
         L = S.ded_songs()[4:7]

@@ -161,6 +161,7 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 .lbt{display:flex;flex-wrap:wrap;gap:.4rem}.lbt span{border-radius:99px;padding:.25rem .9rem;font-weight:800;color:#1d0a16}
 #lbs{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#lbs[hidden]{display:none}#lbs>div{width:100%;max-width:34rem;max-height:82dvh;display:flex;flex-direction:column;gap:.6rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1rem 1rem max(1rem,env(safe-area-inset-bottom));animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}#lbs .lbx{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:.6rem;min-height:0}#lbs .top{display:flex;align-items:center;justify-content:space-between}#lbs h2{margin:0;font-size:1.4rem}#lbs .top button{width:2.7rem;height:2.7rem;padding:0;border-radius:50%}
 .sgo{display:flex!important;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.8rem 1rem;border-radius:18px}.sgo i{font-style:normal;font-size:1.8rem}.sgo span{flex:1;font-size:1.15rem}.sgo small{display:block;font-weight:600;opacity:.95;font-size:.9rem}
+.rst{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2rem .6rem;padding:.6rem 1rem;border-radius:16px;border:2px solid var(--gold);font-weight:700;text-align:center}.rst b{font-size:1.6rem;font-variant-numeric:tabular-nums}.rst span{color:var(--dim)}
 .tvn{margin:0;font-size:.95rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvn b{color:var(--ink)}.who{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none}.who::-webkit-scrollbar{display:none}.who button{flex:none;padding:.35rem .8rem;border-radius:99px;font-size:.95rem}
 #dbox{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55rem}
 .dlist{flex:1;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:0;overscroll-behavior:contain}
@@ -353,14 +354,15 @@ function songsPage(s) {
 function screen(s) {
   const g = s.game, me = s.me;
   if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim hint" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick(true)}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
-  if (between(s) && !switching && ptab === "scores") return `<i class="pg"></i><h1 class="pgh">🏆 Scores</h1>` + lbHTML(s);
-  if (between(s) && !switching && ptab === "songs") return songsPage(s);
+  const rs = s.rest && !g && !s.finale ? `<p class="rst">⏳ Next game in <b class="rt"></b><span>${s.rest.icon} ${esc(s.rest.name)}</span></p>` : "";
+  if (between(s) && !switching && ptab === "scores") return rs + `<i class="pg"></i><h1 class="pgh">🏆 Scores</h1>` + lbHTML(s);
+  if (between(s) && !switching && ptab === "songs") return rs + songsPage(s);
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
-    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
+    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : rs ? rs + mid("☕", "Break time!", s.ded && s.ded.on ? "Dedicate a song while you wait." : "Stretch your legs, grab a snack.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
       + (s.ded && s.ded.on ? `<button class="ded-go sgo" data-tab="songs"><i>💌</i><span>Dedicate a song<small>${mySong(s)}</small></span><b>›</b></button>` : "") + `<i class="pg"></i><button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
@@ -638,4 +640,5 @@ async function resume() {   // the same phone opening the room again goes straig
   token = null; store.set(TK, null); joinScreen();
 }
 loadMeta().then(resume);
+setInterval(() => restDraw(S), 250);
 </script></body></html>

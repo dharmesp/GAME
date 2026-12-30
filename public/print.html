@@ -54,7 +54,7 @@ function page(s, tv, all) {
   const G = id => META.games.find(g => g.id === id) || {};
   const list = all ? [] : s.queue, menu = all ? (s.clips ? META.games : custGames()).map(g => ({ id: g.id })) : list;   // the line-up, or the full catalogue when asked for
   const cats = x => { const ks = Object.keys(G(x.id).packs || {}); if (x.pack) return x.pack; const own = HINDI(x.id) ? ks.filter(k => k.startsWith("Bollywood")) : ks; return own.length > 1 ? own.slice(0, 4).join(", ") + (own.length > 4 ? ` +${own.length - 4} more` : "") : "" };
-  const total = list.reduce((t, x) => t + secs(s, x), 0);
+  const total = list.reduce((t, x) => t + secs(s, x), 0) + Math.max(0, list.length - 1) * (s.brk || 0) * 60;   // with the breaks in between
   const steps = [];
   if (tv.wifi) steps.push({ c: "#2f80ed", ic: "📶", h: "Join our Wi-Fi", body: `<img src="/api/qr?wifi=1" alt="Wi-Fi QR code"><p>Scan with your phone camera, or type:</p><p>Network<br><span class="big">${esc(tv.wifi.ssid)}</span></p><p>Password<br><span class="big">${esc(tv.wifi.pw)}</span></p>` });
   steps.push({ c: "#c2185b", ic: "📷", h: "Scan to join the game", body: `<img src="/api/qr?room=${room}" alt="QR code to join room ${room}"><p>Or open<br><span class="big" style="font-size:.82em;word-break:normal;white-space:nowrap">${esc(s.join.replace(/^https?:\/\//, ""))}</span></p>` });
