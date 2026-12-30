@@ -283,10 +283,14 @@ $("#snd").onclick = () => { AC = AC || new (window.AudioContext || window.webkit
    It stays on all night except in games whose questions are songs, and the admin can switch it off. */
 function bgWant() { const g = S && S.game; return !!(AC && S && S.bgm !== false && !(S.ded && S.ded.on && S.ded.now) && !(g && (g.id === "song" || g.id === "hum" || g.song || g.audio) && g.phase !== "end")) }
 const BGA = new Audio(); BGA.preload = "auto";   // the admin's own tracks for the theme, when there are any
-BGA.onended = () => { if (!BG.lk) return; BG.li = (BG.li + 1) % BG.list.length; BGA.src = BG.list[BG.li]; BGA.play().catch(() => { }) };
+BGA.onended = () => { if (!BG.lk) return; BG.re = 0; BG.li = (BG.li + 1) % BG.list.length; BGA.src = BG.list[BG.li]; BGA.play().catch(() => { }) };
+BGA.onplaying = () => { BG.fail = 0 };
+BGA.onpause = () => { if (BG.lk && !BGA.ended && (BG.re = (BG.re || 0) + 1) < 3) setTimeout(() => { if (BG.lk && BGA.paused) BGA.play().catch(() => { }) }, 400) };   // some browsers pause a long song that follows a very short one
+BGA.onerror = () => { if (!BG.lk) return; const k = BG.lk; BG.fail = (BG.fail || 0) + 1;   // a song this TV can't play: the next one; none at all: the built-in music
+  if (BG.fail >= BG.list.length) { BG.bad = k; BG.fail = 0; BG.key = ""; return bgm() } setTimeout(() => { if (BG.lk === k) BGA.onended() }, 1500) };
 function bgm() {
   const want = bgWant(), vol = (S && S.vol != null ? S.vol : 70) / 70, level = !want ? 0 : (S.game && S.game.phase === "read" && S.game.say && S.game.say.length ? .3 : .9) * vol;
-  const files = want && S.tracks && S.tracks.length ? S.tracks : null, key = level + "|" + (files ? files.join("|") : "");
+  const files = want && S.tracks && S.tracks.length && S.tracks.join("|") !== BG.bad ? S.tracks : null, key = level + "|" + (files ? files.join("|") : "");
   if (key === BG.key) return; BG.key = key; BG.level = level; if (!AC) return;
   bgOut();
   BGA.volume = Math.min(1, level * .75);

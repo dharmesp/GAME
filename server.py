@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
-import ai, usage, geo
+import ai, usage, geo, bgm
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -19,6 +19,8 @@ def tracks(theme):
     return sorted(f.name for f in d.iterdir() if f.is_file() and f.suffix.lower() in (".mp3", ".m4a", ".ogg", ".wav")) if d.is_dir() else []
 DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 for d in (DATA, SONGS): d.mkdir(exist_ok=True)
+bgm.start(DATA)
+def music_urls(th): return bgm.urls(th) if th.startswith("u_") else [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
 if os.environ.get("SEED_DATA"):   # hosted (Fly.io): a new, empty data volume starts with the song videos already found, so songs play straight away
     for f in (ROOT / "seed").glob("*.json"):
         if not (DATA / f.name).exists(): (DATA / f.name).write_bytes(f.read_bytes())
@@ -240,6 +242,15 @@ def save_raw(g, packs):
     write_text((EDITS or CONTENT) / ship.name, raw_text(out))
     return {"ok": 1, "count": total}
 
+def music_view(changed):
+    """The owner's playlists, and which rooms use them. A room whose playlist changed tells its TV; one whose playlist is gone goes back to built-in music."""
+    with CV:
+        for r in ROOMS.values():
+            if r.get("music") in changed:
+                if not bgm.get(r["music"]): r["music"] = "bollywood"
+                touch(r)
+        use = {x["id"]: [r["name"] for r in ROOMS.values() if r.get("music") == x["id"]] for x in bgm.L}
+    return dict(bgm.view(), use=use)
 def voice_api(b):
     do = b.get("do")
     if do == "pin": set_pin(b.get("new")); return {"ok": 1}
@@ -2278,7 +2289,7 @@ def admin(r, b):
                 if r["brk"] and not g["ends"]: g["ends"] = now() + 10000
                 elif not r["brk"] and not r["auto"]: g["ends"] = None
         if b.get("reveal") in ("game", "finale"): r["reveal"] = b["reveal"]
-        if b.get("music") in THEMES: r["music"] = b["music"]
+        if b.get("music") in THEMES or bgm.get(b.get("music")): r["music"] = b["music"]
         if b.get("look") in ("dark", "light"): r["look"] = b["look"]
         if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
@@ -2309,10 +2320,10 @@ def view(r, role, me, base):
     s["clips"] = clips_on(r); s["geo"] = r.get("geo", True)
     if role == "admin":
         s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
-        s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; th = r.get("music", "xmas")
-        s["mfiles"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]   # for the admin's preview
+        s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; s["mlists"] = bgm.names()
+        s["mfiles"] = music_urls(r.get("music", "xmas"))   # for the admin's preview
     s["ded"] = ded_view(r, role)
-    if role == "tv": th = r.get("music", "xmas"); s["tracks"] = [f"/music/{th}/{urllib.parse.quote(n)}" for n in tracks(th)]
+    if role == "tv": th = r.get("music", "xmas"); s["tracks"] = music_urls(th); s["music"] = "bollywood" if th.startswith("u_") else th   # an empty or deleted playlist: the built-in music plays
     line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
     if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], en=x.get("en"), icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
@@ -2462,7 +2473,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD": self.wfile.write(body)
     def file(self, p, cache="no-cache"):
-        data = p.read_bytes(); ct = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        data = p.read_bytes(); ct = bgm.CT.get(p.suffix) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         if p.suffix in (".html", ".js", ".css"): ct = {"html": "text/html", "js": "text/javascript", "css": "text/css"}[p.suffix[1:]] + "; charset=utf-8"
         if p.name == "index.html": data = data.replace(b"{BASE}", self.base().encode())   # link previews (WhatsApp) need the picture's full address
         m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
@@ -2510,6 +2521,8 @@ class H(BaseHTTPRequestHandler):
             if parts[0] == "music" and len(parts) == 3 and parts[1] in THEMES:
                 d = (MUSIC / parts[1]).resolve(); f = (d / parts[2]).resolve()
                 return self.file(f, "max-age=3600") if f.parent == d and f.is_file() else self.missing()
+            if parts[0] == "music" and len(parts) == 3:   # the owner's uploads
+                f = bgm.path(parts[1], parts[2]); return self.file(f, "private, max-age=86400") if f and f.is_file() else self.missing()
             if parts[0] == "dsong" and len(parts) == 2:
                 f = (SONGS / parts[1]).resolve()
                 return self.file(f, "max-age=3600") if f.parent == SONGS.resolve() and f.is_file() and f.suffix.lower() in AUDIO else self.missing()
@@ -2583,18 +2596,36 @@ class H(BaseHTTPRequestHandler):
             if q.get("tv") and return_code[0] == 200 and a == "state" and r.get("geo", True):   # the TV shows the town it is in (never its address)
                 x = geo.look(self.who())
                 if x and x["city"]: return_code[1]["town"] = [", ".join(dict.fromkeys(y for y in (x["city"], x["region"] or x["country"]) if y))[:60], x["cc"].lower()]
-            if host and return_code[0] == 200 and a == "state": return_code[1].pop("mfiles", None); return_code[1].pop("mtracks", None)
+            if host and return_code[0] == 200 and a == "state": [return_code[1].pop(k, None) for k in ("mfiles", "mtracks", "mlists")]
             return self.send(*return_code)
         self.missing()
+    def upload(self, u, n):
+        """One background song from the owner, as the plain body of the request; the PIN is in a header."""
+        got = [0]
+        def read(k): b = self.rfile.read(k); got[0] += len(b); return b
+        def drain(most):   # take the rest of the file before answering, or the browser never sees why it was refused
+            self.close_connection = True
+            while got[0] < n <= most and read(min(65536, n - got[0])): pass
+        try: self.pin_ok(self.headers.get("X-Pin"))
+        except Oops: drain(1 << 20); raise
+        try:
+            q = dict(urllib.parse.parse_qsl(u.query)); s = q.get("secs", "")
+            i = bgm.upload(q.get("list"), q.get("name", ""), int(s) if s.isdigit() and len(s) < 7 else 0, n, read)
+        except bgm.Bad as e: drain(bgm.MAX); raise Oops(str(e))
+        self.send(200, music_view([i]))
     def _post(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        n = int(self.headers.get("Content-Length") or 0); u = urllib.parse.urlsplit(self.path)
+        if u.path == "/api/bgup": return self.upload(u, n)
         if n > 200000: self.close_connection = True; raise Oops("Too big")
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen", "/api/bgm") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         elif no_entry(self.who()): return self.send(403, {"error": NOENTRY[no_entry(self.who())], "gone": 1, "blocked": 1})
         if a == "/api/seen": return self.send(200, seen_api(b, self.who()))
+        if a == "/api/bgm":
+            try: return self.send(200, music_view(bgm.api(b)))
+            except bgm.Bad as e: raise Oops(str(e))
         if a == "/api/request": return self.send(200, new_request(b, self.who()))
         if a == "/api/songs": return self.send(200, songs_api(b))
         if a == "/api/usage": return self.send(200, usage.api(b))

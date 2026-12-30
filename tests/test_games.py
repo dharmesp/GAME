@@ -380,6 +380,27 @@ try:
     with S.CV: S.SET["wifi_ssid"] = "HomeNet"; nr = S.new_room("Home"); assert "wifi" not in S.view(nr, "tv", None, ""); S.SET["wifi_ssid"] = ""; S.ROOMS.pop(nr["code"])
     S.ONLINE = False
     assert b"Cast" in urllib.request.urlopen(B + "/cast/" + cr, timeout=30).read(); hd = urllib.request.urlopen(B + "/admin", timeout=30).headers; assert hd["X-Frame-Options"] == "DENY" and hd["Referrer-Policy"]
+    # the owner's own background music: uploads, playlists, who may do what
+    def up(body, pin="123456", src="127.0.0.1", **q):
+        h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=(src, 0)); h2.request("POST", "/api/bgup?" + urllib.parse.urlencode(q), body, {"X-Pin": pin}); x = h2.getresponse(); o = json.loads(x.read()); h2.close(); return x.status, o
+    MU = lambda **k: call("/api/bgm", {"pin": "123456", **k}); song = b"ID3" + bytes(300000)
+    st, m = up(song, name="../../My_Song <b>.mp3", secs="200"); assert st == 200 and len(m["lists"]) == 1, m; ml = m["lists"][0]; s1 = ml["songs"][0]
+    assert ml["name"] == "My music" and s1["name"] == "../../My Song b" and re.fullmatch(r"[0-9a-f]{32}\.mp3", s1["f"]) and s1["size"] == len(song) and s1["secs"] == 200, "the file gets a name of its own"
+    for body, q, why in ((b"<html>" + bytes(300000), {}, "Not a music"), (b"", {}, "too big"), (song, {"list": "u_nope"}, "deleted")): st, o = up(body, name="x.mp3", **q); assert st == 400 and why in o["error"], o
+    assert "PIN" in up(b"ID3", pin="000000", src="127.0.0.2")[1]["error"], "the owner only"
+    h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=("127.0.0.2", 0)); h2.request("POST", "/api/bgm", json.dumps({"host": hk, "room": cr, "do": "get"})); x = h2.getresponse(); assert x.status == 400 and b"PIN" in x.read(), "never a customer"; h2.close()
+    mu = f"/music/{ml['id']}/{s1['f']}"
+    got = urllib.request.urlopen(B + mu, timeout=30); assert got.read() == song and got.headers["Content-Type"] == "audio/mpeg"
+    for bad in (f"/music/{ml['id']}/lists.json", f"/music/{ml['id']}/..%2flists.json", f"/music/u_x/{s1['f']}", "/bgm/lists.json"): assert visit(bad)[0] != 200, bad
+    o = A2(do="set", music=ml["id"]); assert o == {}, o; assert A2(do="set", music="u_nope") == {}; w = call(f"/api/state?room={cr}&role=admin&pin=123456"); assert w["music"] == ml["id"] and w["mfiles"] == [mu] and w["mlists"][0]["n"] == 1
+    tvs = call(f"/api/state?room={cr}"); assert tvs["tracks"] == [mu] and tvs["music"] == "bollywood" and "mlists" not in tvs and not {"mlists", "mfiles"} & set(hs()), "the TV plays it; the customer sees none of it"
+    n3 = [up(song, name="My Song b.MP3", list=ml["id"])[1]["lists"][0]["songs"][-1] for _ in range(2)] + [up(song, name="../../my song b.mp3", list=ml["id"])[1]["lists"][0]["songs"][-1]]; assert [x["name"] for x in n3] == ["My Song b", "My Song b (2)", "../../my song b (2)"], n3
+    assert MU(do="song", list=ml["id"], f=n3[1]["f"], name="My Song b")["lists"][0]["songs"][2]["name"] == "My Song b (2)" and MU(do="song", list=ml["id"], f=n3[0]["f"], name="My Song B")["lists"][0]["songs"][1]["name"] == "My Song B", "a taken name gets a number"
+    for x in n3: MU(do="delsong", list=ml["id"], f=x["f"])
+    assert MU(do="get")["use"][ml["id"]] == [w["room"]] and MU(do="song", list=ml["id"], f=s1["f"], name="Garba")["lists"][0]["songs"][0]["name"] == "Garba" and "error" in MU(do="new", name=" ")
+    assert MU(do="delsong", list=ml["id"], f=s1["f"])["lists"][0]["songs"] == [] and call(f"/api/state?room={cr}")["tracks"] == [] and visit(mu)[0] != 200
+    assert MU(do="del", list=ml["id"])["lists"] == [] and call(f"/api/state?room={cr}&role=admin&pin=123456")["music"] == "bollywood" and [f.name for f in (Path(os.environ["DATA_DIR"]) / "bgm").iterdir()] == ["lists.json"], "nothing left behind"
+    print("ok own background music")
     print("ok customer rooms")
     # name and star can change at any time, even mid-game; the new real name never reaches the TV
     j2 = call("/api/join", {"room": code, "name": "Zz-Two", "av": S.load_avatars()[6]["id"]})
