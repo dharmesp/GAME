@@ -633,6 +633,11 @@ try: YTALT = json.loads(_yta_f.read_text("utf8"))   # song -> other uploads to t
 except Exception: YTALT = {}
 try: YTBAD = set(json.loads(_ytb_f.read_text("utf8")))   # videos whose owner blocks playing them on other sites (YouTube error 150)
 except Exception: YTBAD = set()
+YTFULL = {   # songs whose saved video was only a short clip: that clip, then full versions to use instead
+    "1a16f08a00": ["4PVgP0nQ4es", "mQiiw7uRngk", "WMAYDl6uWEs"], "61a452645b": ["JaSQZx1EjBc", "8v-TWxPWIWc", "jIqRbFQl-ds"], "1deece353d": ["o-McLipSQOM", "bjfKyIAlsZs"],
+    "2775ace68e": ["zY3f51OiAC0", "ln3meCI0LFM", "hM_cLcRsdc8"], "3de0853308": ["XU9RkRj5CP8", "yh6G0nqtLY0", "jhQDQnIdBGI"]}
+for _k, (_o, _n, *_a) in YTFULL.items():
+    if YT.get(_k) == _o: YT[_k] = _n; YTALT[_k] = _a
 def yt_save():
     for f, v in ((_yt_f, dict(YT)), (_yta_f, dict(YTALT)), (_ytb_f, sorted(YTBAD))):
         try: f.write_text(json.dumps(v), "utf8")
@@ -657,7 +662,7 @@ def yt_find(it, fresh=False):
         except Exception: msg = str(e.code)
         q_ = "quota" in msg.lower(); YTS.update(off=time.time(), why="quota" if q_ else "off", wait=yt_reset() if q_ else 120); return None
     except Exception: usage.hit("yt", ok=False); return None
-    bad = re.compile(r"karaoke|instrumental|cover|lofi|lo-fi|slowed|reverb|8d|remix|mashup|reaction|status|ringtone|whatsapp", re.I)
+    bad = re.compile(r"karaoke|instrumental|cover|lofi|lo-fi|slowed|reverb|8d|remix|mashup|reaction|status|ringtone|whatsapp|shorts\b|teaser|trailer|promo", re.I)
     ids = [x["id"].get("videoId") for x in res if not bad.search(x["snippet"]["title"])] + [x["id"].get("videoId") for x in res if bad.search(x["snippet"]["title"])][:1]
     ids = [v for v in dict.fromkeys(ids) if v and v not in YTBAD]
     YT[k] = ids[0] if ids else ""; YTALT[k] = ids[1:8]
@@ -817,7 +822,7 @@ def ded_tick(r):
     g, dn = r["game"], r.get("dnow")
     if g and g["phase"] != "end":
         if dn:
-            h = {k: v for k, v in dn.items() if k not in ("t0", "ends", "p0", "fail", "real", "mo")}
+            h = {k: v for k, v in dn.items() if k not in ("t0", "ends", "p0", "fail", "real", "mo", "tvs")}
             if dn.get("real") and now() > dn["p0"]: h.update(pos=now() - dn["p0"], dur=dn["ends"] - dn["p0"])   # how far the TV got, and how long the song is
             if not h.get("pos") or h["pos"] < h["dur"] - 8000: r["dhold"] = h; dlog(r, f'paused "{dn["a"]}" for the game')
             r["dnow"] = None; touch(r)
@@ -908,7 +913,7 @@ def songs_api(b):
                 YTKEEP = [x if y["k"] == k else y for y in YTKEEP]; YTV.pop(k, None); YTV[x["k"]] = x
             elif k in lib:
                 e = put(dict(SED["songs"].get(k, {}))); SED["songs"][k] = e
-                if vid and not lib[k].get("file"): use(vid); YT[k] = vid; YTALT[k] = [v for v in YTALT.get(k, []) if v != vid]
+                if vid and not lib[k].get("file"): use(vid); e["v"] = vid; YT[k] = vid; YTALT[k] = [v for v in YTALT.get(k, []) if v != vid]
             else: raise Oops("That song is gone.")
         elif do == "set":
             ks = {k for k in b.get("ks") if isinstance(k, str)} if isinstance(b.get("ks"), list) else set(); w = b.get("w")
@@ -953,7 +958,7 @@ def ded_retry(r, dn, by_ip=False):
     if dn.get("pl"): dlog(r, f'playlist: skipped "{dn["a"]}", it would not play'); return   # a playlist just moves on to its next song
     k, src = dn["k"], dn["src"]; tries = dn.get("tries", 0) + 1; seen = dn.get("seen", []) + [src]
     def again(v):
-        e = {x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail", "mo")}; e.update(src=v, tries=tries, seen=seen)
+        e = {x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail", "mo", "tvs")}; e.update(src=v, tries=tries, seen=seen)
         r.setdefault("ded", []).insert(0, e); touch(r); dlog(r, f'trying another upload of "{e["a"]}" ({v})')
     if not by_ip:
         YTFAIL[src] = YTFAIL.get(src, 0) + 1
@@ -974,21 +979,37 @@ def ded_retry(r, dn, by_ip=False):
             if v and v not in seen and ROOMS.get(r["code"]) is r: again(v)
             else: dlog(r, f'gave up on "{dn["a"]}" for now: no other upload played')
     threading.Thread(target=look, daemon=True).start()
+def ded_short(r, dn):
+    """The video ended within a minute or so: a clip, not the song. Never use it again, and play a full version straight away if there is one."""
+    k, src = dn["k"], dn["src"]; YTBAD.add(src); v = yt_next(k) if YT.get(k) == src else YT.get(k); yt_save()
+    dlog(r, f'"{dn["a"]}" was only a short clip ({src}): ' + (f"using {v} from now on" if v else "no other video for it"))
+    if v and v not in YTBAD: r.setdefault("ded", []).insert(0, {**{x: w for x, w in dn.items() if x not in ("t0", "ends", "real", "p0", "fail", "mo", "tvs")}, "src": v, "tries": dn.get("tries", 0) + 1})
 def ded_report(b):
     """The TV says how long the song really is, or that it has ended (or could not play)."""
     with CV:
         r = ROOMS.get(str(b.get("room", "")).upper()); dn = r and r.get("dnow")
         if not dn or dn["k"] != b.get("k") or dn["t0"] != b.get("t0"): return {}
+        tv = str(b.get("tv") or "")[:12]; tvs = dn.setdefault("tvs", [])   # the TVs playing this song
         if b.get("done"):
             err = str(b.get("err") or "")
             dlog(r, f'TV ({b.get("_from", "?")}) says "{dn["a"]}" ' + (f'could not play (YouTube error {err})' if err else "ended"))
-            if not err: r["dnow"] = None; touch(r)
-            elif dn.get("real"): dlog(r, "another TV is playing it, so it carries on")
+            if not err:
+                r["dnow"] = None; touch(r)
+                if b.get("short") and dn.get("kind") == "yt" and not dn["k"].startswith("y") and SED["songs"].get(dn["k"], {}).get("v") != dn["src"]: ded_short(r, dn)   # not a video the owner or a guest chose
+            elif dn.get("real"):   # it was playing: only stop it when no other TV has it
+                if tv in tvs: tvs.remove(tv)
+                if tv and not tvs: dlog(r, "no other TV is playing it: next song"); r["dnow"] = None; touch(r)
+                else: dlog(r, "another TV is playing it, so it carries on")
             elif not dn.get("fail"):   # wait a moment: another TV (opened by name) may still play it
                 dn["fail"] = dict(at=now() + 5000, err=err, ip=bool(b.get("ip")))
-        elif isinstance(b.get("dur"), (int, float)) and 20 < b["dur"] < 900 and not dn.get("real"):
+        elif isinstance(b.get("dur"), (int, float)) and 20 < b["dur"] < 900:
+            if tv and tv not in tvs and len(tvs) < 20: tvs.append(tv)
             at = b.get("at") if isinstance(b.get("at"), (int, float)) else 0
             at = min(max(0, at), b["dur"])   # how far into the song the TV was when it really started playing
+            if dn.get("real"):
+                p0 = now() - int(at * 1000)
+                if tvs == [tv] and abs(p0 - dn["p0"]) > 1500: dn["p0"] = p0; dn["ends"] = p0 + int(b["dur"] * 1000) + 1500; touch(r)   # the only TV had to wait for the internet: don't cut the song's end off
+                return {}
             dlog(r, f'TV ({b.get("_from", "?")}) is playing "{dn["a"]}" ({int(b["dur"])} s)'); dn["real"] = True; dn["p0"] = now() - int(at * 1000); dn["ends"] = dn["p0"] + int(b["dur"] * 1000) + 1500; touch(r)
     return {}
 def ded_view(r, role):

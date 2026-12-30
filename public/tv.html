@@ -348,7 +348,8 @@ function dedPanel(s) {   // a cinema: the QR and the song on the bar at the top,
 }
 const DA = new Audio(); DA.preload = "auto"; let daKey = "", daT = 0, dedN = -1, DCUR = null, YTP = null, ytReady = null;
 const dvol = () => Math.min(1, Math.max(.15, ((S && S.vol) ?? 70) / 70));
-function dedSay(n, b) { if (n) api("/api/dedtv", { room, k: n.k, t0: n.t0, ip: /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) ? 1 : 0, ...b }).catch(() => { }) }
+const TVID = (() => { let v = sessionStorage.getItem("tvid"); if (!v) sessionStorage.setItem("tvid", v = Math.random().toString(36).slice(2, 12)); return v })();   // which TV is speaking, when a room has several
+function dedSay(n, b) { if (n) api("/api/dedtv", { room, tv: TVID, k: n.k, t0: n.t0, ip: /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname) ? 1 : 0, ...b }).catch(() => { }) }
 DA.onloadedmetadata = () => DCUR && DCUR.kind === "file" && isFinite(DA.duration) && dedSay(DCUR, { dur: DA.duration, at: 0 });
 DA.onended = DA.onerror = () => { if (DCUR && DCUR.kind !== "yt" && DA.src) dedSay(DCUR, { done: 1 }) };
 /* Opened by a bare number address (192.168.x.x)? Many record labels block their YouTube videos there (error 150),
@@ -367,7 +368,15 @@ function ytApi() { return ytReady || (ytReady = new Promise(res => { window.onYo
 function ytEvt(e) {
   if (!DCUR || DCUR.kind !== "yt") return;
   if (e.data === YT.PlayerState.PLAYING) { const d = YTP.getDuration(); if (d > 20) dedSay(DCUR, { dur: d, at: YTP.getCurrentTime ? YTP.getCurrentTime() : (YTP._from || 0) }) }
-  if (e.data === YT.PlayerState.ENDED) dedSay(DCUR, { done: 1 });
+  if (e.data === YT.PlayerState.ENDED) { const d = YTP.getDuration(); dedSay(DCUR, { done: 1, ...(d > 0 && d < 75 ? { short: 1 } : {}) }) }   // a clip, not the song: the server looks for a full version
+}
+function ytErr(e) {   // YouTube's player sometimes crashes in the middle of a song (error 5): carry on from the same spot. Two crashes in a row: give up
+  const n = DCUR; if (!n || n.kind !== "yt") return;
+  if (n.real && e.data !== 100 && e.data !== 101 && e.data !== 150) {
+    n._e = Date.now() - (n._t || 0) > 20000 ? 1 : (n._e || 0) + 1;
+    if (n._e <= 2) { setTimeout(() => { if (DCUR === n) ytPlay(n) }, 1500); return }
+  }
+  dedSay(n, { done: 1, err: String(e.data) });
 }
 let YTM = false;   // the song had to start muted (no tap on this TV yet)
 function unmuteDed() { if (YTM && YTP && YTP.unMute) { YTP.unMute(); YTP.setVolume(Math.round(dvol() * 100)); YTP.playVideo(); const n = DCUR; setTimeout(() => { if (DCUR === n && YTP.getPlayerState() === YT.PlayerState.PAUSED) { YTP.mute(); YTM = true; YTP.playVideo(); dedAudio() } }, 1200) } YTM = false; DA.muted = false; if (DCUR && DA.src && DA.paused) DA.play().catch(() => { }) }
@@ -379,11 +388,11 @@ function ytKick(n) {   // browsers block sound until someone taps the page: then
   }, 2500);
 }
 async function ytPlay(n) {
-  await ytApi(); if (DCUR !== n) return;
+  await ytApi(); if (DCUR !== n) return; n._t = Date.now();
   const from = n.real ? Math.floor(Math.max(0, (serverNow() - (n.p0 || n.t0)) / 1000)) : 0, vol = Math.round(dvol() * 100);
   $("#ytw").hidden = false; ytPlace();
   if (!YTP) YTP = new YT.Player("ytp", { width: "100%", height: "100%", videoId: n.src, playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, start: from },
-    events: { onReady: e => { e.target.setVolume(vol); if (YTM) e.target.mute(); e.target.playVideo(); ytKick(n) }, onStateChange: ytEvt, onError: e => DCUR && dedSay(DCUR, { done: 1, err: String(e.data) }) } });
+    events: { onReady: e => { e.target.setVolume(vol); if (YTM) e.target.mute(); e.target.playVideo(); ytKick(n) }, onStateChange: ytEvt, onError: ytErr } });
   else if (YTP.loadVideoById) { YTP.loadVideoById({ videoId: n.src, startSeconds: from }); YTP.setVolume(vol); ytKick(n) }
   YTP._from = from;
 }

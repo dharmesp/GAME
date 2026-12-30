@@ -632,6 +632,15 @@ try:
     n.get("fail", {})["at"] = 0
     with S.CV: S.ded_tick(br)
     assert br["dnow"] is n, "one TV failing does not stop a song another TV is playing"
+    say = lambda **b: S.ded_report({"room": br["code"], "k": k, "t0": n["t0"], **b})
+    say(tv="A", dur=200, at=5); say(tv="B", dur=200, at=5); say(tv="A", done=1, err="5"); assert br["dnow"] is n
+    p0 = n["p0"]; say(tv="B", dur=200, at=0); assert n["p0"] >= p0 + 4000 and n["ends"] == n["p0"] + 201500, "a TV that had to wait still gets the end of the song"
+    say(tv="B", done=1, err="5"); assert br["dnow"] is None, "the last TV's player crashed: no silence, the next song plays"
+    with S.CV: S.YT[k] = "s1"; S.YTALT[k] = ["s2"]; br["ded"] = [dict(k=k, a="Test song", film="", to="Ma", pid="b0", kind="yt", src="s1")]; S.ded_tick(br); n = br["dnow"]
+    say(tv="B", done=1, short=1); assert br["dnow"] is None and br["ded"][0]["src"] == S.YT[k] == "s2" and br["ded"][0]["to"] == "Ma" and "s1" in S.YTBAD, "a short clip gives way to the full song"
+    with S.CV: S.SED["songs"][k] = {"v": "s2"}; S.ded_tick(br); n = br["dnow"]
+    say(tv="B", done=1, short=1); assert br["dnow"] is None and br["ded"] == [] and S.YT[k] == "s2", "the owner's own choice stays"
+    S.SED["songs"].pop(k)
     S.ROOMS.pop(br["code"])
     print("ok blocked videos")
     # Guess the Song is on in customer rooms; where the owner switches it off, Hum It! takes its place, whatever is asked for
