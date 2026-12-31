@@ -1,68 +1,61 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in - Dhabadhabi</title><meta name="description" content="Join a Dhabadhabi game with your room code, show it on your TV, or log in to run your event."><link rel="canonical" href="{BASE}/login"><meta name="theme-color" content="#1c0716">
 <link rel="stylesheet" href="/common.css"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-body{margin:0;min-height:100dvh;overflow-x:clip;font-size:1.125rem;line-height:1.45;background:radial-gradient(60rem 40rem at 50% 30%,var(--glow,#5b1444),transparent 75%),var(--bg);transition:background .3s}
-h1,h2,p{margin:0}a{color:inherit}
-.toran{height:4.6rem;background:url("/toran.svg") center top/8.4rem 4.6rem repeat-x}
-main{width:min(60rem,100% - 2rem);margin:auto;padding:1rem 0 3rem}
-.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}.top a{font-weight:700;text-decoration:none;padding:.6rem 0}.top a:hover{color:var(--gold)}.top .lg{font-family:var(--show);font-weight:400;font-size:1.9rem;color:var(--gold)}
-h1{font-family:var(--show);font-weight:400;font-size:clamp(2.1rem,1.4rem + 3vw,3.4rem);line-height:1.05;color:var(--gold);text-align:center;margin:1.2rem 0 1.5rem}
-#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
-#roles a{--k:#c2185b;display:grid;justify-items:center;gap:.15rem;text-align:center;text-decoration:none;padding:1.1rem .6rem .9rem;border-radius:22px;background:var(--bg2);border:3px solid var(--line);transition:transform .15s,background .15s}
-#roles a:hover{transform:translateY(-3px);border-color:var(--k)}#roles i{font-style:normal;font-size:2.9rem;line-height:1.15}#roles b{font-size:1.35rem;line-height:1.2}#roles span{color:var(--dim);font-size:1rem;line-height:1.25}
-#roles a[aria-current]{background:var(--k);border-color:#fff3dc;color:#fff}#roles a[aria-current] span{color:#fff}
-#roles [data-r=tv]{--k:#1f63c4}#roles [data-r=host]{--k:#0b7567}#roles [data-r=admin]{--k:#8f4d00}
-#box{background:#fff6e6;color:#2b0f24;border-radius:26px;margin:1.1rem auto 0;padding:clamp(1.3rem,4vw,2.4rem);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.6rem clamp(1.5rem,5vw,3.2rem);box-shadow:0 1.5rem 4rem #0007}
-#box h2{font-family:var(--show);font-weight:400;font-size:clamp(1.7rem,1.3rem + 1.6vw,2.3rem);line-height:1.1;color:#b3134f}#box form,#box .in{display:grid;gap:.9rem;align-content:start}
-#box label{font-weight:800;display:grid;gap:.3rem}#box input{background:#fff;color:#2b0f24;border:2px solid #8a6a7d;border-radius:14px;font-size:1.25rem;padding:.6rem .8rem;min-height:3.3rem;box-sizing:border-box}#box input::placeholder{color:#7d6373;opacity:1}
-#box .code{font-size:2.2rem;font-weight:800;letter-spacing:.35em;text-align:center;text-transform:uppercase}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.4rem;padding:.5rem 1.4rem;border-radius:14px;font:inherit;font-weight:800;font-size:1.2rem;text-decoration:none;border:0;cursor:pointer;background:#c2185b;color:#fff}.b:hover{filter:brightness(1.1)}.b:disabled{opacity:.6}
-#err{color:#b00020;font-weight:700}#err:empty{display:none}
-#links{border-left:2px dashed #e3c9a8;padding-left:clamp(1rem,4vw,2.4rem);display:grid;gap:.2rem;align-content:start}#links h3{margin:0 0 .3rem;font-size:1.15rem}
-#links a,#links button{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.5rem;align-items:center;text-align:left;text-decoration:none;font:inherit;background:none;color:inherit;border:0;border-bottom:1.5px solid #ecd9bf;border-radius:0;padding:.65rem 0;font-weight:700;cursor:pointer}#links a:hover,#links button:hover{color:#b3134f}#links>:last-child{border-bottom:0}
-@media (max-width:46rem){#roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#roles a{padding:.7rem .4rem .6rem}#roles i{font-size:2.2rem}#box{grid-template-columns:minmax(0,1fr)}#links{border-left:0;border-top:2px dashed #e3c9a8;padding:1rem 0 0}h1{margin:.5rem 0 1rem}.toran{height:3.6rem;background-size:6.6rem 3.6rem}}
+body{margin:0;min-height:100dvh;display:grid;overflow-x:clip;font-size:1rem;line-height:1.4;background:radial-gradient(42rem 32rem at 50% 38%,var(--glow,#5b1444),transparent 75%),var(--bg);transition:background .3s}
+h1,p{margin:0}a{color:inherit}
+main{width:min(25rem,100% - 1.75rem);margin:max(0px,(100dvh - 33rem)/2.4) auto auto;padding:.9rem 0;display:grid;gap:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 .3rem}.top a{text-decoration:none;font-weight:700;color:var(--dim);padding:.45rem 0}.top a:hover{color:var(--gold)}.top .lg{font-family:var(--show);font-weight:400;font-size:1.75rem;line-height:1;color:var(--gold)}
+.card{background:#fff6e6;color:#2b0f24;border-radius:24px;padding:.6rem .6rem 0;box-shadow:0 1.2rem 3.5rem #0008}
+#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;padding:.25rem;border-radius:17px;background:#f0dfc6}
+#roles a{--k:#c2185b;display:grid;justify-items:center;padding:.35rem 0 .4rem;border-radius:13px;text-decoration:none;font-weight:700;font-size:.95rem;line-height:1.25;transition:background .15s}#roles i{font-style:normal;font-size:1.35rem;line-height:1.25}
+#roles a:hover{background:#fff9}#roles a[aria-current]{background:var(--k);color:#fff}
+[data-r=tv]{--k:#1f63c4!important}[data-r=host]{--k:#0b7567!important}[data-r=admin]{--k:#8f4d00!important}
+#box{--k:#c2185b;padding:1.15rem .75rem 1.2rem}#box:has(#links){padding-bottom:.4rem}#box form,#box .in{display:grid;gap:.75rem}
+h1{font-family:var(--show);font-weight:400;font-size:1.65rem;line-height:1.1;text-align:center;color:var(--k)}
+#box label{font-weight:700;display:grid;gap:.25rem}#box input{width:100%;background:#fff;color:#2b0f24;border:2px solid #8a6a7d;border-radius:13px;font-size:1.15rem;padding:.4rem .8rem;min-height:3rem;box-sizing:border-box}#box input:focus-visible{outline:3px solid var(--k);outline-offset:1px}#box input::placeholder{color:#7d6373;opacity:1}
+#box .code{font-size:1.9rem;font-weight:800;letter-spacing:.35em;text-indent:.35em;text-align:center;text-transform:uppercase;min-height:3.6rem}
+.b{display:flex;align-items:center;justify-content:center;min-height:3.1rem;padding:.4rem 1.2rem;border-radius:13px;font:inherit;font-weight:800;font-size:1.15rem;text-decoration:none;border:0;cursor:pointer;background:var(--k);color:#fff}.b:hover{filter:brightness(1.12)}.b:disabled{opacity:.6}
+.hint{text-align:center;text-wrap:balance;color:#654a5b;font-size:.95rem;overflow-wrap:anywhere}
+#err{color:#b00020;font-weight:700;text-align:center}#err:empty{display:none}
+#links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.1rem;margin-top:.75rem;border-top:1.5px solid #ecd9bf;padding-top:.3rem}
+#links a,#links button{font:inherit;font-weight:700;font-size:.95rem;color:#5a2a4b;background:none;border:0;padding:.6rem 0;text-decoration:none;cursor:pointer}#links a:hover,#links button:hover{text-decoration:underline}
 
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html{touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text}img,a{-webkit-user-drag:none}   /* a game, not a page to read: a double tap or long press must not mark words and open the phone's search */
 </style></head>
-<body><div class="toran" aria-hidden="true"></div><main>
-<div class="top"><a class="lg" href="/">Dhabadhabi</a><a href="/">← Home page</a></div>
-<h1>Come on in!</h1>
-<nav id="roles" aria-label="Who is logging in?">
-<a data-r="player" href="/login/player"><i aria-hidden="true">📱</i><b>Player</b><span>Join the game</span></a>
-<a data-r="tv" href="/login/tv"><i aria-hidden="true">📺</i><b>TV</b><span>Show the game</span></a>
-<a data-r="host" href="/login/host"><i aria-hidden="true">🎤</i><b>Host</b><span>Run your event</span></a>
-<a data-r="admin" href="/login/admin"><i aria-hidden="true">🛠️</i><b>Admin</b><span>Rooms and requests</span></a></nav>
-<div id="box"></div></main>
+<body><main>
+<div class="top"><a class="lg" href="/">Dhabadhabi</a><a href="/">← Home</a></div>
+<div class="card"><nav id="roles" aria-label="Who is logging in?">
+<a data-r="player" href="/login/player"><i aria-hidden="true">📱</i>Player</a>
+<a data-r="tv" href="/login/tv"><i aria-hidden="true">📺</i>TV</a>
+<a data-r="host" href="/login/host"><i aria-hidden="true">🎤</i>Host</a>
+<a data-r="admin" href="/login/admin"><i aria-hidden="true">🛠️</i>Admin</a></nav>
+<div id="box"></div></div></main>
 <script src="/common.js"></script>
 <script>
 // One login page for everybody: /login/player, /tv, /host and /admin. The /host and /admin pages send people here when they are not signed in.
 const box = $("#box"), GLOW = { player: "#6b1444", tv: "#173a72", host: "#0b4f47", admin: "#5f3503" };
-const last = () => store.get("lastroom") || "", link = (h, i, t, a = "") => `<a href="${esc(h)}" ${a}><span aria-hidden="true">${i}</span>${t}</a>`, btn = (x, i, t) => `<button data-x="${x}"><span aria-hidden="true">${i}</span>${t}</button>`;
-const code = (t, b) => `<label>Room code<input class="code" id="c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" value="${esc(last())}" aria-describedby="err"></label><p id="err" role="alert"></p><button class="b">${b}</button><p>${t}</p>`;
+const last = () => store.get("lastroom") || "", link = (h, t, a = "") => `<a href="${esc(h)}" ${a}>${t}</a>`, btn = (x, t) => `<button data-x="${x}">${t}</button>`, NEW = `target="_blank" rel="noopener"`;
+const code = (t, b) => `<input class="code" id="c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" value="${esc(last())}" aria-label="Room code" aria-describedby="err"><p id="err" role="alert"></p><button class="b">${b}</button><p class="hint">${t}</p>`;
 let why = ""; try { why = sessionStorage.getItem("why") || ""; sessionStorage.removeItem("why") } catch { }
 const VIEW = {
-  player: () => [`<h2>Join the game</h2>${code("The four letters are on the TV. You can also scan the QR code there with your phone camera.", "📱 Join the game")}`,
-    link("/#how", "❓", "How to play") + link("/login/tv", "📺", "This screen is the TV")],
-  tv: () => [`<h2>Show the game on this screen</h2>${code("Type the room code, then press “Turn on sound” on the next page. The host or admin can see the code.", "📺 Open the TV screen")}`,
-    btn("cast", "📡", "Cast from Chrome to a TV") + link("/login/player", "📱", "Join as a player")],
+  player: () => [`<h1>Join the game</h1>${code("Type the 4 letters on the TV, or scan its QR code.", "Join")}`, link("/#how", "How to play")],
+  tv: () => [`<h1>Show it on this screen</h1>${code("Your host has the 4-letter room code.", "Open the TV screen")}`, btn("cast", "Cast from Chrome to a TV")],
   host: () => {
     const r = store.get("hroom");
-    if (store.get("hkey") && r) return [`<div class="in"><h2>Welcome back!</h2><p>You are logged in${store.get("hmail") ? ` as <b>${esc(store.get("hmail"))}</b>` : ""}.</p><a class="b" href="/host">🎤 Open my room</a></div>`,
-      link(`/tv/${r}`, "📺", "TV screen", `target="_blank" rel="noopener"`) + link(`/cast/${r}`, "📡", "Cast to a TV", `target="_blank" rel="noopener"`) + link(`/print/${r}#host`, "📄", "Download summary", `target="_blank" rel="noopener"`) + btn("hout", "🚪", "Log out")];
-    return [`<h2>Run your event</h2><label>Your email<input id="he" type="email" autocomplete="email" value="${esc(store.get("hmail") || "")}" required></label><label>Activation code<input id="hc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" required></label><p id="err" role="alert"></p><button class="b">🎤 Log in</button><p>We send you the activation code when your event is booked.</p>`,
-      link("/request", "🎉", "No code yet? Request a Game Night") + link("/catalog", "📋", "See all the games") + link("/#how", "❓", "How to play")];
+    if (store.get("hkey") && r) return [`<div class="in"><h1>Welcome back!</h1>${store.get("hmail") ? `<p class="hint">${esc(store.get("hmail"))}</p>` : ""}<a class="b" href="/host">Open my room</a></div>`,
+      link(`/tv/${r}`, "TV screen", NEW) + link(`/cast/${r}`, "Cast", NEW) + link(`/print/${r}#host`, "Summary", NEW) + btn("hout", "Log out")];
+    return [`<h1>Run your event</h1><label>Email<input id="he" type="email" autocomplete="email" value="${esc(store.get("hmail") || "")}" aria-describedby="err" required></label><label>Activation code<input id="hc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" aria-describedby="err" required></label><p id="err" role="alert"></p><button class="b">Log in</button>`,
+      link("/request", "No code yet? Request a Game Night")];
   },
-  admin: () => store.get("pin") ? [`<div class="in"><h2>Welcome back!</h2><p>You are signed in on this device.</p><a class="b" href="/admin">🛠️ Open admin</a></div>`,
-      link("/catalog#pdf", "📋", "Game catalogue PDF", `target="_blank" rel="noopener"`) + link("/request", "🎉", "The request form customers see") + btn("aout", "🚪", "Log out")]
-    : [`<h2>Admin</h2><label>Admin PIN<input id="p" type="password" inputmode="numeric" autocomplete="off" required></label><p id="err" role="alert"></p><button class="b">🛠️ Sign in</button><p>For the owner of Dhabadhabi only.</p>`,
-      link("/login/host", "🎤", "I have an activation code") + link("/", "🏠", "Home page")],
+  admin: () => store.get("pin") ? [`<div class="in"><h1>Welcome back!</h1><a class="b" href="/admin">Open admin</a></div>`, btn("aout", "Log out")]
+    : [`<h1>Owner sign-in</h1><label>Admin PIN<input id="p" type="password" inputmode="numeric" autocomplete="off" aria-describedby="err" required></label><p id="err" role="alert"></p><button class="b">Sign in</button>`, ""],
 };
 let role = "player";
 function show(focus) {
   const p = location.pathname.split("/")[2]; role = VIEW[p] ? p : "player"; const [main, links] = VIEW[role]();
   document.body.style.setProperty("--glow", GLOW[role]); document.title = `${{ player: "Player", tv: "TV", host: "Host", admin: "Admin" }[role]} login - Dhabadhabi`;
   for (const a of document.querySelectorAll("#roles a")) a.dataset.r === role ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  box.innerHTML = `${main.startsWith("<div") ? main : `<form novalidate>${main}</form>`}<div id="links"><h3>Quick links</h3>${links}</div>`;
+  box.innerHTML = `${main.startsWith("<div") ? main : `<form novalidate>${main}</form>`}${links ? `<div id="links">${links}</div>` : ""}`; box.dataset.r = role;
   if (why && $("#err")) { $("#err").textContent = why; why = "" }
   if (focus && matchMedia("(hover:hover)").matches) { const i = [...box.querySelectorAll("input")].find(x => !x.value) || box.querySelector("input"); if (i) i.focus() }   // not on phones: the keyboard would cover the page
 }
