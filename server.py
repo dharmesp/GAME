@@ -1984,7 +1984,7 @@ def end_game(r):
     g = r["game"]
     if g["kind"] == "snakes": sl_score(r)
     g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
-    wait = (25000 if g["awards"] else 15000) if r.get("brk") else 30000 if g["awards"] else 22000
+    wait = (32000 if g["awards"] else 20000) if r.get("brk") else 38000 if g["awards"] else 27000   # time for the winner's victory acts (winner.js); players can skip it
     g.update(phase="end", t_end=now(), ends=now() + wait if (r["auto"] or r.get("brk")) and r["queue"] else None); touch(r)
 
 def advance(r):

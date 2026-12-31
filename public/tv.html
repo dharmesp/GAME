@@ -1,5 +1,5 @@
 ﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dhabadhabi TV</title><link rel="stylesheet" href="/common.css">
-<link rel="stylesheet" href="/snakes.css"><style>
+<link rel="stylesheet" href="/snakes.css"><link rel="stylesheet" href="/winner.css"><style>
 /* the TV is for watching: nothing to select, copy, drag or right-click */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img,canvas,svg{-webkit-user-drag:none;user-drag:none}
 html{font-size:min(1.12vw,2vh)}body{height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 35%,#4a1337,var(--bg) 72%)}
@@ -264,7 +264,7 @@ body.lt .slb svg{box-shadow:0 0 0 .4rem var(--gold),0 .9rem 0 #e09a1055}body.lt 
 </style></head><body>
 <header><div id="mini"></div><div id="hd" style="display:contents"></div><span class="sp"></span><div id="tms"></div><div id="clock"></div></header>
 <div id="tbar"><i></i></div><main id="stage"></main><div id="strip"></div><canvas id="cf"></canvas><button id="look" title="Switch the TV between dark and light">☀️</button><button id="fitb" title="Edges cut off on your TV? Click to make the picture smaller">⤢</button><a id="cst" href="#" title="Cast to a TV">📡</a><div id="dban" hidden></div><div id="mom" hidden></div><div id="ytw" hidden><div id="ytp"></div></div><button id="snd" class="go">🔊 Turn on sound and full screen</button>
-<script src="/common.js"></script><script src="/snakes.js"></script><script src="/music.js"></script><script>
+<script src="/common.js"></script><script src="/snakes.js"></script><script src="/winner.js"></script><script src="/music.js"></script><script>
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(); let S = null, prev = "", prevDone = 0, ops = [];
 const P = id => S.players.find(p => p.id === id) || { av: "", score: 0 }, col = p => (teamOf(S, p) || {}).color;
 const F = (id, size) => { const p = P(id).av ? P(id) : (S && S.gone || []).find(x => x.id === id) || P(id); return face(p.av, size, col(p)) }, starName = id => esc(avOf(P(id).av || ((S && S.gone || []).find(x => x.id === id) || {}).av).name);
@@ -326,18 +326,32 @@ const hero = (id, txt) => id ? `<div class="hero"><div class="ring"><span class=
 // nobody got it: a sad face under a little rain cloud, crying, with a sad line (same face for the whole reveal)
 const SADF = ["😢", "😭", "🥺", "😞", "😿"], SADT = ["Nobody got it!", "Oh no… nobody got it!", "So close, yet so far…", "Not a single one!", "Better luck next time!"];
 const sad = () => { const k = (S.game.i || 0) % 5; return `<div class="hero sad"><div class="cloud">🌧️</div><div class="sf">${SADF[k]}<i></i><i></i><i></i></div><span>${SADT[k]}</span><span class="dim">Aww 💔</span></div>`; };
+/* The winner's victory acts (winner.js) begin once the winner is up; the awards come after the first one */
+const actFor = (list, own) => own && list.length && list[0][1] > 0 && WIN.on() ? WIN.LEN + 1400 : 0;
+function winShow(s, fresh) {
+  const g = s.game, list = s.finale ? rankOf(s).map(p => [p.id, p.score]) : g && g.phase === "end" ? g.rank || [] : [], id = list.length && list[0][1] > 0 && P(list[0][0]).av ? list[0][0] : "", T = POD(Math.min(3, list.length)), aw = !s.finale && g && g.awards ? g.awards.length : 0;
+  WIN.show(id ? (s.finale ? "finale" : g.uid) + id : "", (fresh && prev ? T.rest : 1) * 1000 + 700, aw ? 1500 + aw * 900 + 1500 : 0, () => {
+    const p = P(id), t = teamOf(S, p), others = S.players.filter(x => x.id !== id).sort(() => Math.random() - .5).slice(0, 12);
+    return { name: p.name ? `${esc(p.name)} · ${starName(id)}` : starName(id), face: F(id), color: t && t.color, crowd: others.map(x => face(x.av)) };
+  });
+}
+WIN.left = () => S.game && S.game.ends ? S.game.ends - serverNow() : 1e9;
+WIN.snd = n => { if (!AC || S.ded && S.ded.now) return; const f = { thud: () => { tone(70, 0, .35, "sine", .5); tone(45, .03, .4, "triangle", .4) }, fan: () => [392, 523, 659, 784, 659, 784].forEach((f, i) => tone(f, [0, .14, .28, .42, .62, .76][i], i > 4 ? .7 : .16, "sawtooth", .09)), magic: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * .08, .5, "sine", .1)), pop: () => { tone(160, 0, .15, "square", .1); tone(1400, .05, .3, "sine", .06) },
+  horn: () => [0, .28].forEach(t => { tone(415, t, .2, "square", .08); tone(523, t, .2, "square", .08) }), dhol: () => { for (let i = 0; i < 16; i++) tone(i % 4 === 3 ? 210 : i % 2 ? 150 : 85, i * .19, .13, "triangle", .32) },
+  whoosh: () => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(90, t + 1.6); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.07, t + .5); g.gain.exponentialRampToValueAtTime(.001, t + 1.7); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 1.8) },
+  clap: () => { const n = AC.sampleRate * 2.6 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let k = 0; k < 130; k++) { const at = Math.random() * (n - 2200) | 0, v = .25 + Math.random() * .5; for (let i = 0; i < 2000; i++) d[at + i] += (Math.random() * 2 - 1) * v * Math.exp(-i / 260) } const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime; q.type = "bandpass"; q.frequency.value = 1500; q.Q.value = .7; g.gain.setValueAtTime(.16, t); g.gain.setValueAtTime(.16, t + 1.6); g.gain.linearRampToValueAtTime(0, t + 2.6); s.buffer = b; s.connect(q).connect(g).connect(AC.destination); s.start() } }[n]; f && f() };
 const POD = n => { const at = n >= 3 ? [5.2, 2.6, .8] : n === 2 ? [3.6, 1] : [2.4]; return { at, end: at[0], rest: at[0] + 1.4 } };
 function podium(list, title, aw = []) {
-  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]], T = POD(top.length);
+  const top = list.slice(0, 3), ord = [top[1], top[0], top[2]], T = POD(top.length); const A = T.rest + .8 + actFor(list, aw.length) / 1000;
   const h = ["13rem", "10rem", "8rem"]; return `<div><h1 style="font-size:4.6rem">${title}</h1>${top.length > 1 ? `<p class="drum" style="--dg:${T.end}s">🥁 And the winner is…</p>` : ""}${list.length > 10 ? `<div class="pb" style="--rw:${Math.ceil((list.length - 3) / (list.length > 33 ? 3 : 2))}">` : ""}<div class="pod">${ord.map(x => { if (!x) return ""; const i = top.indexOf(x), p = P(x[0]), d = T.at[i]; return `<div class="w${i + 1}" style="animation-delay:${d}s">${i ? "" : `<span class="crn" style="--cd:${d + .6}s">👑</span>`}${F(x[0], i ? "8.5rem" : "11rem")}${p.name ? `<span class="nm" style="animation-delay:${d + 1}s">${esc(p.name)}</span>` : ""}<span>${starName(x[0])}</span><u style="height:${h[i]};--sd:${d + .7}s;${i ? "" : "background:var(--gold);color:#2a0a1f"}"><span class="pl">${["1st", "2nd", "3rd"][i]}</span>${x[1]}</u></div>` }).join("")}</div>
   ${list.length > 3 ? `<div class="rest" style="animation:fin .6s ${T.rest}s both">${list.slice(3).map((x, i) => `<span class="r">${i + 4}. ${F(x[0], list.length > 10 ? "1.6rem" : "3.4rem")} ${P(x[0]).name ? `<b>${esc(P(x[0]).name)}</b>` : ""} ${list.length > 10 ? `<b class="ps">${x[1]}</b> <small class="dim">${starName(x[0])}</small>` : `${starName(x[0])} · ${x[1]}`}</span>`).join("")}</div>` : ""}${list.length > 10 ? "</div>" : ""}
-  ${aw.length ? `<div class="awd">${aw.map((w, j) => `<div style="animation-delay:${T.rest + .8 + j * .9}s"><i>${w.icon}</i><b>${esc(w.t)}</b><span>${F(w.id, "2.6rem")} ${P(w.id).name ? esc(P(w.id).name) : starName(w.id)}</span><small>${esc(w.d)}</small></div>`).join("")}</div>` : ""}</div>`;
+  ${aw.length ? `<div class="awd">${aw.map((w, j) => `<div style="animation-delay:${A + j * .9}s"><i>${w.icon}</i><b>${esc(w.t)}</b><span>${F(w.id, "2.6rem")} ${P(w.id).name ? esc(P(w.id).name) : starName(w.id)}</span><small>${esc(w.d)}</small></div>`).join("")}</div>` : ""}</div>`;
 }
 let podT = [];
 function podiumSounds(n, aw) {   // drumroll under the podium, the fanfare and confetti for the winner, a ding for each award
   podT.forEach(clearTimeout); podT = []; const T = POD(Math.min(3, n));
   if (n > 1) sfx.drum(T.end); podT.push(setTimeout(() => { sfx.end(); confetti(320) }, T.end * 1000));
-  (aw || []).forEach((w, j) => podT.push(setTimeout(sfx.ding, (T.rest + .8 + j * .9) * 1000)));
+  (aw || []).forEach((w, j) => podT.push(setTimeout(sfx.ding, (T.rest + .8 + j * .9) * 1000 + actFor(S.game && S.game.rank || [], aw.length))));
 }
 /* ---- song dedications: shown in the lobby, played between games ----
    Full songs come from YouTube's own player (or the admin's mp3s); Apple's 30-second clip is the fallback. */
@@ -715,7 +729,7 @@ function draw(s) {
   const nd = g && g.done ? g.done.length : 0; if (g && !fresh && nd > prevDone && g.phase !== "reveal") sfx.lock(); prevDone = nd;
   if (fresh && prev) { if (!g) { } else if (g.phase === "end" || s.finale) { podiumSounds(s.finale ? s.players.length : (g.rank || []).length, s.finale ? [] : g.awards) } else if (g.phase === "reveal") { if (g.order.length || g.first) { if (!g.audio) sfx.win(); confetti(90) } else sfx.none() } else if (g.phase === "buzzed") sfx.buzz(); else if (g.phase !== "loading") sfx.start() }
   if (g && g.kind === "tambola" && g.called) { const n = g.called[g.called.length - 1]; if (n && n !== lastCall) { lastCall = n; sfx.lock(); if (AC && g.callv) new Audio(g.callv).play().catch(() => { }); else if (AC && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(n > 9 ? `${String(n).split("").join(" ")}, ${n}` : `Only number ${n}`); u.lang = "en-IN"; u.rate = .9; speechSynthesis.speak(u) } } if (g.shout && g.shout.at > lastShout) { if (serverNow() - g.shout.at < 6000) { sfx.win(); confetti(120) } lastShout = g.shout.at } }
-  moment(s, st === "lobby"); dedBanner(s, st === "lobby"); prev = st; music(); bgm(); reader(); dedAudio();
+  winShow(s, fresh); moment(s, st === "lobby"); dedBanner(s, st === "lobby"); prev = st; music(); bgm(); reader(); dedAudio();
 }
 /* Reading phase: question, then each option, each lit up while it is read. Answers open when it ends. */
 let readKey = "", readT = [], readAu = null;

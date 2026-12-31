@@ -1,0 +1,37 @@
+/* The winner's victory acts on the TV (winner.js). Sizes are in rem, so they follow the size of the TV. */
+#wact{position:fixed;overflow:hidden;z-index:22;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#5b1745f2,#1c0716fa 75%);color:#fff3dc;contain:strict}
+#wact .wa-in{position:absolute;inset:0}
+#wact .wa-t{position:absolute;top:.8rem;left:0;right:0;text-align:center;z-index:9;margin:0;line-height:1.1}
+#wact .wa-t b{display:block;font:400 3.6rem/1.1 var(--show);color:#ffc857;text-shadow:0 .3rem 1rem #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3rem}
+#wact .wa-t span{font-size:2rem;font-weight:800;text-shadow:0 .2rem .8rem #000}
+#wact .pr{position:absolute;left:50%;bottom:var(--g);line-height:1.15;width:1.4em;margin-left:-.7em;text-align:center;transform-origin:50% 100%;font-style:normal;white-space:nowrap}
+#wact .bd{position:absolute;left:50%;bottom:var(--g);width:10rem;height:17.4rem;margin-left:-5rem;transform-origin:50% 100%;z-index:4}
+#wact .bd>div{position:absolute;inset:0;transform-origin:50% 100%}
+#wact .bd .face{position:absolute;left:1rem;top:0;--s:8rem;box-shadow:0 0 0 .4rem #ffc857,0 0 3rem #ffc857aa;z-index:2}
+#wact .bd svg{position:absolute;left:0;bottom:0;width:10rem;height:10rem;overflow:visible}
+#wact .bd svg *{transform-box:view-box}
+#wact .al{transform-origin:68px 30px}#wact .ar{transform-origin:132px 30px}#wact .ll{transform-origin:84px 112px}#wact .lr{transform-origin:116px 112px}
+#wact .cape{display:none;transform-origin:100px 20px}#wact .bd.caped .cape{display:block;animation:wcape .5s infinite alternate ease-in-out}
+#wact .walk .al,#wact .walk .lr{animation:wsw .45s infinite alternate ease-in-out}#wact .walk .ar,#wact .walk .ll{animation:wsw .45s infinite alternate-reverse ease-in-out}#wact .walk>div{animation:wbob .225s infinite alternate ease-in-out}
+#wact .wave .ar{animation:wwv .35s infinite alternate ease-in-out}#wact .wave>div{animation:wbob .5s infinite alternate ease-in-out}
+#wact .cheer .al{animation:wupl .3s infinite alternate ease-in-out}#wact .cheer .ar{animation:wupr .3s infinite alternate ease-in-out}#wact .cheer>div{animation:whop .42s infinite alternate cubic-bezier(.2,.6,.4,1)}
+#wact .dance .al{animation:wupl .45s infinite alternate ease-in-out}#wact .dance .ar{animation:wupr .45s infinite alternate-reverse ease-in-out}#wact .dance .ll{animation:wkl .45s infinite alternate ease-in-out}#wact .dance .lr{animation:wkr .45s infinite alternate-reverse ease-in-out}#wact .dance>div{animation:wdan .45s infinite alternate ease-in-out}
+#wact .fly .al{transform:rotate(150deg)}#wact .fly .ar{transform:rotate(-165deg)}#wact .fly .ll{transform:rotate(6deg)}#wact .fly .lr{transform:rotate(-6deg)}
+#wact .hold .al{transform:rotate(116deg)}#wact .hold .ar{transform:rotate(-116deg)}#wact .hold>div{animation:wbob .4s infinite alternate ease-in-out}
+#wact .cool .al{transform:rotate(-28deg)}#wact .cool .ar{transform:rotate(28deg)}#wact .cool>div{animation:wdan 1s infinite alternate ease-in-out}
+#wact .ride .ll,#wact .ride .lr{display:none}#wact .ride .ar{animation:wwv .35s infinite alternate ease-in-out}
+#wact .bow>div{animation:wbow 1.2s ease-in-out 2}
+@keyframes wsw{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}@keyframes wbob{to{transform:translateY(-.5rem)}}@keyframes whop{to{transform:translateY(-2.4rem)}}@keyframes wwv{from{transform:rotate(-75deg)}to{transform:rotate(-122deg)}}
+@keyframes wupl{from{transform:rotate(75deg)}to{transform:rotate(122deg)}}@keyframes wupr{from{transform:rotate(-75deg)}to{transform:rotate(-122deg)}}@keyframes wkl{to{transform:rotate(38deg)}}@keyframes wkr{to{transform:rotate(-38deg)}}
+@keyframes wdan{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-1rem)}}@keyframes wbow{50%{transform:rotate(28deg)}}@keyframes wcape{from{transform:skewX(-8deg)}to{transform:skewX(9deg) scaleY(1.06)}}
+#wact .crowd{position:absolute;left:0;right:0;bottom:-.6rem;display:flex;justify-content:center;align-items:flex-end;gap:1.1rem;z-index:8}
+#wact .crowd>span{position:relative;animation:wclap .34s var(--d) infinite alternate ease-in-out}#wact .crowd .face{--s:4rem}#wact .crowd i{font-style:normal;font-size:2.3rem;position:absolute;left:50%;bottom:-.3rem;margin-left:-.65em;width:1.3em;text-align:center;animation:wclp .34s var(--d) infinite alternate}
+@keyframes wclap{to{transform:translateY(-.8rem)}}@keyframes wclp{from{transform:scale(.8)}to{transform:scale(1.15)}}
+#wact .floor{position:absolute;left:0;right:0;bottom:0;height:calc(var(--g) + .4rem);background:linear-gradient(#7a1f55,#3a0d2b)}
+#wact .carpet{position:absolute;left:0;right:0;bottom:calc(var(--g) - 2rem);height:3rem;background:linear-gradient(#ff3b55,#b3122f);border-top:.35rem solid #ffc857;border-bottom:.35rem solid #ffc857}
+#wact .flash{position:absolute;width:9rem;height:9rem;margin:-4.5rem;border-radius:50%;background:radial-gradient(circle,#fff,#fff8 25%,transparent 65%);opacity:0;z-index:7}
+#wact .rope{position:absolute;left:50%;width:.25rem;margin-left:-.12rem;top:0;background:#ffe9b8;transform-origin:50% 0}
+#wact .beam{position:absolute;left:50%;bottom:var(--g);width:18rem;margin-left:-9rem;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:linear-gradient(#9dfff0cc,#9dfff022);opacity:0}
+#wact .lights{position:absolute;left:50%;top:-30%;width:160%;height:190%;margin-left:-80%;transform-origin:50% 0;background:repeating-conic-gradient(from 150deg at 50% 0,#ff3f8e55 0 7deg,transparent 7deg 14deg,#ffc85755 14deg 21deg,transparent 21deg 28deg,#22d3c555 28deg 35deg,transparent 35deg 42deg);animation:wlit 1.1s infinite alternate ease-in-out}@keyframes wlit{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#wact .big{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 9rem/1 var(--show);color:#ffc857;text-shadow:0 .6rem 0 #7a0f45,0 1rem 3rem #000;z-index:7;opacity:0}
+#wact .garl{position:absolute;left:50%;bottom:calc(var(--g) + 1.6rem);width:11rem;height:9rem;margin-left:-5.5rem;z-index:5}#wact .garl i{position:absolute;font-style:normal;font-size:1.9rem;margin:-.95rem}
