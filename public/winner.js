@@ -1,10 +1,10 @@
 "use strict";
-/* The winner's victory acts on the TV: while the winners are shown, the winner's star makes one grand entrance after another.
+/* The winner's victory acts on the TV: while the winners are shown, the winner's star makes a grand entrance: one after a game, one after another in the grand finale.
    Every act is in ACTS; they come in random order and none comes back before all have been seen. The page starts and stops them
    with WIN.show(), and gives WIN.snd(name) for the noises. Nothing here knows who a star is: the page passes the names. */
 const WIN = (() => {
   const R = Math.random, pick = a => a[Math.floor(R() * a.length)], LEN = 6400, GAP = 3600;
-  let T = [], box = null, bag = [], cur = "", shown = 0, hold = 0, anim = [];
+  let T = [], box = null, bag = [], cur = "", shown = 0, loop = false, anim = [];
   const BODY = `<svg viewBox="0 0 200 200" aria-hidden="true"><path class="cape" d="M66 18Q100 6 134 18L176 168Q100 196 24 168Z" fill="#e0263f"/><g class="ll"><path d="M84 112L80 178" stroke="#33225c" stroke-width="22" stroke-linecap="round"/><ellipse cx="73" cy="188" rx="21" ry="11" fill="#ffc857"/></g><g class="lr"><path d="M116 112L120 178" stroke="#33225c" stroke-width="22" stroke-linecap="round"/><ellipse cx="127" cy="188" rx="21" ry="11" fill="#ffc857"/></g><g class="al"><path d="M68 30L38 92" stroke="var(--k)" stroke-width="20" stroke-linecap="round"/><circle cx="34" cy="100" r="13" fill="#fff"/></g><g class="ar"><path d="M132 30L162 92" stroke="var(--k)" stroke-width="20" stroke-linecap="round"/><circle cx="166" cy="100" r="13" fill="#fff"/></g><path d="M62 20Q100 4 138 20L146 126Q100 142 54 126Z" fill="var(--k)"/><path d="M100 14V134" stroke="#ffc857" stroke-width="7"/><path d="M56 116Q100 132 144 116" stroke="#ffc857" stroke-width="7" fill="none"/></svg>`;
   /* places: x in rem from the middle, y in rem above the floor. A step: [x, y, {s: size, sx: -1 looks the other way, r: turn, o: see-through, t: when 0-1, e: easing}] */
   const at = ([x, y, o = {}]) => { const s = o.s ?? 1, k = { transform: `translate(${x}rem,${-y}rem) rotate(${o.r || 0}deg) scale(${s * (o.sx || 1)},${s})` }; if (o.o != null) k.opacity = o.o; if (o.t != null) k.offset = o.t; if (o.e) k.easing = o.e; return k };
@@ -72,15 +72,15 @@ const WIN = (() => {
     if (!bag.length) { bag = Object.keys(ACTS).sort(() => R() - .5) }
     if (WIN.left() < LEN) return;   // the next game is about to start: no act that would be cut off
     const name = bag.pop(); shown++; if (!document.hidden) { stop(); try { play(name, w()) } catch (e) { console.error("act", name, e); stop() } }
-    T.push(setTimeout(() => { stop(); T.push(setTimeout(() => next(w), GAP + hold)); hold = 0 }, LEN));
+    T.push(setTimeout(() => { stop(); if (loop) T.push(setTimeout(() => next(w), GAP)) }, LEN));
   }
   addEventListener("resize", () => { if (box) { box.remove(); box = null } });   // the next act takes the new size
   return {
     ACTS, LEN, snd() { }, left: () => 1e9,
     on: () => !matchMedia("(prefers-reduced-motion:reduce)").matches && !!Element.prototype.animate,
-    /* key: this winner screen ("" = none). wait: ms before the first act. pause: ms before the second, so the awards can be seen. w(): {name, face, color, crowd} */
-    show(key, wait, pause, w) {
-      if (key === cur) return; cur = key; stop(); shown = 0; hold = pause || 0;
+    /* key: this winner screen ("" = none). wait: ms before the first act. again: one act after another (the grand finale); after a game there is only one. w(): {name, face, color, crowd} */
+    show(key, wait, again, w) {
+      if (key === cur) return; cur = key; stop(); shown = 0; loop = again;
       if (key && WIN.on()) T.push(setTimeout(() => next(w), wait));
     },
     stop, play

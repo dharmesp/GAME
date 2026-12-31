@@ -329,13 +329,13 @@ const sad = () => { const k = (S.game.i || 0) % 5; return `<div class="hero sad"
 /* The winner's victory acts (winner.js) begin once the winner is up; the awards come after the first one */
 const actFor = (list, own) => own && list.length && list[0][1] > 0 && WIN.on() ? WIN.LEN + 1400 : 0;
 function winShow(s, fresh) {
-  const g = s.game, list = s.finale ? rankOf(s).map(p => [p.id, p.score]) : g && g.phase === "end" ? g.rank || [] : [], id = list.length && list[0][1] > 0 && P(list[0][0]).av ? list[0][0] : "", T = POD(Math.min(3, list.length)), aw = !s.finale && g && g.awards ? g.awards.length : 0;
-  WIN.show(id ? (s.finale ? "finale" : g.uid) + id : "", (fresh && prev ? T.rest : 1) * 1000 + 700, aw ? 1500 + aw * 900 + 1500 : 0, () => {
+  const g = s.game, list = s.finale ? rankOf(s).map(p => [p.id, p.score]) : g && g.phase === "end" ? g.rank || [] : [], id = list.length && list[0][1] > 0 && P(list[0][0]).av ? list[0][0] : "", T = POD(Math.min(3, list.length));
+  WIN.show(id ? (s.finale ? "finale" : g.uid) + id : "", (fresh && prev ? T.rest : 1) * 1000 + 700, !!s.finale, () => {
     const p = P(id), t = teamOf(S, p), others = S.players.filter(x => x.id !== id).sort(() => Math.random() - .5).slice(0, 12);
     return { name: p.name ? `${esc(p.name)} · ${starName(id)}` : starName(id), face: F(id), color: t && t.color, crowd: others.map(x => face(x.av)) };
   });
 }
-WIN.left = () => S.game && S.game.ends ? S.game.ends - serverNow() : 1e9;
+WIN.left = () => !S.finale && S.game && S.game.ends ? S.game.ends - serverNow() : 1e9;
 WIN.snd = n => { if (!AC || S.ded && S.ded.now) return; const f = { thud: () => { tone(70, 0, .35, "sine", .5); tone(45, .03, .4, "triangle", .4) }, fan: () => [392, 523, 659, 784, 659, 784].forEach((f, i) => tone(f, [0, .14, .28, .42, .62, .76][i], i > 4 ? .7 : .16, "sawtooth", .09)), magic: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * .08, .5, "sine", .1)), pop: () => { tone(160, 0, .15, "square", .1); tone(1400, .05, .3, "sine", .06) },
   horn: () => [0, .28].forEach(t => { tone(415, t, .2, "square", .08); tone(523, t, .2, "square", .08) }), dhol: () => { for (let i = 0; i < 16; i++) tone(i % 4 === 3 ? 210 : i % 2 ? 150 : 85, i * .19, .13, "triangle", .32) },
   whoosh: () => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(90, t + 1.6); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.07, t + .5); g.gain.exponentialRampToValueAtTime(.001, t + 1.7); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 1.8) },

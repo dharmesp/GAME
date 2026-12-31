@@ -1380,7 +1380,7 @@ def can_start(r):
     if not r.get("pstart", True) or r["finale"] or g and g["phase"] not in ("end", "error"): return None
     judge = lambda d: d["id"] == "antakshari" or r["buzz"] and d["kind"] == "type"   # somebody has to say who was right
     q = next((x for x in r["queue"] if x["id"] in G), None)
-    if r.get("rest") or g and g.get("ends"):   # a break the host has paused stays paused
+    if r.get("rest") or q and g and g.get("ends") and (r["auto"] or r.get("brk")):   # a break the host has paused stays paused
         return dict(next=q["id"], pack=q.get("pack"), skip=1) if q and (r.get("rest") or {}).get("left") is None else None
     if q: return dict(next=q["id"], pack=q.get("pack"), **({"host": 1} if judge(G[q["id"]]) else {}))
     return dict(games=[d["id"] for d in GAMES if cust_game(r, d["id"]) == d["id"] and d["id"] not in HOSTED and not judge(d)])
@@ -1984,8 +1984,10 @@ def end_game(r):
     g = r["game"]
     if g["kind"] == "snakes": sl_score(r)
     g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
-    wait = (32000 if g["awards"] else 20000) if r.get("brk") else 38000 if g["awards"] else 27000   # time for the winner's victory acts (winner.js); players can skip it
-    g.update(phase="end", t_end=now(), ends=now() + wait if (r["auto"] or r.get("brk")) and r["queue"] else None); touch(r)
+    # the podium, one victory act (winner.js) and the awards; then the next game or the break, or the lobby when nothing is lined up
+    n = min(3, len([p for p in g["game_score"] if p in r["players"]])); up = 5.2 if n > 2 else 3.6 if n > 1 else 2.4   # POD in tv.html
+    wait = int(1000 * (up + (13.5 + .9 * len(g["awards"]) if g["awards"] else 10.8)))
+    g.update(phase="end", t_end=now(), ends=now() + wait if r["auto"] or r.get("brk") or not r["queue"] else None); touch(r)
 
 def advance(r):
     g = r["game"]
@@ -2411,7 +2413,7 @@ def admin(r, b):
         if isinstance(b.get("vol"), (int, float)): r["vol"] = max(0, min(100, int(b["vol"])))   # background music only
         if b.get("pace") in (0.7, 1, 1.5): r["pace"] = b["pace"]
         if b.get("auto") and g and g["phase"] in ("intro", "reveal"): g["ends"] = now() + (reveal_ms(kind(g)) if g["phase"] == "reveal" else 9000)
-        if b.get("auto") is False and g and (g["phase"] in ("intro", "reveal") or g["phase"] == "end" and not r.get("brk")): g["ends"] = None
+        if b.get("auto") is False and g and (g["phase"] in ("intro", "reveal") or g["phase"] == "end" and r["queue"] and not r.get("brk")): g["ends"] = None
     elif do == "again": play_again(r, b)
     elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
         r.update(game=None, rest=None, players={}, away={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False); r.pop("dhold", None)
@@ -2553,6 +2555,7 @@ def ticker():
                     if g.get("ends") and now() >= g["ends"]:
                         if g["phase"] == "play" and kind(g) == "write" and not g["text"]: reveal(r)
                         elif g["phase"] == "end" and r.get("brk") and r["queue"]: start_rest(r)
+                        elif g["phase"] == "end" and r["queue"] and not r["auto"]: g["ends"] = None; touch(r)   # a game was added meanwhile: without autopilot the host starts it
                         else: advance(r)
                 except Exception as e: print("ticker:", r["code"], repr(e)); r["game"] = None; touch(r)
             if DIRTY[0] and time.time() - saved > 2: snap = json.dumps(ROOMS); DIRTY[0] = False; saved = time.time()

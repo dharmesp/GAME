@@ -448,7 +448,7 @@ function goFull() { if (canFs() && !apped()) document.documentElement.requestFul
 document.addEventListener("fullscreenchange", () => S && draw());
 const homeCard = () => apped() || store.get("home0") ? "" : `<div class="home"><img src="/icon-192.png" alt=""><span><b>📲 Add Dhabadhabi to your home screen</b>${ios ? "Tap Share <b style='display:inline'>⬆️</b>, then “Add to Home Screen”." : "Tap the menu <b style='display:inline'>⋮</b>, then “Add to Home screen”."}${canFs() ? `<br><button class="fs" data-x="fs">⛶ Play in full screen</button>` : ""}</span><button class="x" data-x="home0" aria-label="Close">✕</button></div>`;
 /* Snakes and ladders. Shaking needs https and, on iPhone, one tap to allow it; the button always works. */
-const MO = { ask: isSecureContext && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function", ok: false, hits: [], last: null, sent: "", from: 0, turn: "", lock: null };
+const MO = { ask: isSecureContext && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function", ok: false, hits: [], last: null, sent: "", from: 0, turn: "" };
 const slCan = g => g && g.kind === "snakes" && g.phase === "play" && g.stp === "roll" && !g.paused && !g.shook && g.pos[S.me.id] < 100 && MO.sent !== g.uid + g.turn;
 async function rollDice() {
   const g = S && S.me && S.game; if (!slCan(g)) return; const k = MO.sent = g.uid + g.turn; buzzy([40, 40, 40, 40, 80]);
@@ -458,6 +458,7 @@ function motion(e) {   // three hard changes of direction within a second is a s
   const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
   if (!MO.ok) { MO.ok = true; MO.ask = false; S && S.me && S.game && S.game.kind === "snakes" && draw() }
   const p = MO.last, t = Date.now(); MO.last = [a.x, a.y, a.z]; if (!p) return;
+  if (Math.abs(a.x - p[0]) + Math.abs(a.y - p[1]) + Math.abs(a.z - p[2]) > 1.5) WAKE.at = t;   // in somebody's hand
   if (Math.abs(a.x - p[0]) + Math.abs(a.y - p[1]) + Math.abs(a.z - p[2]) < 14) return;
   if (t - (MO.hits[MO.hits.length - 1] || 0) > 60) MO.hits.push(t); MO.hits = MO.hits.filter(x => t - x < 1000);
   if (MO.hits.length >= 3 && t > MO.from) { MO.hits = []; rollDice() }
@@ -467,11 +468,19 @@ async function allowShake() {
   let r = "denied"; try { r = await DeviceMotionEvent.requestPermission() } catch { }
   MO.ask = false; if (r !== "granted") say("No problem, tap the button to roll."); draw();
 }
-async function stayAwake(on) {   // shaking isn't touching, so the screen would go to sleep in the middle of the game
-  if (!on) { if (MO.lock) { const l = MO.lock; MO.lock = null; l.release && l.release().catch(() => { }) } return }
-  if (MO.lock || !navigator.wakeLock || document.hidden) return; MO.lock = {};
-  try { const l = MO.lock = await navigator.wakeLock.request("screen"); l.addEventListener("release", () => { if (MO.lock === l) MO.lock = null }) } catch { setTimeout(() => { if (MO.lock && !MO.lock.release) MO.lock = null }, 5000) }
+/* The screen stays on while somebody plays: in every game and between games, until nobody has touched or moved the phone for 15 minutes.
+   Then it may go to sleep as usual, so a phone left on a table saves its battery and leaves the room by itself. */
+const WAKE = { at: Date.now(), ms: 15 * 60000, lock: null, busy: false };
+async function stayAwake() {
+  const want = () => !!(token && S && S.me) && !document.hidden && Date.now() - WAKE.at < WAKE.ms;
+  if (!want()) { const l = WAKE.lock; WAKE.lock = null; if (l) l.release().catch(() => { }); return }
+  if (WAKE.lock || WAKE.busy || !navigator.wakeLock) return; WAKE.busy = true;
+  try { const l = await navigator.wakeLock.request("screen"); if (want()) { WAKE.lock = l; l.addEventListener("release", () => { if (WAKE.lock === l) WAKE.lock = null }) } else l.release().catch(() => { }) } catch { }   // refused, as in battery saver: tried again soon
+  WAKE.busy = false;
 }
+for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { WAKE.at = Date.now(); stayAwake() }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) WAKE.at = Date.now(); stayAwake() });
+setInterval(stayAwake, 10000);
 const die = n => `<span class="die" role="img" aria-label="${n}">${["000010000", "100000001", "100010001", "101000101", "101010101", "101101101"][n - 1].replace(/./g, c => `<i class="${+c ? "" : "o"}"></i>`)}</span>`;
 const dice = d => `<span class="dies">${d.map(die).join("")}</span>`;
 const CARD = { banana: ["🍌", "Banana", "Your next roll throws it at somebody"], rocket: ["🚀", "Rocket", "5 extra squares on your next roll"], swap: ["🔄", "Swap", "Your next roll swaps you with a star ahead"], shield: ["🛡️", "Shield", "Stops the next snake or trick"] };
@@ -536,7 +545,7 @@ function draw() {
     if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
   }
   const sn = g && g.kind === "snakes" && g.phase === "play" ? g : null, tk = sn ? sn.uid + sn.turn + sn.stp : "";
-  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
+  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } if (!WAKE.lock) stayAwake();
   $("#top").hidden = false; $("#react").hidden = prof || switching || picking || !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);

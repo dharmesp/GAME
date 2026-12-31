@@ -472,7 +472,7 @@ const NEWEACH = { tambola: "Everyone gets a new ticket.", snakes: "A brand new b
 function againBtns(s) {
   const g = s.game, L = s.played || [], x = L.find(y => g && y.id === g.id && (y.pack || "Mix") === g.pack) || (!g && L[L.length - 1]); if (!L.length || g && g.phase !== "end" && g.phase !== "error") return "";
   const nm = x && esc((META.games.find(y => y.id === x.id) || {}).name || "it");
-  return `${x && (g || L.length === 1) ? `<button data-again="${L.indexOf(x)}">🔁 Play ${g ? "again" : nm + " again"}</button>` : ""}${L.length > 1 && !s.queue.length ? `<button data-again="all">🔁 Play all ${L.length} games again</button>` : ""}`;
+  return `${x && (g || L.length === 1 || !s.queue.length) ? `<button data-again="${L.indexOf(x)}">🔁 Play ${g ? "again" : nm + " again"}</button>` : ""}${L.length > 1 && !s.queue.length ? `<button data-again="all">🔁 Play all ${L.length} games again</button>` : ""}`;
 }
 async function again(k) {
   const s = S, all = k === "all", L = all ? s.played : [s.played[+k]]; if (!L[0]) return;

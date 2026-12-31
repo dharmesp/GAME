@@ -97,6 +97,14 @@ with S.CV:
     r["game"] = None; r["queue"] = [dict(id="antakshari", pack=None, n=2)]; assert "host" in go(a, "antakshari")["msg"] and r["game"] is None
     r["queue"] = []; S.admin(r, {"do": "set", "pstart": False}); assert S.can_start(r) is None and "host starts" in go(a, "kbc")["msg"] and "pstart" in S.HOST_SET; S.ROOMS.pop(r["code"])
 S.now = rn; S.BOOT = rn(); print("ok rooms look after themselves, players start games")
+# a game is over: one celebration, then the next game, or the lobby when nothing is lined up
+with S.CV:
+    r = S.new_room("End")
+    for i in range(4): r["players"][f"q{i}"] = dict(id=f"q{i}", token=f"t{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
+    def over(auto, brk, queue): r.update(auto=auto, brk=brk, queue=[dict(id="kbc", pack=None, n=2)] * queue); S.start_game(r, "kbc", None, 2); r["game"]["game_score"] = {f"q{i}": 10 for i in range(4)}; S.end_game(r); e = r["game"]["ends"]; return e and round((e - S.now()) / 1000)
+    assert over(False, 0, 0) == over(True, 0, 0) == over(True, 60000, 1) == 16 and over(False, 0, 1) is None, "one act, and a host without autopilot starts the next game"
+    over(True, 0, 0); assert "games" in S.can_start(r); S.advance(r); assert r["game"] is None; S.ROOMS.pop(r["code"])
+print("ok one celebration, then on")
 # snakes and ladders: the board, the rules, whole games with a pretend clock
 OLD = [[a, b, w] for a, (b, w) in {**S.LADDERS, **S.SNAKES}.items()]; GIFTS = [5, 12, 19, 24, 33, 38, 45, 53, 59, 62, 68, 75, 82, 89, 93]; boards = [S.sl_deal() for _ in range(300)]
 for jumps, gifts in boards:   # every game has its own board, and every board is a fair one
@@ -766,8 +774,8 @@ try:
         bk = S.new_room("Break"); bk["players"]["b0"] = copy.deepcopy(br["players"]["b0"]); A = lambda **b: S.admin(bk, b); T = lambda: S.view(bk, "tv", None, "")
         assert T()["brk"] == 0 and "rest" not in T(); A(do="set", brk=3); A(do="set", brk=99); A(do="set", brk="x"); assert T()["brk"] == 3
         def finish(): S.start_game(bk, "kbc", None, 2); S.end_game(bk)
-        A(do="set", auto=False); finish(); assert bk["game"]["ends"] is None, "last game: no break"
-        A(do="queue", game="emoji", n=2); finish(); assert 14000 < bk["game"]["ends"] - S.now() < 26000, "also without autopilot"
+        A(do="set", auto=False); finish(); assert bk["game"]["ends"]; S.advance(bk); assert bk["game"] is None and not bk["rest"], "last game: no break, back to the lobby"
+        A(do="queue", game="emoji", n=2); finish(); assert 12000 < bk["game"]["ends"] - S.now() < 26000, "also without autopilot"
         k = S.ded_songs()[0]["k"]; S.YT[k] = "brk"; bk["ded"] = [dict(k=k, a="Song", film="", to="Ma", pid="b0", kind="yt", src="brk")]
         A(do="rest", w="start"); t = T(); assert bk["game"] is None and t["rest"]["id"] == "emoji" and 178000 < t["rest"]["ends"] - S.now() <= 180000 and t["ded"]["now"]["a"] == "Song", "the song starts with the break"
         A(do="rest", w="add"); assert S.rest_left(bk) > 238000; A(do="rest", w="pause"); a = S.rest_left(bk); time.sleep(.05); assert S.rest_left(bk) == a and T()["rest"]["left"] == a; bk["rest"]["ends"] = 0; S.rest_tick(bk); assert bk["rest"], "paused"
