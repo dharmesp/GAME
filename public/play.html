@@ -375,8 +375,9 @@ function lbDraw() {
 function goCard(s) {
   const c = s.go, G = id => META.games.find(x => x.id === id) || {}; if (!c) return "";
   const T = (a, i, t, sm, l) => `<button class="tl tl0" ${a} aria-label="${l}"><i>${i}</i><span>${t}${sm ? `<small>${sm}</small>` : ""}</span><b>▶</b></button>`;
+  const re = c.again ? T(`data-again="${c.again}"`, "🔁", "Play again", "From 0 · new questions", `Play all ${c.again} games again: everyone from 0 points, with new questions`) : ""; if (!c.next && !c.games) return re;
   if (c.next) { const g = G(c.next), n = esc(g.name); return c.skip ? T(`data-go="${c.next}"`, "⏭️", "Skip wait", n, `Skip the wait and start ${n} now, for everyone`) : c.host ? `<p class="dim" style="text-align:center">Up next: ${g.icon} ${n}. The host starts it.</p>` : T(`data-go="${c.next}"`, g.icon, "Start", n, `Start ${n} for everyone`) }
-  return T(`data-x="pickg"`, "🎮", "Start", "", "Start a game: pick one for everyone");
+  return re + T(`data-x="pickg"`, "🎮", "Start", "", "Start a game: pick one for everyone");
 }
 function gamesPage(s) { return `<i class="pg"></i><h1 class="pgh">🎮 Pick a game</h1><p class="tvn">It starts on the TV for everyone.</p><div class="gpk">${s.go.games.map(id => META.games.find(x => x.id === id)).filter(Boolean).map(g => { const few = (g.min || 1) > s.players.filter(p => p.on).length; return `<button data-go="${g.id}" ${few ? "disabled" : ""}><i>${g.icon}</i><span>${esc(g.name)}<small>${few ? `Needs ${g.min} players` : esc(g.en || g.tag || "")}</small></span></button>` }).join("")}</div><button class="big" data-x="pickg0">Back</button>` }
 /* ---- a player invites others: the phone's own share sheet (every app on it), or WhatsApp, a text message, copy, QR code. Never says who sends it or their star ---- */
@@ -430,7 +431,7 @@ function screen(s) {
   if (between(s) && !switching && ptab === "songs") return rs + songsPage(s);
   if (picking && !(s.go && s.go.games)) picking = false;
   if (picking) return gamesPage(s);
-  if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
+  if (s.finale) { const L = rankOf(s), k = L.findIndex(p => p.id === me.id); return mid(["🏆", "🥈", "🥉"][k] || "🎉", "Grand finale!", me.score > 0 ? `You came <b>#${k + 1}</b> tonight with <b>${me.score}</b> points` : "Look at the TV") + goCard(s) }
   if (!g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
@@ -674,6 +675,7 @@ document.addEventListener("click", async e => {
   if (d.dc !== undefined && b.closest("#dc")) { DCAT = d.dc; DBOX.querySelector("#dq").value = ""; dlist(); DBOX.querySelector("#dl").scrollTop = 0; const c = DBOX.querySelector("#dc"), on = c.querySelector(".on"); if (on) c.scrollTo({ left: on.offsetLeft - c.offsetLeft - 40, behavior: "smooth" }); return }
   if (d.who) { $("#dto").value = d.who; $("#dmsg").textContent = ""; return }
   if (d.x === "pickg" || d.x === "pickg0") { picking = d.x === "pickg"; say(""); draw(); M.scrollTop = 0; return }
+  if (d.again) { if (!confirm("Play all the games again? Everyone goes back to 0 points. The questions will be new.")) return; b.disabled = true; const r = await send({ do: "go", again: 1 }); if (r.ok) buzzy([30, 40, 60]); else if (b.isConnected) b.disabled = false; return }
   if (d.go) { b.disabled = true; const r = await send({ do: "go", game: d.go }); if (r.ok) { picking = false; buzzy([30, 40, 60]) } else if (b.isConnected) b.disabled = false; return }
   if (d.x === "inv") { try { await navigator.share({ title: "Dhabadhabi", text: invText(S), url: S.join }) } catch (e) { if (e.name !== "AbortError") invCopy() } return }
   if (d.x === "invc") return invCopy(); if (d.x === "invq") { invOn = !invOn; say(""); invDraw(); return }

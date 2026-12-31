@@ -1337,6 +1337,13 @@ def active(r): return [p for p in r["players"].values() if online(p)]
    coming back is in again with its name, star and points. With nobody left the game stops and the TV goes back to its lobby."""
 AWAY = int(float(os.environ.get("AWAY_SECS") or 300) * 1000); BOOT = now()   # after a restart every phone gets the full time again
 QUIET = {}   # room -> (game, since when nobody is in the room)
+NIGHT, FINALE = 6 * 3600000, 180000   # a longer pause than NIGHT is another evening (the totals start again); how long the automatic grand finale stays on the TV
+def total(x): return x.get("tot", 0) + x["score"]   # the whole evening's points: what earlier games gave plus the score shown now
+def start_finale(r, ms=None):
+    """The evening's total, for everybody who scored, also with the phone already in a pocket. ms: goes back to the lobby after that."""
+    for p in list(r.get("away", {}).values()):
+        if total(p) > 0 and now() - p["seen"] < NIGHT: comeback(r, p)
+    r.update(finale=True, lined=False, fin0=now(), fin=now() + ms if ms else None); touch(r)
 def folk(r): return [*r["players"].values(), *r.get("away", {}).values()]
 def comeback(r, p):
     """The phone of somebody who was away is back. If the star was taken meanwhile, another free one."""
@@ -1377,17 +1384,21 @@ HOSTED = ("antakshari", "puran", "whoami")   # a host adds or starts these: the 
 def can_start(r):
     """What a player may start from the phone now: the next lined-up game, or any game while nothing is lined up. skip: that game starts by itself after a wait, which a player may cut short. None: a game is on, or only the host may."""
     g = r["game"]
-    if not r.get("pstart", True) or r["finale"] or g and g["phase"] not in ("end", "error"): return None
+    if not r.get("pstart", True) or g and g["phase"] not in ("end", "error"): return None
+    more = dict(again=len(r["played"])) if not r["queue"] and r.get("played") and (r["finale"] or not g and r.get("ng", 0) > 1) else {}   # everything once more, from 0 points
+    if r["finale"]: return more or None
     judge = lambda d: d["id"] == "antakshari" or r["buzz"] and d["kind"] == "type"   # somebody has to say who was right
     q = next((x for x in r["queue"] if x["id"] in G), None)
     if r.get("rest") or q and g and g.get("ends") and (r["auto"] or r.get("brk")):   # a break the host has paused stays paused
         return dict(next=q["id"], pack=q.get("pack"), skip=1) if q and (r.get("rest") or {}).get("left") is None else None
     if q: return dict(next=q["id"], pack=q.get("pack"), **({"host": 1} if judge(G[q["id"]]) else {}))
-    return dict(games=[d["id"] for d in GAMES if cust_game(r, d["id"]) == d["id"] and d["id"] not in HOSTED and not judge(d)])
+    return dict(games=[d["id"] for d in GAMES if cust_game(r, d["id"]) == d["id"] and d["id"] not in HOSTED and not judge(d)], **more)
 def player_start(r, p, b):
     c = can_start(r); g = r["game"]
     if not c: return {"msg": "" if g and g["phase"] not in ("end", "error") else "The host has paused the break." if r.get("rest") and r.get("pstart", True) else "The host starts the games in this room."}
     if g and g["phase"] == "end" and now() - g.get("t_end", 0) < 8000: return {"msg": "Let the winners have their moment…"}
+    if b.get("again"): return player_again(r, p, c)
+    if r["finale"]: return {"msg": "The line-up just changed. Look again."}
     gid = c.get("next") or b.get("game")
     if c.get("host"): return {"msg": "This game needs the host to start it."}
     if gid not in (c.get("games") or [gid]) or gid not in G or c.get("next") and b.get("game") != gid: return {"msg": "The line-up just changed. Look again."}
@@ -1403,6 +1414,20 @@ def player_start(r, p, b):
     if c.get("skip"): g.update(by=p["id"], how="skip"); touch(r); return {"ok": 1}   # the host's own evening, only sooner
     g.update(self=True, by=p["id"])   # it runs by itself to the end, also with autopilot off: the host may not be there
     if g["phase"] == "intro" and not g["ends"]: set_intro_timer(r, g)
+    touch(r); return {"ok": 1}
+def player_again(r, p, c):
+    """The whole evening once more, asked for by a player: everybody from 0 points, and only questions not played here yet."""
+    if not c.get("again"): return {"msg": "The line-up just changed. Look again."}
+    if r["finale"] and now() - r.get("fin0", 0) < 12000: return {"msg": "Let the winners have their moment…"}
+    need = (G.get(r["played"][0]["id"]) or {}).get("min", 1)
+    if len(active(r)) < need: return {"msg": f"This game needs {need} players. Ask someone to join!"}
+    try: play_again(r, dict(all=True))
+    except Oops: return {"msg": "Every question has been played here! The host can start again with earlier ones."}
+    if (can_start(r) or {}).get("host"): return {"ok": 1}   # lined up; that game needs the host
+    advance(r); g = r["game"]
+    if g:
+        g.update(self=True, by=p["id"], how="again")
+        if g["phase"] == "intro" and not g["ends"]: set_intro_timer(r, g)
     touch(r); return {"ok": 1}
 def live(r, ev):
     L = LIVE.setdefault(r["code"], []); LIVE_N[0] = ev["n"] = max(LIVE_N[0] + 1, now()); ev["at"] = now()   # numbers only go up, also after an undo took pieces away, or the TV would skip the next one
@@ -1718,9 +1743,9 @@ def play_again(r, b):
             left = max_rounds(r, x["id"], x["pack"])
         out.append(dict(x, n=min(x["n"], left)))
     if not out: raise Oops("Every question here has been played.")
-    for x in [*folk(r), *r["teams"]]: x["score"] = 0
+    for x in [*folk(r), *r["teams"]]: x["score"] = 0; x["tot"] = 0 if b.get("all") else x.get("tot", 0)
     r["finale"] = False
-    if b.get("all"): r.update(game=None, rest=None, queue=out + r["queue"], played=[]); touch(r)
+    if b.get("all"): r.update(ng=0, lined=False, game=None, rest=None, queue=out + r["queue"], played=[]); touch(r)
     else:
         want = L[0]["n"]; start_game(r, out[0]["id"], out[0]["pack"], out[0]["n"])
         for y in r["played"]:
@@ -1728,10 +1753,14 @@ def play_again(r, b):
 def begin_game(r, gid, pack, n):
     if gid not in G: raise Oops("That game is no longer available.")
     r["rest"] = None
+    if now() - r.get("last", now()) > NIGHT:   # yesterday's points and games don't count tonight
+        for x in [*folk(r), *r["teams"]]: x["tot"] = x["score"] = 0
+        r.update(played=[], ng=0, lined=False)
+    r["last"] = now()
     d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
     g = dict(id=gid, uid=secrets.token_hex(4), kind=d["kind"], pack=pack or "Mix", i=-1, phase="intro", ends=None, items=[], n=n, game_score={})
     if r.get("fresh", True):   # every game starts everyone from 0 (the last game's final scores were already shown)
-        for x in [*folk(r), *r["teams"]]: x["score"] = 0
+        for x in [*folk(r), *r["teams"]]: x["tot"] = total(x); x["score"] = 0
     for p in folk(r): p["fifty"] = True
     r["game"] = g; packs = load_packs(d)
     own = packs_of(packs, pack); pool = [x for k in own for x in packs[k]] or [x for v in packs.values() for x in v]
@@ -1985,6 +2014,7 @@ def end_game(r):
     if g["kind"] == "snakes": sl_score(r)
     g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
     # the podium, one victory act (winner.js) and the awards; then the next game or the break, or the lobby when nothing is lined up
+    r["ng"] = r.get("ng", 0) + 1; r["last"] = now()
     n = min(3, len([p for p in g["game_score"] if p in r["players"]])); up = 5.2 if n > 2 else 3.6 if n > 1 else 2.4   # POD in tv.html
     wait = int(1000 * (up + (13.5 + .9 * len(g["awards"]) if g["awards"] else 10.8)))
     g.update(phase="end", t_end=now(), ends=now() + wait if r["auto"] or r.get("brk") or not r["queue"] else None); touch(r)
@@ -1995,8 +2025,9 @@ def advance(r):
         r["game"] = r["rest"] = None
         while r["queue"]:
             q = r["queue"].pop(0)
-            try: start_game(r, q["id"], q.get("pack"), q.get("n")); return
+            try: start_game(r, q["id"], q.get("pack"), q.get("n")); r["lined"] = True; return
             except Oops: r["game"] = None   # nothing left to play in it: on to the next one
+        if g and r.get("lined") and r.get("ng", 0) > 1 and any(total(p) > 0 for p in folk(r)): start_finale(r, FINALE)   # the last lined-up game is over: who won the evening
         touch(r)
     elif g["phase"] == "intro": g["text"] = {}; start_item(r)
     elif g["phase"] == "read": begin_play(r)
@@ -2399,9 +2430,7 @@ def admin(r, b):
             if not r["ded_on"]: r["dnow"] = None
         for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale", "geo", "pstart"):
             if k in b: r[k] = bool(b[k])
-        if b.get("finale"):   # everybody who scored tonight is in the grand finale, also with the phone already in a pocket
-            for p in list(r.get("away", {}).values()):
-                if p["score"] > 0 and now() - p["seen"] < 6 * 3600000: comeback(r, p)
+        if b.get("finale"): start_finale(r)   # opened by the host: it stays until the host closes it
         if isinstance(b.get("brk"), (int, float)) and 0 <= b["brk"] <= 60:   # minutes between two games, 0 for none; a break that is on now stays as it is
             r["brk"] = int(b["brk"] * 60000)
             if g and g["phase"] == "end" and r["queue"]:
@@ -2416,10 +2445,10 @@ def admin(r, b):
         if b.get("auto") is False and g and (g["phase"] in ("intro", "reveal") or g["phase"] == "end" and r["queue"] and not r.get("brk")): g["ends"] = None
     elif do == "again": play_again(r, b)
     elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
-        r.update(game=None, rest=None, players={}, away={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False); r.pop("dhold", None)
-        for t in r["teams"]: t["score"] = 0
+        r.update(game=None, rest=None, players={}, away={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False, ng=0, lined=False); r.pop("dhold", None)
+        for t in r["teams"]: t["score"] = t["tot"] = 0
     elif do == "zero":
-        for x in [*folk(r), *r["teams"]]: x["score"] = 0
+        for x in [*folk(r), *r["teams"]]: x["score"] = x["tot"] = 0
     elif do == "close": del ROOMS[r["code"]]; LIVE.pop(r["code"], None)
     touch(r); return {}
 
@@ -2429,8 +2458,9 @@ def step(g): return f'{g["uid"]}-{g["i"]}-{g["phase"]}'
 APP_V = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(PUBLIC.glob("*.*")) if p.suffix in (".html", ".js", ".css"))).hexdigest()[:10]
 def view(r, role, me, base):
     g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
-    ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=p["score"], on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
-    s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=r["teams"], unmask=show, reveal=r["reveal"],
+    pts = total if r["finale"] else lambda x: x["score"]   # the grand finale is about the whole evening
+    ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=pts(p), on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
+    s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=[{**{k: v for k, v in t.items() if k != "tot"}, "score": pts(t)} for t in r["teams"]], unmask=show, reveal=r["reveal"],
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)
     s["brk"] = r.get("brk", 0) / 60000; q = next((x for x in r["queue"] if x["id"] in G), None)
     if r.get("rest") and not g and q: x = r["rest"]; s["rest"] = dict(ends=x["ends"], left=x.get("left"), **{k: G[q["id"]].get(k) for k in ("id", "icon", "name", "en")})
@@ -2448,7 +2478,7 @@ def view(r, role, me, base):
     line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
     if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], en=x.get("en"), icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
-    if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True), **({"newstar": me["newstar"]} if now() - me.get("newstar", 0) < 30000 else {}))
+    if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=pts(me), fifty=me.get("fifty", True), **({"newstar": me["newstar"]} if now() - me.get("newstar", 0) < 30000 else {}))
     if not g: return s
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
     o = s["game"] = dict(id=g["id"], en=d.get("en"), name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
@@ -2534,6 +2564,7 @@ def ticker():
                 on = tuple(p["id"] for p in active(r))
                 if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
                 g = r["game"]
+                if r["finale"] and r.get("fin") and now() >= r["fin"]: r["finale"] = False; touch(r)   # seen enough: the lobby and its songs
                 try: rest_tick(r)
                 except Exception as e: print("break:", repr(e)); r["rest"] = None
                 try: ded_tick(r); ded_go(r)

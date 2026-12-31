@@ -105,6 +105,28 @@ with S.CV:
     assert over(False, 0, 0) == over(True, 0, 0) == over(True, 60000, 1) == 16 and over(False, 0, 1) is None, "one act, and a host without autopilot starts the next game"
     over(True, 0, 0); assert "games" in S.can_start(r); S.advance(r); assert r["game"] is None; S.ROOMS.pop(r["code"])
 print("ok one celebration, then on")
+# the last lined-up game is over: the grand finale by itself, with the whole evening's points; any player may start it all again
+with S.CV:
+    r = S.new_room("Finale"); r["auto"] = False; V = lambda: S.view(r, "tv", None, ""); keys = lambda: {k: set(v) for k, v in r["used"].items()}
+    for i in range(3): r["players"][f"f{i}"] = dict(id=f"f{i}", token=f"f{i}", name=f"Ff-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
+    P = r["players"]; r["queue"] = [dict(id=x, pack=None, n=2) for x in ("kbc", "emoji")]
+    def play(pts):
+        g = r["game"]; g["items"] = g["items"] or [1]; seen = [x["key"] for x in g["items"]]
+        for p, n in zip(("f0", "f1", "f2"), pts): P[p]["score"] += n; g["game_score"][p] = n
+        r["used"][g["id"]] = list({*r["used"].get(g["id"], []), *seen}); S.end_game(r); return set(seen)
+    S.advance(r); k1 = play((100, 50, 0)); S.advance(r); assert not r["finale"] and r["game"]["id"] == "emoji" and P["f0"]["score"] == 0
+    k2 = play((0, 30, 90)); assert not V()["finale"]; S.advance(r); v = V(); sc = {p["id"]: p["score"] for p in v["players"]}
+    assert v["finale"] and r["game"] is None and sc == {"f0": 100, "f1": 80, "f2": 90}, sc
+    assert v["go"] == {"again": 2} and "moment" in S.player_start(r, P["f1"], {"again": 1})["msg"] and r["finale"]
+    r["fin0"] -= 20000; assert "msg" in S.player_start(r, P["f1"], {"game": "kbc"}) and S.player_start(r, P["f1"], {"again": 1}) == {"ok": 1}
+    g = r["game"]; assert not r["finale"] and g["id"] == "kbc" and g["how"] == "again" and g["by"] == "f1" and g["ends"] and [q["id"] for q in r["queue"]] == ["emoji"] and all(S.total(p) == 0 for p in P.values())
+    assert not k1 & play((10, 0, 0)); S.advance(r); assert not k2 & play((10, 0, 0)), "no question twice"; S.advance(r); assert r["finale"]; r["finale"] = False
+    assert S.can_start(r)["again"] == 2 and S.can_start(r)["games"], "still offered in the lobby"
+    S.start_game(r, "world", None, 2); play((5, 0, 0)); S.advance(r); assert not r["finale"] and r["game"] is None, "a single game picked by somebody: back to the lobby"
+    r["queue"] = [dict(id="kbc", pack=None, n=2)]; r["last"] -= S.NIGHT + 9; S.advance(r); assert S.total(P["f0"]) == 0 and r["ng"] == 0 and len(r["played"]) == 1, "another evening"
+    play((5, 0, 0)); S.advance(r); assert not r["finale"], "one game is no evening"
+    r["pstart"] = False; r["ng"] = 2; assert S.can_start(r) is None; S.admin(r, {"do": "set", "finale": True}); assert r["finale"] and not r["fin"]; S.ROOMS.pop(r["code"])
+print("ok grand finale by itself")
 # snakes and ladders: the board, the rules, whole games with a pretend clock
 OLD = [[a, b, w] for a, (b, w) in {**S.LADDERS, **S.SNAKES}.items()]; GIFTS = [5, 12, 19, 24, 33, 38, 45, 53, 59, 62, 68, 75, 82, 89, 93]; boards = [S.sl_deal() for _ in range(300)]
 for jumps, gifts in boards:   # every game has its own board, and every board is a fair one
