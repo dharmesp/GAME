@@ -190,6 +190,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}h
 @media (max-height:800px){#m:has(.ppod) .mid .huge,#m:has(.ppod) .pprest>div:not(.me),#m:has(.ppod) .pprest p{display:none}#m:has(.ppod) .mid h1{font-size:1.4rem}#m:has(.ppod){gap:.5rem}}
 @media (max-height:620px){#m:has(.tls) .home,#m:has(#pn)>h1,#m:has(#pn) .pk1,#m:has(.ppod) .mid p,#m:has(.ppod) .pprest{display:none}#m:has(.ppod) .four i{font-size:1.6rem!important}.tmr button{padding:.25rem .3rem}#m:has(.tmr) .mid p{display:none}#m:has(#st) .ths,#m:has(#st) #tm p,#m:has(.tls) .mid .huge{display:none}#m:has(#st)>label{font-size:0}#m:has(#st)>label input{font-size:1.1rem;margin:0}#m:has(#st) .sticky{padding-top:.3rem}}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}   /* no grey bar down the side of the phone; swiping still scrolls */
+#rnm{flex:none;padding:.12rem 1rem .16rem;text-align:center;font-family:var(--show);line-height:1.35;white-space:nowrap;overflow:hidden;color:var(--ink);opacity:.62;letter-spacing:.02em}#rnm[hidden]{display:none}
 .tls{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.tl{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;position:relative;min-width:0;padding:.8rem .4rem .7rem;border:0!important;border-radius:22px;color:#fff!important;font-size:1.1rem;font-weight:800;line-height:1.15;text-align:center;text-shadow:0 1px 3px #0006;box-shadow:inset 0 -5px 0 #0002}.tl i{font-style:normal;font-size:3rem;line-height:1.15;text-shadow:none}.tl u{position:absolute;top:.5rem;right:.6rem;padding:.1rem .5rem;border-radius:99px;background:#fff;color:#c2185b;font-size:.9rem;text-decoration:none;text-shadow:none}
 .tls.four{grid-template-columns:repeat(4,1fr);gap:.45rem}.four .tl{font-size:.85rem;padding:.55rem .1rem!important;border-radius:16px}.four .tl i{font-size:2rem!important}
 .tl.t1{background:linear-gradient(135deg,#e0356f,#d9622b)!important}.tl.t2{background:linear-gradient(135deg,#1976d2,#0b8fa8)!important}.tl.t3{background:linear-gradient(135deg,#7b3fd1,#b03bb5)!important}.tl.t4{background:linear-gradient(135deg,#66707f,#4a5260)!important}
@@ -219,7 +220,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}h
 .pprest{display:grid;gap:.3rem}.pprest>div{display:grid;grid-template-columns:1.4rem 2rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:12px;background:#ffffff10}.pprest .n{font-weight:800;color:var(--dim);text-align:center}.pprest>div.me{background:#ff5c9326;box-shadow:inset 0 0 0 2px #ff5c93}.pprest .w{min-width:0}.pprest p{margin:0;text-align:center;font-size:.85rem}
 @keyframes pprise{from{opacity:0;transform:translateY(1.5rem) scale(.9)}}@keyframes ppcrn{to{transform:translateY(-.2rem) rotate(8deg)}}
 </style></head><body>
-<div id="top" hidden></div><div id="bar" hidden><i></i></div><button id="lead" data-x="lb" hidden></button><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div><nav id="tabs" hidden></nav>
+<div id="top" hidden></div><div id="rnm" hidden></div><div id="bar" hidden><i></i></div><button id="lead" data-x="lb" hidden></button><main><div id="m"></div><div id="fb" role="status"></div></main><div id="react" hidden></div><nav id="tabs" hidden></nav>
 <script src="/common.js"></script><script src="/snakes.js"></script><script>
 const THEMES = [["light", "Light", "#ffffff"], ["night", "Midnight", "#1a2138"], ["mehfil", "Dhabadhabi", "#2e0f25"], ["forest", "Forest", "#13291f"], ["black", "Black", "#000000"]];
 function setTheme(t) { if (!THEMES.some(x => x[0] === t)) t = "light"; store.set("pth", t); document.documentElement.dataset.th = t; document.documentElement.classList.toggle("dk", t !== "light"); const m = document.querySelector("meta[name=theme-color]"); m && (m.content = THEMES.find(x => x[0] === t)[2]) }
@@ -266,6 +267,7 @@ function scSettle(box) {
 }
 /* ---- join ---- */
 function joinScreen() {
+  $("#rnm").hidden = true;
   M._h = null; $("#top").hidden = $("#react").hidden = $("#bar").hidden = true;
   M.innerHTML = `<h1 id="rn"></h1><label>Your name<input id="nm" maxlength="20" autocomplete="given-name" placeholder="Your name, shown at the end"></label>${themePick(true)}<div id="tm"></div><p class="pk1"><b>Swipe to pick your secret star.</b> <span class="dim">Don't tell anyone!</span></p><div id="st"></div><div class="sticky"><button class="go big" id="jn">Join the room</button></div><a href="/" class="dim" style="text-align:center;font-size:.95rem">← Another room, TV or host</a>`;
   $("#nm").value = store.get("name") || "";
@@ -564,6 +566,10 @@ function start() {
   zone($("#react"), [..."👏😂🔥❤️😱🍅".match(/\p{Extended_Pictographic}\uFE0F?/gu)].map(e => `<button data-e="${e}" aria-label="Send ${e}">${e}</button>`).join(""));
   stopFollow = follow(() => `room=${encodeURIComponent(room)}&token=${encodeURIComponent(token)}`, s => { S = s; draw() }, gone);
 }
+function roomLine(s) {   // the room's name under the header, like a sponsor's: always readable, on one line
+  const e = $("#rnm"); if (s) { e.hidden = false; if (e.textContent !== s.room) e.textContent = s.room; else if (e._w === innerWidth) return }
+  if (!e.hidden) { e._w = innerWidth; fitLine(e, 17, 9) }
+}
 function fitM() {
   const el = M; el.style.transform = el.style.width = el.style.height = "";
   if (el.querySelector("#st, .starbox, #dslot, .pg, .slp")) return;   // the star picker and the song list scroll inside themselves instead                 // the star picker scrolls inside itself instead
@@ -574,7 +580,8 @@ function fitM() {
     need = el.scrollHeight;
   }
 }
-addEventListener("resize", () => requestAnimationFrame(fitM)); document.fonts && document.fonts.addEventListener("loadingdone", fitM);
+new ResizeObserver(() => requestAnimationFrame(fitM)).observe($("main"));   // the timer bar comes a moment later and takes some of the space
+addEventListener("resize", () => requestAnimationFrame(() => { roomLine(); fitM() })); document.fonts && document.fonts.addEventListener("loadingdone", () => { roomLine(); fitM() });
 function draw() {
   const s = S, g = s.game, me = s.me, uid = g ? g.uid + g.phase : "lobby";
   if (uid !== lastUid) {
@@ -589,7 +596,7 @@ function draw() {
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (me.newstar && me.newstar !== starSaid) { starSaid = me.newstar; say(`Welcome back! Your star was taken while you were away. You are ${avOf(me.av).name} now.`) }
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
-  nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
+  roomMark(s.room); roomLine(s); nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
   if (!prof && g && g.pts && !(g.amActor && g.ink) && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed

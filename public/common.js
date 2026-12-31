@@ -92,6 +92,22 @@ function follow(query, onState, onGone) {
   })();
   return () => { stop = true; ctl && ctl.abort() };
 }
+/* The room's name as a watermark: once, straight, in the centre of the screen (the owner's wish), faint and behind everything (z-index -1), so it never covers a question or a button. The size fits the name and the screen. */
+let wmk = null;
+function roomMark(name) {
+  if (!wmk) {
+    if (!name) return; wmk = document.createElement("div"); wmk.id = "wmk"; wmk.setAttribute("aria-hidden", "true"); wmk.append(document.createElement("span")); document.body.prepend(wmk);
+    addEventListener("resize", roomMarkFit); document.fonts && document.fonts.addEventListener("loadingdone", roomMarkFit);
+  }
+  wmk.hidden = !name; if (name && wmk.firstChild.textContent !== name) { wmk.firstChild.textContent = name; roomMarkFit() }
+}
+function roomMarkFit() {   // the largest letters with which it still fits, on up to three lines
+  const t = wmk.firstChild, w = innerWidth * .92, h = innerHeight * .6; let lo = 12, hi = Math.max(14, Math.min(w * .32, h * .6)); t.style.width = w + "px";
+  for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; t.style.fontSize = m + "px"; if (t.scrollWidth <= w + 1 && t.scrollHeight <= Math.min(h, m * 3.6)) lo = m; else hi = m }
+  t.style.fontSize = lo + "px";
+}
+/* one line of text as big as it fits */
+function fitLine(el, max, min) { let k = max; el.style.fontSize = k + "px"; if (el.scrollWidth > el.clientWidth) { k = Math.max(min, Math.floor(k * el.clientWidth / el.scrollWidth * 10) / 10); el.style.fontSize = k + "px" } while (el.scrollWidth > el.clientWidth && k > min) el.style.fontSize = (k -= .5) + "px" }
 const kNum = n => n < 1000 ? String(n) : (n < 1e5 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)) + "K";   // 1150 is 1.1K: short scores for small places, never rounded up
 function rankOf(s) { return [...s.players].sort((a, b) => b.score - a.score) }
 const teamOf = (s, p) => s.teams.find(t => t.id === p.team);
