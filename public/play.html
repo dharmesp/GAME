@@ -113,9 +113,8 @@ main:has(.slp){max-width:none;padding:.5rem .6rem calc(.5rem + env(safe-area-ins
 .slb2{display:flex;gap:.5rem;width:100%;justify-content:center}.slb2 button{width:auto;white-space:nowrap;padding:.6em .9em}.slb2 .go{flex:1}.slb2 [data-x=shake]{font-size:1rem}
 .slq .row1{display:flex;align-items:center;justify-content:center;gap:.9rem;text-align:left}.slq .row1 .huge{font-size:3rem}.slq .die{width:4.2rem;height:4.2rem;border-radius:1rem;border-width:2px;border-bottom-width:6px;padding:.55rem;flex:none}.slq .die i{width:.75rem;height:.75rem}
 .dies{display:flex;gap:.5rem;flex:none}.slq .shk{font-size:3rem}.slq .go.big{font-size:1.45rem;max-width:22rem}.crds{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}.crds span{border:2px dashed var(--line);border-radius:99px;padding:.15rem .7rem;font-size:.95rem;font-weight:700}
-.slq .tapb{flex:1;min-height:5rem;max-height:14rem;width:100%;height:auto;border-radius:24px!important;font-size:1.7rem}.slq .tapb b{display:inline;font-size:2.4rem;margin-left:.6rem}
 @media (max-height:660px) and (orientation:portrait){.slq .shk{font-size:1.5rem}.slq h1{font-size:1.2rem}.slq .go.big{font-size:1.15rem}.slb2 .big{padding:.5em .7em}.slb2 [data-x=shake]{font-size:.85rem}.slq .slat{font-size:.95rem}.slq .crds span{font-size:.8rem}}
-.tapb{line-height:1.1;touch-action:manipulation;user-select:none;-webkit-user-select:none}.tapb:active{transform:scale(.93)}.tapbar{width:min(20rem,85vw);height:1.1rem;border-radius:99px;background:var(--line);overflow:hidden}.tapbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .08s}.shk{font-size:6.5rem;line-height:1;animation:shk .5s infinite}@keyframes shk{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}.slat{font-size:1.1rem}.slat b{font-size:1.3rem}
+.shk{font-size:6.5rem;line-height:1;animation:shk .5s infinite}@keyframes shk{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}.slat{font-size:1.1rem}.slat b{font-size:1.3rem}
 /* stars, tools, tambola, buzzer on a light page */
 .stars button{border:0;background:none}.stars button:active{transform:scale(.95)}
 .tools [data-c]{border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
@@ -439,10 +438,10 @@ document.addEventListener("fullscreenchange", () => S && draw());
 const homeCard = () => apped() || store.get("home0") ? "" : `<div class="home"><img src="/icon-192.png" alt=""><span><b>📲 Add Dhabadhabi to your home screen</b>${ios ? "Tap Share <b style='display:inline'>⬆️</b>, then “Add to Home Screen”." : "Tap the menu <b style='display:inline'>⋮</b>, then “Add to Home screen”."}${canFs() ? `<br><button class="fs" data-x="fs">⛶ Play in full screen</button>` : ""}</span><button class="x" data-x="home0" aria-label="Close">✕</button></div>`;
 /* Snakes and ladders. Shaking needs https and, on iPhone, one tap to allow it; the button always works. */
 const MO = { ask: isSecureContext && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function", ok: false, hits: [], last: null, sent: "", from: 0, turn: "", lock: null };
-const slCan = g => g && g.kind === "snakes" && g.phase === "play" && g.stp === "roll" && !g.paused && !g.mine && g.pos[S.me.id] < 100 && MO.sent !== g.uid + g.turn;
+const slCan = g => g && g.kind === "snakes" && g.phase === "play" && g.stp === "roll" && !g.paused && !g.shook && g.pos[S.me.id] < 100 && MO.sent !== g.uid + g.turn;
 async function rollDice() {
   const g = S && S.me && S.game; if (!slCan(g)) return; const k = MO.sent = g.uid + g.turn; buzzy([40, 40, 40, 40, 80]);
-  const r = await send({ do: "roll", turn: g.turn }); if (!r.dice && MO.sent === k) MO.sent = ""; 
+  const r = await send({ do: "roll", turn: g.turn }); if (!r.ok && MO.sent === k) MO.sent = ""; 
 }
 function motion(e) {   // three hard changes of direction within a second is a shake
   const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
@@ -464,15 +463,7 @@ async function stayAwake(on) {   // shaking isn't touching, so the screen would 
 }
 const die = n => `<span class="die" role="img" aria-label="${n}">${["000010000", "100000001", "100010001", "101000101", "101010101", "101101101"][n - 1].replace(/./g, c => `<i class="${+c ? "" : "o"}"></i>`)}</span>`;
 const dice = d => `<span class="dies">${d.map(die).join("")}</span>`;
-const SLP = { n: 0, sent: false };   // the taps in a fight
 const CARD = { banana: ["🍌", "Banana", "Your next roll throws it at somebody"], rocket: ["🚀", "Rocket", "5 extra squares on your next roll"], swap: ["🔄", "Swap", "Your next roll swaps you with a star ahead"], shield: ["🛡️", "Shield", "Stops the next snake or trick"] };
-function slTap() {   // counted here, so a slow connection doesn't lose taps
-  const g = S && S.game, f = g && g.mine_f; if (!f || f.won || g.paused || SLP.sent) return;
-  const n = ++SLP.n, b = $(".tapb b"), i = $(".tapbar i"); if (b) b.textContent = Math.max(0, f.need - n); if (i) i.style.width = Math.min(100, n / f.need * 100) + "%"; navigator.vibrate && navigator.vibrate(12);
-  if (n >= f.need) { SLP.sent = true; const t = g.turn, go = async k => { const r = await send({ do: "tapped", turn: t }); if (!r.ok && k && S.game && S.game.turn === t && S.game.mine_f && !S.game.mine_f.won) setTimeout(() => go(k - 1), 350) }; go(4) }
-}
-document.addEventListener("pointerdown", e => { if (e.target.closest(".tapb")) { e.preventDefault(); slTap() } });   // every finger counts
-document.addEventListener("click", e => { if (e.detail === 0 && e.target.closest(".tapb")) slTap() });   // keyboard
 /* The phone shows the same board as the TV (snakes.js) with your own star big, so nobody has to look up and down. The page itself never changes
    during the game: slDraw() walks the stars and slPanel() says what to do. Nobody chooses anything, the dice and the cards decide. */
 const snakes = (s, g) => `<div class="slp" data-u="${esc(g.uid)}"><div class="slb">${slBoard(g.jumps, g.gifts)}<div class="slt"></div></div><div class="slq"></div></div>`;
@@ -480,7 +471,7 @@ const SLH = { root: () => $("#m .slp"), me: null, side: (s, g) => slPanel(s, g),
   face: id => { const p = S.players.find(x => x.id === id) || { av: "" }; return face(p.av, "var(--k)", (teamOf(S, p) || {}).color) } };
 function slPanel(s, g) {
   const root = SLH.root(); if (!root || !g || g.kind !== "snakes" || !g.pos) return; root.classList.toggle("can", !!slCan(g));
-  if (zone($(".slq", root), slSay(s, g)) && g.stp === "fight" && SLP.n) { SLP.n--; slTap() }   // drawn again in the middle of a fight: the taps still count
+  zone($(".slq", root), slSay(s, g));
 }
 function slSay(s, g) {
   const me = s.me, at = g.pos[me.id] || 1, fin = g.fin.indexOf(me.id), m = (g.move || {})[me.id], pc = g.played, A = id => esc(avOf((s.players.find(p => p.id === id) || { av: "" }).av).name);
@@ -492,19 +483,17 @@ function slSay(s, g) {
   const card = !pc ? "" : pc.c === "rocket" ? "🚀 Your rocket goes off: 5 extra squares!" : pc.c === "swap" ? `🔄 You swap with ${A(pc.to)}!` : `🍌 Your banana flies at ${A(pc.to)}!`;
   if (g.paused) return row(ic("⏸️"), "Paused", "Back in a moment.");
   if (fin >= 0 && !moving) return row(ic(["🏆", "🥈", "🥉"][fin] || "🏠"), fin ? `You came #${fin + 1}!` : "You won!", "You're home. Watch who comes next!");
-  if (g.stp === "fight" && g.mine_f) {
-    const f = g.mine_f; if (f.won) return row(ic(f.up ? "🪜" : "💪"), f.up ? "Up you go!" : "You beat the snake!");
-    return `<h1>${f.up ? "🪜 Climb the ladder!" : f.by ? "🐍 It's biting! Get away!" : "🐍 Fight the snake!"}</h1><button class="go tapb">TAP FAST!<b>${f.need}</b></button><div class="tapbar"><i></i></div>`;
-  }
   const h = ["cards", "slide", "move"].includes(g.stp) && !moving && g.news.find(x => x.id === me.id || x.by === me.id);
   if (h) return row(ic(h.i), esc(h.t), h.by ? h.i === "🔄" ? `${A(h.id)} ⇄ ${A(h.by)}` : h.id === me.id ? `It came from ${A(h.by)}` : `You aimed at ${A(h.id)}` : "") + where;
   if (g.stp === "move" && m) {
     if (moving) return row(`<span class="set">${dice(m[2])}</span>`, `You move ${m[1] - m[0]}!`);
+    if (g.mine_l) return row(ic(g.mine_l[0] ? "🪜" : "🐍"), g.mine_l[0] ? "A ladder! Up you go…" : "Uh-oh, a snake!", esc(g.mine_l[1])) + where;
     if (g.got) return row(ic(CARD[g.got][0]), `A present: ${CARD[g.got][1]}!`, CARD[g.got][2]) + where;
     return row(`<span class="set">${dice(m[2])}</span>`, m[0] === m[1] ? "Too many!" : `You moved ${m[1] - m[0]}`, m[0] === m[1] ? `You need exactly ${100 - at} to get home.` : "") + where;
   }
-  if (g.stp !== "roll") { const o = g.news[0]; return (g.stp !== "fight" && o ? row(ic(o.i), A(o.id), esc(o.t)) : row(ic("👀"), g.stp === "fight" ? "Somebody is in trouble!" : "Watch the board!")) + where }
-  if (g.mine) return row(dice(g.mine), `You rolled ${g.mine.reduce((a, b) => a + b)}!`, card || "Waiting for the others…") + where;
+  if (g.mine) return row(dice(g.mine), `You rolled ${g.mine.reduce((a, b) => a + b)}!`, card) + where;
+  if (g.stp !== "roll") { const o = g.news[0]; return (o ? row(ic(o.i), A(o.id), esc(o.t)) : row(ic("👀"), "Watch the board!")) + where }
+  if (g.shook) return row(ic("🎲"), "Your dice are rolling…", "Waiting for the others. Everyone moves together!") + where;
   return `<div class="row1"><span class="shk">📱</span><h1>${MO.ok ? "Shake your phone!" : "Your turn!"}</h1></div><div class="slb2"><button class="go big" data-x="roll">🎲 ${MO.ask ? "Roll" : "Tap to roll"}</button>${MO.ask ? `<button class="big" data-x="shake">📳 Allow shaking</button>` : ""}</div>${where}${hand}`;
 }
 function tambola(s, g) {
@@ -536,7 +525,7 @@ function draw() {
     if (was && g && g.phase === "end" && g.rank) { const r = g.rank.findIndex(x => x[0] === me.id); if (r >= 0 && r < 3) { buzzy([60, 60, 60, 60, 200]); setTimeout(() => burst(r ? "🎉✨⭐🎊" : "🏆👑🎉✨🎊"), 1200) } }
   }
   const sn = g && g.kind === "snakes" && g.phase === "play" ? g : null, tk = sn ? sn.uid + sn.turn + sn.stp : "";
-  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } else if (sn && sn.stp === "fight" && sn.mine_f) { SLP.n = 0; SLP.sent = false; buzzy([90, 40, 90, 40, 90]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
+  if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
   $("#top").hidden = false; $("#react").hidden = prof || switching || !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
@@ -551,7 +540,7 @@ function draw() {
   fitM();
 }
 setInterval(() => {
-  const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && !(g.kind === "snakes" && (!["roll", "fight"].includes(g.stp) || g.paused)); b.hidden = !on && !SL.uid; if (!on && SL.uid) b.firstChild.style.transform = "scaleX(0)";   // beside the board the line keeps its place, or the board would jump
+  const g = S && S.me && S.game, b = $("#bar"), on = g && g.ends && ["play", "vote"].includes(g.phase) && g.kind !== "tambola" && !(g.kind === "snakes" && (g.stp !== "roll" || g.paused)); b.hidden = !on && !SL.uid; if (!on && SL.uid) b.firstChild.style.transform = "scaleX(0)";   // beside the board the line keeps its place, or the board would jump
  
   if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur))); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
 }, 150);

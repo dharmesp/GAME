@@ -85,48 +85,44 @@ def set_dice(r, **d):   # these dice this turn, then move
     if g["stp"] == "cards": S.sl_walk(r)
     return g["move"]
 def skip(r): clk[0] = max(clk[0], r["game"]["ends"]); [p.update(seen=clk[0]) for p in r["players"].values() if not p.get("gone")]; S.sl_tick(r)
-snap = S.SL_SNAP; S.SL_SNAP = 0; turn0 = S.sl_turn; calm = [True]
+turn0 = S.sl_turn; calm = [True]
 def sl_turn(r):   # no snake waits anywhere, unless a test asks for it
     turn0(r)
     if calm[0]: r["game"]["watch"] = []
 S.sl_turn = sl_turn
 with S.CV:
     r, g = sl_room(4); assert g["n"] == 1 and g["turn"] == 1 and set(g["pos"].values()) == {1} and g["ends"] - clk[0] == 13000 and not any(g["hand"].values())
-    tap = lambda p: S.play(r, r["players"][p], dict(uid=g["uid"] + "-0", do="tapped", turn=g["turn"])); do = lambda p, **k: S.play(r, r["players"][p], dict(uid=g["uid"] + "-0", turn=g["turn"], **k))
+    do = lambda p, **k: S.play(r, r["players"][p], dict(uid=g["uid"] + "-0", turn=g["turn"], **k))
     g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=1, p01=14, p02=1, p03=20)
-    m = set_dice(r, p00=[3], p01=[3], p02=[3], p03=[2]); assert m["p00"] == [1, 4, [3]] and m["p01"] == [14, 17, [3]] and g["pos"]["p01"] == 17 and set(g["fight"]) == {"p00", "p01", "p02"}, "a snake or ladder starts a fight"
-    skip(r); assert g["stp"] == "fight" and tap("p00") == {}, "nobody taps that fast"; clk[0] += 1500; assert tap("p00") == {"ok": 1} and tap("p00") == {} and tap("p03") == {} and g["ends"] - clk[0] > 1000; assert tap("p01") == {"ok": 1}
-    skip(r); assert g["stp"] == "slide" and [g["pos"][p] for p in ("p00", "p01", "p02", "p03")] == [14, 17, 4, 22], "climbed; beat the snake; too slow for the ladder"; assert g["st"]["p01"]["esc"] == 1 and len(g["news"]) == 3
+    m = set_dice(r, p00=[3], p01=[3], p02=[3], p03=[2]); assert m["p00"] == [1, 4, [3]] and m["p01"] == [14, 17, [3]] and g["pos"]["p01"] == 17 and {p: f["up"] for p, f in g["land"].items()} == {"p00": True, "p01": False, "p02": True} and g["ends"] - clk[0] >= 2000 + 3 * S.SL_HOP, "two seconds to look after the last step"; assert S.view(r, "player", r["players"]["p01"], "")["game"]["mine_l"][0] is False and do("p01", do="tapped") != {"ok": 1}, "no tapping"
+    skip(r); assert g["stp"] == "slide" and [g["pos"][p] for p in ("p00", "p01", "p02", "p03")] == [14, 7, 14, 22] and len(g["news"]) == 3 and g["ends"] - clk[0] >= S.SL_SLIDE + 2000, "up, down, up, all together, then two seconds"; assert g["st"]["p01"]["bit"] == 1
     skip(r); assert g["stp"] == "roll" and g["turn"] == 2 and not g["roll"]
-    g["pos"]["p01"] = 14; set_dice(r, p01=[3]); assert g["fight"]["p01"]["need"] == S.SL_DN + 4, "each win makes the next snake harder"; skip(r); skip(r); assert g["pos"]["p01"] == 7 and g["st"]["p01"]["bit"] == 1, "no taps: down the snake"; skip(r)
     # nobody chooses: one roll a turn, and it counts at once
-    g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=10); d = do("p00", do="roll")["dice"]; assert len(d) == 2 and all(1 <= x <= 6 for x in d) and do("p00", do="roll") == {} and g["roll"]["p00"]["d"] == d and do("p00", do="choose", o=1) != {"ok": 1} and do("p00", do="card", c="banana", to="p01") != {"ok": 1}
-    v = S.view(r, "tv", None, "")["game"]; assert v["done"] == ["p00"] and not {"roll", "hand", "mine", "played", "move"} & set(v), "dice and cards stay on the phone until the stars move"
+    g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=10); assert do("p00", do="roll") == {"ok": 1}; d = g["roll"]["p00"]["d"]; assert len(d) == 2 and all(1 <= x <= 6 for x in d) and do("p00", do="roll") == {} and g["roll"]["p00"]["d"] == d and do("p00", do="choose", o=1) != {"ok": 1} and do("p00", do="card", c="banana", to="p01") != {"ok": 1}
+    v = S.view(r, "tv", None, "")["game"]; assert v["done"] == ["p00"] and not {"roll", "hand", "mine", "played", "move", "dice"} & set(v), "no dice before everybody has shaken"
     v = S.view(r, "player", r["players"]["p01"], "")["game"]; assert v["mine"] is None and "move" not in v and v["jumps"] == g["jumps"] and v["gifts"] == g["gifts"] and v["watch"] == g["watch"], "the phone gets the same board"
-    assert S.view(r, "player", r["players"]["p00"], "")["game"]["mine"] == d
-    g["pos"]["p01"] = 89; g["roll"].pop("p01", None); assert len(do("p01", do="roll")["dice"]) == 1, "one dice close to home"
+    v = S.view(r, "player", r["players"]["p00"], "")["game"]; assert v["shook"] and v["mine"] is None and v["played"] is None, "not even on the own phone"
+    g["pos"]["p01"] = 89; g["roll"].pop("p01", None); assert do("p01", do="roll") and len(g["roll"]["p01"]["d"]) == 1, "one dice close to home"
     for p in ("p02", "p03"): do(p, do="roll")
-    assert g["quick"] and g["ends"] - clk[0] <= 900, "everyone rolled: no waiting"
+    assert g["quick"] and g["ends"] - clk[0] <= 500, "everyone rolled: no waiting"
+    skip(r); assert g["stp"] == "dice" and set(S.view(r, "tv", None, "")["game"]["dice"]) == set(g["pos"]) and S.view(r, "player", r["players"]["p00"], "")["game"]["mine"] == d, "all the dice at the same moment"
     # cards go off by themselves with the roll
     S.sl_turn(r); g["pos"].update(p00=40, p01=30, p02=20, p03=97); g["hand"].update(p00=["banana", "swap"], p01=["swap"], p02=["rocket"], p03=["rocket", "shield"]); [do(p, do="roll") for p in ("p02", "p03", "p00")]
     assert g["played"] == {"p02": dict(c="rocket", to=None), "p00": dict(c="banana", to="p03")} and g["hand"]["p00"] == ["swap"] and g["hand"]["p03"] == ["rocket", "shield"], "a banana flies at a star ahead; no rocket so close to 100"
     do("p01", do="roll"); assert g["played"]["p01"] == dict(c="swap", to="p00"), "nobody is hit twice"; g["roll"] = {p: dict(d=[1], t=1) for p in g["pos"]}
     S.sl_move(r); assert g["stp"] == "cards" and g["pos"]["p03"] == 97 and g["hand"]["p03"] == ["rocket"] and g["pos"]["p01"] == 40 and g["pos"]["p00"] == 30 and {n["i"] for n in g["news"]} == {"🔄", "🛡️"}, "the shield stops the banana; places swapped"
-    skip(r); assert g["move"]["p02"] == [20, 26, [1]] and g["fight"]["p02"], "a rocket adds five"
+    skip(r); assert g["move"]["p02"] == [20, 26, [1]] and g["land"]["p02"], "a rocket adds five"
     S.sl_turn(r); g["pos"].update(p00=60, p01=1, p02=1, p03=1); g["hand"].update(p00=["swap", "banana"], p01=[], p02=["swap"], p03=[]); do("p00", do="roll"); assert not g["played"], "nobody ahead to swap with, nobody past the start to hit"; do("p02", do="roll"); assert g["played"]["p02"]["to"] == "p00"
-    S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=60, p01=30, p02=2, p03=2); g["hand"]["p01"] = ["banana"]; S.sl_move(r); assert g["stp"] == "cards" and g["pos"]["p00"] == 57 and len(g["roll"]) == 4, "whoever doesn't shake still plays"
-    S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["hand"]["p02"] = ["shield"]; g["pos"]["p02"] = 25; set_dice(r, p02=[1]); assert "p02" not in g["fight"] and g["pos"]["p02"] == 26 and g["hand"]["p02"] == [], "a shield stops a snake"
+    S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=60, p01=30, p02=2, p03=2); g["hand"]["p01"] = ["banana"]; S.sl_dice(r); assert g["stp"] == "dice"; skip(r); assert g["stp"] == "cards" and g["pos"]["p00"] == 57 and len(g["roll"]) == 4, "whoever doesn't shake still plays"
+    S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["hand"]["p02"] = ["shield"]; g["pos"]["p02"] = 25; set_dice(r, p02=[1]); assert "p02" not in g["land"] and g["pos"]["p02"] == 26 and g["hand"]["p02"] == [], "a shield stops a snake"
     S.sl_turn(r); g["hand"]["p00"] = []; g["pos"]["p00"] = 3; set_dice(r, p00=[2]); assert len(g["hand"]["p00"]) == 1 and g["got"]["p00"] in S.SL_CARDS, "a present gives a card"
-    # a snake snaps at a star beside its head, but not always, and never carries anyone up
-    bites = 0; S.SL_SNAP = snap
-    for _ in range(300): S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); bites += "p00" in g["fight"]
-    assert 20 < bites < 80, bites; S.SL_SNAP = 0
-    for sq, want in ((96, True), (85, False)): S.sl_turn(r); g["watch"] = [[95, sq, 86]]; g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert ("p00" in g["fight"]) == want, "a waiting snake always bites"
-    calm[0] = False; S.sl_turn(r); calm[0] = True; near = S.sl_board(g)[1]; assert len(g["watch"]) == 10 and all(set(w[1:]) <= near[w[0]] and len(w) <= 3 for w in g["watch"]) and S.view(r, "tv", None, "")["game"]["watch"] == g["watch"]
-    S.SL_SNAP = 1; S.sl_turn(r); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert g["fight"]["p00"]["by"] == 95; skip(r); assert S.view(r, "tv", None, "")["game"]["fight"] == {"p00": [False, 95]} == S.view(r, "player", r["players"]["p01"], "")["game"]["fight"]; skip(r); assert g["pos"]["p00"] == 70; S.SL_SNAP = 0; skip(r)
+    # a hunting snake always bites on its red square, and nobody is bitten beside it
+    for sq, want in ((96, True), (85, False)): S.sl_turn(r); g["watch"] = [[95, sq]]; g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert ("p00" in g["land"]) == want
+    S.sl_turn(r); g["watch"] = [[95, 96]]; g["pos"].update(p00=94, p01=2, p02=2, p03=2); set_dice(r, p00=[2], p01=[1], p02=[1], p03=[1]); assert g["land"]["p00"]["by"] == 95 and S.view(r, "tv", None, "")["game"]["land"] == {"p00": [False, 95]} == S.view(r, "player", r["players"]["p01"], "")["game"]["land"]; skip(r); assert g["pos"]["p00"] == 70; skip(r)
+    calm[0] = False; S.sl_turn(r); calm[0] = True; near = S.sl_board(g)[1]; assert len(g["watch"]) == S.SL_HUNT and all(len(w) == 2 and w[1] in near[w[0]] for w in g["watch"]) and S.view(r, "tv", None, "")["game"]["watch"] == g["watch"]
     # joining late, leaving, the finish
     g["fin"].clear(); g["hand"] = {p: [] for p in g["pos"]}; g["pos"].update(p00=94, p01=97, p02=96, p03=11); m = set_dice(r, p01=[5], p02=[2], p00=[6], p03=[6]); assert m["p01"][:2] == [97, 97] and m["p00"][:2] == [94, 100] and g["fin"] == ["p00"], "too many: stay; exactly 100 is home"
-    skip(r); skip(r); skip(r); assert g["stp"] == "roll"
+    [skip(r) for _ in range(2 if g["land"] else 1)]; assert g["stp"] == "roll"
     r["players"]["p99"] = dict(r["players"]["p03"], id="p99", token="99", name="Zz-late", score=0); low = min(g["pos"].values()); S.sl_turn(r); assert g["pos"]["p99"] == low and g["hand"]["p99"] == [], "someone new starts level with the last star"
     r["players"]["p02"].update(gone=True, seen=0); m = set_dice(r, p01=[3]); assert "p02" not in m and "p99" in m and g["fin"] == ["p00", "p01"], "a phone that left waits; the others go on"; at2 = g["pos"]["p02"]
     r["teams"] = [dict(id="t1", name="A", color="#fff", score=0)]; r["players"]["p00"]["team"] = r["players"]["p99"]["team"] = "t1"
@@ -135,10 +131,10 @@ with S.CV:
     raw = json.dumps(S.view(r, "tv", None, "")); assert "Zz-0" in raw; S.ROOMS.pop(r["code"])
     r, g = sl_room(3); g["pos"].update(p00=97, p01=97, p02=5); set_dice(r, p01=[3], p00=[3]); assert g["fin"] == ["p01", "p00"], "together on 100: the faster choice first"; S.ROOMS.pop(r["code"])
     # an unfinished game from an older version starts again on a new board; the points add up only where the host wants that
-    r, g = sl_room(2); g["pos"]["p00"] = 55; r["players"]["p00"]["score"] = 70; r["fresh"] = False; old = g["uid"]; S.sl_upgrade(r); assert r["game"] is g, "today's games go on as they were"; g["roll"] = {"p00": dict(two=[1, 2], o=None)}; S.sl_upgrade(r); assert r["game"] is g and not g["roll"]
-    [g.pop(k) for k in ("watch", "jumps", "gifts", "hand", "played", "fight")]; S.sl_upgrade(r); g = r["game"]; assert g["uid"] != old and g["phase"] == "play" and g["stp"] == "roll" and set(g["pos"].values()) == {1} and len(g["jumps"]) == 18 and r["players"]["p00"]["score"] == 70
+    r, g = sl_room(2); g["pos"]["p00"] = 55; r["players"]["p00"]["score"] = 70; r["fresh"] = False; old = g["uid"]; S.sl_upgrade(r); assert r["game"] is g, "today's games go on as they were"; g["roll"] = {"p00": dict(two=[1, 2], o=None)}; S.sl_upgrade(r); assert r["game"] is g and not g["roll"]; g.pop("land"); g["stp"] = "fight"; S.sl_upgrade(r); S.sl_tick(r); assert g["stp"] == "roll", "a game saved in the middle of a fight goes on"
+    [g.pop(k) for k in ("watch", "jumps", "gifts", "hand", "played", "land")]; S.sl_upgrade(r); g = r["game"]; assert g["uid"] != old and g["phase"] == "play" and g["stp"] == "roll" and set(g["pos"].values()) == {1} and len(g["jumps"]) == 18 and r["players"]["p00"]["score"] == 70
     assert S.view(r, "tv", None, "")["app"] == S.APP_V and "app" not in S.view(r, "admin", None, ""); [skip(r) for _ in range(9)]; S.ROOMS.pop(r["code"])
-    S.SL_SNAP = snap; calm[0] = False
+    calm[0] = False
     for n in (1, 2, 5, 12, 30):
         ts = []
         for _ in range(12):
@@ -200,11 +196,11 @@ try:
             if g["phase"] == "play" and gid == "snakes":
                 s = [st(t) for t in T]; turn = g["turn"]; assert g["stp"] == "roll" and "move" not in g and "roll" not in g, "no dice before the stars move"
                 assert pl(T[0], "roll", s[0], turn=turn + 1) == {} and st(T[0])["game"]["mine"] is None, "an old or future turn never counts"
-                r1 = pl(T[0], "roll", s[0], turn=turn)["dice"]; mine = st(T[0])["game"]["mine"]; assert len(r1) == 2 and pl(T[0], "roll", s[0], turn=turn) == {} and mine == r1, "one roll a turn"
+                assert pl(T[0], "roll", s[0], turn=turn) == {"ok": 1}; mine = st(T[0])["game"]; assert mine["shook"] and pl(T[0], "roll", s[0], turn=turn) == {} and mine["mine"] is None, "one roll a turn"
                 A("pause"); assert "Paused" in pl(T[1], "roll", s[1], turn=turn)["msg"]; A("pause")
-                for j in (1, 2, 3): assert pl(T[j], "roll", s[j], turn=turn)["dice"]
+                for j in (1, 2, 3): assert pl(T[j], "roll", s[j], turn=turn)["ok"]
                 w = st(); assert w["game"]["ends"] - w["now"] <= 1300 and len(w["game"]["done"]) == 4, "everyone rolled: no waiting"
-                time.sleep(1.4); w = st()["game"]; assert w["stp"] == "move" and len(w["move"]) == 4 and st(T[0])["game"]["move"] == w["move"], "all move together, on the TV and the phones"
+                time.sleep(.9); w = st()["game"]; assert w["stp"] == "dice" and len(w["dice"]) == 4 and w["dice"] == st(T[1])["game"]["dice"]; time.sleep(1.9); w = st()["game"]; assert w["stp"] == "move" and len(w["move"]) == 4 and st(T[0])["game"]["move"] == w["move"], "all move together, on the TV and the phones"
                 A("next")
             elif g["phase"] == "play" and gid != "tambola":
                 for v in (tv, st(T[0])): assert "a" not in v["game"] and "note" not in v["game"], "answer leaked"

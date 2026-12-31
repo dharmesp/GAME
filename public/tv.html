@@ -615,21 +615,21 @@ function slTone(up) {
 const slHiss = () => { for (let i = 0; i < 7; i++) tone(2600 + Math.random() * 1800, i * .05, .09, "sawtooth", .035); tone(110, 0, .35, "sawtooth", .12) };
 function slSide(s, g, settled) {   // the panel beside the board; its order changes only after the stars have moved
   const root = $("#stage .sl"); if (!root || !g || g.kind !== "snakes" || !g.pos) return;
-  const roll = g.stp === "roll", rd = new Set(roll ? g.done : []), ps = s.players.filter(p => g.pos[p.id] != null), can = ps.filter(p => p.on && g.pos[p.id] < 100), fn = Object.keys(g.fight || {}).length;
-  const c = $(".slc", root), [ic, big, small] = g.paused ? ["⏸️", "Paused", ""] : roll ? ["📱", "Shake your phone!", ` · ${rd.size} of ${rd.size + can.filter(p => !rd.has(p.id)).length} ready`] : g.stp === "cards" ? ["🃏", "Look out!", ""] : g.stp === "fight" ? ["👆", "Tap! Tap! Tap!", ` · ${g.done.length} of ${fn} made it`] : g.stp === "slide" ? ["😮", "Who made it?", ""] : ["🎲", "Off they go!", ""];
-  c.classList.toggle("rl", (roll || g.stp === "fight") && !g.paused); zone(c, `<i>${ic}</i><div><b>${big}</b><small>Turn ${g.turn}${small}</small></div><u></u>`);
+  const roll = g.stp === "roll", rd = new Set(roll ? g.done : []), ps = s.players.filter(p => g.pos[p.id] != null), can = ps.filter(p => p.on && g.pos[p.id] < 100);
+  const c = $(".slc", root), hurt = Object.values(g.land || {}), [ic, big, small] = g.paused ? ["⏸️", "Paused", ""] : roll ? ["📱", "Shake your phone!", ` · ${rd.size} of ${rd.size + can.filter(p => !rd.has(p.id)).length} ready`] : g.stp === "dice" ? ["🎲", "All the dice!", ""] : g.stp === "cards" ? ["🃏", "Look out!", ""] : g.stp === "slide" ? ["😮", "Up and down!", ""] : settled && hurt.length ? [hurt.some(x => !x[0]) ? "🐍" : "🪜", hurt.some(x => !x[0]) ? "Uh-oh…" : "A ladder!", ""] : ["👣", "Off they go!", ""];
+  c.classList.toggle("rl", roll && !g.paused); zone(c, `<i>${ic}</i><div><b>${big}</b><small>Turn ${g.turn}${small}</small></div><u></u>`);
   const most = ps.length > 16 ? 2 : 3, who = h => h.i === "🔄" ? `${starName(h.id)} ⇄ ${starName(h.by)}` : h.by ? `${starName(h.id)} · from ${starName(h.by)}` : starName(h.id);
   if (settled) SL.news = g.news.slice(0, most).map((h, i) => `<p class="${h.up ? "u" : "d"}" style="animation-delay:${i * .15}s">${F(h.id, "2.6rem")}<span>${esc(h.t)}<small>${who(h)}</small></span><b>${h.i} ${h.n}</b></p>`).join("") + (g.news.length > most ? `<em>and ${g.news.length - most} more</em>` : "");
-  zone($(".sln", root), SL.news || `<p class="u"><span>🎁 Land on a present<small>and a surprise card plays for you</small></span></p><p><span>🐍 Red squares<small>A snake is waiting there! Tap fast to get away</small></span></p>`);
+  zone($(".sln", root), SL.news || `<p class="u"><span>🎁 Land on a present<small>and a surprise card plays for you</small></span></p><p><span>🐍 Red squares<small>A snake is waiting there and always bites</small></span></p>`);
   const f = id => { const i = g.fin.indexOf(id); return i < 0 || (SL.at[id] || 0) < 100 ? 99 : i }, L = [...ps].sort((a, b) => f(a.id) - f(b.id) || (SL.at[b.id] || 0) - (SL.at[a.id] || 0) || (a.id < b.id ? -1 : 1)), n = L.length, cols = n <= 6 ? 1 : n <= 16 ? 2 : 3, rw = Math.ceil(n / cols), box = $(".sll", root), fz = [1.9, 1.4, 1.05][cols - 1];
   box.style.setProperty("--rw", Math.max(1, rw)); box.style.setProperty("--fs", fz + "rem");
-  zone(box, L.map(p => `<div class="${rd.has(p.id) ? "rd" : ""}${p.on ? "" : " off"}">${F(p.id, fz * 1.65 + "rem")}<span>${starName(p.id)}</span><b>${f(p.id) < 99 ? ["🥇", "🥈", "🥉"][f(p.id)] || "🏠" : SL.at[p.id] || 1}</b></div>`).join(""));
+  zone(box, L.map(p => `<div class="${rd.has(p.id) ? "rd" : ""}${p.on ? "" : " off"}">${F(p.id, fz * 1.65 + "rem")}<span>${starName(p.id)}</span><b>${g.dice && g.dice[p.id] ? "🎲 " + g.dice[p.id].reduce((a, b) => a + b) : f(p.id) < 99 ? ["🥇", "🥈", "🥉"][f(p.id)] || "🏠" : SL.at[p.id] || 1}</b></div>`).join(""));
 }
 /* What the board in snakes.js needs from this page */
 const SLH = { root: () => $("#stage .sl"), face: id => F(id, "var(--k)"), me: null, side: slSide,
-  snd: { hop: i => tone(520 + i * 35, 0, .06, "triangle", .12), home: () => { sfx.win(); confetti(120) }, slide: up => slTone(up), gulp: () => { tone(190, 0, .09, "square", .2); tone(120, .07, .12, "square", .2) }, burp: () => glide([160, 420, 240], 0, .25, "sine", .25), cards: () => glide([300, 1400, 200], 0, .5, "sine", .2), hiss: slHiss, turn: () => sfx.up() } };
+  snd: { hop: i => tone(520 + i * 35, 0, .06, "triangle", .12), home: () => { sfx.win(); confetti(120) }, slide: up => slTone(up), gulp: () => { tone(190, 0, .09, "square", .2); tone(120, .07, .12, "square", .2) }, burp: () => glide([160, 420, 240], 0, .25, "sine", .25), dice: () => { for (let i = 0; i < 9; i++) tone(500 + Math.random() * 700, i * .07 + i * i * .004, .04, "square", .09) }, cards: () => glide([300, 1400, 200], 0, .5, "sine", .2), hiss: slHiss, turn: () => sfx.up() } };
 let slSec = -1; setInterval(() => {
-  const u = $("#stage .slc u"), g = S && S.game; if (!u) return; const n = g && ["roll", "fight"].includes(g.stp) && !g.paused && g.ends ? Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)) : "";
+  const u = $("#stage .slc u"), g = S && S.game; if (!u) return; const n = g && g.stp === "roll" && !g.paused && g.ends ? Math.max(0, Math.ceil((g.ends - serverNow()) / 1000)) : "";
   if (u.textContent !== String(n)) { u.textContent = n; u.className = n !== "" && n <= 3 ? "hot" : ""; if (n && n <= 3 && n !== slSec) sfx.tick(); slSec = n }
 }, 100);
 /* ---- lobby sneak peeks: a small window opens out of each game card in turn and plays a made-up sample round.
@@ -656,7 +656,7 @@ const DEMO = {
   charades: { k: "act", how: "🎭 Act out a film, an animal, a job or a cartoon, no talking · everyone else guesses" },
   antakshari: { k: "buzz", q: "Sing a song that starts with", big: "म", a: "sung it!", how: "🎤 Hit BUZZ first · then sing a song starting with that letter" },
   tambola: { k: "tambola", how: "🎱 Numbers are called aloud · tap them on your phone ticket · claim prizes" },
-  snakes: { k: "snakes", how: "📱 Shake to roll · the same board is on your phone · tap fast to beat the snakes · land exactly on 100" }
+  snakes: { k: "snakes", how: "📱 Shake to roll · everyone moves together · watch out for the red squares · land exactly on 100" }
 };
 function pkBody(d) {
   const P = (t, at) => `<div class="pk-pts" style="animation-delay:${at || 4.9}s!important">${t}</div>`;
