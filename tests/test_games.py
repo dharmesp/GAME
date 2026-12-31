@@ -62,6 +62,37 @@ with S.CV:
 assert S.kind(vr["game"]) == "choice" and len(S.item(vr["game"])["opts"]) == 4 and S.item(vr["game"])["a"] in S.item(vr["game"])["opts"], "emoji shows four choices"
 S.SET.update(google_key="", tts=True); S.ROOMS.pop(vr["code"])
 print("ok voice and reading phase")
+# rooms look after themselves: phones that are away leave, come back with their points, and an empty game stops
+rn = S.now; ck = [rn()]; S.now = lambda: ck[0]; S.BOOT = 0
+def pl(r, i, **k): p = r["players"][f"q{i}"] = dict(id=f"q{i}", token=f"t{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=ck[0], fifty=True); p.update(k); return p
+def late(r, ms, *on):
+    ck[0] += ms
+    for p in on: r["players"][p]["seen"] = ck[0]
+    S.tidy(r)
+with S.CV:
+    r = S.new_room("Tidy"); a, b, c = (pl(r, i) for i in range(3)); S.start_game(r, "kbc", None, 5); S.advance(r); S.advance(r); a["score"] = 70; g = r["game"]
+    late(r, 299000, "q1", "q2"); assert len(r["players"]) == 3; late(r, 2000, "q1", "q2"); assert set(r["players"]) == {"q1", "q2"} and r["game"] is g and S.view(r, "admin", None, "")["away"] == 1 and "Zz-0" not in json.dumps(S.view(r, "tv", None, ""))
+    assert S.by_token(r, "nope") is None and S.by_token(r, None) is None and S.by_token(r, "t0") is a and a["score"] == 70 and not r["away"] and "newstar" not in a, "back with the points"
+    a["seen"] -= 400000; late(r, 1000, "q1", "q2"); av = a["av"]; pl(r, 7, av=av); a["team"] = "old"; S.by_token(r, "t0"); assert a["av"] != av and len({p["av"] for p in r["players"].values()}) == 4 and a["team"] is None and S.view(r, "player", a, "")["me"]["newstar"], "somebody else has the star now"
+    late(r, 301000); assert r["game"] is None and not r["players"] and len(r["away"]) == 4 and r["queue"][0] == dict(id="kbc", pack=None, n=5), "nobody left: back to the lobby, the game waits in the line-up"
+    S.start_game(r, "kbc", None, 3); assert a["score"] == 0, "a new game starts everyone from 0, also who is away"; S.tidy(r); late(r, 299000); assert r["game"]; late(r, 2000); assert r["game"] is None, "a game with no phones at all stops too"
+    # a break doesn't start a game for nobody; paused games and the finale wait longer; the winners stay together
+    r["queue"] = [dict(id="kbc", pack=None, n=3)]; pl(r, 1); r["brk"] = 600000; S.start_rest(r); late(r, 301000); assert r["rest"] is None and r["game"] is None and len(r["queue"]) == 1
+    r["queue"] = []; pl(r, 1); pl(r, 2); S.start_game(r, "tambola", None, 1); S.advance(r); r["game"]["paused"] = True; late(r, 1200000); assert r["game"] and len(r["players"]) == 2; late(r, 700000); assert r["game"] is None and r["queue"][0]["id"] == "tambola"
+    r["queue"] = []; r["away"] = {}; x = pl(r, 1, score=5); pl(r, 2); S.start_game(r, "kbc", None, 1); S.end_game(r); late(r, 400000, "q2"); assert len(r["players"]) == 2, "the podium stays whole"; late(r, 301000); assert r["game"] is None and not r["players"]
+    x["score"] = 5; S.admin(r, {"do": "set", "finale": True}); assert set(r["players"]) == {"q1"} and r["finale"]; S.tidy(r); assert r["players"] and r["finale"], "scorers are in the finale with the phone in a pocket"; late(r, 1900000); assert not r["finale"] and not r["players"]
+    # players start the games
+    r["away"] = {}; r["brk"] = 0; r["auto"] = False; a, b = pl(r, 0), pl(r, 1); go = lambda p, gid: S.play(r, p, {"do": "go", "game": gid}); L = S.can_start(r)["games"]; assert "kbc" in L and "snakes" in L and not {"antakshari", "puran", "whoami"} & set(L)
+    assert "needs 3" in go(a, "bluff")["msg"] and "msg" in go(a, "puran") and "msg" in go(a, None) and r["game"] is None
+    assert go(a, "kbc") == {"ok": 1} and r["game"]["by"] == "q0" and r["game"]["ends"], "runs by itself, autopilot off"; g = r["game"]; assert go(b, "emoji") == {"msg": ""} and r["game"] is g and S.view(r, "player", b, "")["go"] is None and S.view(r, "tv", None, "")["game"]["by"] == "q0"
+    for _ in range(200):
+        if g["phase"] == "end": break
+        assert g["ends"], g["phase"]; S.advance(r)
+    assert g["phase"] == "end" and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; r["queue"] = [dict(id="emoji", pack=None, n=2), dict(id="kbc", pack=None, n=2)]
+    assert S.can_start(r) == dict(next="emoji", pack=None) and "changed" in go(a, "kbc")["msg"] and go(a, "emoji") == {"ok": 1} and r["game"]["id"] == "emoji" and len(r["queue"]) == 1
+    r["game"] = None; r["queue"] = [dict(id="antakshari", pack=None, n=2)]; assert "host" in go(a, "antakshari")["msg"] and r["game"] is None
+    r["queue"] = []; S.admin(r, {"do": "set", "pstart": False}); assert S.can_start(r) is None and "host starts" in go(a, "kbc")["msg"] and "pstart" in S.HOST_SET; S.ROOMS.pop(r["code"])
+S.now = rn; S.BOOT = rn(); print("ok rooms look after themselves, players start games")
 # snakes and ladders: the board, the rules, whole games with a pretend clock
 OLD = [[a, b, w] for a, (b, w) in {**S.LADDERS, **S.SNAKES}.items()]; GIFTS = [5, 12, 19, 24, 33, 38, 45, 53, 59, 62, 68, 75, 82, 89, 93]; boards = [S.sl_deal() for _ in range(300)]
 for jumps, gifts in boards:   # every game has its own board, and every board is a fair one

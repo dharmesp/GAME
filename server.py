@@ -792,7 +792,7 @@ def ded_who(code, tok):
     r = ROOMS.get(str(code or "").upper())
     if not r: raise Oops("This room is closed.")
     if expired(r): raise Oops(EXPIRED)
-    p = next((p for p in r["players"].values() if tok and p["token"] == tok), None)
+    p = by_token(r, tok)
     if not p: raise Oops("Please join again.")
     return r, p
 def dlog(r, msg):
@@ -1332,6 +1332,75 @@ def set_pin(new):
 def touch(r): r["v"] = max(now(), r["v"] + 1); DIRTY[0] = True; CV.notify_all()
 def online(p): return now() - p["seen"] < 45000
 def active(r): return [p for p in r["players"].values() if online(p)]
+# ---------------------------------------------------------------- rooms look after themselves
+"""A phone that is off or away for 5 minutes leaves the room by itself. The player is only put aside (r["away"]): the same phone
+   coming back is in again with its name, star and points. With nobody left the game stops and the TV goes back to its lobby."""
+AWAY = int(float(os.environ.get("AWAY_SECS") or 300) * 1000); BOOT = now()   # after a restart every phone gets the full time again
+QUIET = {}   # room -> (game, since when nobody is in the room)
+def folk(r): return [*r["players"].values(), *r.get("away", {}).values()]
+def comeback(r, p):
+    """The phone of somebody who was away is back. If the star was taken meanwhile, another free one."""
+    r["away"].pop(p["id"], None); used = {x["av"] for x in r["players"].values()}
+    if p["av"] in used:
+        free = [a["id"] for a in load_avatars() if a["id"] not in used]
+        if free: p.update(av=random.choice(free), newstar=now())
+    if p["team"] not in [t["id"] for t in r["teams"]]: p["team"] = None
+    r["players"][p["id"]] = p; touch(r); return p
+def by_token(r, tok):
+    if not tok: return None
+    p = next((p for p in r["players"].values() if p["token"] == tok), None)
+    if p: return p
+    p = next((p for p in r.get("away", {}).values() if p["token"] == tok), None); return p and comeback(r, p)
+def tidy(r):
+    """Called all the time: who has been away too long leaves, and a game nobody plays any more stops."""
+    n, g, c = now(), r["game"], r["code"]; idle = lambda p: n - max(p["seen"], BOOT); ps = list(r["players"].values())
+    slow = AWAY * 6 if r["finale"] or g and g.get("paused") else AWAY if g and g["phase"] == "end" else 0   # the winners stay on the TV together, and a host's pause is respected
+    if not slow or all(idle(p) > slow for p in ps):
+        for p in ps:
+            if idle(p) > max(AWAY, slow):
+                A = r.setdefault("away", {}); A[p["id"]] = r["players"].pop(p["id"]); touch(r)
+                for k in [k for k, x in A.items() if n - x["seen"] > 7 * 86400000] + list(A)[:-200]: A.pop(k, None)
+    if r["players"] or not (g or r.get("rest") or r["finale"]): QUIET.pop(c, None); return
+    if ps: t0 = 0   # the last ones have just been put aside: they were gone long enough
+    else:   # everybody logged out, or a host is trying a game with no phones
+        k = (g or {}).get("uid"); t0 = QUIET.setdefault(c, (k, n))
+        if t0[0] != k: t0 = QUIET[c] = (k, n)
+        t0 = t0[1]
+    if n - t0 <= max(AWAY, slow): return
+    QUIET.pop(c, None)
+    if g and g["phase"] not in ("end", "error"):   # what wasn't played yet goes back to the front of the line-up
+        whole = g["kind"] in ("tambola", "snakes"); left = g["n"] if whole or g["i"] < 0 else g["n"] - g["i"]
+        if whole or left > 1: r["queue"].insert(0, dict(id=g["id"], pack=g["pack"] if packs_of(packs_cached(G[g["id"]]), g["pack"]) else None, n=g.get("want") if g["phase"] == "loading" else left))
+    r.update(game=None, rest=None, finale=False); print("nobody left in", c + ": back to the lobby", flush=True); touch(r)
+
+HOSTED = ("antakshari", "puran", "whoami")   # a host adds or starts these: the buzzer needs a judge, the other two are never offered on their own
+def can_start(r):
+    """What a player may start from the phone now: the next lined-up game, or any game while nothing is lined up. None: a game is on, or the next one starts by itself."""
+    g = r["game"]
+    if not r.get("pstart", True) or r["finale"] or r.get("rest") or g and (g["phase"] not in ("end", "error") or g["phase"] == "end" and g.get("ends")): return None
+    judge = lambda d: d["id"] == "antakshari" or r["buzz"] and d["kind"] == "type"   # somebody has to say who was right
+    q = next((x for x in r["queue"] if x["id"] in G), None)
+    if q: return dict(next=q["id"], pack=q.get("pack"), **({"host": 1} if judge(G[q["id"]]) else {}))
+    return dict(games=[d["id"] for d in GAMES if cust_game(r, d["id"]) == d["id"] and d["id"] not in HOSTED and not judge(d)])
+def player_start(r, p, b):
+    c = can_start(r); g = r["game"]
+    if not c: return {"msg": "" if g and g["phase"] not in ("end", "error") else "The next game starts by itself." if g or r.get("rest") else "The host starts the games in this room."}
+    if g and g["phase"] == "end" and now() - g.get("t_end", 0) < 8000: return {"msg": "Let the winners have their moment…"}
+    gid = c.get("next") or b.get("game")
+    if c.get("host"): return {"msg": "This game needs the host to start it."}
+    if gid not in (c.get("games") or [gid]) or gid not in G or c.get("next") and b.get("game") != gid: return {"msg": "The line-up just changed. Look again."}
+    need = G[gid].get("min", 1)
+    if len(active(r)) < need: return {"msg": f"This game needs {need} players. Ask someone to join!"}
+    if c.get("next"): advance(r)
+    else:
+        L = left_info(r).get(gid)
+        if L and (L["left"] if L.get("mix") is None else L["mix"]) < 1: return {"msg": "All its questions have been played here. Pick another game."}
+        start_game(r, gid, None, min(G[gid]["n"], max_rounds(r, gid, None)))
+    g = r["game"]
+    if not g: return {"msg": "That one can't start now. Pick another game."}
+    g.update(self=True, by=p["id"])   # it runs by itself to the end, also with autopilot off: the host may not be there
+    if g["phase"] == "intro" and not g["ends"]: set_intro_timer(r, g)
+    touch(r); return {"ok": 1}
 def live(r, ev):
     L = LIVE.setdefault(r["code"], []); LIVE_N[0] = ev["n"] = max(LIVE_N[0] + 1, now()); ev["at"] = now()   # numbers only go up, also after an undo took pieces away, or the TV would skip the next one
     if ev["t"] == "clear": L.clear()
@@ -1350,7 +1419,7 @@ def new_room(name):
    The customer logs in at /host with email + code and can only do what HOST_DO lists, in that room, until it expires."""
 HOST_DO = {"start", "queue", "queuemany", "unqueue", "queueall", "move", "clearq", "qn", "qpack", "reuse", "reuseall", "next", "stop", "replay", "hint", "time", "pause",
            "judge", "points", "kick", "addteam", "delteam", "team", "shuffle", "zero", "dskip", "ddel", "dclear", "set", "resetevent", "again", "rest"}
-HOST_SET = {"finale", "xnames", "brk"}   # everything else under "set" is the owner's
+HOST_SET = {"finale", "xnames", "brk", "pstart"}   # everything else under "set" is the owner's
 EXPIRED = "This room has expired. Ask your organiser if you need more time."
 ONLINE = bool(os.environ.get("FLY_APP_NAME") or os.environ.get("PUBLIC_URL"))   # on the internet, not just the home Wi-Fi
 class Tries:
@@ -1607,7 +1676,7 @@ def rest_pause(r, on):
     if on: x["left"] = max(1000, x["ends"] - now())
     else: x["ends"] = now() + x["left"]; x["left"] = None
     touch(r)
-def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] else None
+def set_intro_timer(r, g): g["ends"] = now() + 9000 if r["auto"] or g.get("self") else None
 def kind(g): return g["items"][g["i"]].get("kind") or g["kind"] if 0 <= g["i"] < len(g["items"]) else g["kind"]
 def item(g): return g["items"][g["i"]]
 def secs(r, s): return int(s * 1000 * r["pace"])
@@ -1646,7 +1715,7 @@ def play_again(r, b):
             left = max_rounds(r, x["id"], x["pack"])
         out.append(dict(x, n=min(x["n"], left)))
     if not out: raise Oops("Every question here has been played.")
-    for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
+    for x in [*folk(r), *r["teams"]]: x["score"] = 0
     r["finale"] = False
     if b.get("all"): r.update(game=None, rest=None, queue=out + r["queue"], played=[]); touch(r)
     else:
@@ -1659,8 +1728,8 @@ def begin_game(r, gid, pack, n):
     d = G[gid]; n = max(1, min(30, int(n or d["n"]))); r["finale"] = False
     g = dict(id=gid, uid=secrets.token_hex(4), kind=d["kind"], pack=pack or "Mix", i=-1, phase="intro", ends=None, items=[], n=n, game_score={})
     if r.get("fresh", True):   # every game starts everyone from 0 (the last game's final scores were already shown)
-        for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
-    for p in r["players"].values(): p["fifty"] = True
+        for x in [*folk(r), *r["teams"]]: x["score"] = 0
+    for p in folk(r): p["fifty"] = True
     r["game"] = g; packs = load_packs(d)
     own = packs_of(packs, pack); pool = [x for k in own for x in packs[k]] or [x for v in packs.values() for x in v]
     if gid in SONGY and not any(packs[k] for k in own): pool = [x for k, v in packs.items() if k.startswith("Bollywood") for x in v] or [x for v in packs.values() for x in v]  # default: Hindi songs only
@@ -1860,7 +1929,7 @@ def reveal(r):
     if acting(g) and g["order"]: award(r, g["actor"], min(P, r5(P * (.3 + .3 * len(g["order"])))))
     for t in r["teams"]: t["score"] += max([g["gain"].get(p["id"], 0) for p in r["players"].values() if p["team"] == t["id"]], default=0)
     tally_stats(r, g, k)
-    g["phase"] = "reveal"; g["ends"] = now() + reveal_ms(k) if r["auto"] or g.get("allin") else None; touch(r)
+    g["phase"] = "reveal"; g["ends"] = now() + reveal_ms(k) if r["auto"] or g.get("self") or g.get("allin") else None; touch(r)
 
 def tally_stats(r, g, k):
     """Per-game numbers for the streak badges and the end-of-game awards."""
@@ -2130,6 +2199,7 @@ def play(r, p, b):
     if do == "react":
         if str(b.get("e")) in "👏😂🔥❤️😱🍅" and now() - p.get("rt", 0) > 350: p["rt"] = now(); live(r, {"t": "react", "e": b["e"], "id": p["id"]})
         return {}
+    if do == "go": return player_start(r, p, b)
     if do == "team":
         if b.get("team") in [t["id"] for t in r["teams"]]: p["team"] = b["team"]; touch(r)
         return {}
@@ -2322,8 +2392,11 @@ def admin(r, b):
         if "ded_on" in b:
             r["ded_on"] = bool(b["ded_on"])
             if not r["ded_on"]: r["dnow"] = None
-        for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale", "geo"):
+        for k in ("auto", "bgm", "voice", "fresh", "first_only", "buzz", "finale", "geo", "pstart"):
             if k in b: r[k] = bool(b[k])
+        if b.get("finale"):   # everybody who scored tonight is in the grand finale, also with the phone already in a pocket
+            for p in list(r.get("away", {}).values()):
+                if p["score"] > 0 and now() - p["seen"] < 6 * 3600000: comeback(r, p)
         if isinstance(b.get("brk"), (int, float)) and 0 <= b["brk"] <= 60:   # minutes between two games, 0 for none; a break that is on now stays as it is
             r["brk"] = int(b["brk"] * 60000)
             if g and g["phase"] == "end" and r["queue"]:
@@ -2338,10 +2411,10 @@ def admin(r, b):
         if b.get("auto") is False and g and (g["phase"] in ("intro", "reveal") or g["phase"] == "end" and not r.get("brk")): g["ends"] = None
     elif do == "again": play_again(r, b)
     elif do == "resetevent":   # after trying things out: no test guests or scores, every question fresh; teams and line-up stay
-        r.update(game=None, rest=None, players={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False); r.pop("dhold", None)
+        r.update(game=None, rest=None, players={}, away={}, used={}, played=[], ded=[], dfwd=[], dhist=[], dnow=None, finale=False); r.pop("dhold", None)
         for t in r["teams"]: t["score"] = 0
     elif do == "zero":
-        for x in [*r["players"].values(), *r["teams"]]: x["score"] = 0
+        for x in [*folk(r), *r["teams"]]: x["score"] = 0
     elif do == "close": del ROOMS[r["code"]]; LIVE.pop(r["code"], None)
     touch(r); return {}
 
@@ -2358,9 +2431,11 @@ def view(r, role, me, base):
     if r.get("rest") and not g and q: x = r["rest"]; s["rest"] = dict(ends=x["ends"], left=x.get("left"), **{k: G[q["id"]].get(k) for k in ("id", "icon", "name", "en")})
     if r.get("cust"): s["exp"] = r["cust"]["exp"]
     if role != "admin": s["app"] = APP_V   # open TVs and phones load themselves again after an update
-    s["clips"] = clips_on(r); s["geo"] = r.get("geo", True)
+    s["pstart"] = r.get("pstart", True); s["clips"] = clips_on(r); s["geo"] = r.get("geo", True)
+    if role != "admin": s["go"] = can_start(r)
+    if role == "tv": w = {d.get("pid") for d in [*r.get("ded", []), r.get("dnow") or {}, r.get("dhold") or {}]}; s["gone"] = [dict(id=p["id"], av=p["av"]) for p in r.get("away", {}).values() if p["id"] in w]   # the star of a song whose sender left
     if role == "admin":
-        s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
+        s["away"] = len(r.get("away", {})); s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; s["mlists"] = bgm.names()
         s["mfiles"] = music_urls(r.get("music", "xmas"))   # for the admin's preview
     s["ded"] = ded_view(r, role)
@@ -2368,12 +2443,13 @@ def view(r, role, me, base):
     line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
     if role == "tv" and not g: s["lined"] = bool(line); s["games"] = [dict(id=x["id"], en=x.get("en"), icon=x["icon"], name=x["name"], tag=x.get("tag", "")) for x in tonight]
     if role == "tv" and SET["wifi_ssid"] and not r.get("cust") and not ONLINE: s["wifi"] = dict(ssid=SET["wifi_ssid"], pw=SET["wifi_pass"])
-    if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True))
+    if me: s["me"] = dict(id=me["id"], name=me["name"], av=me["av"], team=me["team"], score=me["score"], fifty=me.get("fifty", True), **({"newstar": me["newstar"]} if now() - me.get("newstar", 0) < 30000 else {}))
     if not g: return s
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
     o = s["game"] = dict(id=g["id"], en=d.get("en"), name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
                          uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), pts=g.get("pts"), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
     if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
+    if g.get("by") and ph in ("intro", "loading"): o["by"] = g["by"]
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"
     actor = acting(g) and pid == g["actor"]
@@ -2448,6 +2524,8 @@ def ticker():
                     if r["game"] or r.get("dnow") or not r["cust"].get("shut"): r["game"] = r["dnow"] = r["rest"] = None; r["cust"]["shut"] = True; touch(r)
                     continue
                 if r.get("cust"): r["cust"]["shut"] = False
+                try: tidy(r)
+                except Exception as e: print("tidy:", r["code"], repr(e))
                 on = tuple(p["id"] for p in active(r))
                 if seen_on.get(r["code"]) != on: seen_on[r["code"]] = on; touch(r)
                 g = r["game"]
@@ -2671,7 +2749,7 @@ class H(BaseHTTPRequestHandler):
                         n = int(q.get("n", 0)); ev = [e for e in LIVE.get(r["code"], []) if e["n"] > n]
                         if ev or time.time() >= end: return_code = 200, dict(now=now(), ev=ev); break
                     else:
-                        me = next((p for p in r["players"].values() if q.get("token") and p["token"] == q["token"]), None)
+                        me = by_token(r, q.get("token"))
                         if q.get("token") and not me: return_code = 200, dict(left=1, v=0); break
                         if me: me["seen"] = now()
                         saw(self.who(), "phone" if me else "host" if host else "admin" if admin_role else "tv" if q.get("tv") else "phone", r["code"], me["id"] if me else q.get("tv", ""))
@@ -2752,18 +2830,19 @@ class H(BaseHTTPRequestHandler):
                     dev = self.device() or secrets.token_urlsafe(18); p.update(dev=dev, ip=self.ip())
                     r["players"][p["id"]] = p; touch(r); out = {"token": p["token"], "id": p["id"]}; cookie = dev
                 elif a == "/api/resume":   # a phone opening the room: same player as before? (its saved token, else this phone's cookie, else its Wi-Fi address)
-                    dev, ip, ps = self.device(), self.ip(), list(r["players"].values())
+                    dev, ip, ps = self.device(), self.ip(), folk(r)
                     p = next((p for p in ps if b.get("token") and p["token"] == b["token"]), None) \
                         or next((p for p in ps if dev and p.get("dev") == dev), None)
                     if not p and ip:
                         same = [p for p in ps if p.get("ip") == ip]
                         if len(same) == 1: p = same[0]   # only when exactly one player came from this address
                     if p:
+                        if p["id"] in r.get("away", {}): comeback(r, p)
                         dev = p.get("dev") or dev or secrets.token_urlsafe(18); p.update(dev=dev, ip=ip or p.get("ip"), seen=now()); touch(r)
                         out = {"token": p["token"], "id": p["id"], "name": p["name"], "back": p["token"] != b.get("token")}; cookie = dev
                     else: out = {}
                 elif a == "/api/play":
-                    p = next((p for p in r["players"].values() if b.get("token") and p["token"] == b["token"]), None)
+                    p = by_token(r, b.get("token"))
                     if not p: raise Oops("Please join again.")
                     out = play(r, p, b)
                 else: raise Oops("Unknown request")

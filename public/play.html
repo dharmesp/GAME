@@ -181,6 +181,7 @@ html.dk .sc-g button.on{background:var(--ok);border-color:var(--okd)}html.dk .sc
 .lbl{display:grid;gap:.15rem}.lbr{display:grid;grid-template-columns:2rem 2.2rem minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.35rem .7rem;border-radius:14px}.lbr:nth-child(even){background:#8080801a}.lbr.me{background:#ff5c9326;box-shadow:inset 0 0 0 2px #ff5c93}.lbr.off .face{opacity:.4}.lbr>b:first-child{text-align:center;color:var(--dim)}.lbr>b:last-child{font-size:1.1rem;font-variant-numeric:tabular-nums}.lbr span.w{min-width:0;line-height:1.15;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr small{display:block;color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .lbt{display:flex;flex-wrap:wrap;gap:.4rem}.lbt span{border-radius:99px;padding:.25rem .9rem;font-weight:800;color:#1d0a16}
 #lbs{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:dshf .15s}#lbs[hidden]{display:none}#lbs>div{width:100%;max-width:34rem;max-height:82dvh;display:flex;flex-direction:column;gap:.6rem;background:var(--bg);border-radius:22px 22px 0 0;padding:1rem 1rem max(1rem,env(safe-area-inset-bottom));animation:dshu .22s cubic-bezier(.2,1.2,.4,1)}#lbs .lbx{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:.6rem;min-height:0}#lbs .top{display:flex;align-items:center;justify-content:space-between}#lbs h2{margin:0;font-size:1.4rem}#lbs .top button{width:2.7rem;height:2.7rem;padding:0;border-radius:50%}
+.gpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.6rem}.gpk button{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.6rem .7rem;border:2px solid var(--line);border-radius:16px;min-height:4rem;font-size:1rem;line-height:1.15;min-width:0}.gpk i{font-style:normal;font-size:1.6rem}.gpk span{min-width:0;overflow-wrap:anywhere}.gpk small{display:block;font-weight:600;opacity:.75;font-size:.8rem}
 .sgo{display:flex!important;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.8rem 1rem;border-radius:18px}.sgo i{font-style:normal;font-size:1.8rem}.sgo span{flex:1;font-size:1.15rem}.sgo small{display:block;font-weight:600;opacity:.95;font-size:.9rem}
 .rst{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2rem .6rem;padding:.6rem 1rem;border-radius:16px;border:2px solid var(--gold);font-weight:700;text-align:center}.rst b{font-size:1.6rem;font-variant-numeric:tabular-nums}.rst span{color:var(--dim)}
 .tvn{margin:0;font-size:.95rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvn b{color:var(--ink)}.who{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none}.who::-webkit-scrollbar{display:none}.who button{flex:none;padding:.35rem .8rem;border-radius:99px;font-size:.95rem}
@@ -213,7 +214,7 @@ setTheme(store.get("pth"));
 const themePick = small => `${small ? "" : `<p style="margin:.2rem 0 0"><b>🎨 Phone colours</b></p>`}<div class="ths ${small ? "sm" : ""}">${small ? `<b>🎨</b>` : ""}${THEMES.map(([k, n, c]) => `<button type="button" data-th="${k}" class="${(store.get("pth") || "light") === k ? "on" : ""}" aria-label="${n}" title="${n}"><i style="background:${c}"></i>${small ? "" : n}</button>`).join("")}</div>`;
 const room = decodeURIComponent(location.pathname.split("/")[2] || "").toUpperCase(), TK = "tok:" + room;
 let ORD = { uid: "", seq: [] };   // Put in Order: the taps so far, on this phone only
-let prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
+let picking = false, starSaid = 0, prof = false, token = store.get(TK), S = null, peek = false, pick = null, team = null, lastUid = "", switching = false, stopFollow = null;
 if (!room) location.href = "/login/player";
 const M = $("#m"), say = t => { $("#fb").textContent = t || ""; requestAnimationFrame(fitM) };
 async function send(b) {
@@ -354,11 +355,18 @@ function lbDraw() {
   if (!o) { o = document.createElement("div"); o.id = "lbs"; document.body.append(o); o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Scores"><div class="top"><h2>🏆 Scores</h2><button data-x="lb0" aria-label="Close">✕</button></div><div class="lbx"></div></div>`; o.addEventListener("click", e => { if (e.target === o) { lbOpen = false; lbDraw() } }) }
   o.hidden = false; zone(o.querySelector(".lbx"), lbHTML(S));
 }
+/* ---- a player starts the next game: what is lined up, or any game while nothing is ---- */
+function goCard(s) {
+  const c = s.go, G = id => META.games.find(x => x.id === id) || {}; if (!c) return "";
+  if (c.next) { const g = G(c.next); return c.host ? `<p class="dim" style="text-align:center">Up next: ${g.icon} ${esc(g.name)}. The host starts it.</p>` : `<button class="go sgo" data-go="${c.next}"><i>${g.icon}</i><span>Start ${esc(g.name)}<small>${g.en ? esc(g.en) + " · " : ""}It starts for everyone</small></span><b>▶</b></button>` }
+  return `<button class="go sgo" data-x="pickg"><i>🎮</i><span>Start a game<small>Pick one for everyone</small></span><b>▶</b></button>`;
+}
+function gamesPage(s) { return `<i class="pg"></i><h1 class="pgh">🎮 Pick a game</h1><p class="tvn">It starts on the TV for everyone.</p><div class="gpk">${s.go.games.map(id => META.games.find(x => x.id === id)).filter(Boolean).map(g => { const few = (g.min || 1) > s.players.filter(p => p.on).length; return `<button data-go="${g.id}" ${few ? "disabled" : ""}><i>${g.icon}</i><span>${esc(g.name)}<small>${few ? `Needs ${g.min} players` : esc(g.en || g.tag || "")}</small></span></button>` }).join("")}</div><button class="big" data-x="pickg0">Back</button>` }
 const between = s => s.finale || !s.game || s.game.phase === "end";
 function nav(s) {
   const g = s.game, me = s.me, on = between(s), t = $("#tabs"), d = s.ded && s.ded.on && !s.finale, L = rankOf(s), k = L.findIndex(p => p.id === me.id);
   if (!on || ptab === "songs" && !d) ptab = "home";
-  t.hidden = !on || prof || switching; const mine = d ? s.ded.q.filter(x => x.pid === me.id).length : 0;
+  t.hidden = !on || prof || switching || picking; const mine = d ? s.ded.q.filter(x => x.pid === me.id).length : 0;
   zone(t, [["home", "🏠", "Home"], ...(d ? [["songs", "💌", "Songs", mine]] : []), ["scores", "🏆", "Scores"]].map(([v, i, n, c]) => `<button data-tab="${v}" class="${v === ptab ? "on" : ""}" ${v === ptab ? `aria-current="page"` : ""}><i>${i}${c ? `<u>${c}</u>` : ""}</i>${n}</button>`).join(""));
   const l = $("#lead"); l.hidden = on || prof || L.length < 2 || !L[0].score || !!(g.amActor && g.ink) || g.kind === "snakes";   // the drawing pad and the dice need the room
   if (!l.hidden) { l.setAttribute("aria-label", "Show all scores"); zone(l, L.slice(0, 3).filter(p => p.score > 0).map((p, i) => `<span>${["🥇", "🥈", "🥉"][i]}${face(p.av, "1.6rem", (teamOf(s, p) || {}).color)}${kNum(p.score)}</span>`).join("") + `<em>You <b>#${k + 1}</b> ›</em>`) }
@@ -378,13 +386,15 @@ function screen(s) {
   const rs = s.rest && !g && !s.finale ? `<p class="rst">⏳ Next game in <b class="rt"></b><span>${s.rest.icon} ${esc(s.rest.name)}</span></p>` : "";
   if (between(s) && !switching && ptab === "scores") return rs + `<i class="pg"></i><h1 class="pgh">🏆 Scores</h1>` + lbHTML(s);
   if (between(s) && !switching && ptab === "songs") return rs + songsPage(s);
+  if (picking && !(s.go && s.go.games)) picking = false;
+  if (picking) return gamesPage(s);
   if (s.finale) return mid("🏆", "Grand finale!", "Look at the TV");
   if (!g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
-    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : rs ? rs + mid("☕", "Break time!", s.ded && s.ded.on ? "Dedicate a song while you wait." : "Stretch your legs, grab a snack.") : mid("🍿", `Welcome, ${esc(me.name)}`, "Keep your star a secret. The next game starts soon.") + homeCard())
-      + (s.ded && s.ded.on ? `<button class="ded-go sgo" data-tab="songs"><i>💌</i><span>Dedicate a song<small>${mySong(s)}</small></span><b>›</b></button>` : "") + `<i class="pg"></i><button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
+    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : rs ? rs + mid("☕", "Break time!", s.ded && s.ded.on ? "Dedicate a song while you wait." : "Stretch your legs, grab a snack.") : mid("🍿", `Welcome, ${esc(me.name)}`, s.go && !s.go.host ? "Keep your star a secret. Everyone in? Start the game!" : "Keep your star a secret. The next game starts soon.") + homeCard())
+      + goCard(s) + (s.ded && s.ded.on ? `<button class="ded-go sgo" data-tab="songs"><i>💌</i><span>Dedicate a song<small>${mySong(s)}</small></span><b>›</b></button>` : "") + `<i class="pg"></i><button class="big" data-x="sw">Switch to a new secret star</button><button class="big" data-x="leave" style="background:none;border:2px solid var(--line);opacity:.8">🚪 Log out</button>` + (s.teams.length ? `<p>Your team</p><div class="tools">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
   if (g.phase === "loading") return mid("🎧", "Finding the songs…"); if (g.phase === "error") return mid("😕", "One moment…");
@@ -526,9 +536,10 @@ function draw() {
   }
   const sn = g && g.kind === "snakes" && g.phase === "play" ? g : null, tk = sn ? sn.uid + sn.turn + sn.stp : "";
   if (tk !== MO.turn) { MO.turn = tk; if (sn && sn.stp === "roll" && sn.pos[me.id] < 100) { MO.hits = []; MO.from = Date.now() + 250; buzzy([50, 60, 50]) } else if (sn && (sn.stp === "slide" || sn.stp === "cards")) { const h = sn.news.find(x => x.id === me.id); if (h) buzzy(h.up ? [30, 40, 30, 40, 90] : [300, 80, 300]) } } stayAwake(!!(g && g.kind === "snakes" && g.phase !== "end"));
-  $("#top").hidden = false; $("#react").hidden = prof || switching || !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
+  $("#top").hidden = false; $("#react").hidden = prof || switching || picking || !!(g && g.phase === "play" && (g.amActor || ["type", "write", "perform"].includes(g.kind)));
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek at your star</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
+  if (me.newstar && me.newstar !== starSaid) { starSaid = me.newstar; say(`Welcome back! Your star was taken while you were away. You are ${avOf(me.av).name} now.`) }
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
   nav(s); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
@@ -602,6 +613,8 @@ document.addEventListener("click", async e => {
   if (d.dk) { const x = dsong(d.dk); if (x) dsheet(x); return }
   if (d.dc !== undefined && b.closest("#dc")) { DCAT = d.dc; DBOX.querySelector("#dq").value = ""; dlist(); DBOX.querySelector("#dl").scrollTop = 0; const c = DBOX.querySelector("#dc"), on = c.querySelector(".on"); if (on) c.scrollTo({ left: on.offsetLeft - c.offsetLeft - 40, behavior: "smooth" }); return }
   if (d.who) { $("#dto").value = d.who; $("#dmsg").textContent = ""; return }
+  if (d.x === "pickg" || d.x === "pickg0") { picking = d.x === "pickg"; say(""); draw(); M.scrollTop = 0; return }
+  if (d.go) { b.disabled = true; const r = await send({ do: "go", game: d.go }); if (r.ok) { picking = false; buzzy([30, 40, 60]) } else if (b.isConnected) b.disabled = false; return }
   if (d.tab) { ptab = d.tab; say(""); draw(); M.scrollTop = 0; return }
   if (d.x === "lb") { lbOpen = true; lbDraw(); return } if (d.x === "lb0") { lbOpen = false; lbDraw(); return }
   if (d.x === "dsh0") return dsheet0();
