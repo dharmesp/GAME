@@ -596,7 +596,7 @@ function draw() {
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (me.newstar && me.newstar !== starSaid) { starSaid = me.newstar; say(`Welcome back! Your star was taken while you were away. You are ${avOf(me.av).name} now.`) }
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
-  roomMark(s.room); roomLine(s); nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
+  roomLine(s); nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
   if (!prof && g && g.pts && !(g.amActor && g.ink) && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
