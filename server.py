@@ -1418,8 +1418,7 @@ def load_api(me, ua):
             if n - t[1] > 45000 or no_entry(ip) and what != "admin": continue
             r = ROOMS.get(room); x = geo.look(ip) or {}
             out.append(dict(ip=ip, what=what, dev=dev, since=t[0], code=room, room=r["name"] if r else "", login=(r.get("cust") or {}).get("email", "") if r and what == "host" else "", me=net_of(ip) == net_of(me), **{y: x.get(y) for y in ("cc", "country", "region", "city")}))
-        web = sum(n - t["seen"] < 600000 for (_, w, _), t in SEEN.items() if w == "web")
-        return dict(now=n, sess=out[:400], n={w: sum(x["what"] == w for x in out) for w in ("tv", "phone", "host", "admin")}, web=web, rooms=len(ROOMS), games=sum(bool(r["game"] and r["game"]["phase"] != "end") for r in ROOMS.values()), load=load.view())
+        return dict(now=n, sess=out[:400], n={w: sum(x["what"] == w for x in out) for w in ("tv", "phone", "host", "admin")}, web=load.visits(), rooms=len(ROOMS), games=sum(bool(r["game"] and r["game"]["phase"] != "end") for r in ROOMS.values()), load=load.view())
 def seen_api(b, me):
     """The owner's "Who is using Dhabadhabi": the list for the table and the map, blocking, and the allowed places."""
     do = b.get("do")
@@ -2593,7 +2592,7 @@ class H(BaseHTTPRequestHandler):
         if (parts[0] in PAGES or parts[-1].endswith(".html")) and parts[0] not in ("admin", "legal") and parts != ["login", "admin"]:   # the home page too (the owner's wish). The owner can always get in, from anywhere, and the terms can always be read
             no = no_entry(self.who())
             if no: saw(self.who(), parts[0] if parts[0] in ("tv", "host") else "phone" if parts[0] == "j" else "web" if parts == [""] else "try", parts[1].upper() if len(parts) > 1 and parts[1].upper() in ROOMS else ""); return self.send(403, (PUBLIC / "blocked.html").read_bytes().replace(b"{WHY}", no.encode()), "text/html; charset=utf-8")
-        if parts == [""] and self.command == "GET": saw(self.who(), "web")
+        if parts == [""] and self.command == "GET": saw(self.who(), "web"); load.visit(net_of(self.who()), self.headers.get("User-Agent"))
         if parts[0] != "api":
             if parts == ["robots.txt"]: return self.send(200, f"User-agent: *\nAllow: /\n\nSitemap: {self.base()}/sitemap.xml\n".encode(), "text/plain; charset=utf-8")   # nothing is shut out here: a robot has to open a page to see its "noindex"
             if parts == ["sitemap.xml"]: return self.send(200, ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{html.escape(self.base())}/{x}</loc></url>" for x in FOUND) + "</urlset>\n").encode(), "application/xml; charset=utf-8")
@@ -2789,7 +2788,7 @@ if __name__ == "__main__":
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
     if ONLINE or os.environ.get("GEO_FILE"): geo.start(DATA)   # at home every address is a local one
-    srv = Server(("0.0.0.0", PORT), H); load.start(); threading.Thread(target=ticker, daemon=True).start()
+    srv = Server(("0.0.0.0", PORT), H); load.start(DATA); threading.Thread(target=ticker, daemon=True).start()
     if not os.environ.get("NO_WARM"):
         threading.Thread(target=warm_songs, daemon=True).start()
         threading.Thread(target=warm_yt, daemon=True).start()
@@ -2801,7 +2800,7 @@ if __name__ == "__main__":
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally:
-        usage.save()
+        usage.save(); load.save()
         # save the rooms one last time, so nothing from the last two seconds is lost when the machine stops
         try:
             with CV: snap = json.dumps(ROOMS)

@@ -363,6 +363,11 @@ try:
         h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=("127.0.0.2", 0)); h2.request("POST", "/api/seen" if b else "/api/load", json.dumps(b)); x = h2.getresponse(); assert x.status == 400 and b"PIN" in x.read(); h2.close()
     # system load: open screens and how busy the server is, only for the owner, never who is who
     LO = lambda b: call("/api/load", b); w = LO(PINB); t = {x["what"]: x for x in w["sess"]}; assert w["n"]["tv"] == 1 and t["tv"]["code"] == cr and "admin" in t and w["load"]["open"] >= 1 and w["load"]["limit"] == S.load.LIMIT, w
+    assert w["web"]["since"] > 0; ua0 = "Mozilla/5.0 (iPhone) Safari/604.1"; hits = lambda ua: urllib.request.urlopen(urllib.request.Request(B + "/", headers={"User-Agent": ua})).read()
+    for ua in ("Python-urllib/3", "Mozilla/5.0 (compatible; Googlebot/2.1)", "WhatsApp/2"): hits(ua)
+    k = LO(PINB)["web"]["week"]; hits(ua0); hits(ua0); x = LO(PINB)["web"]; assert (x["now"], x["day"], x["week"]) == (1, 1, 1) and k == 0, x
+    L_ = S.load; import pathlib; L_._vf = pathlib.Path(tempfile.mkdtemp()) / "visitors.json"; [L_.visit(f"10.0.0.{i}", ua0) for i in range(4)]; a_, b_, c_, d_ = L_.V["seen"]; now_ = int(time.time()); L_.V["seen"].update({b_: now_ - 7200, c_: now_ - 3 * 86400, d_: now_ - 8 * 86400})
+    v = L_.visits(); assert (v["now"], v["day"], v["week"]) == (1, 2, 3); L_.save(); f_ = L_._vf.read_text("utf8"); assert "10.0.0" not in f_ and d_ not in f_ and c_ in f_, "no addresses, 7 days at most"
     assert t["host"]["login"] and "Zz-" not in json.dumps(w) and not any(k in x for x in w["sess"] for k in ("who", "id", "av", "token"))
     assert re.search(r"hard_limit = (\d+)", (S.ROOT / "fly.toml").read_text("utf8"))[1] == str(S.load.LIMIT)
     for ua, want in (("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1", "iPhone, Safari"), ("Mozilla/5.0 (Linux; Android 15; SM-S921) Chrome/130 Mobile Safari/537.36", "Android phone, Chrome"), ("Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537.36 Edg/130", "Windows PC, Edge"), ("Mozilla/5.0 (Linux; Android 9; AFTMM) Chrome/98", "Fire TV"), ("<script>", ""), (None, "")): assert S.device(ua) == want, (ua, S.device(ua))
