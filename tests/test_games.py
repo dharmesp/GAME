@@ -812,7 +812,7 @@ try:
             for i in range(4): fr["players"][f"f{i}"] = dict(id=f"f{i}", token=f"ft{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
             S.start_game(fr, gid, None, 2); S.advance(fr); fg = fr["game"]; who = [p for p in fr["players"] if p != fg["actor"]]; say = lambda p, t: S.play(fr, fr["players"][p], dict(uid=f'{fg["uid"]}-{fg["i"]}', do="guess", text=t))
             say(who[0], "purple washing machine"); say(who[1], S.item(fg)["a"]); fd = S.view(fr, "tv", None, "")["game"]["feed"]
-            assert [(x["id"], x["t"], x["s"]) for x in fd] == [(who[0], "purple washing machine", "no"), (who[1], "", "ok")], (gid, fd); S.ROOMS.pop(fr["code"])
+            assert [(x["id"], x["t"], x["s"]) for x in fd] == [(who[0], "purple washing machine", "no"), (who[1], "", "ok")], (gid, fd); [say(who[2], f"zebra number {i}") for i in range(45)]; fd = S.view(fr, "player", fr["players"][fg["actor"]], "")["game"]["feed"]; assert [x["n"] for x in fd] == list(range(39, 47)), "the one drawing sees them too, and every guess has its own number"; S.ROOMS.pop(fr["code"])
     print("ok guesses on the TV")
     # drawing: colours, fills and shapes reach the TV, one stroke can be taken back, nonsense is dropped
     with S.CV:

@@ -2145,7 +2145,7 @@ def play(r, p, b):
         elif do == "guess" and k in ("type", "perform") and text and pid not in g["order"] and not (k == "perform" and pid == g["actor"]):
             j = judge(text, item(g)); fd = g.setdefault("feed", [])
             if k == "perform":   # live guesses on the TV; a near-miss or a right answer never shows its text, so nobody can copy it
-                fd.append(dict(id=pid, t=text[:40] if j == 0 else "", s=["no", "close", "ok"][j], n=len(fd))); del fd[:-30]
+                fd.append(dict(id=pid, t=text[:40] if j == 0 else "", s=["no", "close", "ok"][j], n=fd[-1]["n"] + 1 if fd else 0)); del fd[:-30]
             if j < 2:
                 g["wrong"].append(dict(id=pid, t=text)); del g["wrong"][:-60]; touch(r)
                 return {"msg": "So close! Try again." if j else "Not that one. Try again.", "close": j}
