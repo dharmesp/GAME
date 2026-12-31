@@ -461,7 +461,7 @@ const presetSecs = (s, list) => list.reduce((t, [id, n]) => t + gameSecs(s, id, 
 const presets = s => PRESETS.map(([ic, name, sub, l0], i) => [ic, name, sub, l0.map(([id, n]) => [!s.clips && id === "song" ? "hum" : id, n]), i]).map(([ic, name, sub, list, i]) => `<button class="pre" data-pre="${i}"><i>${list.map(([id]) => (META.games.find(g => g.id === id) || {}).icon || "").join("")}</i><b>${ic} ${name}</b><small>${sub}</small><span>${list.length} games · about ${dur(presetSecs(s, list))}</span></button>`).join("");
 function closeSheet() { for (const c of document.querySelectorAll(".card.open")) c.classList.remove("open"); document.body.classList.remove("sheet") }
 async function share(url, name) {   // the phone's share sheet where it works (https); otherwise straight to WhatsApp
-  const text = `Join "${name}" on Dhabadhabi 🎉 Open this on your phone (same Wi-Fi):`;
+  const text = `Join "${name}" on Dhabadhabi 🎉 Open this on your phone${location.protocol === "https:" ? "" : " (same Wi-Fi)"}:`;
   if (navigator.share) { try { await navigator.share({ title: "Dhabadhabi", text, url }) } catch { } return }
   location.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + url);
 }
