@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 import segno
 import ai, usage, geo, bgm, mailer
+import load
 CONTENT, PUBLIC, SONGS = ROOT / "content", ROOT / "public", ROOT / "songs"
 MUSIC = ROOT / "music"   # your own background music: music/<theme>/*.mp3 plays instead of the built-in tunes
 THEMES = ("xmas", "flute", "diwali", "devotional", "bollywood", "hollywood", "calm")
@@ -1392,6 +1393,33 @@ def saw(ip, what, room="", who=""):
     if len(t["who"]) > 60: t["who"].pop(next(iter(t["who"])))
     if len(SEEN) > 1500:   # website visitors (often robots) go first
         for x in sorted(SEEN, key=lambda x: (x[1] in ("tv", "phone", "host"), SEEN[x]["seen"]))[:300]: del SEEN[x]
+SESS = {}   # every open screen on its own: (address, what, room, screen, device) -> since, seen. Only in memory; which player a phone belongs to never leaves the server
+def device(ua):
+    """A short name for the machine behind a User-Agent, or "" when it says nothing useful."""
+    ua = str(ua or "")[:400]
+    for k, n in (("CrKey", "Chromecast"), ("AFT", "Fire TV"), ("Tizen", "Samsung TV"), ("Web0S", "LG TV"), ("WebOS", "LG TV"), ("Android TV", "Android TV"), ("GoogleTV", "Google TV"), ("iPhone", "iPhone"), ("iPad", "iPad"), ("CrOS", "Chromebook"), ("Android", "Android phone" if "Mobile" in ua else "Android tablet"),
+                 ("Windows", "Windows PC"), ("Macintosh", "Mac or iPad"), ("Linux", "Linux PC")):
+        if k in ua: break
+    else: return ""
+    b = next((n for k, n in (("Edg", "Edge"), ("SamsungBrowser", "Samsung browser"), ("OPR/", "Opera"), ("Firefox", "Firefox"), ("FxiOS", "Firefox"), ("CriOS", "Chrome"), ("Chrome", "Chrome"), ("Safari", "Safari")) if k in ua), "")
+    return f"{n}, {b}" if b and "TV" not in n and n != "Chromecast" else n
+def sess(ip, what, room, who, ua):
+    k = (ip, what, room, str(who)[:16], device(ua)); n = now(); t = SESS.get(k)
+    if not t or n - t[1] > 60000: SESS[k] = [n, n]
+    else: t[1] = n
+    if len(SESS) > 2000:
+        for x in sorted(SESS, key=lambda x: SESS[x][1])[:500]: del SESS[x]
+def load_api(me, ua):
+    """The owner's "System load": how busy the server is, and every screen that is open now."""
+    with CV:
+        sess(me, "admin", "", "", ua); n = now(); out = []
+        for k in [k for k, t in SESS.items() if n - t[1] > 600000]: del SESS[k]
+        for (ip, what, room, who, dev), t in sorted(SESS.items(), key=lambda x: -x[1][0]):
+            if n - t[1] > 45000 or no_entry(ip) and what != "admin": continue
+            r = ROOMS.get(room); x = geo.look(ip) or {}
+            out.append(dict(ip=ip, what=what, dev=dev, since=t[0], code=room, room=r["name"] if r else "", login=(r.get("cust") or {}).get("email", "") if r and what == "host" else "", me=net_of(ip) == net_of(me), **{y: x.get(y) for y in ("cc", "country", "region", "city")}))
+        web = sum(n - t["seen"] < 600000 for (_, w, _), t in SEEN.items() if w == "web")
+        return dict(now=n, sess=out[:400], n={w: sum(x["what"] == w for x in out) for w in ("tv", "phone", "host", "admin")}, web=web, rooms=len(ROOMS), games=sum(bool(r["game"] and r["game"]["phase"] != "end") for r in ROOMS.values()), load=load.view())
 def seen_api(b, me):
     """The owner's "Who is using Dhabadhabi": the list for the table and the map, blocking, and the allowed places."""
     do = b.get("do")
@@ -2540,11 +2568,15 @@ class H(BaseHTTPRequestHandler):
     def room_miss(self):
         ROOM_FAILS.miss(self.who())
     def handle_one(self, fn):
+        t0 = load.begin(); self.bad = False
+        try: self.handle_two(fn)
+        finally: load.done(t0, self.path.startswith(("/api/state", "/api/live")), self.bad)
+    def handle_two(self, fn):
         try: fn()
         except Oops as e: self.send(400, {"error": str(e)})
         except (ConnectionError, TimeoutError): self.close_connection = True
         except Exception as e:
-            print("error:", self.path.split("?")[0], repr(e))
+            print("error:", self.path.split("?")[0], repr(e)); self.bad = True
             try: self.send(500, {"error": "Something went wrong."})
             except OSError: pass
     def do_GET(self): self.handle_one(self._get)
@@ -2644,6 +2676,7 @@ class H(BaseHTTPRequestHandler):
                         if q.get("token") and not me: return_code = 200, dict(left=1, v=0); break
                         if me: me["seen"] = now()
                         saw(self.who(), "phone" if me else "host" if host else "admin" if admin_role else "tv" if q.get("tv") else "phone", r["code"], me["id"] if me else q.get("tv", ""))
+                        sess(self.who(), "phone" if me else "host" if host else "admin" if admin_role else "tv" if q.get("tv") else "phone", r["code"], me["id"] if me else q.get("tv", ""), self.headers.get("User-Agent"))
                         if str(r["v"]) != q.get("v") or time.time() >= end: return_code = 200, view(r, "admin" if admin_role else "tv" if not me else "player", me, self.base()); break
                     CV.wait(max(.05, end - time.time()))
             if q.get("tv") and return_code[0] == 200 and a == "state" and r.get("geo", True):   # the TV shows the town it is in (never its address)
@@ -2673,9 +2706,10 @@ class H(BaseHTTPRequestHandler):
         try: b = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(b, dict)
         except (ValueError, AssertionError): raise Oops("Bad request")
         a = urllib.parse.urlsplit(self.path).path
-        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen", "/api/bgm", "/api/mail") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
+        if a in ("/api/rooms", "/api/create", "/api/customer", "/api/content", "/api/voice", "/api/ai", "/api/requests", "/api/usage", "/api/songs", "/api/seen", "/api/load", "/api/bgm", "/api/mail") or a == "/api/admin" and not b.get("host"): self.pin_ok(b.get("pin"))
         elif no_entry(self.who()): return self.send(403, {"error": NOENTRY[no_entry(self.who())], "gone": 1, "blocked": 1})
         if a == "/api/mail": return self.send(200, mail_api(b))
+        if a == "/api/load": return self.send(200, load_api(self.who(), self.headers.get("User-Agent")))
         if a == "/api/seen": return self.send(200, seen_api(b, self.who()))
         if a == "/api/bgm":
             try: return self.send(200, music_view(bgm.api(b)))
@@ -2755,7 +2789,7 @@ if __name__ == "__main__":
                     elif r["game"] and r["game"].get("ends"): d = r["game"]["ends"]; r["game"]["ends"] = max(d, now() + 8000)
         except Exception as e: print("Could not restore rooms:", e)
     if ONLINE or os.environ.get("GEO_FILE"): geo.start(DATA)   # at home every address is a local one
-    srv = Server(("0.0.0.0", PORT), H); threading.Thread(target=ticker, daemon=True).start()
+    srv = Server(("0.0.0.0", PORT), H); load.start(); threading.Thread(target=ticker, daemon=True).start()
     if not os.environ.get("NO_WARM"):
         threading.Thread(target=warm_songs, daemon=True).start()
         threading.Thread(target=warm_yt, daemon=True).start()

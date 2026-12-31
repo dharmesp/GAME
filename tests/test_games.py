@@ -360,7 +360,12 @@ try:
     w = WHO(); t = next(t for t in w["seen"] if t["what"] == "tv"); assert (t["ip"], t["on"], t["me"], t["code"], t["cc"], t["n"]) == ("127.0.0.1", True, True, cr, None, 1) and w["blocked"] == [] and not w["ready"], w
     assert "Zz-" not in json.dumps(w) and not any("who" in t for t in w["seen"]), "never who is who"
     for b in ({"host": hk, "room": cr}, {}):   # from another address: wrong PINs are counted per address
-        h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=("127.0.0.2", 0)); h2.request("POST", "/api/seen", json.dumps(b)); x = h2.getresponse(); assert x.status == 400 and b"PIN" in x.read(); h2.close()
+        h2 = http.client.HTTPConnection("127.0.0.1", int(B.rsplit(":", 1)[1]), timeout=30, source_address=("127.0.0.2", 0)); h2.request("POST", "/api/seen" if b else "/api/load", json.dumps(b)); x = h2.getresponse(); assert x.status == 400 and b"PIN" in x.read(); h2.close()
+    # system load: open screens and how busy the server is, only for the owner, never who is who
+    LO = lambda b: call("/api/load", b); w = LO(PINB); t = {x["what"]: x for x in w["sess"]}; assert w["n"]["tv"] == 1 and t["tv"]["code"] == cr and "admin" in t and w["load"]["open"] >= 1 and w["load"]["limit"] == S.load.LIMIT, w
+    assert t["host"]["login"] and "Zz-" not in json.dumps(w) and not any(k in x for x in w["sess"] for k in ("who", "id", "av", "token"))
+    assert re.search(r"hard_limit = (\d+)", (S.ROOT / "fly.toml").read_text("utf8"))[1] == str(S.load.LIMIT)
+    for ua, want in (("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1", "iPhone, Safari"), ("Mozilla/5.0 (Linux; Android 15; SM-S921) Chrome/130 Mobile Safari/537.36", "Android phone, Chrome"), ("Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537.36 Edg/130", "Windows PC, Edge"), ("Mozilla/5.0 (Linux; Android 9; AFTMM) Chrome/98", "Fire TV"), ("<script>", ""), (None, "")): assert S.device(ua) == want, (ua, S.device(ua))
     assert "you are on now" in WHO(do="block", ip="127.0.0.1")["error"] and "not an IP" in WHO(do="block", ip="x")["error"]
     assert "127.0.0.1" not in json.dumps(hs()) + json.dumps(call(f"/api/state?room={cr}")), "addresses stay with the owner"
     assert WHO(do="block", ip="8.8.4.4")["blocked"][0]["ip"] == "8.8.4.4" and call(tvp)["code"] == cr; assert WHO(do="unblock", ip="8.8.4.4")["blocked"] == []

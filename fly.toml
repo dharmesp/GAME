@@ -25,7 +25,7 @@ kill_timeout = "10s"
   [http_service.concurrency]
     type = "requests"      # every TV, phone and admin page keeps a request open while waiting for news
     soft_limit = 200
-    hard_limit = 250
+    hard_limit = 250       # also LIMIT in load.py
 
 # Rooms, the admin PIN file, your Google key and the song caches. Kept while the machine is stopped.
 [mounts]
