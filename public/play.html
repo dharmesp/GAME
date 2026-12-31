@@ -28,9 +28,15 @@ form{display:grid;gap:.7rem}form input{font-size:1.35rem}
 #react{display:flex;justify-content:center;gap:.3rem;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));background:var(--bg2)}
 #react button{font-size:1.5rem;padding:.2rem .55rem;background:none}#react button:active{transform:scale(1.4)}
 .art{display:flex;align-items:center;gap:.6rem}
-.pw{position:relative;flex:none}.pw.fl{flex:1;display:flex;flex-direction:column}.flow{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:14px;z-index:2}
+.pw.fl{position:relative;flex:1;display:flex;flex-direction:column}.flow{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:14px;z-index:2}
 .flow div{position:absolute;bottom:0;display:flex;align-items:center;gap:.35rem;max-width:62%;padding:.15rem .7rem .15rem .15rem;border-radius:99px;background:#2a0a1fcc;color:#fff;font-size:.95rem;font-weight:700;line-height:1.15;animation:flow 6s linear both}.flow span:not(.face){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flow .ok{background:#0b7d6eee}.flow .close{background:#c2570cee}
 @media (prefers-reduced-motion:reduce){.flow{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.3rem;padding:.3rem}.flow div{position:static;animation:none!important}}
+.dword{display:flex;align-items:baseline;justify-content:center;gap:.6rem;flex-wrap:wrap}.dword h1{color:var(--gold);font-size:1.6rem;line-height:1.1}
+.dw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:.6rem}.dw canvas{flex:none;width:min(100%,max(13rem,(100dvh - 25.5rem)*4/3))}.dt{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:.5rem}.dt>*{flex:none}
+@media (max-height:660px) and (orientation:portrait){.dw canvas{width:min(100%,max(11rem,(100dvh - 23rem)*4/3))}.dt .flow.low{min-height:3rem}}
+@media (orientation:landscape) and (min-width:600px){main:has(.dw){max-width:76rem}.dw{flex-direction:row;align-items:stretch;gap:1rem}.dw canvas{width:min(60%,(100dvh - 11rem)*4/3);align-self:flex-start}.dt .flow.low{min-height:2.4rem}}
+.dt .flow.low{flex:1}.flow.low{position:relative;inset:auto;flex:1;min-height:5.4rem;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.3rem;padding:0;border-radius:0;-webkit-mask-image:linear-gradient(transparent,#000 1.2rem);mask-image:linear-gradient(transparent,#000 1.2rem)}.flow.low div{position:static;flex:none;max-width:100%;animation:flowin .4s ease-out}.flow.low:empty::before{content:"💬 Guesses show up here";color:var(--dim);font-weight:700;margin:auto}
+@keyframes flowin{from{margin-bottom:-2.4rem;opacity:0}}
 @keyframes flow{0%{bottom:-2.4rem;opacity:0}10%{opacity:.95}75%{opacity:.85}100%{bottom:100%;opacity:0}}
 canvas{width:100%;aspect-ratio:4/3;background:#fffaf0;border-radius:14px;touch-action:none;display:block}
 .inkt{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.3rem}.inkt button{padding:.3rem 0;font-size:1.35rem;line-height:1.35;border-radius:12px}.inkw{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}.inkw button{padding:0;height:2.1rem;display:grid;place-items:center;border-radius:12px}.inkw i{border-radius:50%;background:currentColor}.inkc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.35rem}.inkc button{padding:0;aspect-ratio:1;border-radius:50%;border:2px solid #0003}.inkt .on,.inkw .on,.inkc .on{outline:3px solid var(--gold);outline-offset:1px}
@@ -387,7 +393,7 @@ function screen(s) {
   if (g.kind === "tambola") return tambola(s, g);
   if (g.kind === "snakes") return snakes(s, g);
   if (g.phase === "reveal") return result(s, g, me) + (g.kind !== "likely" && g.kind !== "buzz" && g.id !== "quip" ? `<div class="banner ${(g.kind === "order" ? g.right : g.myGain > 0) ? "ok" : "bad"}"><small>${(g.kind === "order" ? g.right : g.myGain > 0) ? "✓ Correct answer" : g.kind === "order" ? "The right order" : "The answer was"}</small><b>${esc(g.a)}</b></div>` : "");
-  if (g.amActor && (g.phase === "read" || g.phase === "play")) return `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>` + (g.ink ? `<div class="pw"><canvas width="1000" height="750"></canvas><div class="flow"></div></div>${inkBar}` : `<div class="pw fl"><div class="flow"></div>` + (g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things.")) + `</div>`);
+  if (g.amActor && (g.phase === "read" || g.phase === "play")) return (g.ink ? `<div class="dword"><span class="dim">Draw this:</span><h1>${esc(g.q)}</h1></div>` : `<p class="dim">Only you can see this:</p><h1 style="color:var(--gold)">${esc(g.q)}</h1>`) + (g.ink ? `<div class="dw"><canvas width="1000" height="750"></canvas><div class="dt">${inkBar}<div class="flow low"></div></div></div>` : `<div class="pw fl"><div class="flow"></div>` + (g.id === "hum" ? `<p class="dim">${esc(g.sub || "")}</p>` + mid("🎶", "Hum it!", "Hum or sing la-la-la. No words!") + `<button class="big" data-x="swap">🔄 I don't know this one</button>` : mid("🎭", "Act it out!", "No talking, no pointing at things.")) + `</div>`);
   if (g.phase === "read") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q">${esc(g.q || "")}</p>${qn(g)}${g.kind === "choice" || g.kind === "likely" || g.kind === "order" ? mid("👀", "Watch the TV", "The options are coming up one by one. You can pick as soon as they are all shown.") : mid("🔊", "Listen…", "Answer as soon as the question has been read.")}`;
   if (g.phase === "vote") return `<p class="q">${esc(g.q)}</p><p class="dim">${g.id === "bluff" ? "Which one is true?" : "Which is the funniest?"}</p>${optList(g.opts, g.mine, [], g.own)}`;
   if (g.kind === "choice") return `${g.img ? `<img class="qimg" src="${g.img}" alt="Picture for the question">` : ""}<p class="q"${g.id === "emoji" ? ' style="font-size:2.4em;letter-spacing:.1em"' : ""}>${esc(g.q)}</p>${qn(g)}${optList(g.opts, g.mine, g.cut, [], g.optn || [])}${g.ladder && me.fifty && g.mine == null ? `<button class="big" data-x="fifty">Use my 50:50 (one per game)</button>` : ""}${g.mine != null ? `<p class="dim" style="text-align:center">Locked in!</p>` : ""}`;
@@ -537,7 +543,7 @@ function draw() {
   if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
   nav(s); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
-  if (!prof && g && g.pts && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
+  if (!prof && g && g.pts && !(g.amActor && g.ink) && ["read", "play", "buzzed", "vote"].includes(g.phase) && !g.right) html = `<p style="text-align:center;margin:0 0 .4rem"><span class="ptsp" style="background:#fff6e0;color:#b77700;border:2px solid #ffd77a;border-radius:99px;padding:.15rem .8rem;font-weight:800">🏆 Up to ${g.pts} points</span></p>` + html;
   const pn = $("#pn"), keep = prof && pn ? [pn.value, document.activeElement === pn] : null;   // don't lose what is being typed
   const dq = DBOX && DBOX.querySelector("#dq"), typing = dq && document.activeElement === dq ? [dq.selectionStart, dq.selectionEnd] : null;   // the song list moves to the new page: keep the keyboard open
   if (zone(M, html)) { const p2 = $("#pn"); if (keep && p2) { p2.value = keep[0]; if (keep[1]) p2.focus({ preventScroll: true }) } const c = $("canvas"); if (c) pad(c); if (["write", "guess"].includes($("form", M)?.dataset.act)) $("#tx").focus({ preventScroll: true }) }
@@ -549,7 +555,7 @@ setInterval(() => {
  
   if (on) { const f = Math.max(0, Math.min(1, (g.ends - serverNow()) / (g.allin ? g.cd || 5000 : g.dur))); b.firstChild.style.transform = `scaleX(${f})`; b.firstChild.style.background = f < .25 ? "var(--red)" : "" }
 }, 150);
-/* What the others guess floats up the phone of whoever draws, hums or acts, from the bottom to the top. Touches go straight through to the paper. */
+/* What the others guess moves up the phone of whoever draws, hums or acts, from the bottom to the top: under the colours for a drawing (never over the paper), over the page for the others. */
 const FL = { key: "", n: -1, q: [], t: 0, x: 0 };
 function flow0(s) {
   const g = s.game, key = g && g.amActor && g.phase === "play" ? g.uid : ""; if (key !== FL.key) Object.assign(FL, { key, n: -1, q: [] }); if (!key) return;
@@ -559,7 +565,7 @@ function flow0(s) {
 function flowNext() {   // one at a time, so a crowd of guesses stays readable
   if (FL.t || !FL.q.length) return; const box = $(".flow"), f = FL.q.shift(); FL.t = setTimeout(() => { FL.t = 0; flowNext() }, 700); if (!box) return;
   const p = S.players.find(x => x.id === f.id), e = document.createElement("div"); if (!p) return; e.className = f.s; e.style[FL.x++ % 2 ? "right" : "left"] = ".4rem";
-  e.innerHTML = `${face(p.av, "1.9rem")}<span>${f.s === "ok" ? `✅ ${esc(avOf(p.av).name)} got it!` : f.s === "close" ? "🔥 So close!" : esc(f.t)}</span>`; box.append(e); setTimeout(() => e.remove(), 6000);
+  e.innerHTML = `${face(p.av, "1.9rem")}<span>${f.s === "ok" ? `✅ ${esc(avOf(p.av).name)} got it!` : f.s === "close" ? "🔥 So close!" : esc(f.t)}</span>`; box.append(e); if (!box.classList.contains("low")) setTimeout(() => e.remove(), 6000); else if (box.children.length > 12) box.firstChild.remove();   // under the drawing they stay and move up as new ones come
 }
 /* ---- drawing pad: pens, colours, paint bucket, shapes, undo ---- */
 const INKC = ["#2a0a1f", "#7d7d86", "#c9c9d1", "#ffffff", "#e02424", "#8f1021", "#ff7a00", "#ffd400", "#7ed321", "#16934a", "#0b5a2b", "#4fc3f7", "#1673d1", "#123a8c", "#7b2ff2", "#c9a0ff", "#ff5fa8", "#ffd3b0", "#c68642", "#8a4b1f"];
