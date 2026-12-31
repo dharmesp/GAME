@@ -1375,22 +1375,24 @@ def tidy(r):
 
 HOSTED = ("antakshari", "puran", "whoami")   # a host adds or starts these: the buzzer needs a judge, the other two are never offered on their own
 def can_start(r):
-    """What a player may start from the phone now: the next lined-up game, or any game while nothing is lined up. None: a game is on, or the next one starts by itself."""
+    """What a player may start from the phone now: the next lined-up game, or any game while nothing is lined up. skip: that game starts by itself after a wait, which a player may cut short. None: a game is on, or only the host may."""
     g = r["game"]
-    if not r.get("pstart", True) or r["finale"] or r.get("rest") or g and (g["phase"] not in ("end", "error") or g["phase"] == "end" and g.get("ends")): return None
+    if not r.get("pstart", True) or r["finale"] or g and g["phase"] not in ("end", "error"): return None
     judge = lambda d: d["id"] == "antakshari" or r["buzz"] and d["kind"] == "type"   # somebody has to say who was right
     q = next((x for x in r["queue"] if x["id"] in G), None)
+    if r.get("rest") or g and g.get("ends"):   # a break the host has paused stays paused
+        return dict(next=q["id"], pack=q.get("pack"), skip=1) if q and (r.get("rest") or {}).get("left") is None else None
     if q: return dict(next=q["id"], pack=q.get("pack"), **({"host": 1} if judge(G[q["id"]]) else {}))
     return dict(games=[d["id"] for d in GAMES if cust_game(r, d["id"]) == d["id"] and d["id"] not in HOSTED and not judge(d)])
 def player_start(r, p, b):
     c = can_start(r); g = r["game"]
-    if not c: return {"msg": "" if g and g["phase"] not in ("end", "error") else "The next game starts by itself." if g or r.get("rest") else "The host starts the games in this room."}
+    if not c: return {"msg": "" if g and g["phase"] not in ("end", "error") else "The host has paused the break." if r.get("rest") and r.get("pstart", True) else "The host starts the games in this room."}
     if g and g["phase"] == "end" and now() - g.get("t_end", 0) < 8000: return {"msg": "Let the winners have their moment…"}
     gid = c.get("next") or b.get("game")
     if c.get("host"): return {"msg": "This game needs the host to start it."}
     if gid not in (c.get("games") or [gid]) or gid not in G or c.get("next") and b.get("game") != gid: return {"msg": "The line-up just changed. Look again."}
     need = G[gid].get("min", 1)
-    if len(active(r)) < need: return {"msg": f"This game needs {need} players. Ask someone to join!"}
+    if len(active(r)) < need and not c.get("skip"): return {"msg": f"This game needs {need} players. Ask someone to join!"}
     if c.get("next"): advance(r)
     else:
         L = left_info(r).get(gid)
@@ -1398,6 +1400,7 @@ def player_start(r, p, b):
         start_game(r, gid, None, min(G[gid]["n"], max_rounds(r, gid, None)))
     g = r["game"]
     if not g: return {"msg": "That one can't start now. Pick another game."}
+    if c.get("skip"): g.update(by=p["id"], how="skip"); touch(r); return {"ok": 1}   # the host's own evening, only sooner
     g.update(self=True, by=p["id"])   # it runs by itself to the end, also with autopilot off: the host may not be there
     if g["phase"] == "intro" and not g["ends"]: set_intro_timer(r, g)
     touch(r); return {"ok": 1}
@@ -2449,7 +2452,7 @@ def view(r, role, me, base):
     o = s["game"] = dict(id=g["id"], en=d.get("en"), name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
                          uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), pts=g.get("pts"), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
     if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
-    if g.get("by") and ph in ("intro", "loading"): o["by"] = g["by"]
+    if g.get("by") and ph in ("intro", "loading"): o["by"] = g["by"]; o["how"] = g.get("how")
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"
     actor = acting(g) and pid == g["actor"]

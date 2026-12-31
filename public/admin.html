@@ -929,7 +929,7 @@ function packSel(s, x, i) {   // a lined-up game's category, changeable on the s
 }
 function lineupSecs(s) { return s.queue.reduce((t, x) => t + gameSecs(s, x.id, x.n, x.pack), 0) + Math.max(0, s.queue.length - 1) * (s.brk || 0) * 60 }
 /* The break between two games: how long (in the line-up), and its buttons while it is on */
-const goRow = s => `<label class="t"><input type="checkbox" data-set="pstart" ${s.pstart ? "checked" : ""}><span>📱 Players can start the games<br><small class="dim" style="font-weight:400">A ▶ button on every phone between games. The game then runs by itself to the end.</small></span></label>`;
+const goRow = s => `<label class="t"><input type="checkbox" data-set="pstart" ${s.pstart ? "checked" : ""}><span>📱 Players can start the games<br><small class="dim" style="font-weight:400">A ▶ button on every phone between games, or ⏭ to skip the wait for the next one. The TV shows which star did it.</small></span></label>`;
 let brkO = false;
 function brkRow(s) {
   const L = [0, 1, 2, 3, 5, 10]; if (!L.includes(s.brk)) L.push(s.brk);

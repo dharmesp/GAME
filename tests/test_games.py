@@ -90,6 +90,10 @@ with S.CV:
         assert g["ends"], g["phase"]; S.advance(r)
     assert g["phase"] == "end" and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; r["queue"] = [dict(id="emoji", pack=None, n=2), dict(id="kbc", pack=None, n=2)]
     assert S.can_start(r) == dict(next="emoji", pack=None) and "changed" in go(a, "kbc")["msg"] and go(a, "emoji") == {"ok": 1} and r["game"]["id"] == "emoji" and len(r["queue"]) == 1
+    # a wait before the next game can be skipped by any player, but not one the host paused
+    r["game"] = None; r["queue"] = [dict(id="kbc", pack=None, n=2)] * 3; r["brk"] = 600000; S.start_rest(r); assert S.can_start(r) == dict(next="kbc", pack=None, skip=1); S.rest_pause(r, True); assert S.can_start(r) is None and "paused" in go(b, "kbc")["msg"]; S.rest_pause(r, False)
+    assert go(b, "kbc") == {"ok": 1} and not r["rest"] and go(a, "kbc") == {"msg": ""} and len(r["queue"]) == 2; v = S.view(r, "tv", None, "")["game"]; assert (v["by"], v["how"]) == ("q1", "skip") and "Zz-" not in json.dumps(v), "the star, never the name"
+    S.end_game(r); assert r["game"]["ends"] and S.can_start(r)["skip"] and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; assert go(a, "kbc") == {"ok": 1} and len(r["queue"]) == 1; r["brk"] = 0
     r["game"] = None; r["queue"] = [dict(id="antakshari", pack=None, n=2)]; assert "host" in go(a, "antakshari")["msg"] and r["game"] is None
     r["queue"] = []; S.admin(r, {"do": "set", "pstart": False}); assert S.can_start(r) is None and "host starts" in go(a, "kbc")["msg"] and "pstart" in S.HOST_SET; S.ROOMS.pop(r["code"])
 S.now = rn; S.BOOT = rn(); print("ok rooms look after themselves, players start games")
