@@ -360,9 +360,21 @@ function pPodium(s, list, title, live) {   // the TV's winners, small, on the ph
 }
 /* ---- who is leading: one line during a game, everyone on a tap; the Scores page between games ---- */
 let ptab = "home", lbOpen = false;
+/* the grand finale on the phone: eyes on the TV while the winners come up, then everybody's points of the whole evening, then the home page by itself */
+let FIN = "", finAt = 0;   // "" | tv | scores | home
+function finGo(s) {
+  if (!s.finale) { if (FIN !== "scores") FIN = ""; if (s.game && s.game.phase !== "end") FIN = ""; return }
+  if (!FIN) { FIN = "tv"; finAt = Date.now(); ptab = "home"; lbOpen = picking = false }
+}
+setInterval(() => {
+  if (!FIN || !S || !S.me) return; const t = Date.now() - finAt;
+  if (FIN === "tv" && t > 6000) { FIN = "scores"; finAt = Date.now(); if (ptab === "home" && !switching && !prof) { ptab = "scores"; draw(); M.scrollTop = 0 } }
+  else if (FIN === "scores" && (ptab !== "scores" || t > 20000)) { FIN = "home"; if (ptab === "scores") ptab = "home"; draw(); M.scrollTop = 0 }
+}, 500);
+for (const e of ["pointerdown", "touchmove", "wheel"]) addEventListener(e, () => { if (FIN === "scores") finAt = Date.now() }, { passive: true });   // somebody reading the list isn't sent away
 function lbHTML(s) {   // exact scores; real names only when the server sends them
   const L = rankOf(s), me = s.me, k = L.findIndex(p => p.id === me.id), some = L.some(p => p.score > 0);
-  return (some && k >= 0 && L.length > 1 ? `<p class="myr">${k === 0 ? "🏆 <b>You're in the lead!</b>" : `You're <b>#${k + 1}</b> of ${L.length} · ${L[k - 1].score === me.score ? "level with" : `${L[k - 1].score - me.score} behind`} ${esc(avOf(L[k - 1].av).name)}`}</p>` : some ? "" : `<p class="myr">No points yet. The next game decides!</p>`)
+  return (some && k >= 0 && L.length > 1 ? `<p class="myr">${k === 0 ? `🏆 <b>${s.finale ? "You won the evening!" : "You're in the lead!"}</b>` : `You're <b>#${k + 1}</b> of ${L.length} · ${L[k - 1].score === me.score ? "level with" : `${L[k - 1].score - me.score} behind`} ${esc(avOf(L[k - 1].av).name)}`}</p>` : some ? "" : `<p class="myr">No points yet. The next game decides!</p>`)
     + (s.teams.length ? `<div class="lbt">${[...s.teams].sort((a, b) => b.score - a.score).map(t => `<span style="background:${esc(t.color)}">${esc(t.name)} ${t.score}</span>`).join("")}</div>` : "")
     + `<div class="lbl">${L.map((p, i) => `<div class="lbr${p.id === me.id ? " me" : ""}${p.on ? "" : " off"}"><b>${some && p.score > 0 && ["🥇", "🥈", "🥉"][i] || i + 1}</b>${face(p.av, "2.1rem", (teamOf(s, p) || {}).color)}<span class="w">${esc(p.name || avOf(p.av).name)}${p.id === me.id ? " ⭐ you" : ""}${p.name ? `<small>${esc(avOf(p.av).name)}</small>` : ""}</span><b>${p.score}</b></div>`).join("")}</div>`;
 }
@@ -407,7 +419,7 @@ async function invCopy() {
 }
 const between = s => s.finale || !s.game || s.game.phase === "end";
 function nav(s) {
-  const g = s.game, me = s.me, on = between(s), t = $("#tabs"), d = s.ded && s.ded.on && !s.finale, L = rankOf(s), k = L.findIndex(p => p.id === me.id);
+  const g = s.game, me = s.me, on = between(s), t = $("#tabs"), d = s.ded && s.ded.on, L = rankOf(s), k = L.findIndex(p => p.id === me.id);
   if (!on || ptab === "songs" && !d) ptab = "home";
   t.hidden = !on || prof || switching || picking; const mine = d ? s.ded.q.filter(x => x.pid === me.id).length : 0;
   zone(t, [["home", "🏠", "Home"], ...(d ? [["songs", "💌", "Songs", mine]] : []), ["scores", "🏆", "Scores"]].map(([v, i, n, c]) => `<button data-tab="${v}" class="${v === ptab ? "on" : ""}" ${v === ptab ? `aria-current="page"` : ""}><i>${i}${c ? `<u>${c}</u>` : ""}</i>${n}</button>`).join(""));
@@ -427,16 +439,17 @@ function screen(s) {
   const g = s.game, me = s.me;
   if (prof) return `<h1 style="font-size:1.6rem">My profile</h1><form data-act="rename" class="row"><input id="pn" maxlength="20" value="${esc(me.name)}" aria-label="Your name" autocomplete="off"><button class="go">Save</button></form><p class="dim hint" style="margin:-.4rem 0 0;font-size:.9rem">🤫 Your real name stays secret until the reveal.</p>${themePick(true)}<p class="pk1"><b>Swipe to pick a new star</b> <span class="dim">(you keep your points)</span></p><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="prof0" style="flex:1">Done</button></div>`;
   const rs = s.rest && !g && !s.finale ? `<p class="rst">⏳ Next game in <b class="rt"></b><span>${s.rest.icon} ${esc(s.rest.name)}</span></p>` : "";
-  if (between(s) && !switching && ptab === "scores") return rs + `<i class="pg"></i><h1 class="pgh">🏆 Scores</h1>` + lbHTML(s);
+  if (between(s) && !switching && ptab === "scores") return rs + `<i class="pg"></i><h1 class="pgh">🏆 ${s.finale ? "Tonight's scores" : "Scores"}</h1>` + lbHTML(s);
   if (between(s) && !switching && ptab === "songs") return rs + songsPage(s);
   if (picking && !(s.go && s.go.games)) picking = false;
   if (picking) return gamesPage(s);
-  if (s.finale) { const L = rankOf(s), k = L.findIndex(p => p.id === me.id); return mid(["🏆", "🥈", "🥉"][k] || "🎉", "Grand finale!", me.score > 0 ? `You came <b>#${k + 1}</b> tonight with <b>${me.score}</b> points` : "Look at the TV") + goCard(s) }
-  if (!g || g.phase === "end") {
+  const fk = s.finale ? rankOf(s).findIndex(p => p.id === me.id) : -1, fin = s.finale && mid(["🏆", "🥈", "🥉"][fk] || "🎉", "Grand finale!", FIN !== "tv" && me.score > 0 ? `You came <b>#${fk + 1}</b> tonight with <b>${me.score}</b> points` : "Look at the TV!");
+  if (s.finale && FIN === "tv" && !switching) return fin;
+  if (fin || !g || g.phase === "end") {
     if (switching) return `<h1>Pick a new secret star</h1><div class="starbox"></div><div class="row sticky"><button class="go big" data-x="scuse" style="flex:2">⭐ Use this star</button><button class="big" data-x="sw0" style="flex:1">Keep mine</button></div>`;
     const r = g && g.rank ? g.rank.findIndex(x => x[0] === me.id) : -1;
     const mine = g && g.awards ? g.awards.filter(w => w.id === me.id) : [];
-    return (g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : rs ? rs + mid("☕", "Break time!", s.ded && s.ded.on ? "Dedicate a song while you wait." : "Stretch your legs, grab a snack.") : mid("🍿", `Welcome, ${esc(me.name)}`, s.go && !s.go.host && !s.go.skip ? "🤫 Keep your star secret" : "🤫 Keep your star secret. Starting soon!") + homeCard())
+    return (fin ? fin : g ? mid(r === 0 ? "🏆" : r === 1 ? "🥈" : r === 2 ? "🥉" : "🎉", r === 0 ? "You won!" : r > 0 ? `You came #${r + 1}` : "Game over", s.unmask ? "Names are out! Look at the TV." : "Look at the TV!") + (g.rank && g.rank.length > 1 ? pPodium(s, g.rank, `🏆 ${esc(g.name)}: winners`, Date.now() - (PODT[g.name + g.rank.join()] ||= Date.now()) > 5000) : "") + (mine.length ? `<div class="myaw">${mine.map((w, j) => `<div style="animation-delay:${.4 + j * .3}s"><i>${w.icon}</i><span>You won ${esc(w.t)}!<small>${esc(w.d)}</small></span></div>`).join("")}</div>` : "") : rs ? rs + mid("☕", "Break time!", s.ded && s.ded.on ? "Dedicate a song while you wait." : "Stretch your legs, grab a snack.") : mid("🍿", `Welcome, ${esc(me.name)}`, s.go && !s.go.host && !s.go.skip ? "🤫 Keep your star secret" : "🤫 Keep your star secret. Starting soon!") + homeCard())
       + goCard(s) + tiles(s) + (s.teams.length ? `<div class="tools tmr" role="group" aria-label="Your team">${s.teams.map(t => `<button data-team="${t.id}" class="${me.team === t.id ? "on" : ""}" style="border:3px solid ${esc(t.color)}">${esc(t.name)}</button>`).join("")}</div>` : "");
   }
   switching = false;
@@ -599,8 +612,8 @@ function draw() {
   const t = teamOf(s, me);
   zone($("#top"), `<button data-x="peek" aria-label="Show or hide my star">${peek ? face(me.av, "2.7rem", t && t.color) + `<span>${esc(avOf(me.av).name)}<br><small class="dim">Tap to hide</small></span>` : `<span class="face" style="--s:2.7rem">🤫</span><span>${esc(me.name)}<br><small class="dim">Tap to peek</small></span>`}</button><button class="ed" data-x="prof" aria-label="Change my name or star" title="Change my name or star">✏️</button><button class="ed" data-x="leave" aria-label="Log out of the room" title="Log out">🚪</button><b>${me.score}</b>`);
   if (me.newstar && me.newstar !== starSaid) { starSaid = me.newstar; say(`Welcome back! Your star was taken while you were away. You are ${avOf(me.av).name} now.`) }
-  if (dpick && ((g && g.phase !== "end") || s.finale || !(s.ded && s.ded.on))) dsheet0();
-  roomLine(s); nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
+  if (dpick && ((g && g.phase !== "end") || !(s.ded && s.ded.on))) dsheet0();
+  finGo(s); roomLine(s); nav(s); invDraw(); if (!$("#tabs").hidden && ptab !== "home") $("#react").hidden = true;
   let html = screen(s);
   if (!prof && g && !between(s) && !(g.amActor && g.ink) && ["read", "play", "buzzed", "vote", "reveal"].includes(g.phase)) {   // which question of how many, and what it is worth
     const q = qOf(g), pt = g.pts && !g.right && g.phase !== "reveal"; if (!onLine(g)) html = `<p class="qrow"><span class="ptsp gmn">${g.icon} ${esc(g.name)}</span>${q ? `<span class="ptsp" aria-label="Question ${g.i + 1} of ${g.n}">Q <b>${g.i + 1}</b>/${g.n}</span>` : ""}${pt ? `<span class="ptsp" aria-label="Up to ${g.pts} points">🏆 ${g.pts}</span>` : ""}</p>` + html;

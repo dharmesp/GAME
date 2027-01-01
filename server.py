@@ -1337,7 +1337,7 @@ def active(r): return [p for p in r["players"].values() if online(p)]
    coming back is in again with its name, star and points. With nobody left the game stops and the TV goes back to its lobby."""
 AWAY = int(float(os.environ.get("AWAY_SECS") or 300) * 1000); BOOT = now()   # after a restart every phone gets the full time again
 QUIET = {}   # room -> (game, since when nobody is in the room)
-NIGHT, FINALE = 6 * 3600000, 180000   # a longer pause than NIGHT is another evening (the totals start again); how long the automatic grand finale stays on the TV
+NIGHT, FINALE = 6 * 3600000, 90000   # a longer pause than NIGHT is another evening (the totals start again); how long the automatic grand finale stays on the TV
 def total(x): return x.get("tot", 0) + x["score"]   # the whole evening's points: what earlier games gave plus the score shown now
 def start_finale(r, ms=None):
     """The evening's total, for everybody who scored, also with the phone already in a pocket. ms: goes back to the lobby after that."""
@@ -2458,7 +2458,7 @@ def step(g): return f'{g["uid"]}-{g["i"]}-{g["phase"]}'
 APP_V = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(PUBLIC.glob("*.*")) if p.suffix in (".html", ".js", ".css"))).hexdigest()[:10]
 def view(r, role, me, base):
     g = r["game"]; show = r["finale"] or bool(g and g["phase"] == "end" and r["reveal"] == "game")
-    pts = total if r["finale"] else lambda x: x["score"]   # the grand finale is about the whole evening
+    pts = total if r["finale"] or not g else lambda x: x["score"]   # the grand finale, and every screen between games, is about the whole evening; during a game its own points
     ps = [dict(id=p["id"], av=p["av"], team=p["team"], score=pts(p), on=online(p), **({"name": p["name"]} if show else {})) for p in r["players"].values()]
     s = dict(v=r["v"], now=now(), code=r["code"], room=r["name"], join=f'{base}/j/{r["code"]}', tv=f'{base}/tv/{r["code"]}', players=ps, teams=[{**{k: v for k, v in t.items() if k != "tot"}, "score": pts(t)} for t in r["teams"]], unmask=show, reveal=r["reveal"],
              finale=r["finale"], queue=[dict(id=q["id"], pack=q.get("pack"), n=q.get("n")) for q in r["queue"]], auto=r["auto"], bgm=r.get("bgm", True), voice=r.get("voice", False), fresh=r.get("fresh", True), music=r.get("music", "xmas"), vol=r.get("vol", 70), look=r.get("look", "dark"), first_only=r["first_only"], buzz=r["buzz"], pace=r["pace"], game=None)

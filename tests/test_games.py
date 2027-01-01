@@ -120,7 +120,7 @@ with S.CV:
     assert v["go"] == {"again": 2} and "moment" in S.player_start(r, P["f1"], {"again": 1})["msg"] and r["finale"]
     r["fin0"] -= 20000; assert "msg" in S.player_start(r, P["f1"], {"game": "kbc"}) and S.player_start(r, P["f1"], {"again": 1}) == {"ok": 1}
     g = r["game"]; assert not r["finale"] and g["id"] == "kbc" and g["how"] == "again" and g["by"] == "f1" and g["ends"] and [q["id"] for q in r["queue"]] == ["emoji"] and all(S.total(p) == 0 for p in P.values())
-    assert not k1 & play((10, 0, 0)); S.advance(r); assert not k2 & play((10, 0, 0)), "no question twice"; S.advance(r); assert r["finale"]; r["finale"] = False
+    assert not k1 & play((10, 0, 0)); S.advance(r); assert not k2 & play((10, 0, 0)), "no question twice"; S.advance(r); assert r["finale"]; r["finale"] = False; assert {p["score"] for p in V()["players"]} == {20, 0}, "between games every screen shows the whole evening's points"
     assert S.can_start(r)["again"] == 2 and S.can_start(r)["games"], "still offered in the lobby"
     S.start_game(r, "world", None, 2); play((5, 0, 0)); S.advance(r); assert not r["finale"] and r["game"] is None, "a single game picked by somebody: back to the lobby"
     r["queue"] = [dict(id="kbc", pack=None, n=2)]; r["last"] -= S.NIGHT + 9; S.advance(r); assert S.total(P["f0"]) == 0 and r["ng"] == 0 and len(r["played"]) == 1, "another evening"

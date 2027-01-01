@@ -753,15 +753,15 @@ function reader() {
 }
 let lastSec = 0, lastCd = 0;
 /* Autopilot: the answer shows for a few seconds, then a full-screen countdown to the next question. */
-function countdown() {   // small chips in the top bar: "everyone answered" and "next question in", never covering the screen
-  const g = S && S.game, allin = g && g.allin && ["play", "vote"].includes(g.phase) && g.ends;
-  const left = g && g.ends && (allin || g.phase === "reveal") ? g.ends - serverNow() : Infinity, on = allin ? left > -500 : left <= (g && g.cd || 5000);
+function countdown() {   // a small chip in the top bar: "next question in", never covering the screen. Nothing for "everyone answered": the ticks on the stars show it, and a chip there pushed the rest of the bar about
+  const g = S && S.game;
+  const left = g && g.ends && g.phase === "reveal" ? g.ends - serverNow() : Infinity, on = left <= (g && g.cd || 5000);
   let m = $("#nx"); const old = $("#cd"); if (old) old.remove();
   if (!on) { if (m) m.remove(); lastCd = 0; return }
-  const n = Math.max(1, Math.ceil(left / 1000)), key = (allin ? "a" : "r") + n;
+  const n = Math.max(1, Math.ceil(left / 1000)), key = n;
   if (!m) { const hd = $("#hd"), at = hd && (hd.querySelector(".qno") || hd.querySelector("h2")); if (!at) return; m = document.createElement("span"); m.id = "nx"; at.after(m); lastCd = 0 }
   if (key === lastCd) return; lastCd = key;
-  m.innerHTML = allin ? `🙌 Everyone answered! <b>${n}</b>` : `${g.i + 1 >= g.n ? "🏆 Final scores in" : "⏭️ Next question in"} <b>${n}</b>`;
+  m.innerHTML = `${g.i + 1 >= g.n ? "🏆 Final scores in" : "⏭️ Next question in"} <b>${n}</b>`;
   m.classList.remove("tk"); void m.offsetWidth; m.classList.add("tk"); sfx.tick();
 }
 setInterval(countdown, 100);
