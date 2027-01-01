@@ -10,8 +10,8 @@ const WIN = (() => {
   const at = ([x, y, o = {}]) => { const s = o.s ?? 1, k = { transform: `translate(${x}rem,${-y}rem) rotate(${o.r || 0}deg) scale(${s * (o.sx || 1)},${s})` }; if (o.o != null) k.opacity = o.o; if (o.t != null) k.offset = o.t; if (o.e) k.easing = o.e; return k };
   function stop() { T.forEach(clearTimeout); T = []; anim.forEach(a => a.cancel()); anim = []; if (box) box.remove(); box = null }
   function play(name, w) {
-    const st = document.getElementById("stage").getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), W = st.width / rem, H = st.height / rem, D = R() < .5 ? 1 : -1, E = W / 2 + 12;
-    box = document.createElement("div"); box.id = "wact"; box.dataset.act = name; box.style.cssText = `left:${st.left}px;top:${st.top}px;width:${st.width}px;height:${st.height}px;--g:4.6rem`;
+    const st = WIN.area(), z = st.k || 1, rem = z * parseFloat(getComputedStyle(document.documentElement).fontSize), W = st.width / rem, H = st.height / rem, D = R() < .5 ? 1 : -1, E = W / 2 + 12;
+    box = document.createElement("div"); box.id = "wact"; box.dataset.act = name; box.style.cssText = `left:${st.left}px;top:${st.top}px;width:${st.width / z}px;height:${st.height / z}px;--g:4.6rem` + (z === 1 ? "" : `;transform:scale(${z});transform-origin:0 0`);
     const el = (cls, css = "", html = "", tag = "div") => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; e.innerHTML = html; IN.append(e); return e };
     const IN = document.createElement("div"); IN.className = "wa-in"; box.append(IN); el("floor");
     const run = (e, k, ms, d = 0, o = {}) => { const a = e.animate(k, { duration: ms, delay: d, fill: "both", easing: "linear", ...o }); anim.push(a); return e };
@@ -68,20 +68,21 @@ const WIN = (() => {
     train(c) { const { D, E } = c, go = x => [[D * (E + x), 0, { sx: D }], [D * x, 0, { sx: D }]]; c.put("🚂", 11, go(-13), 3000, 0, 5, { easing: "ease-out" }); [0, 12, 24].forEach(x => c.put("🚃", 11, go(x), 3000, 0, 5, { easing: "ease-out" })); c.pose("ride"); c.me([[D * E, 8], [0, 8]], 3000, 0, { easing: "ease-out" }); for (let i = 0; i < 5; i++) c.put("💨", 4, [[-D * 13 + D * (4 - i) * 4, 11, { s: .4, o: 0 }], [-D * 13 + D * (6 - i) * 4, 17, { s: 1.4, o: .9, t: .4 }], [-D * 13 + D * (9 - i) * 4, 21, { s: 2, o: 0 }]], 1500, i * 550, 3); c.burst(0, 18, 3300); c.snd("horn"); return ["The Winner Express, right on time!", "Platform number one, of course", "Chhuk chhuk, champion coming!"] },
     fireworks(c) { const { H } = c; c.pose("cheer"); c.me([[0, -14], [0, 6, { t: .7 }], [0, 0]], 800, 200, { easing: "ease-out" }); for (let i = 0; i < 6; i++) { const x = (i % 2 ? 1 : -1) * (8 + R() * c.W * .32), y = H * (.45 + R() * .3), d = 500 + i * 720; c.put("✨", 2.5, [[x, 0, { o: 0 }], [x, y * .2, { o: 1, t: .2 }], [x, y, { o: 0 }]], 500, d, 3, { easing: "ease-out" }); c.burst(x, y, d + 480, [["✨", "🌟"], ["💥", "⭐"], ["💛", "💖"], ["🌟", "✨"]][i % 4], 9, 11); c.later(d + 480, () => c.snd("pop")) } return ["The whole sky is celebrating", "Fireworks for the champion!", "Look up! That's for you!"] }
   };
-  function next(w) {
+  function next(w, n) {   // n: the act the server picked, so the TV and the phones show the same one
     if (!bag.length) { bag = Object.keys(ACTS).sort(() => R() - .5) }
     if (WIN.left() < LEN) return;   // the next game is about to start: no act that would be cut off
-    const name = bag.pop(); shown++; if (!document.hidden) { stop(); try { play(name, w()) } catch (e) { console.error("act", name, e); stop() } }
-    T.push(setTimeout(() => { stop(); if (loop) T.push(setTimeout(() => next(w), GAP)) }, LEN));
+    const all = Object.keys(ACTS), name = n != null ? all[n % all.length] : bag.pop(); if (n != null) bag = bag.filter(x => x !== name); shown++; if (!document.hidden) { stop(); try { play(name, w()) } catch (e) { console.error("act", name, e); stop() } }
+    T.push(setTimeout(() => { if (!loop && WIN.left() < 5000) return;   // it stays up until the next screen is there: the scores were shown before it
+      stop(); if (loop) T.push(setTimeout(() => next(w), GAP)) }, LEN));
   }
   addEventListener("resize", () => { if (box) { box.remove(); box = null } });   // the next act takes the new size
   return {
-    ACTS, LEN, snd() { }, left: () => 1e9,
+    ACTS, LEN, snd() { }, left: () => 1e9, area: () => document.getElementById("stage").getBoundingClientRect(),   // area: where it plays; k: made smaller, for the phone
     on: () => !matchMedia("(prefers-reduced-motion:reduce)").matches && !!Element.prototype.animate,
     /* key: this winner screen ("" = none). wait: ms before the first act. again: one act after another (the grand finale); after a game there is only one. w(): {name, face, color, crowd} */
-    show(key, wait, again, w) {
+    show(key, wait, again, w, n) {
       if (key === cur) return; cur = key; stop(); shown = 0; loop = again;
-      if (key && WIN.on()) T.push(setTimeout(() => next(w), wait));
+      if (key && WIN.on()) T.push(setTimeout(() => next(w, n), wait));
     },
     stop, play
   };

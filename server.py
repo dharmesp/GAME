@@ -1339,10 +1339,19 @@ AWAY = int(float(os.environ.get("AWAY_SECS") or 300) * 1000); BOOT = now()   # a
 QUIET = {}   # room -> (game, since when nobody is in the room)
 NIGHT, FINALE = 6 * 3600000, 90000   # a longer pause than NIGHT is another evening (the totals start again); how long the automatic grand finale stays on the TV
 def total(x): return x.get("tot", 0) + x["score"]   # the whole evening's points: what earlier games gave plus the score shown now
+try: ACTN = len(re.findall(r"(?m)^    [a-z]\w*\(c\) \{", (PUBLIC / "winner.js").read_text("utf8"))) or 1
+except OSError: ACTN = 1
+def next_act(r):
+    """The number of the victory act (ACTS in winner.js) that the TV and the phones show together: in random order, none twice before all were seen."""
+    if not r.get("acts"): r["acts"] = random.sample(range(ACTN), ACTN)
+    return r["acts"].pop()
+ACT = 6400   # how long an act is: LEN in winner.js
+def podium_secs(n): return 5.2 if n > 2 else 3.6 if n > 1 else 2.4   # until the winner is up: POD in tv.html
 def start_finale(r, ms=None):
     """The evening's total, for everybody who scored, also with the phone already in a pocket. ms: goes back to the lobby after that."""
     for p in list(r.get("away", {}).values()):
         if total(p) > 0 and now() - p["seen"] < NIGHT: comeback(r, p)
+    up = now() + int(1000 * podium_secs(len(r["players"]))); r["fact"] = dict(act=next_act(r), t_up=up, t_act=up + 4000)
     r.update(finale=True, lined=False, fin0=now(), fin=now() + ms if ms else None); touch(r)
 def folk(r): return [*r["players"].values(), *r.get("away", {}).values()]
 def comeback(r, p):
@@ -1396,7 +1405,7 @@ def can_start(r):
 def player_start(r, p, b):
     c = can_start(r); g = r["game"]
     if not c: return {"msg": "" if g and g["phase"] not in ("end", "error") else "The host has paused the break." if r.get("rest") and r.get("pstart", True) else "The host starts the games in this room."}
-    if g and g["phase"] == "end" and now() - g.get("t_end", 0) < 8000: return {"msg": "Let the winners have their moment…"}
+    if g and g["phase"] == "end" and now() < (g.get("t_act") or 0) + ACT: return {"msg": "Let the winners have their moment…"}
     if b.get("again"): return player_again(r, p, c)
     if r["finale"]: return {"msg": "The line-up just changed. Look again."}
     gid = c.get("next") or b.get("game")
@@ -1418,7 +1427,7 @@ def player_start(r, p, b):
 def player_again(r, p, c):
     """The whole evening once more, asked for by a player: everybody from 0 points, and only questions not played here yet."""
     if not c.get("again"): return {"msg": "The line-up just changed. Look again."}
-    if r["finale"] and now() - r.get("fin0", 0) < 12000: return {"msg": "Let the winners have their moment…"}
+    if r["finale"] and now() < (r.get("fact") or {}).get("t_act", 0) + ACT: return {"msg": "Let the winners have their moment…"}
     need = (G.get(r["played"][0]["id"]) or {}).get("min", 1)
     if len(active(r)) < need: return {"msg": f"This game needs {need} players. Ask someone to join!"}
     try: play_again(r, dict(all=True))
@@ -2013,10 +2022,10 @@ def end_game(r):
     g = r["game"]
     if g["kind"] == "snakes": sl_score(r)
     g["awards"] = awards(r, g) if g["kind"] != "tambola" else []
-    # the podium, one victory act (winner.js) and the awards; then the next game or the break, or the lobby when nothing is lined up
+    # the podium, the awards and one victory act (winner.js); then the next game or the break, or the lobby when nothing is lined up
     r["ng"] = r.get("ng", 0) + 1; r["last"] = now()
-    n = min(3, len([p for p in g["game_score"] if p in r["players"]])); up = 5.2 if n > 2 else 3.6 if n > 1 else 2.4   # POD in tv.html
-    wait = int(1000 * (up + (13.5 + .9 * len(g["awards"]) if g["awards"] else 10.8)))
+    up = podium_secs(len([p for p in g["game_score"] if p in r["players"]])); aw = 3 + .9 * len(g["awards"])   # time to read the points, and the awards
+    t = now(); g.update(act=next_act(r), t_up=t + int(1000 * up), t_act=t + int(1000 * (up + 2.1 + aw))); wait = int(1000 * (up + aw + 9.7))   # 2.1 + the act + a little
     g.update(phase="end", t_end=now(), ends=now() + wait if r["auto"] or r.get("brk") or not r["queue"] else None); touch(r)
 
 def advance(r):
@@ -2473,6 +2482,7 @@ def view(r, role, me, base):
         s["away"] = len(r.get("away", {})); s["played"] = r.get("played", []); s["qleft"] = left_info(r); s["per"] = {d["id"]: round_secs(r, d) for d in GAMES}; s["defn"] = {d["id"]: d["n"] for d in GAMES}
         s["xnames"] = r.get("xnames", []); s["mtracks"] = {t: len(tracks(t)) for t in THEMES}; s["mlists"] = bgm.names()
         s["mfiles"] = music_urls(r.get("music", "xmas"))   # for the admin's preview
+    if r["finale"] and r.get("fact"): s["fact"] = r["fact"]
     s["ded"] = ded_view(r, role)
     if role == "tv": th = r.get("music", "xmas"); s["tracks"] = music_urls(th); s["music"] = "bollywood" if th.startswith("u_") else th   # an empty or deleted playlist: the built-in music plays
     line = list(dict.fromkeys(q["id"] for q in r["queue"] if q["id"] in G)); tonight = [G[x] for x in line] or [x for x in GAMES if cust_game(r, x["id"]) == x["id"]]   # the lobby shows the lined-up games in order; all games while nothing is lined up
@@ -2483,7 +2493,7 @@ def view(r, role, me, base):
     d = G[g["id"]]; ph = g["phase"]; k = kind(g); pid = me["id"] if me else None
     o = s["game"] = dict(id=g["id"], en=d.get("en"), name=d["name"], icon=d["icon"], rules=d["rules"], kind=k, pack=g["pack"], phase=ph, i=g["i"], n=g["n"], ends=g["ends"], dur=g.get("dur"),
                          uid=f'{g["uid"]}-{g["i"]}', step=step(g), cd=COUNTDOWN, allin=g.get("allin", False), pts=g.get("pts"), ladder=d.get("ladder"), error=g.get("error"), ink=d.get("ink"))
-    if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); return s
+    if ph == "end": o["rank"] = sorted(([p, x] for p, x in g["game_score"].items() if p in r["players"]), key=lambda z: -z[1]); o["awards"] = g.get("awards", []); o.update({k: g.get(k) for k in ("act", "t_up", "t_act")}); return s
     if g.get("by") and ph in ("intro", "loading"): o["by"] = g["by"]; o["how"] = g.get("how")
     if ph in ("intro", "loading", "error") or g["i"] < 0: return s
     it, rv = item(g), ph == "reveal"

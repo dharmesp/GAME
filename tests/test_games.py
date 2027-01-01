@@ -88,12 +88,12 @@ with S.CV:
     for _ in range(200):
         if g["phase"] == "end": break
         assert g["ends"], g["phase"]; S.advance(r)
-    assert g["phase"] == "end" and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; r["queue"] = [dict(id="emoji", pack=None, n=2), dict(id="kbc", pack=None, n=2)]
+    assert g["phase"] == "end" and "winners" in go(a, "kbc")["msg"]; ck[0] += 21000; r["queue"] = [dict(id="emoji", pack=None, n=2), dict(id="kbc", pack=None, n=2)]
     assert S.can_start(r) == dict(next="emoji", pack=None) and "changed" in go(a, "kbc")["msg"] and go(a, "emoji") == {"ok": 1} and r["game"]["id"] == "emoji" and len(r["queue"]) == 1
     # a wait before the next game can be skipped by any player, but not one the host paused
     r["game"] = None; r["queue"] = [dict(id="kbc", pack=None, n=2)] * 3; r["brk"] = 600000; S.start_rest(r); assert S.can_start(r) == dict(next="kbc", pack=None, skip=1); S.rest_pause(r, True); assert S.can_start(r) is None and "paused" in go(b, "kbc")["msg"]; S.rest_pause(r, False)
     assert go(b, "kbc") == {"ok": 1} and not r["rest"] and go(a, "kbc") == {"msg": ""} and len(r["queue"]) == 2; v = S.view(r, "tv", None, "")["game"]; assert (v["by"], v["how"]) == ("q1", "skip") and "Zz-" not in json.dumps(v), "the star, never the name"
-    S.end_game(r); assert r["game"]["ends"] and S.can_start(r)["skip"] and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; assert go(a, "kbc") == {"ok": 1} and len(r["queue"]) == 1; r["brk"] = 0
+    S.end_game(r); assert r["game"]["ends"] and S.can_start(r)["skip"] and "winners" in go(a, "kbc")["msg"]; ck[0] += 9000; assert "winners" in go(a, "kbc")["msg"], "not before the celebration is over"; ck[0] += 12000; assert go(a, "kbc") == {"ok": 1} and len(r["queue"]) == 1; r["brk"] = 0
     r["game"] = None; r["queue"] = [dict(id="antakshari", pack=None, n=2)]; assert "host" in go(a, "antakshari")["msg"] and r["game"] is None
     r["queue"] = []; S.admin(r, {"do": "set", "pstart": False}); assert S.can_start(r) is None and "host starts" in go(a, "kbc")["msg"] and "pstart" in S.HOST_SET; S.ROOMS.pop(r["code"])
 S.now = rn; S.BOOT = rn(); print("ok rooms look after themselves, players start games")
@@ -102,8 +102,8 @@ with S.CV:
     r = S.new_room("End")
     for i in range(4): r["players"][f"q{i}"] = dict(id=f"q{i}", token=f"t{i}", name=f"Zz-{i}", av=S.load_avatars()[i]["id"], team=None, score=0, seen=S.now(), fifty=True)
     def over(auto, brk, queue): r.update(auto=auto, brk=brk, queue=[dict(id="kbc", pack=None, n=2)] * queue); S.start_game(r, "kbc", None, 2); r["game"]["game_score"] = {f"q{i}": 10 for i in range(4)}; S.end_game(r); e = r["game"]["ends"]; return e and round((e - S.now()) / 1000)
-    assert over(False, 0, 0) == over(True, 0, 0) == over(True, 60000, 1) == 16 and over(False, 0, 1) is None, "one act, and a host without autopilot starts the next game"
-    over(True, 0, 0); assert "games" in S.can_start(r); S.advance(r); assert r["game"] is None; S.ROOMS.pop(r["code"])
+    assert over(False, 0, 0) == over(True, 0, 0) == over(True, 60000, 1) == 18 and over(False, 0, 1) is None, "one act, and a host without autopilot starts the next game"
+    over(True, 0, 0); e = S.view(r, "tv", None, "")["game"]; assert e["t_up"] < e["t_act"] <= r["game"]["ends"] - 6400 - 500; r["acts"] = []; assert S.ACTN >= 20 and sorted(S.next_act(r) for _ in range(S.ACTN)) == list(range(S.ACTN)), "the TV and the phones show the same act, in random order"; over(True, 0, 0); assert "games" in S.can_start(r); S.advance(r); assert r["game"] is None; S.ROOMS.pop(r["code"])
 print("ok one celebration, then on")
 # the last lined-up game is over: the grand finale by itself, with the whole evening's points; any player may start it all again
 with S.CV:
@@ -118,7 +118,7 @@ with S.CV:
     k2 = play((0, 30, 90)); assert not V()["finale"]; S.advance(r); v = V(); sc = {p["id"]: p["score"] for p in v["players"]}
     assert v["finale"] and r["game"] is None and sc == {"f0": 100, "f1": 80, "f2": 90}, sc
     assert v["go"] == {"again": 2} and "moment" in S.player_start(r, P["f1"], {"again": 1})["msg"] and r["finale"]
-    r["fin0"] -= 20000; assert "msg" in S.player_start(r, P["f1"], {"game": "kbc"}) and S.player_start(r, P["f1"], {"again": 1}) == {"ok": 1}
+    r["fact"]["t_act"] -= 30000; assert "msg" in S.player_start(r, P["f1"], {"game": "kbc"}) and S.player_start(r, P["f1"], {"again": 1}) == {"ok": 1}
     g = r["game"]; assert not r["finale"] and g["id"] == "kbc" and g["how"] == "again" and g["by"] == "f1" and g["ends"] and [q["id"] for q in r["queue"]] == ["emoji"] and all(S.total(p) == 0 for p in P.values())
     assert not k1 & play((10, 0, 0)); S.advance(r); assert not k2 & play((10, 0, 0)), "no question twice"; S.advance(r); assert r["finale"]; r["finale"] = False; assert {p["score"] for p in V()["players"]} == {20, 0}, "between games every screen shows the whole evening's points"
     assert S.can_start(r)["again"] == 2 and S.can_start(r)["games"], "still offered in the lobby"
