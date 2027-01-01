@@ -9,7 +9,7 @@
 1. Double-click `start.bat`. The admin page opens by itself.
 2. Create a room, click **Open TV** (or type the TV link into the TV's browser), then click **Turn on sound**.
 3. Everyone scans the QR code, types their name and picks a secret star (a funny made-up character).
-4. The admin starts games or builds a line-up. On the admin computer, Space also moves the game on.
+4. The admin starts games or builds a line-up.
 
 **Snakes and Ladders:** everyone rolls at once by shaking their phone (or tapping the button), then chooses one dice or both. Stop on a snake or a ladder and you tap fast to fight or climb. Each turn every snake waits over two squares beside its head (red on the TV) and bites whoever stops there; now and then it surprises someone on another square close by. Cards (banana, rocket, shield, swap) come from the 🎁 squares. On an iPhone, tap "Allow shaking" once. Shaking needs the hosted https site; on home Wi-Fi, tap to roll.
 

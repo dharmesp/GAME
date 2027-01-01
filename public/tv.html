@@ -776,7 +776,6 @@ setInterval(() => { const g = S && S.game, c = $("#clock"), bar = $("#tbar"), on
 function paint(list) { const c = $("#ink"); if (!c) return; const x = c.getContext("2d", { willReadFrequently: true }); for (const o of list) inkDraw(x, o) }
 async function liveLoop() { let n = 0; for (; ;) { try { const r = await api(`/api/live?room=${encodeURIComponent(room)}&n=${n}`); for (const e of r.ev) { n = e.n; if (e.t === "clear") { ops = []; const c = $("#ink"); c && c.getContext("2d").clearRect(0, 0, 1000, 750) } else if (e.t === "undo") { ops = ops.filter(o => o.s !== e.s); const c = $("#ink"); c && inkAll(c, ops) } else if (e.t === "ink") { ops.push(e); paint([e]) } else if (r.now - e.at < 5000 && S) { const d = document.createElement("div"); d.className = "fly"; d.style.left = 6 + Math.random() * 84 + "vw"; d.style.setProperty("--r", (Math.random() * 60 - 30) + "deg"); d.innerHTML = F(e.id, "3.4rem") + esc(e.e); document.body.append(d); setTimeout(() => d.remove(), 3300) } } await sleep(60) } catch (e) { if (e.gone) return; await sleep(1500) } } }
 /* On the admin's own computer, space or the right arrow moves the game on. */
-addEventListener("keydown", e => { const pin = store.get("pin"); if (pin && S && [" ", "ArrowRight"].includes(e.key) && e.target.tagName !== "BUTTON") { e.preventDefault(); api("/api/admin", { pin, room, do: "next", seen: S.game && S.game.step }).catch(() => { }) } });
 /* The break between two games: the clock, ten loud last seconds, and the song fading away */
 let rsN = -1, rsV = 1;
 setInterval(() => {
